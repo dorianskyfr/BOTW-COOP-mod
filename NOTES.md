@@ -1196,7 +1196,8 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
 
 - La réception met à jour le point de voyage et le masque des régions ouvertes. Le rendu des tuiles possède son propre état. Le mod demande au rendu de recalculer les secteurs concernés sur son prochain passage. Les 15 tours empruntent ce chemin après leur activation.
 - À la tour de la Plaine, un rejeu du drapeau d’activation native par le relais a découvert le point de voyage chez le destinataire avant l’ouverture de la carte. Le relief est apparu sur la mini-carte et sur la carte. Le marqueur bleu a proposé le voyage, et le jeu a fait arriver le destinataire au sommet dans la même partie.
-- Deux activations reçues dans le même échange alimentent la même mise à jour. Le relief du secteur 15 est apparu sur la carte ouverte. Son marqueur est resté orange après réouverture. Le rafraîchissement du point de voyage dans ce cas reste à corriger. [Journaux de l’essai](docs/evidence/2026-11-28_tour-plaine-apres-paravoile_eden.log).
+- Deux activations reçues dans le même échange alimentent la même mise à jour. Le relief du secteur 15 est apparu sur la carte ouverte. Son marqueur est resté orange après réouverture.
+- Le même destinataire au sommet de la Plaine a ensuite reçu le secteur 15 dans un relais vierge, avant sa première ouverture de la carte. Le marqueur bleu « Ridgeland Tower » a proposé le voyage. Le jeu a fait arriver le destinataire au sommet des Collines sans rechargement de sauvegarde. Il reste à isoler l’effet d’une première consultation de la carte et celui d’une réception pendant sa consultation. [Journaux des essais](docs/evidence/2026-11-28_tour-plaine-apres-paravoile_eden.log).
 
 ### 6.51 Première tour du Plateau partagée avant la paravoile (2026-11-28, Eden)
 

@@ -74,3 +74,17 @@ Après fermeture et réouverture, le marqueur « Ridgeland Tower » est toujours
 
 Compilation de production SHA256 F89A40FCDFF93346D8605766106D4E10435423C163C62DBC5C9B65E392DED48D.
 Tests du relais, python tools/test_relay.py : 153 / 153 essais passent.
+
+Essai ridgeland_hors_carte
+Même module avec commande de manette et même sauvegarde du sommet de la Plaine que pour le contrôle du secteur 15.
+Le destinataire charge coop/4 dans un relais vierge. Link est à (-797.60, 197.66, 442.96).
+La carte n’a pas été consultée depuis le lancement. Capture du jeu avec la mini-carte visible avant l’envoi.
+20:12:49.071 joueur 2 : drapeau nouveau n.1 = 65828fe0 1 (58 en memoire, 0 deja connus)
+Destinataire [botw-coop] tour partagee : point de voyage 5e83a3b0 decouvert
+Destinataire [botw-coop] carte : tour 15 actualisee
+Destinataire [botw-coop] drapeau recu : n.16889 hachage=65828fe0 mis a 1 (octet 1 : categorie 0 gardee)
+Destinataire [botw-coop] carte : tuiles de la tour 15 actualisees
+À la première ouverture, le relief du secteur est affiché. Le marqueur bleu « Ridgeland Tower » affiche « Travel ».
+Le destinataire sélectionne puis confirme le voyage dans le jeu. La sauvegarde n’a pas été rechargée.
+20:13:58.861 joueur 1 : etat n.1000 = MTX -0.9397 -0.0000 -0.3420 -1758.378 -0.0000 1.0000 0.0000 328.602 0.3420 0.0000 -0.9397 -782.757 0
+Capture du destinataire debout sur le point de voyage bleu au sommet des Collines.
