@@ -14,6 +14,8 @@ namespace coop::game {
 
     namespace {
 
+        void InstallMapTileRefresh();
+
         /* En-tete d'une note ELF (format standard, cf. elf(5) : Elf64_Nhdr). */
         struct ElfNoteHeader {
             std::uint32_t m_NameSize;
@@ -222,6 +224,8 @@ namespace coop::game {
 
         Logging.Log("[botw-coop] build id main : %s (%u octets) -> %s",
             hex, idSize, s_Offsets ? s_Offsets->m_Name : "VERSION INCONNUE, fonctions de jeu desactivees");
+        if (s_Offsets != nullptr)
+            InstallMapTileRefresh();
     }
 
     bool IsSupported() {
@@ -1715,6 +1719,9 @@ namespace coop::game {
         constexpr std::uintptr_t MapMgrGlobal = 0x1e17ef8;
         constexpr std::uintptr_t MapAddStamp = 0xd8aaa0;
         constexpr std::uintptr_t MapStampVtable = 0x1cdd340;
+        constexpr int TowerCount = 15;
+        constexpr std::uintptr_t MapTowerMask = 0x120;
+        std::atomic<std::uint32_t> s_PendingTowerRegions { 0 };
 
         std::uintptr_t MapMgr() {
             const auto mgr = Peek<std::uintptr_t>(MainBase() + MapMgrGlobal);
@@ -1723,6 +1730,36 @@ namespace coop::game {
 
         bool IsMapStamp(std::uintptr_t stamp) {
             return stamp != 0 && CanRead(stamp, 0x40) && Peek<std::uintptr_t>(stamp) == MainBase() + MapStampVtable;
+        }
+
+        HOOK_DEFINE_TRAMPOLINE(RefreshSharedMapTiles) {
+            static void Callback(std::uintptr_t terrain) {
+                if (s_PendingTowerRegions.load() != 0) {
+                    const auto mgr = MapMgr();
+                    if (mgr != 0 && Peek<std::uintptr_t>(terrain + 8) == mgr) {
+                        const auto pending = s_PendingTowerRegions.exchange(0);
+                        const auto visible = Peek<std::uint32_t>(mgr + MapTowerMask);
+                        /* Invalide les tuiles du secteur et programme leur rafraichissement
+                           pendant le calcul normal de la carte du jeu. */
+                        constexpr std::uintptr_t RefreshRegionTiles = 0xdc0dac;
+                        using RefreshRegion = void (*)(std::uintptr_t, int, int);
+                        const auto refresh = reinterpret_cast<RefreshRegion>(MainBase() + RefreshRegionTiles);
+                        for (int region = 0; region < TowerCount; ++region) {
+                            if ((pending & visible & (1u << region)) == 0)
+                                continue;
+                            refresh(terrain, 0, region);
+                            refresh(terrain, 1, region);
+                            Logging.Log("[botw-coop] carte : tuiles de la tour %d actualisees", region + 1);
+                        }
+                    }
+                }
+                Orig(terrain);
+            }
+        };
+
+        void InstallMapTileRefresh() {
+            constexpr std::uintptr_t MapTileCalc = 0xdc0c6c;
+            RefreshSharedMapTiles::InstallAtOffset(MapTileCalc);
         }
     }
 
@@ -1775,8 +1812,7 @@ namespace coop::game {
          */
         constexpr std::uintptr_t SetTowerVisible = 0xd82540;
         constexpr std::uintptr_t TowerStateVtable = 0x1cdd628;
-        constexpr std::uint32_t Visible = 1;
-        if (s_Offsets == nullptr || number < 1 || number > 15)
+        if (s_Offsets == nullptr || number < 1 || number > TowerCount)
             return;
         const auto mgr = MapMgr();
         if (mgr == 0)
@@ -1785,11 +1821,12 @@ namespace coop::game {
         if (Peek<std::uintptr_t>(entry) != MainBase() + TowerStateVtable || Peek<int>(entry + 8) != number)
             return;
 
-        const auto bit = Visible << (number - 1);
-        if ((Peek<std::uint32_t>(mgr + 0x120) & bit) == 0) {
+        const auto bit = 1u << (number - 1);
+        if ((Peek<std::uint32_t>(mgr + MapTowerMask) & bit) == 0) {
             reinterpret_cast<void (*)(std::uintptr_t, bool)>(MainBase() + SetTowerVisible)(entry, true);
             Logging.Log("[botw-coop] carte : tour %d actualisee", number);
         }
+        s_PendingTowerRegions.fetch_or(bit);
     }
 
     int MapStampCount() {

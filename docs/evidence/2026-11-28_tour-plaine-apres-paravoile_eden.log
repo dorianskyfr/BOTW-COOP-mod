@@ -52,3 +52,25 @@ Destinataire [botw-coop] drapeau recu : n.37773 hachage=e590ef1b mis a 1 (octet 
 En rouvrant la carte, la tour de la Plaine est orange, le relief est masqué et le voyage n’est pas proposé.
 Le destinataire recharge le même coop/3 antérieur à l’activation. À 19:24:28.345, le relais renvoie son état.
 À la première ouverture de la carte après ce rechargement, le marqueur est encore orange et le relief masqué.
+
+Essai tour_final_live, rafraîchissement du rendu
+Module avec commande de manette SHA256 06DE482F9FAA39AA67F8CC7BCAE59F1A547D9403096E7C9DE26042EF6096C8A9.
+Le destinataire repart du coop/3 antérieur à l’activation, près de Katah Chuki.
+Un client de test rejoue le drapeau natif e590ef1b pendant que le destinataire est en jeu.
+Destinataire [botw-coop] tour partagee : point de voyage de91c34b decouvert
+Destinataire [botw-coop] carte : tour 6 actualisee
+Destinataire [botw-coop] carte : tuiles de la tour 6 actualisees
+La mini-carte devient détaillée. La carte ouverte ensuite montre le relief et le marqueur bleu avec « Travel ».
+Le destinataire confirme le voyage et arrive à (-797.60, 197.66, 442.96), au sommet de la tour.
+La sauvegarde n’a pas été rechargée entre la réception et le voyage.
+
+Le destinataire ouvre à nouveau sa carte et la garde ouverte.
+19:37:55.638 joueur 2 : drapeau nouveau n.1 = 65828fe0 1 (57 en memoire, 0 deja connus)
+19:37:55.638 joueur 2 : drapeau nouveau n.2 = 0228c21c 1 (58 en memoire, 0 deja connus)
+Destinataire [botw-coop] carte : tuiles de la tour 8 actualisees
+Destinataire [botw-coop] carte : tuiles de la tour 15 actualisees
+Le relief de la région 15 apparaît avec la carte toujours ouverte.
+Après fermeture et réouverture, le marqueur « Ridgeland Tower » est toujours orange.
+
+Compilation de production SHA256 F89A40FCDFF93346D8605766106D4E10435423C163C62DBC5C9B65E392DED48D.
+Tests du relais, python tools/test_relay.py : 153 / 153 essais passent.
