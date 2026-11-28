@@ -39,3 +39,16 @@ Le relief et le statut de voyage qui dépendent d’une activation reçue en cou
 
 Compilation de production — SHA256 4F66EB726AD2F52FA1120027B2C6502870A0C30808F55F1A5155033A5C42A442.
 Tests du relais, python tools/test_relay.py : 153 / 153 essais passes.
+
+Essai tour_cache_fermee avec le correctif de la première tour
+Module avec commande de manette SHA256 B1CEC2DA26DC8ECEDF606D02B797B2A4D3744B1E079C124495431BA742282D44.
+Le destinataire charge coop/3, avec la tour inactive et la paravoile.
+Il ouvre sa carte et la referme avec B. Il est à (-642.38, 127.23, -331.46) hors des menus.
+Un client de test rejoue l’activation déjà vérifiée dans l’essai natif.
+19:21:56.060 joueur 2 : drapeau nouveau n.1 = e590ef1b 1 (56 en memoire, 0 deja connus)
+Destinataire [botw-coop] tour partagee : point de voyage de91c34b decouvert
+Destinataire [botw-coop] carte : tour 6 actualisee
+Destinataire [botw-coop] drapeau recu : n.37773 hachage=e590ef1b mis a 1 (octet 1 : categorie 0 gardee)
+En rouvrant la carte, la tour de la Plaine est orange, le relief est masqué et le voyage n’est pas proposé.
+Le destinataire recharge le même coop/3 antérieur à l’activation. À 19:24:28.345, le relais renvoie son état.
+À la première ouverture de la carte après ce rechargement, le marqueur est encore orange et le relief masqué.
