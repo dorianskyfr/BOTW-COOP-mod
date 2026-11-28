@@ -88,3 +88,13 @@ Destinataire [botw-coop] carte : tuiles de la tour 15 actualisees
 Le destinataire sélectionne puis confirme le voyage dans le jeu. La sauvegarde n’a pas été rechargée.
 20:13:58.861 joueur 1 : etat n.1000 = MTX -0.9397 -0.0000 -0.3420 -1758.378 -0.0000 1.0000 0.0000 328.602 0.3420 0.0000 -0.9397 -782.757 0
 Capture du destinataire debout sur le point de voyage bleu au sommet des Collines.
+
+Essai ridgeland_carte_consultee
+Même module, même sauvegarde coop/4, relais vierge sur un autre port.
+Le destinataire ouvre une première fois la carte, puis la ferme et attend quatre secondes.
+Une capture montre Link sur la tour de la Plaine avec la mini-carte et les cœurs visibles.
+20:17:01.039 joueur 2 : drapeau nouveau n.1 = 65828fe0 1 (58 en memoire, 0 deja connus)
+Destinataire [botw-coop] tour partagee : point de voyage 5e83a3b0 decouvert
+Destinataire [botw-coop] carte : tuiles de la tour 15 actualisees
+À la réouverture, le relief et le marqueur bleu « Ridgeland Tower » avec « Travel » sont visibles.
+La première consultation seule ne suffit donc pas à reproduire le défaut.
