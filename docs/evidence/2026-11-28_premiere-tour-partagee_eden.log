@@ -29,3 +29,14 @@ J2 rencontre le vieil homme en jeu et avance dans son dialogue avec A.
 
 Compilation de production SHA256 30C56E79A729AD4C5BB91A5014040916B6D243B1B80432663778815275D8846F.
 Tests du relais, python tools/test_relay.py : 153 / 153 essais passés.
+
+Essai plateau_polaris, reprise de J2 après redémarrage
+Le destinataire recharge son coop/5 de 15:11:30 et reprend à
+(-1024.48, 252.63, 1799.95). L'outil le rapproche du pied de la tour.
+[botw-coop] evenement demande : Npc_King_Parasail002 / Appear -> accepte
+Le relais rejoue Clear_Dungeon038 depuis une sauvegarde de test qui a achevé Oman Au.
+19:52:39.160 joueur 2 : drapeau nouveau n.1 = d25f1695 1 (4 en memoire, 0 deja connus)
+[botw-coop] drapeau recu : hachage=d25f1695 mis en attente (pas de paravoile)
+Après le dialogue du vieil homme, FindDungeon_Activated passe à 1.
+[botw-coop] drapeau change : n.4906 hachage=1d8dc8bd 0 -> 1
+L'obtention des runes et de la paravoile reste à vérifier.

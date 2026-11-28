@@ -1202,6 +1202,7 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
 
 - Le jeu destinataire attend d’avoir obtenu la tablette et joué la scène de sortie du Sanctuaire de la Renaissance. Il applique la fin du terminal, la carte et le point de voyage du Plateau. Les drapeaux de fin des sanctuaires restent en attente jusqu’à l’obtention locale de la paravoile.
 - Sous Eden, J1 a activé le socle dans le jeu. À environ 480 m, J2 a reçu la tour. Sa première ouverture de la carte a montré le relief et le marqueur bleu du Plateau. Sa sauvegarde automatique conserve l’activation et le point de voyage. Arrivé au pied de la tour, J2 a vu l’arrivée du vieil homme et a engagé le dialogue.
+- La sauvegarde de J2 a repris après un redémarrage. Le relais a rejoué la fin d’Oman Au depuis une sauvegarde avancée et le jeu destinataire l’a mise en attente. Le vieil homme a lancé sa quête dans la partie destinataire, avec `FindDungeon_Activated` passé à 1.
 - La réception avec la carte déjà ouverte, les quatre runes et la remise de la paravoile restent à vérifier. [Journaux de l’essai](docs/evidence/2026-11-28_premiere-tour-partagee_eden.log).
 
 ### 6.50 Point de voyage d’une tour reçue après la paravoile (2026-11-28, Eden)
