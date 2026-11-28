@@ -1765,6 +1765,33 @@ namespace coop::game {
         return true;
     }
 
+    void RevealMapTower(int number) {
+        /*
+         * BOTW 1.9.0 : la boucle de MapMgr a main+0xd88048 demande a chaque tour si
+         * MapTower_NN a change (main+0xd8259c). Quand le jeu observe le changement,
+         * il appelle main+0xd82540 : celui-ci marque la tour a jour et pose son bit
+         * dans le masque de regions ouvertes de MapMgr (+0x120).
+         * Les 15 entrees sont initialisees a main+0xd84200.
+         */
+        constexpr std::uintptr_t SetTowerVisible = 0xd82540;
+        constexpr std::uintptr_t TowerStateVtable = 0x1cdd628;
+        constexpr std::uint32_t Visible = 1;
+        if (s_Offsets == nullptr || number < 1 || number > 15)
+            return;
+        const auto mgr = MapMgr();
+        if (mgr == 0)
+            return;
+        const auto entry = mgr + 0x30 + static_cast<std::uintptr_t>(number - 1) * 0x10;
+        if (Peek<std::uintptr_t>(entry) != MainBase() + TowerStateVtable || Peek<int>(entry + 8) != number)
+            return;
+
+        const auto bit = Visible << (number - 1);
+        if ((Peek<std::uint32_t>(mgr + 0x120) & bit) == 0) {
+            reinterpret_cast<void (*)(std::uintptr_t, bool)>(MainBase() + SetTowerVisible)(entry, true);
+            Logging.Log("[botw-coop] carte : tour %d actualisee", number);
+        }
+    }
+
     int MapStampCount() {
         if (s_Offsets == nullptr)
             return -1;

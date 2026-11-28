@@ -281,6 +281,8 @@ namespace coop::flags {
                 && setBool(s_Param, true, index, false, false);
         }
 
+        constexpr std::uint32_t FirstTowerActivation = Crc32("MapTower_07");
+
         struct TowerFlags {
             std::uint32_t m_Activation;
             std::uint32_t m_Location;
@@ -295,7 +297,7 @@ namespace coop::flags {
             { Crc32("MapTower_04"), Crc32("Location_MapTower04") },
             { Crc32("MapTower_05"), Crc32("Location_MapTower05") },
             { Crc32("MapTower_06"), Crc32("Location_MapTower06") },
-            { Crc32("MapTower_07"), Crc32("Location_MapTower07") },
+            { FirstTowerActivation, Crc32("Location_MapTower07") },
             { Crc32("MapTower_08"), Crc32("Location_MapTower08") },
             { Crc32("MapTower_09"), Crc32("Location_MapTower09") },
             { Crc32("MapTower_10"), Crc32("Location_MapTower10") },
@@ -306,8 +308,10 @@ namespace coop::flags {
             { Crc32("MapTower_15"), Crc32("Location_MapTower15") },
         };
 
-        void UnlockTowerLocation(std::uint32_t hash) {
+        bool UnlockSharedTower(std::uint32_t hash) {
+            int number = 0;
             for (const TowerFlags& tower : Towers) {
+                ++number;
                 if (tower.m_Activation != hash)
                     continue;
 
@@ -316,7 +320,7 @@ namespace coop::flags {
                     || ints.m_Num > 8192 || ints.m_Num > ints.m_Max
                     || !coop::game::CanReadMemory(ints.m_Buffer, 8ull * ints.m_Num)
                     || !Read(s_ParamOther + Param_S32Flags, proxies))
-                    return;
+                    return false;
 
                 const auto base = exl::util::GetMainModuleInfo().m_Total.m_Start;
                 using GetIndex = std::int32_t (*)(std::uintptr_t, std::uint32_t);
@@ -328,17 +332,79 @@ namespace coop::flags {
                 if (index < 0 || index >= ints.m_Num || index >= proxies.m_Num
                     || !Read(ints.m_Buffer + 8ull * index, flag) || flag == 0
                     || !Read(flag + 0x1c, locationHash) || locationHash != tower.m_Location
-                    || !Read(flag + 0x18, current) || current != 0
+                    || !Read(flag + 0x18, current)
                     || !Read(proxies.m_Buffer + 8ull * index, proxy) || proxy == 0
                     || !Read(proxy + 0x8, target) || target != flag)
-                    return;
+                    return false;
 
                 using Setter = bool (*)(std::uintptr_t, std::int32_t, int, bool, bool);
                 const auto setS32 = reinterpret_cast<Setter>(base + TriggerParamSetS32);
-                if (setS32(s_ParamOther, 1, index, false, false) && setS32(s_Param, 1, index, false, false))
+                if (current == 0) {
+                    if (!setS32(s_ParamOther, 1, index, false, false) || !setS32(s_Param, 1, index, false, false))
+                        return false;
                     Logging.Log("[botw-coop] tour partagee : point de voyage %08x decouvert", tower.m_Location);
-                return;
+                }
+                coop::game::RevealMapTower(number);
+                return true;
             }
+            return false;
+        }
+
+        bool BoolIs(const PtrArray& bools, std::uint32_t hash, std::uint8_t expected) {
+            std::uintptr_t flag = 0;
+            std::uint8_t value = 0;
+            return FindByHash(bools, hash, flag) >= 0 && ReadBoolValue(flag, value) && value == expected;
+        }
+
+        bool CompleteSharedFirstTower(const PtrArray& bools) {
+            /* Apres la tablette et la sortie du Sanctuaire de la Renaissance (Demo103_0).
+               La reception peut arriver avant cette etape, ou pendant le propre evenement de ce joueur. */
+            if (!BoolIs(bools, Crc32("IsGet_Obj_DRStone_Get"), 1)
+                || !BoolIs(bools, Crc32("Open_StartPoint"), 1)
+                || !BoolIs(bools, Crc32("IsPlayed_Demo103_0"), 1)
+                || !BoolIs(bools, Crc32("IsDownloadDemo"), 0)
+                || !BoolIs(bools, Crc32("SaveProhibition"), 0))
+                return false;
+
+            /* Etat de fin du premier terminal (Demo004_0), compare aux sauvegardes natives.
+               La rencontre du vieil homme et les quatre sanctuaires restent jouables. */
+            constexpr std::uint32_t hashes[] = {
+                Crc32("FirstTower_Ready"), Crc32("FirstTower_Activated"),
+                FirstTowerActivation, Crc32("MapTower_07_Demo"), Crc32("MapTower_DemoFirst"),
+                Crc32("IsPlayed_Demo004_0"), Crc32("IsPlayed_Demo164_0"), Crc32("IsPlayed_Demo166_0"),
+                Crc32("FirstTower_Finish"),
+            };
+            struct FlagState {
+                std::uintptr_t m_Flag;
+                int m_Index;
+                std::uint8_t m_Value;
+            };
+            constexpr int count = sizeof(hashes) / sizeof(hashes[0]);
+            FlagState states[count] {};
+            for (int i = 0; i < count; ++i) {
+                auto& state = states[i];
+                state.m_Index = FindByHash(bools, hashes[i], state.m_Flag);
+                if (state.m_Index < 0 || !ReadBoolValue(state.m_Flag, state.m_Value))
+                    return false;
+            }
+            for (int i = 0; i < count - 1; ++i) {
+                const auto& state = states[i];
+                if (state.m_Value == 1)
+                    continue;
+                if (!SetSavedBoolValue(state.m_Index, state.m_Flag))
+                    return false;
+                s_LastBool[state.m_Index] = 1;
+            }
+            if (!UnlockSharedTower(FirstTowerActivation))
+                return false;
+            const auto& finish = states[count - 1];
+            if (finish.m_Value == 0) {
+                if (!SetSavedBoolValue(finish.m_Index, finish.m_Flag))
+                    return false;
+                s_LastBool[finish.m_Index] = 1;
+                Logging.Log("[botw-coop] premiere tour du Plateau activee par le partenaire");
+            }
+            return true;
         }
 
         /*
@@ -925,6 +991,7 @@ namespace coop::flags {
              */
             static constexpr std::uint32_t ParagliderHash = Crc32("IsGet_PlayerStole2");
             static int s_HeldProgress = 0;
+            static bool s_FirstTowerPending = false;
             std::uintptr_t glider = 0;
             std::uint8_t hasGlider = 0;
             const int gliderIdx = FindByHash(bools, ParagliderHash, glider);
@@ -1065,6 +1132,10 @@ namespace coop::flags {
                             idx >= 0 && idx < MaxBools ? s_Toggles[idx] : -1);
                     continue;
                 }
+                if (hasGlider != 1 && in.m_Hash == FirstTowerActivation) {
+                    s_FirstTowerPending = true;
+                    continue;
+                }
                 if (hasGlider != 1 && coop::config::SyncFlagGroup(in.m_Hash) == 1) {
                     if (cur == 0 && s_HeldProgress++ < 5)
                         Logging.Log("[botw-coop] drapeau recu : hachage=%08x mis en attente (pas de paravoile)", in.m_Hash);
@@ -1072,7 +1143,7 @@ namespace coop::flags {
                 }
                 if (cur == 1) {
                     /* Reprise d'une sauvegarde qui a deja recu la carte sans le point de voyage. */
-                    UnlockTowerLocation(in.m_Hash);
+                    UnlockSharedTower(in.m_Hash);
                     continue;
                 }
                 if (!SetSavedBoolValue(idx, flag)) {
@@ -1081,7 +1152,7 @@ namespace coop::flags {
                 }
                 s_LastBool[idx] = 1; /* pas de renvoi */
                 coop::objects::OnRemoteFlagSet(in.m_Hash); /* objet de carte deja charge ? */
-                UnlockTowerLocation(in.m_Hash);
+                UnlockSharedTower(in.m_Hash);
                 GiveReward(bools, in.m_Hash);
                 s_Applied++;
                 if (s_Applied <= 60) {
@@ -1090,6 +1161,9 @@ namespace coop::flags {
                     Logging.Log("[botw-coop] drapeau recu : n.%d hachage=%08x mis a 1 (octet %d : categorie %d gardee)", idx, in.m_Hash, raw, raw >> 1);
                 }
             }
+
+            if (s_FirstTowerPending && s_HaveSnapshot && inGame && CompleteSharedFirstTower(bools))
+                s_FirstTowerPending = false;
 
             /* Resynchronisation : on renvoie par tranches tous les drapeaux partages deja a 1. */
             if (s_HaveSnapshot && inGame && g_ResyncRequested.exchange(false))

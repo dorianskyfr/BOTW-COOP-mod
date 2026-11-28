@@ -296,6 +296,9 @@ namespace coop::game {
        Le jeu peut l'ignorer pendant les ~20 s qui suivent un chargement. Fil du jeu. */
     bool ChangeStage(const char* map, const char* startPos);
 
+    /* Actualise une tour (1 a 15) dans le gestionnaire de carte apres sa mise a jour GameData. */
+    void RevealMapTower(int number);
+
     /* ---- Carte : tampons (marqueurs poses sur la carte) ---- */
 
     struct MapStamp {

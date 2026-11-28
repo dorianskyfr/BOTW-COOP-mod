@@ -1,0 +1,31 @@
+Première tour du Plateau partagée — 2026-11-28
+Essai tour_premiere_coop, BOTW 1.9.0, Eden 0.2.1, deux instances sur le même PC.
+Les deux profils sont des copies des parties neuves testées dans NOTES 6.48 et 6.49.
+Module d'essai SHA256 B875EDFDC16E01753E36CC74DA5028F3F7F6D3E2B8DB021993013141AA915E57.
+
+J2 charge coop/1 à la sortie du Sanctuaire de la Renaissance.
+Sa tablette et le drapeau de la scène de sortie IsPlayed_Demo103_0 sont présents.
+Le socle, la carte du Plateau, Polaris et la paravoile sont encore verrouillés dans la sauvegarde.
+J2 reste à (-1024.48, 252.63, 1799.95), à environ 480 m du socle de la tour.
+
+J1 charge sa sauvegarde d'avant l'activation. L'outil d'essai le place à proximité du socle.
+J1 examine le socle avec A et traverse les dialogues du jeu. J2 reste à sa position.
+J1 [botw-coop] evenement demande : Demo004_0 / Demo004_0 -> accepte
+J1 [botw-coop] drapeau change : n.24181 hachage=9297df8d 0 -> 1 (envoye)
+15:11:14.765 joueur 1 : drapeau nouveau n.1 = 9297df8d 1 (2 en memoire, 1 deja connus)
+J2 [botw-coop] carte : tour 7 actualisee
+J2 [botw-coop] tour partagee : point de voyage a996f3dd decouvert
+J2 [botw-coop] premiere tour du Plateau activee par le partenaire
+
+En ouvrant sa carte pour la première fois dans la session, J2 voit le relief du Plateau
+et le marqueur bleu de la tour. La sauvegarde automatique coop/5 (15:11:30) de J2
+conserve FirstTower_Activated = 1, FirstTower_Finish = 1, MapTower_07 = 1,
+MapTower_07_Demo = 1, IsPlayed_Demo164_0 = 1 et Location_MapTower07 = 1.
+FindDungeon_Activated, IsGet_Obj_Magnetglove et IsGet_PlayerStole2 valent encore 0.
+
+L'outil d'essai rapproche J2 du pied de la tour en trois déplacements de moins de 250 m.
+J2 [botw-coop] evenement demande : Npc_King_Parasail002 / Appear -> accepte
+J2 rencontre le vieil homme en jeu et avance dans son dialogue avec A.
+
+Compilation de production SHA256 30C56E79A729AD4C5BB91A5014040916B6D243B1B80432663778815275D8846F.
+Tests du relais, python tools/test_relay.py : 153 / 153 essais passés.

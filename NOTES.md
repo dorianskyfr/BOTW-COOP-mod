@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.51 Première tour du Plateau partagée avant la paravoile (2026-11-28, Eden)
+
+- Le jeu destinataire attend d’avoir obtenu la tablette et joué la scène de sortie du Sanctuaire de la Renaissance. Il applique la fin du terminal, la carte et le point de voyage du Plateau. Les drapeaux de fin des sanctuaires restent en attente jusqu’à l’obtention locale de la paravoile.
+- Sous Eden, J1 a activé le socle dans le jeu. À environ 480 m, J2 a reçu la tour. Sa première ouverture de la carte a montré le relief et le marqueur bleu du Plateau. Sa sauvegarde automatique conserve l’activation et le point de voyage. Arrivé au pied de la tour, J2 a vu l’arrivée du vieil homme et a engagé le dialogue.
+- La réception avec la carte déjà ouverte, les quatre runes et la remise de la paravoile restent à vérifier. [Journaux de l’essai](docs/evidence/2026-11-28_premiere-tour-partagee_eden.log).
+
 ### 6.50 Point de voyage d’une tour reçue après la paravoile (2026-11-28, Eden)
 
 - La liste de partage contient les 15 activations `MapTower_NN`. À la tour de la Plaine, l’activation de J1 est arrivée chez J2, à environ 790 m. J2 a conservé `MapTower_06 = 1` après sauvegarde et rechargement. Le relief est alors devenu visible, mais le marqueur de voyage était absent. Le point `StartPos_Tower06` porte un autre drapeau de carte, l’entier sauvegardé `Location_MapTower06`, qui valait 1 chez J1 et 0 chez J2.
