@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.57 Barrière du moine conservée après la fin reçue d’Oman Au (2026-11-30, Eden)
+
+- La fin d’Oman Au est gardée en attente avant la paravoile. La disparition de `DgnObj_GoalShield_A` partait pourtant par le canal des objets détruits. Chez J2, la barrière disparaissait et l’invite pour examiner le moine était absente.
+- Le module exclut cette barrière du suivi des objets détruits et de leur retrait à la réception. Sur une copie de la sauvegarde coop de J2, le même relais a rejoué la fin d’Oman Au. L’essai a ensuite rejoué le message de destruction exact de l’ancienne version. La barrière est restée visible et le jeu a accepté `Demo033_0` quand J2 l’a examinée après un déplacement assisté. Le jeu a affiché la remise de son premier emblème. [Journal de l’essai](docs/evidence/2026-11-30_oman-au-barriere-du-moine_eden.log).
+- Les modules de test et de production compilent. Un assemblage local `v1.0.0` a produit le ZIP, le lanceur et son manifeste. Le ZIP contient le module de production et les scripts de génération, et le lanceur conserve la version `0.99.3` puisque ses sources sont identiques. Les 153 tests du relais passent.
+
 ### 6.56 Emblème d’Oman Au et fin du sanctuaire retenue chez le partenaire (2026-11-30, Eden)
 
 - Après le passage sous la dalle, l’outil d’essai a placé J1 près du moine. J1 a examiné le moine avec la commande du jeu, reçu son premier emblème et est ressorti devant Oman Au. L’essai a couvert la remise de l’emblème, la sortie et la synchronisation de la fin du sanctuaire.

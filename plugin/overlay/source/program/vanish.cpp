@@ -62,6 +62,9 @@ namespace coop::vanish {
             /* Le boulet de canon disparait au tir, puis le jeu en remet un en place. */
             if (std::strcmp(name, "DgnObj_AncientBall_02") == 0)
                 return false;
+            /* La barriere porte l'interaction du moine qui remet l'embleme a ce joueur. */
+            if (std::strcmp(name, "DgnObj_GoalShield_A") == 0)
+                return false;
             return std::strncmp(name, "DgnObj_", 7) == 0 || std::strncmp(name, "FldObj_", 7) == 0
                 || coop::puzzle_names::IsExtraDestructible(name);
         }

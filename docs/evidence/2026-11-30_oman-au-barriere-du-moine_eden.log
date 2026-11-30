@@ -1,0 +1,24 @@
+BOTW 1.9.0 · Eden 0.2.1 · deux profils de test sur un PC
+
+Avec l’ancien module, J1 reçoit l’emblème et la disparition de sa barrière est partagée.
+J1 [botw-coop] objet detruit : DgnObj_GoalShield_A 65b87638 a disparu en (74.5, 39.5, -13.0), annonce
+13:46:11.447 joueur 1 : objet detruit n.1 = 65b87638
+J2 [botw-coop] objet detruit : DgnObj_GoalShield_A 65b87638 detruit chez le partenaire, retire ici
+L’invite Examiner manque devant le moine chez J2 (capture plateau10_b2_invite_moine.png).
+
+J2 reprend une copie de sa sauvegarde coop dans Oman Au avec le correctif.
+J2 [botw-coop] drapeau recu : hachage=d25f1695 mis en attente (pas de paravoile)
+J2 [botw-coop] drapeau change : n.20099 hachage=795e7bbc 0 -> 1
+J2 [botw-coop] acteur : DgnObj_GoalShield_A                      hash=65b87638 etat=1 pos=(74.50, 39.50, -13.00) dist=4.4
+L’outil rejoue le message ODEL 65b87638 de l’ancienne version sur le même relais.
+13:59:19.014 joueur 3 : objet detruit n.1 = 65b87638
+J2 [botw-coop] acteur : DgnObj_GoalShield_A                      hash=65b87638 etat=1 pos=(74.50, 39.50, -13.00) dist=4.7
+La barrière et l’invite Examiner sont visibles (capture plateau10_b3_barriere_apres_odel.png).
+J2 [botw-coop] evenement demande : Demo033_0 / Demo033_0 -> accepte
+L’écran de récompense « Spirit Orb » affiche 1 chez J2 (capture plateau10_b3_recompense_j2.png).
+
+SHA-256 du module de test : 713054570cfd9bc301be6c51abafbc2b890d3d0940fed8e572ee5a7cf650e69e
+SHA-256 du module de production : 24005ca3427974a2a04096a53c770f494d668fa9dd039402f5d1743e2a11a19d
+Paquet de préparation v1.0.0 assemblé en local, SHA-256 du ZIP : 06214e9f4dd67bb913446da5fa56b85565f6941904915b7998790742d1d74ce2
+Archive vérifiée : VERSION, subsdk9 NSO0, sept scripts du dépôt, contrôle CRC réussi.
+153 / 153 essais du relais passent.
