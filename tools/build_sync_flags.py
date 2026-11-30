@@ -57,10 +57,10 @@ RULES = [
 # elle disparaissait chez l'autre (objet de carte « pris », groupe 2), qui ne pouvait plus l'obtenir.
 # Chacun la retire dans son monde (comme les receptacles, un chacun). Socle : MainField F-2, HashId
 # 2427157272 (431,7 ; 250,5 ; -2111,0).
-# Les terminaux d'entree declenchent une interaction locale. Partager leur drapeau
-# d'objet les retirait chez l'autre avant que son sanctuaire soit ouvert.
+# Chaque joueur utilise son terminal d'entree et obtient sa rune sur son propre terminal.
 EXCLUDE = re.compile(
-    r"^(?:" + MAPS + r"_Weapon_Sword_070|MainField_DgnObj_EntranceTerminal_A_01)_\d+$"
+    r"^(?:" + MAPS + r"_Weapon_Sword_070|MainField_DgnObj_EntranceTerminal_A_01"
+    r"|CDungeon_DgnObj_DownloadTerminal_A_01)_\d+$"
 )
 
 # Drapeaux lus par le plugin pour ses gardes (jamais partages eux-memes).

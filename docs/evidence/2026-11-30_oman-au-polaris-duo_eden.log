@@ -1,0 +1,22 @@
+BOTW 1.9.0 · Eden 0.2.1 · deux profils de test d’Oman Au sur un PC
+
+J1 examine son terminal de rune pendant que J2 poursuit sa partie.
+J1 [botw-coop] evenement demande : Demo003_0 / Item02 -> accepte
+J1 [botw-coop] drapeau change : n.20099 hachage=795e7bbc 0 -> 1
+13:36:13.762 joueur 1 : drapeau nouveau n.1 = 943da9b1 1 (8 en memoire, 11 deja connus)
+J2 [botw-coop] objet : DgnObj_DownloadTerminal_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 943da9b1) -> retire ici
+
+J2 repart d’une copie de sa sauvegarde d’entrée et rejoint le même relais avec le correctif.
+Le relais garde le drapeau émis plus tôt et J2 utilise l’ancienne liste CSF1.
+J2 [botw-coop] drapeau recu : hachage=943da9b1 ignore (index 24425, valeur ici 0, groupe 2, proprietes 0x17, bascule 0)
+J2 examine son terminal, visible dans l’image terminal_present.
+J2 [botw-coop] evenement demande : Demo003_0 / Item02 -> accepte
+J2 [botw-coop] drapeau change : n.20099 hachage=795e7bbc 0 -> 1
+
+J1 utilise Polaris pour déplacer la dalle avec le stick droit.
+Le passage est ouvert et J1 y descend avec le stick gauche.
+11.2s position (-53.21, 33.00, 23.32) avant acteur (-0.9922, -0.1245)
+
+SHA-256 du module de test : 6ca0c39cd5199fd4f8423849901fb3e5d68181889c50bf10d28909ed128f78ac
+SHA-256 du module de production : 05d12842a5ee99b16adaa69ab66ea5b01c443b65bbecbe39619c94a10c67fc94
+Écart exact entre l’ancienne liste CSF1 et la liste régénérée : 98 terminaux.

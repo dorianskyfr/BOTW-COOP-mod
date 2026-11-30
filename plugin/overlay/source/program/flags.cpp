@@ -101,26 +101,27 @@ namespace coop::flags {
             Crc32("AocField_Weapon_Sword_070_3293659694"),
         };
 
-        /* Terminaux d'entree du catalogue GameData 1.9.0 (MainField_DgnObj_EntranceTerminal_A_01_*).
+        /* Terminaux d'entree et de rune du catalogue GameData 1.9.0.
            Ils restent locaux aussi avec une ancienne liste CSF1 qui les classait parmi les objets.
-           Le retrait du terminal avant l'ouverture locale empeche d'obtenir la rune du sanctuaire. */
-        constexpr std::uint32_t ShrineEntranceFlags[] = {
+           Le retrait premature prive le destinataire de l'acces au sanctuaire ou de la rune. */
+        constexpr std::uint32_t ShrineTerminalFlags[] = {
             0x0110118a, 0x01ffb737, 0x039d6727, 0x04250e4b, 0x06da9874, 0x06f2047b,
             0x0794d692, 0x0f8b012d, 0x116579f3, 0x12bfadf3, 0x1650975c, 0x16c8db18,
             0x18f513ea, 0x1a2fa3d5, 0x1abfc4e9, 0x1f485df7, 0x20a5295e, 0x28ecc532,
             0x301dd9be, 0x335ef5e2, 0x3450e64c, 0x3509fb06, 0x3abc175c, 0x3af7b275,
             0x3be7a973, 0x3be967b9, 0x3cd8455a, 0x410edae4, 0x44186eac, 0x46dbd6b5,
-            0x5583452b, 0x55eaa4db, 0x56114d4d, 0x57373442, 0x57d50ab3, 0x5c550f95,
-            0x6095fc9d, 0x6486fcc3, 0x67215a3a, 0x692a756a, 0x6b43263b, 0x707af8c8,
-            0x7114c5a2, 0x713cc993, 0x74653c02, 0x7e74df73, 0x8b8cb961, 0x8e2c2cd6,
-            0x8e3966e1, 0x8f30c9e4, 0x9146f13c, 0x91c02c9f, 0x948fdfbd, 0x9fdf1e18,
-            0xa064ddf5, 0xa0f0b664, 0xa1920e6c, 0xa38d0ff9, 0xa72a0de1, 0xad80c977,
-            0xae24a0b4, 0xb160be05, 0xb1eb879d, 0xb247f3a7, 0xb6af1ccf, 0xb7e0b14b,
-            0xb9047c93, 0xbc37d69c, 0xbcf550e6, 0xbd3f07de, 0xc11cb014, 0xc186c383,
-            0xc2859218, 0xc674fe77, 0xc6be180e, 0xcc4ccfae, 0xcccafcb7, 0xcdc9f6c9,
-            0xd26dc112, 0xd3017a36, 0xd6f5c693, 0xd84ce010, 0xda7c9b31, 0xdf6870de,
-            0xe4caf29e, 0xe7a577a5, 0xec9b279f, 0xee5a8b31, 0xee8044bb, 0xf2ca584f,
-            0xf3bddc99, 0xf3f982bb, 0xf90179fc, 0xfaa76f72,
+            0x5326b4a9, 0x5583452b, 0x55eaa4db, 0x56114d4d, 0x57373442, 0x57d50ab3,
+            0x5c550f95, 0x6095fc9d, 0x6486fcc3, 0x67215a3a, 0x692a756a, 0x6b43263b,
+            0x707af8c8, 0x7114c5a2, 0x713cc993, 0x74653c02, 0x7e74df73, 0x84c2f710,
+            0x8b8cb961, 0x8e2c2cd6, 0x8e3966e1, 0x8f30c9e4, 0x9146f13c, 0x91c02c9f,
+            0x943da9b1, 0x948fdfbd, 0x9fdf1e18, 0xa064ddf5, 0xa0f0b664, 0xa1920e6c,
+            0xa38d0ff9, 0xa72a0de1, 0xad80c977, 0xae24a0b4, 0xb160be05, 0xb1eb879d,
+            0xb247f3a7, 0xb6af1ccf, 0xb7e0b14b, 0xb9047c93, 0xbc37d69c, 0xbcf550e6,
+            0xbd3f07de, 0xc11cb014, 0xc17bf254, 0xc186c383, 0xc2859218, 0xc674fe77,
+            0xc6be180e, 0xcc4ccfae, 0xcccafcb7, 0xcdc9f6c9, 0xd26dc112, 0xd3017a36,
+            0xd6f5c693, 0xd84ce010, 0xda7c9b31, 0xdf6870de, 0xe4caf29e, 0xe7a577a5,
+            0xec9b279f, 0xee5a8b31, 0xee8044bb, 0xf2ca584f, 0xf3bddc99, 0xf3f982bb,
+            0xf90179fc, 0xfaa76f72,
         };
 
         constexpr std::uint8_t Prop_Writable = 0x2; /* FlagProperties::PropertyFlag (gdtFlag.h) */
@@ -135,7 +136,7 @@ namespace coop::flags {
             const int group = coop::config::SyncFlagGroup(hash);
             if (group <= 0 || (coop::config::g_ShareGroups & (1u << group)) == 0)
                 return false;
-            if (std::binary_search(std::begin(ShrineEntranceFlags), std::end(ShrineEntranceFlags), hash))
+            if (std::binary_search(std::begin(ShrineTerminalFlags), std::end(ShrineTerminalFlags), hash))
                 return false;
             std::uint8_t props = 0;
             const std::uint8_t need = group == 1 ? Prop_Save : (Prop_Save | Prop_Writable);

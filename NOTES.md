@@ -1192,6 +1192,13 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.55 Polaris obtenue dans les deux parties (2026-11-30, Eden)
+
+- Dans Oman Au, le drapeau d’objet `943da9b1` du terminal de rune a fait disparaître celui de J2 quand J1 a obtenu Polaris. Les quatre terminaux de rune du Plateau restent désormais locaux, comme les 94 terminaux d’entrée. La liste régénérée conserve tous les autres drapeaux et leurs groupes.
+- J2 est reparti d’une copie de sa sauvegarde d’entrée dans Oman Au et a rejoint le même relais, avec l’ancienne liste CSF1. Le drapeau déjà présent dans l’état du relais a été ignoré. J2 a examiné le terminal et le jeu a posé `IsGet_Obj_Magnetglove` à 1. J1 avait obtenu Polaris devant son propre terminal.
+- J1 a utilisé Polaris pour soulever et écarter une dalle d’Oman Au, puis est descendu dans le passage à pied. La mise en place devant la dalle a été assistée. Le stick droit de l’outil d’essai a piloté la visée et le déplacement de la dalle. [Journal de l’essai](docs/evidence/2026-11-30_oman-au-polaris-duo_eden.log).
+- Compilation de production et de test réussie. La fin du sanctuaire, les trois autres runes, la paravoile et la sortie du Plateau restent à vérifier dans ce parcours.
+
 ### 6.54 Terminal d’Oman Au conservé chez chaque joueur (2026-11-30, Eden)
 
 - Avec deux copies de test, l’ouverture d’Oman Au par J2 a relayé son drapeau d’objet `948fdfbd`. J1 l’a appliqué et le mod a retiré le terminal dans sa partie. Le drapeau d’ouverture du sanctuaire, lui, est bien resté en attente avant la paravoile.
