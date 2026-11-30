@@ -1,9 +1,9 @@
 # PROGRESS
 
 États : non commencé / en cours / partiel / vérifié / bloqué / abandonné.
-Dernière mise à jour : 2026-11-13. Étude du projet `botw-coop` comme référence : `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans NOTES.md, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-11-30. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
-Environnement de test : Ryujinx 1.3.3, firmware 22.5.0, BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`), Windows 11, Ryzen 5 5600X, RTX 3070, 32 Go.
+Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
@@ -13,18 +13,17 @@ Deux instances du jeu, chacune avec le plugin, reliées par le relais : **chaque
 
 Mode d'emploi : `README.md`.
 
-## Phase 0 — faisabilité et décisions : terminée, sauf Eden
+## Phase 0 — faisabilité et décisions
 
 | # | Étape | État | Preuve / raison |
 |---|---|---|---|
-| 0.1 | Chargement de plugins | **vérifié** sous Ryujinx ; non testé sous Eden | `2026-11-10_hello-world_ryujinx-1.3.3_botw-1.9.0_OK.log` |
+| 0.1 | Chargement de plugins | **vérifié** sous Ryujinx et Eden | `2026-11-10_hello-world_ryujinx-1.3.3_botw-1.9.0_OK.log`, `2026-11-16_eden-deux-joueurs_ed2.log` |
 | 0.2 | Version + build ID | **vérifié** | mêmes logs |
 | 0.3 | Plugin hello world | **vérifié** sur 1.9.0 | NOTES §1 ter |
 | 0.4 | Décompilation / symboles / mods | **vérifié (mesuré)** | NOTES §4 |
 | 0.5 | Performances | **partiel** : 30 FPS lus sur la barre d'état des deux fenêtres en monde ouvert, à deux instances ; pas de mesure longue | captures `2026-11-11_duo_monde-ouvert_*.png` |
 | 0.6 | Étude du mod Cemu | **partiel** : presse et forums seulement | NOTES §5 |
 | 0.7 | DECISIONS.md | **validé par l'utilisateur** (D0 à D6) | DECISIONS.md |
-| — | Test sous Eden | **non fait** | l'« Eden » installé est Lichii, sans clés ni firmware |
 
 ## Phase 1 — réseau et présence
 
@@ -135,7 +134,7 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
 
 ## Point de reprise
 
-**2026-11-30 (validation de la 1.0)** — Deux profils Eden ont repris le Plateau. Le module protège les terminaux d’entrée et de rune. Chacun a obtenu Polaris et son propre emblème à Oman Au après des déplacements assistés. J1 a ouvert le passage sous la dalle avec la rune. Chez J2, la fin reçue est restée en attente avant la paravoile et le module a conservé la barrière du moine face à un ancien message de destruction. Les 153 tests du relais passent et le paquet de préparation de la 1.0 est assemblé localement. Les essais des trois autres runes, de la paravoile et de la sortie du Plateau se poursuivent. L’essai LAN et VPN attend une deuxième machine (NOTES 6.54 à 6.57).
+**2026-11-30 (validation de la 1.0)** — Deux profils Eden ont repris le Plateau. Le module protège les terminaux d’entrée et de rune. Chacun a obtenu Polaris et son propre emblème à Oman Au après des déplacements assistés. J1 a ouvert le passage sous la dalle avec la rune. Chez J2, la fin reçue est restée en attente avant la paravoile et le module a conservé la barrière du moine face à un ancien message de destruction. J1 a ensuite obtenu les bombes à Ja Baij. Prochaine étape, vérifier l’obtention des bombes chez J2 et la destruction partagée d’un bloc fissuré. Les 153 tests du relais passent et le paquet de préparation de la 1.0 est assemblé localement. L’essai LAN et VPN attend une deuxième machine (NOTES 6.54 à 6.58).
 
 **2026-11-30** — Sous Eden, voyage rapide au sommet des Collines vérifié après réception de l’activation avec la carte ouverte. Les versions de test et de production compilent et les 153 tests du relais passent. Sur le Plateau, il reste à vérifier à deux les quatre runes, la remise de la paravoile et la sortie du Plateau.
 

@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.58 Ouverture de Ja Baij et rune des bombes dans la partie de J1 (2026-11-30, Eden)
+
+- Après Oman Au et le dialogue du vieil homme, J1 a présenté sa tablette à Ja Baij, pris l’ascenseur et activé le terminal de la rune. Le jeu a affiché les bombes ronde et cubique. La sauvegarde coop de J1 garde Polaris, la rune des bombes et le premier emblème.
+- Chez J2 sans paravoile, l’ouverture de Ja Baij reçue du relais est restée en attente. L’arrivée et le placement devant les terminaux ont été assistés. [Journal de l’essai](docs/evidence/2026-11-30_ja-baij-bombes_eden.log).
+
 ### 6.57 Barrière du moine conservée après la fin reçue d’Oman Au (2026-11-30, Eden)
 
 - La fin d’Oman Au est gardée en attente avant la paravoile. La disparition de `DgnObj_GoalShield_A` partait pourtant par le canal des objets détruits. Chez J2, la barrière disparaissait et l’invite pour examiner le moine était absente.

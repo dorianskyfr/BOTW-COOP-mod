@@ -1,0 +1,15 @@
+BOTW 1.9.0 · Eden 0.2.1 · deux profils de test sur un PC
+
+Déplacement assisté près de Ja Baij pour J1. Présentation de la tablette au terminal extérieur et entrée avec l’ascenseur du jeu.
+J1 [botw-coop] drapeau change : n.17620 hachage=6a1efe41 0 -> 1 (envoye)
+J2 [botw-coop] drapeau recu : hachage=6a1efe41 mis en attente (pas de paravoile)
+Position à l’intérieur de Ja Baij après l’ascenseur : (-18.00, 6.79, 25.00).
+
+J1 examine le terminal intérieur avec A. Le jeu confirme « Remote Bomb » et affiche les deux formes dans les runes.
+J1 [botw-coop] drapeau change : n.4215 hachage=191bccf9 0 -> 1
+Capture locale : build/runs/plateau10_correctif_bombes_confirmees.png.
+Lecture du dernier game_data.sav coop de J1, écrit à 14:02:38 :
+  795e7bbc IsGet_Obj_Magnetglove = 1
+  191bccf9 IsGet_Obj_RemoteBomb = 1
+  d25f1695 Clear_Dungeon038 = 1
+  f11ff7e1 DungeonClearSealNum = 1
