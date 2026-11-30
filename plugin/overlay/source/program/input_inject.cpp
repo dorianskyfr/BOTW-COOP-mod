@@ -585,13 +585,22 @@ namespace coop::input_inject {
                         }
                         buttons &= ~(3ull << 58);
                     }
-                    const int lx = pad.m_StickLX.load(std::memory_order_acquire);
-                    const int ly = pad.m_StickLY.load(std::memory_order_acquire);
+                    /* Bit 44 : les axes de la commande PAD pilotent le stick droit. */
+                    constexpr std::uint64_t RightStickCommand = 1ull << 44;
+                    const bool rightStick = (buttons & RightStickCommand) != 0;
+                    buttons &= ~RightStickCommand;
+                    const int x = pad.m_StickLX.load(std::memory_order_acquire);
+                    const int y = pad.m_StickLY.load(std::memory_order_acquire);
                     for (int j = 0; j < count; j++) {
                         states[j].m_Buttons |= buttons;
-                        if (lx != 0 || ly != 0) {
-                            states[j].m_StickLX = lx;
-                            states[j].m_StickLY = ly;
+                        if (x != 0 || y != 0) {
+                            if (rightStick) {
+                                states[j].m_StickRX = x;
+                                states[j].m_StickRY = y;
+                            } else {
+                                states[j].m_StickLX = x;
+                                states[j].m_StickLY = y;
+                            }
                         }
                     }
                 }

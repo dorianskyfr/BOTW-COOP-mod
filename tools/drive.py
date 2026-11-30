@@ -10,7 +10,8 @@ Commandes :
   calib                    calibrage de la camera (deux deplacements)
   goto x z [tol] [lent]    marche vers (x, z) ; lent = distance sous laquelle ralentir
   face x z [s] [vitesse]   quelques pas vers (x, z) puis camera derriere Link
-  push lx ly s [boutons]   stick (-1..1) pendant s secondes
+  push lx ly s [boutons]   stick gauche (-1..1) pendant s secondes
+  camera rx ry s [boutons] stick droit (-1..1) pendant s secondes
   adv wx wz [s]            avance dans la direction monde jusqu'a blocage
   press BOUTON [n] [ecart] appuis (A B X Y PLUS ZL L R ZR UP DOWN LEFT RIGHT LS)
   hold BOUTON s            maintien (BOUTON peut etre une combinaison : ZL+Y)
@@ -162,6 +163,14 @@ def main():
                 p.pad(buttons=b, lx=lx * STICK, ly=ly * STICK, ms=600)
                 time.sleep(0.2)
             p.log(f"stick ({lx}, {ly}) {s} s")
+        elif op == "camera":
+            rx, ry, seconds = map(float, args[:3])
+            buttons = combo(args[3]) if len(args) > 3 else 0
+            if not (-1 <= rx <= 1 and -1 <= ry <= 1 and 0 < seconds <= 60):
+                raise SystemExit("camera : axes entre -1 et 1, duree entre 0 et 60 secondes")
+            p.pad(buttons=buttons | (1 << 44), lx=rx * STICK, ly=ry * STICK, ms=max(1, int(seconds * 1000)))
+            time.sleep(seconds)
+            p.log(f"stick droit ({rx}, {ry}) {seconds} s")
         elif op == "holdpress":
             # holdpress TENU BOUTON n [ecart] : TENU maintenu (ex. ZL, verrouillage) pendant n appuis de BOUTON.
             held, b = combo(args[0]), combo(args[1])
