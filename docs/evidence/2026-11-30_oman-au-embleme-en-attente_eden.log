@@ -1,0 +1,11 @@
+BOTW 1.9.0 · Eden 0.2.1 · deux profils de test sur un PC
+
+J1 est placé près de l’autel d’Oman Au après l’essai de la dalle avec Polaris.
+Il examine le moine avec A. La cinématique s’enclenche et le jeu affiche « Spirit Orb », compteur à 1.
+J1 [botw-coop] evenement demande : Demo033_0 / Demo033_0 -> accepte
+J1 [botw-coop] drapeau change : n.34575 hachage=d25f1695 0 -> 1 (envoye)
+13:46:55.695 joueur 1 : drapeau nouveau n.2 = d25f1695 1 (9 en memoire, 11 deja connus)
+J2 [botw-coop] drapeau recu : hachage=d25f1695 mis en attente (pas de paravoile)
+
+Position de J1 après la sortie native du sanctuaire : (-664.59, 173.09, 1519.88).
+Captures locales : build/runs/plateau10_correctif_recompense.png et build/runs/plateau10_correctif_apres_oman_au.png.

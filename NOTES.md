@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.56 Emblème d’Oman Au et fin du sanctuaire retenue chez le partenaire (2026-11-30, Eden)
+
+- Après le passage sous la dalle, l’outil d’essai a placé J1 près du moine. J1 a examiné le moine avec la commande du jeu, reçu son premier emblème et est ressorti devant Oman Au. L’essai a couvert la remise de l’emblème, la sortie et la synchronisation de la fin du sanctuaire.
+- Le relais a transmis `Clear_Dungeon038` (`d25f1695`). J2, toujours dans Oman Au après avoir obtenu Polaris, l’a gardé en attente puisqu’il n’avait pas la paravoile. [Journal de l’essai](docs/evidence/2026-11-30_oman-au-embleme-en-attente_eden.log).
+
 ### 6.55 Polaris obtenue dans les deux parties (2026-11-30, Eden)
 
 - Dans Oman Au, le drapeau d’objet `943da9b1` du terminal de rune a fait disparaître celui de J2 quand J1 a obtenu Polaris. Les quatre terminaux de rune du Plateau restent désormais locaux, comme les 94 terminaux d’entrée. La liste régénérée conserve tous les autres drapeaux et leurs groupes.
