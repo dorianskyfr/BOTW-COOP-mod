@@ -1192,6 +1192,13 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.54 Terminal d’Oman Au conservé chez chaque joueur (2026-11-30, Eden)
+
+- Avec deux copies de test, l’ouverture d’Oman Au par J2 a relayé son drapeau d’objet `948fdfbd`. J1 l’a appliqué et le mod a retiré le terminal dans sa partie. Le drapeau d’ouverture du sanctuaire, lui, est bien resté en attente avant la paravoile.
+- Les 94 drapeaux de terminal d’entrée sortent de la liste blanche. Le module les ignore aussi dans les anciennes listes CSF1. Les 12 drapeaux de progression des quatre sanctuaires du Plateau (entrée, ouverture, fin) sont toujours dans le groupe 1.
+- Avec le module corrigé et l’ancienne liste, le relais a rejoué l’état de l’essai à deux. Le destinataire a pu examiner son terminal et le jeu a confirmé sa tablette. [Journal de l’essai](docs/evidence/2026-11-30_oman-au-terminal-local_eden.log).
+- Versions de test et de production compilées. Les 153 essais automatiques du relais passent.
+
 ### 6.53 Point de voyage reçu pendant la consultation de la carte (2026-11-30, Eden)
 
 - Après la paravoile, le mod affiche le relief des tours reçues pendant la consultation. Il inscrit leurs points de voyage quand la simulation reprend. Les activations arrivées dans le même échange sont conservées séparément.

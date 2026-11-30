@@ -135,6 +135,8 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
 
 ## Point de reprise
 
+**2026-11-30 (validation de la 1.0)** — Deux profils Eden ont repris le Plateau. L’ouverture d’Oman Au chez J2 pouvait retirer le terminal de J1. Le module corrigé a ignoré le drapeau de terminal lors du rejeu par le relais et le destinataire a pu utiliser sa tablette. L’obtention des quatre runes, la remise de la paravoile et la sortie restent à valider à deux. L’essai LAN et VPN attend une deuxième machine (NOTES 6.54).
+
 **2026-11-30** — Sous Eden, voyage rapide au sommet des Collines vérifié après réception de l’activation avec la carte ouverte. Les versions de test et de production compilent et les 153 tests du relais passent. Sur le Plateau, il reste à vérifier à deux les quatre runes, la remise de la paravoile et la sortie du Plateau.
 
 **2026-11-15 (nuit, suite)** — Limites corrigées (NOTES §5.61) : coffre vu ouvert chez l'autre (retiré de près, pas de double contenu) ; cinématiques limitées aux vraies (un Game Over était rejoué chez l'autre : corrigé) ; partenaire trop loin rejoint le joueur pour la cinématique ; Link du partenaire créé jusqu'à 250 m ; bouton « Journaux à envoyer » dans le launcher. Publié en v0.99.0.

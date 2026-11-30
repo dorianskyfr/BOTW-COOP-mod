@@ -1,0 +1,20 @@
+BOTW 1.9.0 · Eden 0.2.1 · profils de test du Plateau, avant la paravoile
+
+Régression reproduite à deux instances, plateau_duo_10
+J2 examine le terminal d’Oman Au avec sa tablette puis le jeu accepte l’ouverture.
+[botw-coop] drapeau change : n.24478 hachage=948fdfbd 0 -> 1 (envoye)
+[botw-coop] drapeau recu : n.24478 hachage=948fdfbd mis a 1 (octet 1 : categorie 0 gardee)
+[botw-coop] objet : DgnObj_EntranceTerminal_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 948fdfbd) -> retire ici
+[botw-coop] drapeau recu : hachage=5c83d022 mis en attente (pas de paravoile)
+
+Contrôle du destinataire, plateau10_correctif
+Module de test COOP_REMOTE_PAD, SHA-256 e8ecb7f4618f691b915bdd18066cb67230474770fa7986abd8046e11fe0c0e03
+Module de production, SHA-256 432ddcbf15336d818188d1d06d6448a07d0aeeaf66e3563c6d0fbbcd79e8b9ac
+Le relais recharge la mémoire du test à deux. Le destinataire conserve l’ancienne liste CSF1.
+[botw-coop] drapeau recu : hachage=948fdfbd ignore (index 24478, valeur ici 0, groupe 2, proprietes 0x17, bascule 0)
+[botw-coop] drapeau recu : hachage=5c83d022 mis en attente (pas de paravoile)
+Le terminal est présent. La commande Examine lance la scène native de confirmation de la tablette.
+Les captures locales examiner et ouverture_native montrent l’interaction.
+
+Liste générée à partir de GameData 1.9.0 : 94 terminaux exclus, 12 drapeaux de progression du Plateau conservés.
+Tests du relais : 153 / 153 essais réussis.
