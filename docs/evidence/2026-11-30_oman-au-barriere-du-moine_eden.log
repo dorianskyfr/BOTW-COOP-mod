@@ -18,9 +18,11 @@ J2 [botw-coop] evenement demande : Demo033_0 / Demo033_0 -> accepte
 L’écran de récompense « Spirit Orb » affiche 1 chez J2 (capture plateau10_b3_recompense_j2.png).
 J2 [botw-coop] drapeau change : n.34575 hachage=d25f1695 0 -> 1 (envoye)
 J2 ressort près d’Oman Au en (-667.37, 173.10, 1517.67), puis lance le dialogue du vieil homme.
+La sauvegarde coop de J2 écrite à 14:10:36 a Clear_Dungeon038 = 1, DungeonClearSealNum = 1 et IsGet_Obj_Magnetglove = 1.
 
 SHA-256 du module de test : 713054570cfd9bc301be6c51abafbc2b890d3d0940fed8e572ee5a7cf650e69e
 SHA-256 du module de production : 24005ca3427974a2a04096a53c770f494d668fa9dd039402f5d1743e2a11a19d
 Paquet de préparation v1.0.0 assemblé en local, SHA-256 du ZIP : 06214e9f4dd67bb913446da5fa56b85565f6941904915b7998790742d1d74ce2
 Archive vérifiée : VERSION, subsdk9 NSO0, sept scripts du dépôt, contrôle CRC réussi.
+Les sept scripts du ZIP compilent. Le symbole g_RemotePad est présent dans le module de test et absent de l’ELF du paquet de production.
 153 / 153 essais du relais passent.

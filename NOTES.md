@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.59 Bloc fissuré détruit par la rune des bombes à Ja Baij (2026-11-30, Eden)
+
+- Après les deux activations indépendantes de Ja Baij, le bloc fissuré `f61b81f1` était présent dans chaque partie. J1 a sorti, posé et déclenché une bombe ronde avec les commandes du jeu. Le jeu de J2 a reproduit l’explosion de la bombe reçue et le passage est ouvert à l’écran chez les deux joueurs. Les deux ont été placés près du bloc avec l’outil d’essai.
+- Chez J2, la mise à feu de la copie a réussi. Le retrait direct du bloc a répondu `REFUSE`. Les deux listes d’acteurs relèvent le bloc inactif après l’explosion. [Journal de l’essai](docs/evidence/2026-11-30_ja-baij-bloc-fissure-duo_eden.log).
+
 ### 6.58 Ouverture de Ja Baij et rune des bombes dans la partie de J1 (2026-11-30, Eden)
 
 - Après Oman Au et le dialogue du vieil homme, J1 a présenté sa tablette à Ja Baij, pris l’ascenseur et activé le terminal de la rune. Le jeu a affiché les bombes ronde et cubique. La sauvegarde coop de J1 garde Polaris, la rune des bombes et le premier emblème.

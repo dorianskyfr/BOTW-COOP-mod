@@ -1,0 +1,19 @@
+BOTW 1.9.0 · Eden 0.2.1 · deux profils de test sur un PC
+
+J1 et J2 présentent chacun leur tablette à l’entrée de Ja Baij et prennent l’ascenseur.
+J1 [botw-coop] drapeau change : n.17620 hachage=6a1efe41 0 -> 1 (envoye)
+J2 [botw-coop] drapeau recu : hachage=6a1efe41 mis en attente (pas de paravoile)
+J2 [botw-coop] drapeau change : n.17620 hachage=6a1efe41 0 -> 1 (envoye)
+
+Les deux joueurs sont placés devant le même bloc fissuré avec l’outil d’essai.
+J1 [botw-coop] acteur : BlockCrack4x4x4                          hash=f61b81f1 etat=1 pos=(-20.01, -0.01, -0.02) dist=7.9
+J2 [botw-coop] acteur : BlockCrack4x4x4                          hash=f61b81f1 etat=1 pos=(-20.02, -0.01, -0.02) dist=9.8
+J1 pose la bombe ronde à (-20.00, -0.00, 2.19) et la fait exploser avec L.
+J2 [botw-coop] bombe du partenaire : RemoteBomb n.1 explosee en (-20.0, -0.0, 2.2), notre copie mise a feu (rc=0)
+J1 [botw-coop] objet detruit : BlockCrack4x4x4 f61b81f1 a disparu en (-20.0, -0.0, -0.0), annonce
+14:13:14.416 joueur 1 : objet detruit n.2 = f61b81f1
+J2 [botw-coop] objet detruit : BlockCrack4x4x4 f61b81f1 detruit chez le partenaire, retire ici (REFUSE)
+J1 [botw-coop] acteur : BlockCrack4x4x4                          hash=f61b81f1 etat=0 pos=(-20.00, 0.00, 0.00) dist=10.4
+J2 [botw-coop] acteur : BlockCrack4x4x4                          hash=f61b81f1 etat=0 pos=(-20.00, 0.00, 0.00) dist=9.8
+Le couloir est ouvert à l’écran chez les deux joueurs.
+Captures locales : plateau10_correctif_bloc_j1_apres.png et plateau10_b3_bloc_j2_apres.png.
