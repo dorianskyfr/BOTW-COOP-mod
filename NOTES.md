@@ -1197,10 +1197,10 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
 - Après les deux activations indépendantes de Ja Baij, le bloc fissuré `f61b81f1` était présent dans chaque partie. J1 a sorti, posé et déclenché une bombe ronde avec les commandes du jeu. Le jeu de J2 a reproduit l’explosion de la bombe reçue et le passage est ouvert à l’écran chez les deux joueurs. Les deux ont été placés près du bloc avec l’outil d’essai.
 - Chez J2, la mise à feu de la copie a réussi. Le retrait direct du bloc a répondu `REFUSE`. Les deux listes d’acteurs relèvent le bloc inactif après l’explosion. [Journal de l’essai](docs/evidence/2026-11-30_ja-baij-bloc-fissure-duo_eden.log).
 
-### 6.58 Ouverture de Ja Baij et rune des bombes dans la partie de J1 (2026-11-30, Eden)
+### 6.58 Rune des bombes et deuxième emblème dans les deux parties (2026-11-30, Eden)
 
-- Après Oman Au et le dialogue du vieil homme, J1 a présenté sa tablette à Ja Baij, pris l’ascenseur et activé le terminal de la rune. Le jeu a affiché les bombes ronde et cubique. La sauvegarde coop de J1 garde Polaris, la rune des bombes et le premier emblème.
-- Chez J2 sans paravoile, l’ouverture de Ja Baij reçue du relais est restée en attente. L’arrivée et le placement devant les terminaux ont été assistés. [Journal de l’essai](docs/evidence/2026-11-30_ja-baij-bombes_eden.log).
+- Après Oman Au et le dialogue du vieil homme, chacun a présenté sa tablette à Ja Baij, pris l’ascenseur et activé le terminal de la rune. Le jeu a affiché les bombes ronde et cubique sur les deux profils. La sauvegarde coop de J1 garde Polaris, la rune des bombes et le premier emblème.
+- Chez J2 sans paravoile, l’ouverture de Ja Baij reçue du relais est restée en attente. Lorsque J1 a reçu son deuxième emblème, l’ancien module a annoncé la destruction de sa barrière. La propre barrière de J2 était encore active, puis son jeu lui a remis son deuxième emblème. L’arrivée et le placement devant les terminaux et les moines ont été assistés. [Journal de l’essai](docs/evidence/2026-11-30_ja-baij-bombes_eden.log).
 
 ### 6.57 Barrière du moine conservée après la fin reçue d’Oman Au (2026-11-30, Eden)
 

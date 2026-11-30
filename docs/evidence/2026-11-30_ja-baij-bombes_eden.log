@@ -13,3 +13,15 @@ Lecture du dernier game_data.sav coop de J1, écrit à 14:02:38 :
   191bccf9 IsGet_Obj_RemoteBomb = 1
   d25f1695 Clear_Dungeon038 = 1
   f11ff7e1 DungeonClearSealNum = 1
+
+J2 présente sa propre tablette, prend l’ascenseur et extrait la rune à son terminal.
+J2 [botw-coop] drapeau change : n.17620 hachage=6a1efe41 0 -> 1 (envoye)
+J2 [botw-coop] drapeau change : n.4215 hachage=191bccf9 0 -> 1
+Capture locale : build/runs/plateau10_b3_bombes_j2.png.
+
+J1 reçoit son deuxième emblème après une interaction native et un placement assisté près du moine.
+14:14:45.754 joueur 1 : objet detruit n.4 = 54cb6eb6
+14:15:36.254 joueur 1 : drapeau nouveau n.6 = e4c238f6 1 (13 en memoire, 36 deja connus)
+J2 [botw-coop] acteur : DgnObj_GoalShield_A                      hash=54cb6eb6 etat=1 pos=(8.00, 8.00, -111.50) dist=3.9
+J2 examine sa barrière après un placement assisté. Son jeu affiche « Spirit Orb », compteur à 2.
+Captures locales : plateau10_correctif_embleme_ja_baij.png et plateau10_b3_embleme_ja_baij_j2.png.

@@ -18,7 +18,7 @@ Suivez les jalons et les validations en jeu sur le [tableau Trello public](https
 - **Énigmes de sanctuaire** · couvrir les mécanismes encore à tester, puis vérifier que les deux joueurs peuvent utiliser les éléments partagés et poursuivre ensemble.
 - **Créatures divines** · la libération des quatre Créatures a été reproduite lors d’essais assistés. Refaire les combats, l’activation des terminaux et l’obtention des pouvoirs avec les commandes du jeu, de l’arrivée à la sortie.
 - **Sauvegarde et reconnexion** · la reprise après redémarrage du relais et la sauvegarde d’un sanctuaire reçu sont vérifiées sur un PC. Il reste à valider les reprises aux étapes clés de l'histoire sur deux installations.
-- **Plateau du Prélude** · dans deux nouvelles parties, chacun a obtenu sa tablette et franchi les deux portes. Une activation au socle a débloqué la première tour chez les deux joueurs. Chacun a obtenu Polaris à son terminal d’Oman Au et reçu son propre emblème du moine. Certains trajets ont été assistés. Les essais des trois autres runes, de la paravoile et de la sortie indépendante du Plateau se poursuivent.
+- **Plateau du Prélude** · dans deux nouvelles parties, chacun a obtenu sa tablette et franchi les deux portes. Une activation au socle a débloqué la première tour chez les deux joueurs. Chacun a obtenu Polaris à Oman Au, les bombes à Ja Baij et ses deux premiers emblèmes. Certains trajets ont été assistés. Les essais de Cinetis, de Cryonis, de la paravoile et de la sortie indépendante du Plateau se poursuivent.
 
 ## À venir
 
