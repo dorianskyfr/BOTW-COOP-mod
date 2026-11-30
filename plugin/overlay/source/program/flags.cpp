@@ -308,12 +308,25 @@ namespace coop::flags {
             { Crc32("MapTower_15"), Crc32("Location_MapTower15") },
         };
 
-        bool UnlockSharedTower(std::uint32_t hash) {
+        std::uint32_t s_TowersWaitingForMap = 0;
+
+        bool UnlockSharedTower(std::uint32_t hash, bool deferTravelPoint) {
             int number = 0;
             for (const TowerFlags& tower : Towers) {
                 ++number;
                 if (tower.m_Activation != hash)
                     continue;
+
+                const auto bit = 1u << (number - 1);
+                if (deferTravelPoint) {
+                    if ((s_TowersWaitingForMap & bit) == 0) {
+                        Logging.Log("[botw-coop] tour partagee : point de voyage tour %d en attente de la fermeture de la carte",
+                            number);
+                        s_TowersWaitingForMap |= bit;
+                    }
+                    coop::game::RevealMapTower(number);
+                    return true;
+                }
 
                 PtrArray ints {}, proxies {};
                 if (s_ParamOther == 0 || !Read(s_Param + Param_S32Flags, ints) || ints.m_Num <= 0
@@ -344,6 +357,7 @@ namespace coop::flags {
                         return false;
                     Logging.Log("[botw-coop] tour partagee : point de voyage %08x decouvert", tower.m_Location);
                 }
+                s_TowersWaitingForMap &= ~bit;
                 coop::game::RevealMapTower(number);
                 return true;
             }
@@ -395,7 +409,7 @@ namespace coop::flags {
                     return false;
                 s_LastBool[state.m_Index] = 1;
             }
-            if (!UnlockSharedTower(FirstTowerActivation))
+            if (!UnlockSharedTower(FirstTowerActivation, false))
                 return false;
             const auto& finish = states[count - 1];
             if (finish.m_Value == 0) {
@@ -973,7 +987,10 @@ namespace coop::flags {
                     Logging.Log("[botw-coop] essai valeurs : octet de valeur %d -> %d drapeaux", v, histo[v]);
         }
 #endif
+        static coop::game::WorldState previousTowerClock {};
         if (!inGame) {
+            s_TowersWaitingForMap = 0; /* Le relais renverra l'etat apres le chargement. */
+            previousTowerClock = {};
             Change dropped {};
             while (g_Incoming.Pop(dropped)) { }
             if (s_WasInGame || s_Frames % 900 == 0)
@@ -981,6 +998,9 @@ namespace coop::flags {
             s_ResyncCursor = -1;
         }
         s_WasInGame = inGame;
+
+        if (inGame && s_Frames % 15 == 14)
+            coop::game::ReadWorld(previousTowerClock);
 
         if (exchange) {
             /*
@@ -1115,6 +1135,26 @@ namespace coop::flags {
                 g_StateRequested.store(true);
             }
 
+            bool deferTravelPoint = false;
+            if (s_HaveSnapshot && inGame && hasGlider == 1 && coop::game::IsMapScreenActive()) {
+                /* L'ecran de carte garde son etat apres fermeture. Un pas normal de
+                   l'horloge prouve que la simulation a repris. Les sauts d'heure et
+                   les rattrapages du minuteur par le relais ne comptent pas. */
+                coop::game::WorldState world {};
+                const bool sameClock = coop::game::ReadWorld(world)
+                    && world.m_TimeMgr == previousTowerClock.m_TimeMgr;
+                const float timeDelta = world.m_Time - previousTowerClock.m_Time;
+                const float moonDelta = world.m_BloodMoonTimer - previousTowerClock.m_BloodMoonTimer;
+                deferTravelPoint = !sameClock
+                    || !((timeDelta > 0.0f && timeDelta < 1.0f) || (moonDelta > 0.0f && moonDelta < 1.0f));
+            }
+            if (s_HaveSnapshot && inGame && hasGlider == 1 && !deferTravelPoint && s_TowersWaitingForMap != 0) {
+                for (unsigned i = 0; i < sizeof(Towers) / sizeof(Towers[0]); ++i) {
+                    if ((s_TowersWaitingForMap & (1u << i)) != 0)
+                        UnlockSharedTower(Towers[i].m_Activation, false);
+                }
+            }
+
             /* Drapeaux recus de l'autre joueur : mise a 1 seulement, jamais de remise a 0. */
             Change in {};
             for (int n = 0; n < 256 && s_HaveSnapshot && inGame && g_Incoming.Pop(in); n++) {
@@ -1143,7 +1183,7 @@ namespace coop::flags {
                 }
                 if (cur == 1) {
                     /* Reprise d'une sauvegarde qui a deja recu la carte sans le point de voyage. */
-                    UnlockSharedTower(in.m_Hash);
+                    UnlockSharedTower(in.m_Hash, deferTravelPoint);
                     continue;
                 }
                 if (!SetSavedBoolValue(idx, flag)) {
@@ -1152,7 +1192,7 @@ namespace coop::flags {
                 }
                 s_LastBool[idx] = 1; /* pas de renvoi */
                 coop::objects::OnRemoteFlagSet(in.m_Hash); /* objet de carte deja charge ? */
-                UnlockSharedTower(in.m_Hash);
+                UnlockSharedTower(in.m_Hash, deferTravelPoint);
                 GiveReward(bools, in.m_Hash);
                 s_Applied++;
                 if (s_Applied <= 60) {

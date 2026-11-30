@@ -1192,6 +1192,13 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.53 Point de voyage reçu pendant la consultation de la carte (2026-11-30, Eden)
+
+- Après la paravoile, le mod affiche le relief des tours reçues pendant la consultation. Il inscrit leurs points de voyage quand la simulation reprend. Les activations arrivées dans le même échange sont conservées séparément.
+- La sonde a observé que l’état de l’écran de carte persistait après fermeture. Un pas normal de l’horloge locale ou du minuteur de lune de sang signale le retour en jeu. Les sauts dus à la synchronisation de l’horloge sont écartés par la durée du pas.
+- Sous Eden, le relais a rejoué les activations des Collines et des Géminés dans le même échange avec la carte ouverte. Le relief des Collines est apparu pendant la consultation. Au retour en jeu, les deux points de voyage ont été inscrits. À la réouverture de la carte, le marqueur bleu des Collines a proposé le voyage. Le destinataire l’a confirmé dans le menu et est arrivé au sommet dans la même partie. [Journal de l’essai](docs/evidence/2026-11-30_tour-partagee-carte-ouverte_eden.log).
+- Compilation de test et de production réussie. Les 153 tests du relais passent.
+
 ### 6.52 Rafraîchissement de la carte après la réception d’une tour (2026-11-28, Eden)
 
 - La réception met à jour le point de voyage et le masque des régions ouvertes. Le rendu des tuiles possède son propre état. Le mod demande au rendu de recalculer les secteurs concernés sur son prochain passage. Les 15 tours empruntent ce chemin après leur activation.

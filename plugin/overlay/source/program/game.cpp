@@ -1802,6 +1802,29 @@ namespace coop::game {
         return true;
     }
 
+    bool IsMapScreenActive() {
+        if (s_Offsets == nullptr)
+            return false;
+        /* Ecran 0x2a consulte par MapMgr (main+0xd88108) et etat de transition
+           teste a main+0xf6dbfc. Cet etat peut persister apres la fermeture. */
+        constexpr std::uintptr_t ScreenManagerSlot = 0x1d66d58;
+        constexpr int MapScreenIndex = 0x2a;
+        const auto slot = Peek<std::uintptr_t>(MainBase() + ScreenManagerSlot);
+        if (slot == 0 || !CanRead(slot, sizeof(std::uintptr_t)))
+            return false;
+        const auto mgr = Peek<std::uintptr_t>(slot);
+        if (mgr == 0 || !CanRead(mgr, 0x38) || Peek<int>(mgr + 0x28) <= MapScreenIndex)
+            return false;
+        const auto screens = Peek<std::uintptr_t>(mgr + 0x30);
+        const auto entry = screens + sizeof(std::uintptr_t) * MapScreenIndex;
+        if (screens == 0 || !CanRead(entry, sizeof(std::uintptr_t)))
+            return false;
+        const auto map = Peek<std::uintptr_t>(entry);
+        if (map == 0 || !CanRead(map, 0xff))
+            return false;
+        return Peek<std::uint8_t>(map + 0xfe) != 0 || Peek<std::int8_t>(map + 0xfd) >= 1;
+    }
+
     void RevealMapTower(int number) {
         /*
          * BOTW 1.9.0 : la boucle de MapMgr a main+0xd88048 demande a chaque tour si

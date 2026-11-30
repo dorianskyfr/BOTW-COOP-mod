@@ -1,0 +1,24 @@
+BOTW 1.9.0 · Eden 0.2.1 · essai reprise3011_final
+Module de test COOP_REMOTE_PAD, SHA-256 E211125A55B9F9EA0B15B2F93325D1F74D6C3F6C602B37AACE799237040E6509
+Module de production, SHA-256 2561E86AF259ABD2C70C0E217085EDE094FBC85BA4B923F4C85C82F16AC5508C
+
+Le destinataire charge une copie de test du sommet de la Plaine avec la paravoile.
+La carte est ouverte et le secteur des Collines est masqué. Un client de test
+rejoue les activations des Collines et des Géminés dans le même échange.
+11:50:16.162 joueur 2 : drapeau nouveau n.1 = 65828fe0 1 (58 en memoire, 0 deja connus)
+11:50:16.162 joueur 2 : drapeau nouveau n.2 = 0228c21c 1 (59 en memoire, 0 deja connus)
+[botw-coop] tour partagee : point de voyage tour 15 en attente de la fermeture de la carte
+[botw-coop] tour partagee : point de voyage tour 8 en attente de la fermeture de la carte
+[botw-coop] carte : tuiles de la tour 8 actualisees
+[botw-coop] carte : tuiles de la tour 15 actualisees
+La capture de la carte restée ouverte montre le relief des Collines.
+
+Après fermeture de la carte, le monde reprend et les deux découvertes sont inscrites.
+[botw-coop] tour partagee : point de voyage 3929ee4c decouvert
+[botw-coop] tour partagee : point de voyage 5e83a3b0 decouvert
+La carte rouverte affiche Ridgeland Tower en bleu et propose Travel.
+Le destinataire confirme Travel dans le jeu. Il arrive sur la dalle bleue au sommet,
+sans rechargement de sauvegarde entre la réception et le voyage.
+11:51:43.050 joueur 1 : etat n.2000 = MTX -0.9397 -0.0000 -0.3420 -1758.378 -0.0000 1.0000 -0.0000 328.602 0.3420 -0.0000 -0.9397 -782.757 0
+
+Tests du relais : 153 / 153 passent.
