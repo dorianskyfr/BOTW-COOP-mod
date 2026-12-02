@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.60 Cinetis à Owa Daim (2026-11-30, Eden)
+
+- J1 a pris l’ascenseur après un placement assisté derrière la porte. Son drapeau d’ouverture était encore à 0. Son jeu a extrait Cinetis au terminal intérieur, puis il a ciblé et figé la roue de la première plateforme avec la rune. Après sa récompense et sa sortie, il est revenu au terminal extérieur et a présenté sa tablette. Cinetis figure dans sa sauvegarde coop.
+- J2 a atteint le terminal extérieur à pied depuis un point de départ assisté. Il a présenté sa tablette, pris l’ascenseur et obtenu Cinetis dans sa partie. Le drapeau d’ouverture reçu est resté en attente chez J1, qui n’avait toujours pas la paravoile. Après un placement près de l’autel, chacun a reçu son troisième emblème du moine. Les deux sauvegardes coop gardent la rune et la récompense après la sortie. [Journal de l’essai](docs/evidence/2026-11-30_owa-daim-cinetis_eden.log).
+
 ### 6.59 Bloc fissuré détruit par la rune des bombes à Ja Baij (2026-11-30, Eden)
 
 - Après les deux activations indépendantes de Ja Baij, le bloc fissuré `f61b81f1` était présent dans chaque partie. J1 a sorti, posé et déclenché une bombe ronde avec les commandes du jeu. Le jeu de J2 a reproduit l’explosion de la bombe reçue et le passage est ouvert à l’écran chez les deux joueurs. Les deux ont été placés près du bloc avec l’outil d’essai.

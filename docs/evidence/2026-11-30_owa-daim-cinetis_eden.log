@@ -1,0 +1,22 @@
+BOTW 1.9.0 · Eden 0.2.1 · deux profils de test sur un PC
+
+J1 entre par l’ascenseur après un placement d’essai derrière la porte. Le drapeau d’ouverture est encore à 0.
+J1 examine le terminal intérieur. Le jeu confirme « Stasis » et affiche la rune dans l’inventaire.
+J1 [botw-coop] drapeau change : n.19407 hachage=7504085d 0 -> 1
+Sauvegarde coop de J1 écrite à 14:21:05 : IsGet_Obj_StopTimer = 1, Open_Dungeon009 = 0.
+J1 vise la roue à (-28.0, 5.5, 57.5) depuis le terminal et la fige via la commande « Stop Time ».
+Captures locales : plateau10_correctif_roue_owa_daim.png et plateau10_correctif_roue_figee_cinetis.png.
+
+J2 marche jusqu’au terminal extérieur depuis la droite, après un déplacement assisté vers le sanctuaire. Le jeu accepte sa tablette et ouvre la porte.
+J2 [botw-coop] drapeau change : n.101 hachage=00a9b377 0 -> 1 (envoye)
+J1 [botw-coop] drapeau recu : hachage=00a9b377 mis en attente (pas de paravoile)
+J2 prend l’ascenseur du jeu et arrive à l’intérieur en (-18.00, 6.34, 85.50).
+J2 examine son terminal intérieur et le jeu confirme « Stasis ».
+J2 [botw-coop] drapeau change : n.19407 hachage=7504085d 0 -> 1
+Capture locale : plateau10_b3_cinetis_j2.png.
+
+Après avoir reçu le troisième emblème, J1 sort d’Owa Daim et présente sa tablette au terminal extérieur.
+J1 [botw-coop] drapeau change : n.23453 hachage=8e7575c0 0 -> 1 (envoye)
+J1 [botw-coop] drapeau change : n.101 hachage=00a9b377 0 -> 1 (envoye)
+J2 [botw-coop] drapeau change : n.23453 hachage=8e7575c0 0 -> 1 (envoye)
+Les deux sauvegardes coop confirment IsGet_Obj_StopTimer = 1, Open_Dungeon009 = 1, Clear_Dungeon009 = 1 et DungeonClearSealNum = 3.

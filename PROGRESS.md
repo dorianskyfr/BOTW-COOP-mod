@@ -134,7 +134,7 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
 
 ## Point de reprise
 
-**2026-11-30 (validation de la 1.0)** — Deux profils Eden ont repris le Plateau. Le module protège les terminaux d’entrée et de rune ainsi que les barrières qui permettent d’examiner les moines. Chacun a obtenu Polaris à Oman Au, les bombes à Ja Baij et ses deux emblèmes. Certains trajets ont été assistés. J1 a ouvert un passage dans chaque sanctuaire avec sa rune. Son explosion a ouvert le passage de Ja Baij chez les deux joueurs. Prochaine étape, poursuivre les essais de Cinetis, de Cryonis et de la paravoile. Les 153 tests du relais passent et le paquet de préparation de la 1.0 est assemblé localement. L’essai LAN et VPN attend une deuxième machine (NOTES 6.54 à 6.59).
+**2026-11-30 (validation de la 1.0)** — Deux profils Eden ont repris le Plateau. Le module protège les terminaux d’entrée et de rune ainsi que les barrières qui permettent d’examiner les moines. Chacun a obtenu Polaris à Oman Au, les bombes à Ja Baij et Cinetis à Owa Daim. Certains trajets ont été assistés. La bombe ronde de J1 a ouvert le passage de Ja Baij chez les deux joueurs et Cinetis a figé la roue d’Owa Daim chez J1. Prochaine étape, Cryonis et la paravoile. Les 153 tests du relais passent et le paquet de préparation de la 1.0 est assemblé localement. L’essai LAN et VPN attend une deuxième machine (NOTES 6.54 à 6.60).
 
 **2026-11-30** — Sous Eden, voyage rapide au sommet des Collines vérifié après réception de l’activation avec la carte ouverte. Les versions de test et de production compilent et les 153 tests du relais passent. Sur le Plateau, il reste à vérifier à deux les quatre runes, la remise de la paravoile et la sortie du Plateau.
 
