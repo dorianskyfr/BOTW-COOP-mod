@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.61 Sauvegarde du relais à la fermeture et état complet à la reconnexion (2026-12-02)
+
+- Deux clients TCP ont reproduit une remise à zéro de lune de sang pendant un envoi d’état paginé. L’ancien relais a renvoyé ensuite un drapeau effacé et d’anciens PV. Il relit maintenant les entrées mutables quand il prépare chaque lot, et ignore celles qui ont été effacées.
+- Le lanceur demande l’arrêt par le tube privé du processus. Le relais remplace son fichier d’état avant de quitter. Un essai avec le vrai lanceur a envoyé le dernier drapeau avant la sauvegarde périodique et l’a relu sur disque après la fermeture. Le code de sortie distingue une écriture en échec. Les anciens relais peuvent encore démarrer avec ce lanceur.
+- Les 159 essais du relais et la compilation du lanceur passent. La reprise en jeu à partir de ce relais reste à vérifier. [Journal des essais](docs/evidence/2026-12-02_relais-fermeture-et-rejeu.log).
+
 ### 6.60 Cinetis à Owa Daim (2026-11-30, Eden)
 
 - J1 a pris l’ascenseur après un placement assisté derrière la porte. Son drapeau d’ouverture était encore à 0. Son jeu a extrait Cinetis au terminal intérieur, puis il a ciblé et figé la roue de la première plateforme avec la rune. Après sa récompense et sa sortie, il est revenu au terminal extérieur et a présenté sa tablette. Cinetis figure dans sa sauvegarde coop.

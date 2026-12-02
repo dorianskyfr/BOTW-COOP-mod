@@ -53,9 +53,12 @@ Sans mot de passe, AUTH est accepte quelle que soit l'empreinte, et facultatif.
 Essai de latence : --lag <ms> retarde chaque ligne envoyee par le relais (--jitter <ms>
 en plus, au hasard), dans l'ordre d'envoi de chaque joueur.
 
+Arret par le lanceur : --shutdown-stdin ou BOTW_COOP_SHUTDOWN_STDIN=1 active la
+commande SHUTDOWN sur l'entree standard. Le relais sauvegarde avant de quitter.
+
 Usage : python tools/relay.py [--host 127.0.0.1] [--port 47800] [--log fichier] [--state fichier.json]
                               [--password texte] [--lag ms] [--jitter ms]
-                              [--handshake-timeout secondes]
+                              [--handshake-timeout secondes] [--shutdown-stdin]
 """
 import argparse
 import collections
@@ -68,8 +71,10 @@ import os
 import random
 import secrets
 import selectors
+import signal
 import socket
 import sys
+import threading
 import time
 
 # Version du protocole : a changer en meme temps que coop::protocol::Version
@@ -109,6 +114,7 @@ LEASE_HOLD = 1.5      # s : un bail donne reste au moins ce temps a son propriet
 MAX_LEASES = 4096     # borne de memoire (un client ne peut pas la faire grossir sans fin)
 STATE_INTERVAL = 0.25
 STATE_BATCH = 100
+STATE_SAVE_TICKS = 20
 
 
 def auth_digest(challenge, password):
@@ -234,7 +240,7 @@ class Client:
         self.last = None
         self.flags = 0
         self.dups = 0
-        self.pending = []   # lignes d'etat a envoyer par petits paquets
+        self.pending = collections.deque()  # (type, hachage) a relire par petits paquets
         self.next_state_at = 0.0
         self.pilot = False  # outil de test (tools/pilot.py), pas un joueur
         self.moon = None    # dernier minuteur de lune de sang annonce
@@ -258,6 +264,7 @@ def main():
     parser.add_argument("--port", type=int, default=47800)
     parser.add_argument("--log", default=None)
     parser.add_argument("--state", default=None, help="fichier JSON ou garder la memoire du serveur")
+    parser.add_argument("--shutdown-stdin", action="store_true", help="accepter SHUTDOWN sur l'entree standard")
     parser.add_argument("--lag", type=float, default=0.0, help="essai : retard de chaque ligne envoyee (ms)")
     parser.add_argument("--jitter", type=float, default=0.0, help="essai : retard supplementaire au hasard (ms)")
     parser.add_argument("--pretend-version", type=int, default=None,
@@ -273,6 +280,22 @@ def main():
     password = args.password if args.password is not None else os.environ.get("COOP_PASSWORD")
     if not password:
         password = None
+
+    stop_requested = threading.Event()
+
+    def request_shutdown(*_):
+        stop_requested.set()
+
+    def read_shutdown():
+        for line in sys.stdin:
+            if line.rstrip("\r\n") == "SHUTDOWN":
+                request_shutdown()
+                return
+
+    signal.signal(signal.SIGINT, request_shutdown)
+    if args.shutdown_stdin or os.environ.get("BOTW_COOP_SHUTDOWN_STDIN") == "1":
+        # Le tube du lanceur n'est pas une socket selectionnable sous Windows.
+        threading.Thread(target=read_shutdown, daemon=True).start()
 
     fh = open(args.log, "a", encoding="utf-8") if args.log else None
 
@@ -632,7 +655,7 @@ def main():
 
     ticks = 0
     last_lease_tick = time.monotonic()
-    while True:
+    while not stop_requested.is_set():
         # Etat complet demande par un joueur : 100 lignes par quart de seconde, pour
         # ne pas deborder la file de reception du plugin (vidée a ~500 drapeaux/s).
         now = time.monotonic()
@@ -642,11 +665,24 @@ def main():
                 drop(c, "delai d'entree depasse", announce=False)
                 continue
             if c.pending and not c.closing and now >= c.next_state_at:
-                batch, c.pending = c.pending[:STATE_BATCH], c.pending[STATE_BATCH:]
+                # Les entrees mutables sont relues avant la mise en file. Une lune
+                # de sang ou un coup a pu changer l'etat depuis la demande.
+                batch = []
+                for _ in range(min(len(c.pending), STATE_BATCH)):
+                    kind, h = c.pending.popleft()
+                    if kind == "FLAG" or (kind == "FLAGR" and h in moon_flags):
+                        batch.append(f"{kind} 0 {h:08x} 1\n")
+                    elif kind == "LIFE" and h in lives:
+                        batch.append(f"LIFE 0 {h:08x} {lives[h]}\n")
+                    elif kind == "TIME" and last_time and c is not clock_owner:
+                        batch.append(time_for(c, last_time))
+                    elif kind == "STATEEND":
+                        batch.append(f"STATEEND {len(flags) + len(moon_flags)}\n")
                 c.next_state_at = now + STATE_INTERVAL
-                send(c, "".join(batch))
+                if batch:
+                    send(c, "".join(batch))
         ticks += 1
-        if ticks % 20 == 0:
+        if ticks % STATE_SAVE_TICKS == 0:
             save_state()
         if now - last_lease_tick >= LEASE_RESEND:
             last_lease_tick = now
@@ -766,12 +802,13 @@ def main():
                 elif parts == ["STATE"]:
                     # Le joueur vient d'entrer en jeu : on lui donne tout ce que le serveur sait.
                     client.next_state_at = time.monotonic()
-                    client.pending = [f"FLAG 0 {h:08x} 1\n" for h in sorted(flags)]
-                    client.pending += [f"FLAGR 0 {h:08x} 1\n" for h in sorted(moon_flags)]
-                    client.pending += [f"LIFE 0 {h:08x} {v}\n" for h, v in sorted(lives.items())]
+                    client.pending.clear()
+                    client.pending.extend(("FLAG", h) for h in sorted(flags))
+                    client.pending.extend(("FLAGR", h) for h in sorted(moon_flags))
+                    client.pending.extend(("LIFE", h) for h in sorted(lives))
                     if last_time and client is not clock_owner:
-                        client.pending.append(time_for(client, last_time))
-                    client.pending.append(f"STATEEND {len(flags) + len(moon_flags)}\n")
+                        client.pending.append(("TIME", None))
+                    client.pending.append(("STATEEND", None))
                     log(f"joueur {client.pid} : etat complet demande, {len(flags)} drapeaux + {len(moon_flags)} de lune de sang a envoyer")
                 elif (parts and parts[0] in STATE_FIELDS and 0 <= len(parts) - 1 - STATE_FIELDS[parts[0]] <= OPTIONAL_EXTRA.get(parts[0], 0)
                       and valid_fields(parts[0], parts[1:])):
@@ -1001,6 +1038,8 @@ def main():
                             send(other, f"{parts[0]} {client.pid} {payload}\n")
                 else:
                     log(f"joueur {client.pid} : ligne ignoree {raw[:80]!r}")
+
+    save_state()
 
 
 if __name__ == "__main__":

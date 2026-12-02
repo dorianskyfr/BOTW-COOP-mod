@@ -110,7 +110,7 @@ class Fake:
         self.sock.close()
 
 
-def start_relay(port, state, *extra, limits=None, accept_error=False):
+def start_relay(port, state, *extra, limits=None, accept_error=False, shutdown_stdin=False):
     command = [sys.executable, "-u"]
     if limits is not None or accept_error:
         # Bornes reduites dans le processus d'essai seulement, sans option publique supplementaire.
@@ -128,8 +128,12 @@ def start_relay(port, state, *extra, limits=None, accept_error=False):
                       "        return super().accept()\n"
                       "socket.socket = FlakySocket\n")
         command += ["-c", setup + "ns['main']()"]
-    command += [os.path.join(HERE, "relay.py"), "--port", str(port), "--state", state, *extra]
-    proc = subprocess.Popen(command,
+    command += [os.path.join(HERE, "relay.py"), "--port", str(port)]
+    if state is not None:
+        command += ["--state", state]
+    command.extend(extra)
+    env = dict(os.environ, BOTW_COOP_SHUTDOWN_STDIN="1") if shutdown_stdin else None
+    proc = subprocess.Popen(command, env=env, stdin=subprocess.PIPE if shutdown_stdin else None,
                             stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
     for _ in range(50):
         try:
@@ -340,6 +344,82 @@ def robustness_tests(tmp, check):
     finally:
         for peer in peers:
             peer.close()
+        relay.kill()
+        relay.wait()
+
+
+def resume_tests(tmp, check):
+    port = free_port()
+    relay = start_relay(port, None, limits={"STATE_BATCH": 2, "STATE_INTERVAL": 1.0})
+    peers = []
+    try:
+        a = Fake(port)
+        b = Fake(port)
+        peers.extend((a, b))
+        a.send("FLAG 00000001 1\nFLAG 00000002 1\nFLAGR 09ac3cb2 1\nLIFE 52859ed1 8\nLIFE 52859ed2 20\nTIME 50.0 0 0")
+        b.expect("TIME")  # le relais a traite tous les etats initiaux avant la coupure
+        b.close()
+        a.expect(f"BYE {b.pid}")
+        b = Fake(port)
+        peers.append(b)
+        b.send("STATE")
+        first = b.expect("FLAG ")  # premier lot de deux drapeaux permanents, avant FLAGR et LIFE
+        a.send("FLAGR 09ac3cb2 0\nLIFE 52859ed2 7\nTIME 55.0 0 0\nPOS 1 2 3")
+        marker = b.expect("POS ")
+        end = b.expect("STATEEND")
+        check("STATE en cours a la reconnexion : la remise a zero est prise en compte",
+              (first, marker, end) == ("FLAG 0 00000001 1", f"POS {a.pid} 1 2 3", "STATEEND 2")
+              and not b.take("FLAGR "), str(b.lines))
+        lives = b.take("LIFE ")
+        check("STATE en cours : les vies effacees disparaissent et les nouvelles remplacent les anciennes",
+              lives == [f"LIFE {a.pid} 52859ed2 7", "LIFE 0 52859ed2 7"], str(lives))
+        times = b.take("TIME ")
+        check("STATE en cours : l'horloge de session ne recule pas au dernier lot",
+              times == ["TIME 0 55.0 0 0", "TIME 0 55.0 0 0"], str(times))
+    finally:
+        for peer in peers:
+            peer.close()
+        relay.kill()
+        relay.wait()
+
+    state = os.path.join(tmp, "shutdown.json")
+    port = free_port()
+    # Aucune sauvegarde periodique pendant cet essai : seule la fermeture peut ecrire.
+    relay = start_relay(port, state, limits={"STATE_SAVE_TICKS": 10**9}, shutdown_stdin=True)
+    peers = []
+    try:
+        a = Fake(port)
+        b = Fake(port)
+        peers.extend((a, b))
+        a.send("FLAG 5ead8888 1\nTIME 120.5 3 0")
+        flag = b.expect("FLAG ")
+        b.expect("TIME ")
+        check("dernier drapeau diffuse avant l'arret et pas encore ecrit",
+              flag == f"FLAG {a.pid} 5ead8888 1" and not os.path.exists(state), flag)
+        relay.stdin.write(b"SHUTDOWN\r\n")
+        relay.stdin.flush()
+        check("SHUTDOWN termine le relais apres remplacement du fichier d'etat",
+              relay.wait(timeout=5) == 0 and os.path.exists(state) and not os.path.exists(state + ".tmp"))
+    finally:
+        for peer in peers:
+            peer.close()
+        relay.stdin.close()
+        if relay.poll() is None:
+            relay.kill()
+            relay.wait()
+
+    port = free_port()
+    relay = start_relay(port, state)
+    try:
+        b = Fake(port)
+        try:
+            b.send("STATE")
+            restored = (b.expect("FLAG "), b.expect("TIME "), b.expect("STATEEND"))
+            check("dernier drapeau et heure retrouves apres l'arret coopératif",
+                  restored == ("FLAG 0 5ead8888 1", "TIME 0 120.5 3 -1", "STATEEND 1"), str(restored))
+        finally:
+            b.close()
+    finally:
         relay.kill()
         relay.wait()
 
@@ -901,6 +981,7 @@ def main():
         relay.wait()
 
     robustness_tests(tmp, check)
+    resume_tests(tmp, check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")

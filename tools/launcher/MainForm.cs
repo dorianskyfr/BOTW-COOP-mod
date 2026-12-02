@@ -618,7 +618,6 @@ public sealed class MainForm : Form
             {
                 // Le relais en cours vient de l'ancienne version : on le relance.
                 StopRelay();
-                _relay = null;
             }
             else
             {
@@ -726,14 +725,18 @@ public sealed class MainForm : Form
 
     void StopRelay()
     {
+        using var relay = _relay;
+        _relay = null;
+        if (relay == null)
+            return;
         try
         {
-            if (_relay != null && !_relay.HasExited)
-                _relay.Kill();
+            if (!Setup.StopRelay(relay))
+                Log("Le relais s’est arrêté sans confirmer la sauvegarde de la partie.");
         }
-        catch (Exception)
+        catch (Exception e)
         {
-            // Deja arrete.
+            Log("Arrêt du relais : " + e.Message);
         }
     }
 

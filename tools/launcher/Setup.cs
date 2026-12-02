@@ -838,7 +838,40 @@ public sealed class Setup
         _log(save.Exists
             ? $"Partie coop reprise : {save.Progress} éléments de progression partagés ({CoopSavePath})."
             : $"Nouvelle partie coop : elle sera gardée dans {CoopSavePath}.");
-        return Process.Start(new ProcessStartInfo(python, args) { UseShellExecute = false, CreateNoWindow = true });
+        var startInfo = new ProcessStartInfo(python, args)
+        {
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            StandardInputEncoding = Encoding.ASCII,
+        };
+        // Les anciens relais ignorent cette variable et peuvent encore démarrer.
+        startInfo.Environment["BOTW_COOP_SHUTDOWN_STDIN"] = "1";
+        return Process.Start(startInfo);
+    }
+
+    public static bool StopRelay(Process relay)
+    {
+        if (relay.HasExited)
+            return relay.ExitCode == 0;
+
+        try
+        {
+            relay.StandardInput.WriteLine("SHUTDOWN");
+            relay.StandardInput.Flush();
+        }
+        catch (IOException)
+        {
+            // Le relais peut avoir fermé le tube entre HasExited et l’écriture.
+        }
+        if (relay.WaitForExit(3000))
+            return relay.ExitCode == 0;
+
+        // Compatibilité avec un relais ancien ou bloqué.
+        try { relay.Kill(); }
+        catch (InvalidOperationException) when (relay.HasExited) { }
+        relay.WaitForExit(1000);
+        return false;
     }
 
     /// <summary>

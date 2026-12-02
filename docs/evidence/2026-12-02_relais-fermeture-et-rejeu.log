@@ -1,0 +1,9 @@
+BOTW Coop · tests de relais sur TCP local et lanceur Windows
+
+Rejeu paginé avec deux clients TCP. Après la première page, un client remet le drapeau de lune de sang à zéro et renouvelle les PV d’un ennemi. L’ancien relais renvoie encore FLAGR 0 09ac3cb2 1 et LIFE 0 52859ed1 8. Le nouveau relais omet ces entrées et conserve la dernière valeur de l’autre ennemi.
+
+Lanceur compilé en Release sous .NET 10 : 0 avertissement, 0 erreur.
+Mode --relay-test 4 dans un dossier de travail isolé. Le lanceur ouvre son relais. Un client lui confie FLAG 5ead8888 1. Le retour STATEEND 1 confirme la réception alors que le chemin partie-coop.json est encore absent. Après l’arrêt normal, le lanceur sort avec le code 0 et partie-coop.json contient le drapeau. Le code utilisé par cet essai est commun à l’arrêt du relais depuis la fenêtre.
+
+Contrôles du relais isolé : commande sur stdin avec CRLF, fichier inchangé et code non nul si le remplacement est impossible, arrêt sans --state, sauvegarde sous SIGINT. Une fin de flux seule n’interrompt pas la session.
+159 / 159 essais automatisés réussis.

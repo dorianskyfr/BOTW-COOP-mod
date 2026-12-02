@@ -83,11 +83,10 @@ static class Program
             var setup = new Setup(line => log.WriteLine(line), _ => { });
             using var relay = setup.StartRelay(s);
             Thread.Sleep(seconds * 1000);
-            relay.Kill();
-            relay.WaitForExit(5000);
+            var stopped = Setup.StopRelay(relay);
             var save = Setup.ReadCoopSave();
             log.WriteLine($"sauvegarde : existe={save.Exists} progression={save.Progress} lune={save.MoonFlags} ({Setup.CoopSavePath})");
-            return 0;
+            return stopped ? 0 : 1;
         }
         catch (Exception e)
         {
@@ -125,11 +124,17 @@ static class Program
         }
         finally
         {
-            foreach (var p in started)
+            for (int i = 0; i < started.Count; i++)
             {
+                using var p = started[i];
                 try
                 {
-                    if (!p.HasExited)
+                    if (i == 0)
+                    {
+                        if (!Setup.StopRelay(p))
+                            log.WriteLine("Le relais s’est arrêté sans confirmer la sauvegarde de la partie.");
+                    }
+                    else if (!p.HasExited)
                         p.Kill();
                 }
                 catch (Exception)

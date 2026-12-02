@@ -1,7 +1,7 @@
 # PROGRESS
 
 États : non commencé / en cours / partiel / vérifié / bloqué / abandonné.
-Dernière mise à jour le 2026-11-30. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-12-02. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
@@ -134,7 +134,9 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
 
 ## Point de reprise
 
-**2026-11-30 (validation de la 1.0)** — Deux profils Eden ont repris le Plateau. Le module protège les terminaux d’entrée et de rune ainsi que les barrières qui permettent d’examiner les moines. Chacun a obtenu Polaris à Oman Au, les bombes à Ja Baij et Cinetis à Owa Daim. Certains trajets ont été assistés. La bombe ronde de J1 a ouvert le passage de Ja Baij chez les deux joueurs et Cinetis a figé la roue d’Owa Daim chez J1. Prochaine étape, Cryonis et la paravoile. Les 153 tests du relais passent et le paquet de préparation de la 1.0 est assemblé localement. L’essai LAN et VPN attend une deuxième machine (NOTES 6.54 à 6.60).
+**2026-12-02 (reprise du relais)** — Le relais relit les PV, les drapeaux de lune de sang et l’heure au moment d’envoyer chaque lot d’état. Le lanceur demande la sauvegarde finale avant de fermer le relais. Les 159 tests du relais passent. Le vrai lanceur a sauvegardé le dernier drapeau reçu lors d’un essai isolé (NOTES 6.61).
+
+**2026-11-30 (validation de la 1.0)** — Deux profils Eden ont repris le Plateau. Le module protège les terminaux d’entrée et de rune ainsi que les barrières qui permettent d’examiner les moines. Chacun a obtenu Polaris à Oman Au, les bombes à Ja Baij et Cinetis à Owa Daim. Certains trajets ont été assistés. La bombe ronde de J1 a ouvert le passage de Ja Baij chez les deux joueurs et Cinetis a figé la roue d’Owa Daim chez J1. Prochaine étape, Cryonis et la paravoile. Le paquet de préparation de la 1.0 a été assemblé localement. L’essai LAN et VPN attend une deuxième machine (NOTES 6.54 à 6.60).
 
 **2026-11-30** — Sous Eden, voyage rapide au sommet des Collines vérifié après réception de l’activation avec la carte ouverte. Les versions de test et de production compilent et les 153 tests du relais passent. Sur le Plateau, il reste à vérifier à deux les quatre runes, la remise de la paravoile et la sortie du Plateau.
 
