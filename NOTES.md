@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.63 Quatrième rune et quatrième emblème à Keh Namut (2026-12-02, Eden)
+
+- Les deux sauvegardes coop ont repris au troisième emblème. J1 avait déjà ouvert Keh Namut. J2 a reçu cette ouverture et l’a gardée en attente, puis a ouvert la porte avec sa tablette. Chacun a pris l’ascenseur et obtenu Cryonis au terminal du jeu.
+- Après des déplacements assistés jusqu’aux autels, les deux joueurs ont lancé leur propre scène du moine et reçu leur quatrième emblème. Le vieil homme les a attendus à la sortie du sanctuaire. [Journal de l’essai](docs/evidence/2026-12-02_keh-namut-cryonis_eden.log).
+
 ### 6.62 Terminaux de fin d’épreuve conservés dans chaque partie (2026-12-02)
 
 - Les 42 variantes `DgnObj_EntranceTerminalSP` utilisent la même logique d’interaction que les terminaux d’entrée ordinaires. À Joloo Nah, le signal du terminal lance `Demo008_9` et ouvre le volet. La synchronisation de l’objet pouvait retirer ce terminal du jeu destinataire.

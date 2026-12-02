@@ -1,0 +1,15 @@
+BOTW 1.9.0 · Eden 0.2.1 · deux profils de test sur un PC
+
+J1 avait ouvert Keh Namut en jeu le 30 novembre et a repris sa sauvegarde coop.
+J1 [botw-coop] drapeau change : n.15918 hachage=5f4558da 0 -> 1 (envoye)
+J2 [botw-coop] drapeau recu : hachage=5f4558da mis en attente (pas de paravoile)
+J2 présente sa tablette et prend l’ascenseur, avec position initiale assistée.
+J2 [botw-coop] drapeau change : n.15918 hachage=5f4558da 0 -> 1 (envoye)
+
+Chaque jeu accepte sa propre extraction au terminal intérieur.
+J1 et J2 [botw-coop] evenement demande : Demo003_0 / Item04 -> accepte
+J1 et J2 [botw-coop] drapeau change : n.14967 hachage=5992b256 0 -> 1
+Après placement près des moines, chacun reçoit le quatrième emblème puis ressort.
+J1 et J2 [botw-coop] drapeau change : n.34453 hachage=d1999e6d 0 -> 1 (envoye)
+Captures locales : plateau10_reprise_embleme_keh_j1.png et plateau10_reprise_b_embleme_keh_j2.png.
+Les deux profils jouent le dialogue du vieil homme après la sortie.
