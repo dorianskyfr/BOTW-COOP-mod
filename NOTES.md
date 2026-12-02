@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.62 Terminaux de fin d’épreuve conservés dans chaque partie (2026-12-02)
+
+- Les 42 variantes `DgnObj_EntranceTerminalSP` utilisent la même logique d’interaction que les terminaux d’entrée ordinaires. À Joloo Nah, le signal du terminal lance `Demo008_9` et ouvre le volet. La synchronisation de l’objet pouvait retirer ce terminal du jeu destinataire.
+- Le catalogue 1.9.0 retire exactement les 42 drapeaux de terminaux du groupe 2. Le module protège aussi les anciennes listes CSF1. Le drapeau d’ouverture `Open_Dungeon030` reste dans le groupe 1. L’essai des deux interactions natives à Joloo Nah reste à faire. [Contrôle du catalogue](docs/evidence/2026-12-02_terminaux-fin-epreuve.log).
+
 ### 6.61 Sauvegarde du relais à la fermeture et état complet à la reconnexion (2026-12-02)
 
 - Deux clients TCP ont reproduit une remise à zéro de lune de sang pendant un envoi d’état paginé. L’ancien relais a renvoyé ensuite un drapeau effacé et d’anciens PV. Il relit maintenant les entrées mutables quand il prépare chaque lot, et ignore celles qui ont été effacées.

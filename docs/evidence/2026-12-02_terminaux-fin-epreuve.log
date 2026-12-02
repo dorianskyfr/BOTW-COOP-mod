@@ -1,0 +1,9 @@
+BOTW 1.9.0 · catalogue GameData et données de placement locales
+
+Joloo Nah (C-6, CDungeon030), terminal DgnObj_EntranceTerminalSP, HashId 956305386, CRC GameData 7523a352.
+Le signal BasicSig du terminal passe par le LinkTagAnd 1124193672 et déclenche Demo008_9. Le signal 2619993663 commande le volet et le point d’entrée. L’IA et le client d’attention des terminaux SP et A_01 sont identiques dans les données locales.
+
+Comparaison des catalogues CSF1 avant et après correction : 33 276 -> 33 234 entrées.
+Les 42 suppressions correspondent exactement aux variantes EntranceTerminalSP du groupe 2. Toutes les autres entrées conservent leur groupe. Open_Dungeon030 (52585810) reste dans le groupe 1.
+La table C++ comporte les 42 nouveaux hachages dans l’ordre trié, pour les installations dont la liste CSF1 précède cette correction.
+Contrôle Python réussi. Essai du retrait du terminal en jeu à Joloo Nah restant.
