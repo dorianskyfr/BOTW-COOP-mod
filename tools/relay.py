@@ -9,7 +9,7 @@ Protocole (lignes ASCII terminees par \\n) :
                      WELCOME               reponse au defi acceptee : le jeu entre dans la session
                      DENY                  mauvais mot de passe : le relais ferme la liaison
                      REFUSE <version>      jeu d'une autre version : le relais ferme la liaison
-                     MTX <id> <12 floats> [etat]  matrice 3x4 de l'acteur d'un autre joueur, etat d'animation
+                     MTX <id> <12 floats> <etat> <scene>  matrice 3x4 de l'acteur, animation et scene
                      TIME <id> <heure> <jours> <meteo> [minuteur de lune de sang]
                      FLAG <id> <hachage hex> 1   drapeau partage a 1 (id 0 = memoire du serveur)
                      FLAGR <id> <hachage hex> 1  idem, drapeau remis a zero par le jeu a la lune de sang
@@ -17,7 +17,7 @@ Protocole (lignes ASCII terminees par \\n) :
                      BYE <id>              un autre joueur s'est deconnecte
   client -> relais : VER <version>         premiere ligne d'un jeu : sa version du protocole
                      AUTH <empreinte>      apres HELLO : SHA-256 hexadecimal de (defi + mot de passe)
-                     MTX <12 floats> [etat] | TIME ... | FLAG <hachage hex> 1
+                     MTX <12 floats> <etat> <scene> | TIME ... | FLAG <hachage hex> 1
                      FLAGR <hachage hex> 1|0   drapeau « lune de sang » passe a 1 / revenu a 0
                      STATE                 demande l'etat complet (drapeaux connus du serveur)
                      PILOT                 outil de test : rend son identifiant de joueur
@@ -69,6 +69,7 @@ import json
 import math
 import os
 import random
+import re
 import secrets
 import selectors
 import signal
@@ -80,8 +81,8 @@ import time
 # Version du protocole : a changer en meme temps que coop::protocol::Version
 # (plugin/overlay/source/program/protocol.hpp) ; tools/test_relay.py compare les deux.
 # 2 : GIFT porte le bonus de l'arme ; 3 : TIME porte le climat ; 4 : defi et mot de passe (AUTH, WELCOME, DENY)
-# 5 : EAS porte le creneau de la sequence
-PROTOCOL_VERSION = 5
+# 5 : EAS porte le creneau de la sequence ; 6 : MTX porte l'animation et la scene (obligatoires).
+PROTOCOL_VERSION = 6
 
 
 # Octets recus sans fin de ligne au-dela desquels un client est deconnecte (la plus longue ligne
@@ -123,7 +124,7 @@ def auth_digest(challenge, password):
 
 
 # Messages d'etat retransmis tels quels aux autres joueurs : nom -> nombre de valeurs.
-#   MTX : matrice 3x4 de l'acteur du joueur (rotation + translation), 12 floats.
+#   MTX : matrice 3x4 de l'acteur du joueur (rotation + translation), animation et scene (MainField ou type/nom).
 #   POS : ancienne forme (position seule), gardee pour les outils de test.
 #   TIME : etat du monde (heure 0..360, nombre de jours, meteo).
 #   FLAG : drapeau definitif passe a 1.
@@ -161,7 +162,7 @@ def auth_digest(challenge, password):
 #   BOMB : bombe de la tablette (emplacement 0 ronde / 1 cube, type 0 aucune .. 4, numero de la bombe chez
 #          l'emetteur, matrice 3x4 monde ; 16e valeur facultative : 1 = bombe explosee),
 #          retransmise telle quelle ; l'autre montre la meme bombe (NOTES 5.99). Ignoree par un plugin plus ancien.
-STATE_FIELDS = {"MTX": 12, "POS": 3, "TIME": 3, "FLAG": 2, "FLAGR": 2, "LIFE": 2, "EMTX": 14, "HP": 2, "GEAR": 3,
+STATE_FIELDS = {"MTX": 14, "POS": 3, "TIME": 3, "FLAG": 2, "FLAGR": 2, "LIFE": 2, "EMTX": 14, "HP": 2, "GEAR": 3,
                 "WPN": 14, "SAVED": 1, "GIFT": 2, "MEAL": 1, "EAS": 2, "DEMO": 2, "ACT": 1, "DROT": 2, "EDST": 2,
                 "GDRP": 6, "GPCK": 2, "BOMB": 15, "FIRE": 4, "ICE": 15, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1}
 #   KAGO : Revali (1), Urbosa (2), bouclier de Daruk (3 = éteint, 4..6 = 1..3 charges).
@@ -184,21 +185,23 @@ ICE_SLOTS = 3
 FIRE_KINDS = 4
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
 #   (le relais rend aux autres le climat du joueur de reference de la meteo, avec sa meteo).
-# MTX peut porter une 13e valeur : l'etat d'animation du joueur (plugin, anim_state.hpp).
 # GIFT peut porter 2 valeurs de plus : le bonus de l'arme (bits WeaponModifier en hexadecimal, valeur).
 # EAS peut porter une 3e valeur : le creneau de la sequence (protocole 5 ; absent = creneau 0).
 # DROT peut porter une 3e valeur : les drapeaux d'etat de la Creature chez l'emetteur (bits, hexadecimal).
 # GDRP peut porter 2 valeurs de plus : le bonus de l'arme (bits hexadecimaux, valeur) ; GPCK une 3e : 0 ramasse,
 #   1 detruit (NOTES 5.96).
-OPTIONAL_EXTRA = {"TIME": 2, "MTX": 1, "GIFT": 2, "EAS": 1, "DROT": 1, "GDRP": 2, "GPCK": 1, "BOMB": 1}
+OPTIONAL_EXTRA = {"TIME": 2, "GIFT": 2, "EAS": 1, "DROT": 1, "GDRP": 2, "GPCK": 1, "BOMB": 1}
 
 # Nature de chaque valeur, valeurs facultatives comprises : f nombre fini, i entier, x hexadecimal,
-# n nom d'acteur. Une ligne dont une valeur ne correspond pas est ignoree (jamais retransmise).
-FIELD_KINDS = {"MTX": "f" * 12 + "i", "POS": "fff", "TIME": "fiifi", "FLAG": "xi", "FLAGR": "xi", "LIFE": "xi",
+# n nom d'acteur, d entier decimal, s scene. Une ligne dont une valeur ne correspond pas est ignoree.
+FIELD_KINDS = {"MTX": "f" * 12 + "ds", "POS": "fff", "TIME": "fiifi", "FLAG": "xi", "FLAGR": "xi", "LIFE": "xi",
                "EMTX": "x" + "f" * 13, "HP": "ii", "GEAR": "xxx", "WPN": "ix" + "f" * 12, "SAVED": "i",
                "GIFT": "nixi", "MEAL": "i", "EAS": "xni", "DEMO": "nn", "ACT": "i", "DROT": "xfx", "EDST": "xf",
                "GDRP": "xnfffixi", "GPCK": "xii", "BOMB": "iii" + "f" * 12 + "i", "FIRE": "ifff",
                "ICE": "iii" + "f" * 12, "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i"}
+
+DECIMAL_INTEGER = re.compile(r"[+-]?[0-9]+")
+SCENE_KEY = re.compile(r"MainField|[A-Za-z0-9_-]+/[A-Za-z0-9_-]+")
 
 
 def valid_fields(kind, values):
@@ -214,6 +217,10 @@ def valid_fields(kind, values):
                     return False
                 int(v, 16)
             if spec == "n" and not (0 < len(v) <= 47 and all(ch.isascii() and (ch.isalnum() or ch == "_") for ch in v)):
+                return False
+            if spec == "d" and not DECIMAL_INTEGER.fullmatch(v):
+                return False
+            if spec == "s" and (len(v) > 63 or not SCENE_KEY.fullmatch(v)):
                 return False
         except ValueError:
             return False

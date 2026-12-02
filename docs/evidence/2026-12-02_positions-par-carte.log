@@ -1,0 +1,14 @@
+BOTW 1.9.0 · défaut relevé dans les deux profils d’essai du 30 novembre
+
+plateau10_correctif_game.txt, lignes 6417 et 6435 : J1 crée le personnage du partenaire et lit sa position.
+Le relevé des acteurs à la ligne 6768 identifie Dungeon041 (Ja Baij).
+plateau10_b3_game.txt, lignes 1436 à 1467 : J2 est devant le moine de Dungeon038 (Oman Au) et reçoit la position réciproque de J1.
+La distance calculée à partir des deux coordonnées locales est d’environ 107 m, sous le seuil de placement direct de 250 m. Aucune téléportation inter-carte n’a été exécutée dans ce scénario.
+
+Dans le protocole v6, MTX exige la matrice, l’animation et la clé de carte. Le relais préserve la clé. Le module rejette une pose de carte différente ou vieille d’au moins trois secondes. La dernière pose de l’ancienne carte peut rester valide jusqu’à ce délai quand le partenaire cesse d’émettre au chargement.
+Origine de la clé : ksys::StageInfo, champs de BOTW 1.9.0 à main+0x1dae3a0 (type) et main+0x1dae3d8 (nom). Le moteur les renseigne au chargement natif. La pose et la clé sont publiées par le même fil du jeu.
+
+161 / 161 essais du relais. DevkitA64, builds de test et de production réussis.
+SHA-256 test : db0c198b08ebd4f138d16e3553753c0863518481b30ba67c0edb4a32397eff30
+SHA-256 production : 8c0b8d713df20459787e1ff4c0f6c44d03f407c2a26bd7afa00c7dfcdd9efb55
+Les deux builds contiennent aussi la protection locale des scènes du roi en cours de validation.

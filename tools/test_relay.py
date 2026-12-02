@@ -153,7 +153,8 @@ def free_port():
     return port
 
 
-MTX = "MTX 1 0 0 10 0 1 0 20 0 0 1 30"
+MTX_MATRIX = "MTX 1 0 0 10 0 1 0 20 0 0 1 30"
+MTX = f"{MTX_MATRIX} 0 MainField"
 
 
 def rejected(port):
@@ -244,8 +245,8 @@ def robustness_tests(tmp, check):
         a.sock.settimeout(3.0)
         # Lignes proches de MAX_LINE : assez d'octets pour saturer aussi les tampons TCP.
         matrix = "MTX " + " ".join(["1." + "0" * 26] * 12)
-        batch = "".join(f"{matrix} {i}\n" for i in range(256))
-        expected = [f"MTX {a.pid} {matrix[4:]} {i}" for i in range(256)]
+        batch = "".join(f"{matrix} {i} MainField\n" for i in range(256))
+        expected = [f"MTX {a.pid} {matrix[4:]} {i} MainField" for i in range(256)]
         ordered = True
         dropped = False
         for i in range(256):
@@ -451,9 +452,9 @@ def main():
         check("... un defi neuf a chaque connexion", a.challenge != b.challenge, f"{a.challenge} / {b.challenge}")
         a.send("AUTH 0000")
         check("sans mot de passe, toute reponse au defi est acceptee (WELCOME)", a.expect("WELCOME") == "WELCOME")
-        bad = Fake(port, version=VERSION + 98)
+        bad = Fake(port, version=VERSION - 1)
         refused = bad.closed()
-        check("jeu d'une autre version refuse et deconnecte", refused and f"REFUSE {VERSION}" in bad.lines, str(bad.lines))
+        check("jeu de la version precedente refuse et deconnecte", refused and f"REFUSE {VERSION}" in bad.lines, str(bad.lines))
         bad.close()
         old = Fake(port, version=None)
         a.send(MTX)
@@ -471,15 +472,30 @@ def main():
 
         a.send(MTX)
         line = b.expect("MTX")
-        check("position de J1 retransmise a J2 avec son identifiant", line == "MTX 1 " + MTX[4:], line)
+        check("position de J1 retransmise avec son identifiant et la scene MainField", line == "MTX 1 " + MTX[4:], line)
         a.pump(0.3)
         check("J1 ne recoit pas sa propre position", not a.take("MTX"))
-        a.send(MTX + " 6")
+        b.send(MTX)
+        a.expect("MTX 2 ")
+        scene = "CDungeon/Dungeon_A-036"
+        a.send(f"{MTX_MATRIX} 6 {scene}")
         line = b.expect("MTX")
-        check("etat d'animation (13e valeur) retransmis avec la position", line == "MTX 1 " + MTX[4:] + " 6", line)
-        a.send(MTX + " 6 7")
-        b.pump(0.4)
-        check("... mais pas une 14e valeur", not b.take("MTX"), str(b.lines))
+        check("animation et cle de scene conservees entre deux scenes", line == f"MTX 1 {MTX_MATRIX[4:]} 6 {scene}", line)
+        long_scene = "CDungeon/" + "x" * 54
+        a.send(f"{MTX_MATRIX} 0 {long_scene}")
+        line = b.expect("MTX")
+        check("cle de scene de 63 caracteres acceptee", line == f"MTX 1 {MTX_MATRIX[4:]} 0 {long_scene}", line)
+
+        for invalid in ("", " 6", " MainField", " 1.5 MainField", " 1_0 MainField", " 6 mainfield",
+                        " 6 Dungeon036", " 6 /Dungeon036", " 6 CDungeon/", " 6 CDungeon//Dungeon036",
+                        " 6 CDungeon/Dungeon/036", " 6 CDungeon/Dungeon.036", " 6 CDungeon/Dungeon 036",
+                        " 6 CDungeon/Dungeon\\036", f" 6 {long_scene}x", " 6 MainField extra"):
+            a.send(MTX_MATRIX + invalid)
+        a.sock.sendall(f"{MTX_MATRIX} 6 CDungeon/Dungéon036\n".encode("utf-8"))
+        a.send("POS 1 2 3")  # termine les envois precedents et verifie le format historique
+        pos = b.expect("POS ")
+        check("MTX sans animation ou avec scene invalide, non ASCII ou trop longue ignore", not b.take("MTX "), str(b.lines))
+        check("POS historique retransmis sans cle de scene", pos == "POS 1 1 2 3", pos)
         a.send("HP 4 12")
         check("coeurs d'un joueur retransmis avec son identifiant", b.expect("HP") == "HP 1 4 12")
         a.send("GEAR 1a2b3c4d 00000000 deadbeef")
@@ -720,15 +736,15 @@ def main():
         b.take("EOWN")
         # NOTES 6.11 : distances calculees par le serveur (position des joueurs, position de l'ennemi annoncee par
         # son proprietaire). B annonce 40 m (copie en retard), mais sa position le met a 10 m, contre 30 m pour A.
-        a.send("MTX 1 0 0 30 0 1 0 0 0 0 1 0 0")
-        b.send("MTX 1 0 0 10 0 1 0 0 0 0 1 0 0")
+        a.send("MTX 1 0 0 30 0 1 0 0 0 0 1 0 0 MainField")
+        b.send("MTX 1 0 0 10 0 1 0 0 0 0 1 0 0 MainField")
         enemy0 = "1 0 0 0 0 1 0 0 0 0 1 0"
         a.send(f"EMTX cafe0002 5.0 {enemy0}")
         line = b.expect("EOWN 1 cafe0002")
         check("arbitre (distances du serveur) : le premier qui annonce l'ennemi fait foi", line.startswith("EOWN 1 cafe0002 "), line)
         time.sleep(1.6)
-        a.send("MTX 1 0 0 30 0 1 0 0 0 0 1 0 0")
-        b.send("MTX 1 0 0 10 0 1 0 0 0 0 1 0 0")
+        a.send("MTX 1 0 0 30 0 1 0 0 0 0 1 0 0 MainField")
+        b.send("MTX 1 0 0 10 0 1 0 0 0 0 1 0 0 MainField")
         a.send(f"EMTX cafe0002 5.0 {enemy0}")
         b.send("EDST cafe0002 40.0")
         line = b.expect("EOWN 2 cafe0002")
@@ -918,7 +934,7 @@ def main():
         f2 = Fake(port3)
         t0 = time.time()
         for i in range(5):
-            e.send(f"MTX 1 0 0 {i} 0 1 0 0 0 0 1 0")
+            e.send(f"MTX 1 0 0 {i} 0 1 0 0 0 0 1 0 0 MainField")
         got = [f2.expect("MTX", 3.0) for _ in range(5)]
         delay = time.time() - t0
         order = [l.split()[5] for l in got]

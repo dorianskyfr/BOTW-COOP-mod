@@ -42,7 +42,9 @@ namespace coop::warp {
         std::uint64_t s_PressedSince = 0;
         bool s_Fired = false;
         bool s_Requested = false;
+        std::uint64_t s_RequestedTrack = 0; /* 0 pour une nouvelle demande du joueur */
         int s_HoldLeft = 0;
+        std::uint64_t s_HoldTrack = 0; /* 0 pour un placement local */
         float s_Target[3] = {};
 
         template<typename T>
@@ -120,7 +122,7 @@ namespace coop::warp {
         constexpr std::uint64_t TravelSettleMs = 4000;    /* monde pret depuis 4 s avant la teleportation courte */
         bool s_Travelling = false;
         bool s_TravelSawLoading = false;
-        bool s_TravelDebug = false;
+        std::uint64_t s_TravelTrack = 0; /* 0 pour un voyage d'essai */
         std::uint64_t s_TravelSince = 0;
         std::uint64_t s_TravelReadySince = 0;
         int s_TravelIndex = -1;
@@ -143,7 +145,7 @@ namespace coop::warp {
             return best;
         }
 
-        bool StartTravel(int index, const float link[3], const char* why) {
+        bool StartTravel(int index, const float link[3], const char* why, std::uint64_t track = 0) {
             const auto* t = coop::config::GetTravelPoint(index);
             if (t == nullptr || !coop::game::ChangeStage(t->m_Map, t->m_StartPos)) {
                 Logging.Log("[botw-coop] voyage : demande impossible (point %d)", index);
@@ -154,6 +156,7 @@ namespace coop::warp {
             s_TravelSince = coop::clock::NowMs();
             s_TravelReadySince = 0;
             s_TravelIndex = index;
+            s_TravelTrack = track;
             Logging.Log("[botw-coop] voyage (%s) : %s %s, point (%.1f, %.1f, %.1f), a %.0f m de Link", why, t->m_Map, t->m_StartPos,
                 static_cast<double>(t->m_Pos[0]), static_cast<double>(t->m_Pos[1]), static_cast<double>(t->m_Pos[2]),
                 static_cast<double>(Dist(t->m_Pos, link)));
@@ -170,6 +173,8 @@ namespace coop::warp {
                     Logging.Log("[botw-coop] voyage : chargement commence (%lu ms apres la demande)", now - s_TravelSince);
                 s_TravelSawLoading = true;
                 s_TravelReadySince = 0;
+                s_Requested = false;
+                s_HoldLeft = 0;
                 return true;
             }
             if (!s_TravelSawLoading) {
@@ -191,9 +196,9 @@ namespace coop::warp {
             if (now - s_TravelReadySince < TravelSettleMs)
                 return true;
             s_Travelling = false;
-            if (!s_TravelDebug)
-                s_Requested = true; /* teleportation courte vers le partenaire s'il est maintenant a portee */
-            s_TravelDebug = false;
+            /* La demande de rapprochement n'est valable que pour le partenaire suivi au départ. */
+            s_RequestedTrack = s_TravelTrack;
+            s_Requested = s_RequestedTrack != 0;
             return false;
         }
 
@@ -261,12 +266,13 @@ namespace coop::warp {
             s_PressedSince = now;
         if (!s_Fired && now - s_PressedSince >= HoldMs) {
             s_Fired = true;
-            s_Requested = true;
+            RequestJoinPartner();
         }
         return buttons & ~ButtonStickL;
     }
 
     void RequestJoinPartner() {
+        s_RequestedTrack = 0;
         s_Requested = true;
     }
 
@@ -293,14 +299,23 @@ namespace coop::warp {
             s_DebugTravelRequested = false;
             float d = 0.0f;
             const int i = NearestTravelPoint(st.m_Pos, st.m_Pos, static_cast<float>(COOP_TEST_TRAVEL_MIN), d);
-            s_TravelDebug = i >= 0 && StartTravel(i, st.m_Pos, "essai");
-            if (i < 0)
+            if (i >= 0)
+                StartTravel(i, st.m_Pos, "essai");
+            else
                 Logging.Log("[botw-coop] voyage (essai) : aucun point de voyage a plus de 300 m (%d points lus)",
                     coop::config::g_TravelPointCount.load());
             return;
         }
 #endif
         if (s_HoldLeft > 0) {
+            if (s_HoldTrack != 0) {
+                coop::session::Sample prev, last;
+                std::uint64_t updates = 0;
+                if (!coop::session::g_Remote.Snapshot(prev, last, updates) || last.m_Track != s_HoldTrack) {
+                    s_HoldLeft = 0;
+                    return;
+                }
+            }
             s_HoldLeft--;
             Place(st, s_Target, false);
             if (s_HoldLeft == 0)
@@ -314,8 +329,10 @@ namespace coop::warp {
 
         coop::session::Sample prev, last;
         std::uint64_t updates = 0;
-        if (!coop::session::g_Remote.Snapshot(prev, last, updates) || coop::clock::NowMs() - last.m_TimeMs > 3000) {
-            coop::notify::Post("Téléportation : aucun partenaire en ligne");
+        if (!coop::session::g_Remote.Snapshot(prev, last, updates)
+            || (s_RequestedTrack != 0 && s_RequestedTrack != last.m_Track)) {
+            coop::notify::Post(coop::session::g_Remote.IsActive() ? "Téléportation : position du partenaire indisponible dans cette carte"
+                                                                : "Téléportation : aucun partenaire en ligne");
             return;
         }
         s_Target[0] = last.m_Mtx[3];
@@ -326,8 +343,10 @@ namespace coop::warp {
         if (d > MaxDistance) {
             /* Voyage du jeu vers le sanctuaire ou la tour le plus proche du partenaire, s'il rapproche. */
             float toPartner = 0.0f;
-            const int i = NearestTravelPoint(s_Target, st.m_Pos, 0.0f, toPartner);
-            if (i >= 0 && toPartner + 50.0f < d && StartTravel(i, st.m_Pos, "partenaire")) {
+            char stage[64];
+            const bool overworld = coop::game::ReadStageKey(stage) && std::strcmp(stage, "MainField") == 0;
+            const int i = overworld ? NearestTravelPoint(s_Target, st.m_Pos, 0.0f, toPartner) : -1;
+            if (i >= 0 && toPartner + 50.0f < d && StartTravel(i, st.m_Pos, "partenaire", last.m_Track)) {
                 std::snprintf(msg, sizeof(msg), "Voyage vers le joueur %d (%d m)", coop::session::g_Remote.Id(), static_cast<int>(d));
                 coop::notify::Post(msg);
                 return;
@@ -343,6 +362,7 @@ namespace coop::warp {
         if (!Place(st, s_Target, true))
             return;
         s_HoldLeft = HoldFrames;
+        s_HoldTrack = last.m_Track;
         std::snprintf(msg, sizeof(msg), "Téléporté vers le joueur %d (%d m)", coop::session::g_Remote.Id(), static_cast<int>(d));
         coop::notify::Post(msg);
     }
@@ -358,6 +378,7 @@ namespace coop::warp {
         std::memcpy(s_Target, target, sizeof(target));
         if (!Place(st, s_Target, true))
             return false;
+        s_HoldTrack = 0;
         s_HoldLeft = HoldFrames;
         Logging.Log("[botw-coop] teleportation (%s) : de (%.2f, %.2f, %.2f) vers (%.2f, %.2f, %.2f), %.1f m", why,
             static_cast<double>(st.m_Pos[0]), static_cast<double>(st.m_Pos[1]), static_cast<double>(st.m_Pos[2]),
@@ -414,7 +435,8 @@ namespace coop::warp {
         const int i = NearestTravelPoint(target, st.m_Pos, 0.0f, d);
         Logging.Log("[botw-coop] voyage (essai) : vers (%.0f, %.0f), point %d a %.0f m de la cible", static_cast<double>(x),
             static_cast<double>(z), i, static_cast<double>(d));
-        s_TravelDebug = i >= 0 && StartTravel(i, st.m_Pos, "essai cible");
+        if (i >= 0)
+            StartTravel(i, st.m_Pos, "essai cible");
     }
 
     void DebugPlaceAt(float x, float y, float z) {
@@ -431,6 +453,7 @@ namespace coop::warp {
         std::memcpy(s_Target, target, sizeof(target));
         if (!Place(st, s_Target, true))
             return;
+        s_HoldTrack = 0;
         s_HoldLeft = HoldFrames;
         Logging.Log("[botw-coop] essai pose : Link pose en (%.1f, %.1f, %.1f), %.0f m", static_cast<double>(x),
             static_cast<double>(y), static_cast<double>(z), static_cast<double>(d));
@@ -445,6 +468,7 @@ namespace coop::warp {
         s_Target[2] = st.m_Pos[2];
         if (!Place(st, s_Target, true))
             return;
+        s_HoldTrack = 0;
         s_HoldLeft = 2; /* tenu 2 images, puis Link tombe de la hauteur de depart posee par Place */
         Logging.Log("[botw-coop] essai chute du joueur : Link souleve de %.0f m a (%.2f, %.2f, %.2f)", static_cast<double>(height),
             static_cast<double>(s_Target[0]), static_cast<double>(s_Target[1]), static_cast<double>(s_Target[2]));
@@ -460,6 +484,7 @@ namespace coop::warp {
         s_Target[2] = 1893.10f;
         if (!Place(st, s_Target, true))
             return;
+        s_HoldTrack = 0;
         s_HoldLeft = 2;
         Logging.Log("[botw-coop] essai coffre : Link pose devant le premier coffre (%.2f, %.2f, %.2f)",
             static_cast<double>(s_Target[0]), static_cast<double>(s_Target[1]), static_cast<double>(s_Target[2]));
@@ -494,6 +519,7 @@ namespace coop::warp {
         s_Target[2] = m[11] + fz * 1.6f;
         if (!Place(st, s_Target, true))
             return;
+        s_HoldTrack = 0;
         s_HoldLeft = 2;
         Logging.Log("[botw-coop] essai coffre : Link pose a 1,6 m du coffre %s (%.2f, %.2f, %.2f), cote %s, en (%.2f, %.2f, %.2f)",
             coop::game::GetActorName(chest), static_cast<double>(m[3]), static_cast<double>(m[7]), static_cast<double>(m[11]),
@@ -523,6 +549,7 @@ namespace coop::warp {
         s_Target[2] = e[2] + dz * distance;
         if (!Place(st, s_Target, true))
             return;
+        s_HoldTrack = 0;
         s_HoldLeft = 2;
         Logging.Log("[botw-coop] essai approche : Bokoblin en (%.2f, %.2f, %.2f), Link pose a (%.2f, %.2f, %.2f)",
             static_cast<double>(e[0]), static_cast<double>(e[1]), static_cast<double>(e[2]),

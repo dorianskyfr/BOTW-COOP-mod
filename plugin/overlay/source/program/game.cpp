@@ -1,4 +1,5 @@
 #include "game.hpp"
+#include "seqvalue.hpp"
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -281,7 +282,80 @@ namespace coop::game {
         std::atomic<bool> s_WorldReady { false };
         std::uint32_t s_ReadyFrames = 0;
         std::uint64_t s_Frame = 0; /* images vues par OnFrameStart (releve des acteurs, plus bas) */
-        bool ComputeWorldReadyNow();
+        bool ComputeWorldReadyNow(PlayerState& player);
+
+        struct StageKey {
+            char m_Value[64] = {};
+        };
+
+        struct StagePose {
+            StageKey m_Stage;
+            float m_Mtx[12] = {};
+        };
+
+        SeqValue<StagePose> s_StagePose;
+        StageKey s_PreviousStageCandidate;
+        bool s_StageWasKnown = false;
+
+        bool ReadStagePart(std::uintptr_t offset, char (&out)[32]) {
+            /* ksys::StageInfo : FixedSafeString<32>, pointeur texte a +8 vers le
+               tampon interne a +0x14. Disposition confirmee dans le dump 1.9.0. */
+            constexpr std::size_t TextPointer = 0x08;
+            constexpr std::size_t TextBuffer = 0x14;
+            const auto part = MainBase() + offset;
+            if (!CanRead(part, TextBuffer + sizeof(out)))
+                return false;
+
+            std::uintptr_t text = 0;
+            std::memcpy(&text, reinterpret_cast<const void*>(part + TextPointer), sizeof(text));
+            if (text != part + TextBuffer)
+                return false;
+
+            std::memcpy(out, reinterpret_cast<const void*>(text), sizeof(out));
+            for (const char c : out) {
+                if (c == '\0')
+                    return out[0] != '\0';
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')
+                        || (c >= '0' && c <= '9') || c == '_' || c == '-'))
+                    return false;
+            }
+            return false;
+        }
+
+        StageKey CurrentStageKey() {
+            if (s_Offsets == nullptr)
+                return {};
+            /* Getters de StageInfo dans main 1.9.0 : type 0x1208304, nom 0x12082f8. */
+            constexpr std::uintptr_t MapType = 0x1dae3a0;
+            constexpr std::uintptr_t MapName = 0x1dae3d8;
+            char type[32], name[32];
+            if (!ReadStagePart(MapType, type) || !ReadStagePart(MapName, name))
+                return {};
+
+            StageKey stage;
+            if (std::strcmp(type, "MainField") == 0)
+                std::memcpy(stage.m_Value, type, sizeof("MainField"));
+            else
+                std::snprintf(stage.m_Value, sizeof(stage.m_Value), "%s/%s", type, name);
+            return stage;
+        }
+
+        void UpdateStagePose(bool ready, const PlayerState& player) {
+            /* Le jeu ecrit le nom puis le type. Attendre deux images identiques
+               avant de publier une nouvelle scene, et retirer l'ancienne tout de suite. */
+            const StageKey candidate = ready ? CurrentStageKey() : StageKey {};
+            const StageKey stage = std::strcmp(candidate.m_Value, s_PreviousStageCandidate.m_Value) == 0
+                ? candidate : StageKey {};
+            s_PreviousStageCandidate = candidate;
+            const bool known = stage.m_Value[0] != '\0';
+            if (!known && !s_StageWasKnown)
+                return;
+            StagePose pose { stage };
+            if (known)
+                GetActorMtx(player.m_PlayerActor, pose.m_Mtx);
+            s_StagePose.Store(pose);
+            s_StageWasKnown = known;
+        }
     }
 
     void OnFrameStart() {
@@ -292,8 +366,10 @@ namespace coop::game {
                 r = {};
         }
         /* Pret apres 30 images consecutives (~1 s) ; plus pret des la premiere image contraire. */
-        s_ReadyFrames = ComputeWorldReadyNow() ? s_ReadyFrames + 1 : 0;
+        PlayerState player;
+        s_ReadyFrames = ComputeWorldReadyNow(player) ? s_ReadyFrames + 1 : 0;
         const bool ready = s_ReadyFrames >= 30;
+        UpdateStagePose(ready, player);
         if (ready != s_WorldReady.load(std::memory_order_relaxed)) {
             s_WorldReady.store(ready, std::memory_order_release);
             Logging.Log("[botw-coop] monde : %s", ready ? "pret (acteur du joueur actif)" : "plus pret (chargement ou ecran-titre)");
@@ -302,6 +378,22 @@ namespace coop::game {
 
     bool IsWorldReady() {
         return s_WorldReady.load(std::memory_order_acquire);
+    }
+
+    bool ReadStageKey(char (&out)[64]) {
+        StagePose pose;
+        const bool known = s_StagePose.TryLoad(pose) && pose.m_Stage.m_Value[0] != '\0';
+        std::memcpy(out, pose.m_Stage.m_Value, sizeof(out));
+        return known;
+    }
+
+    bool ReadStagePose(float (&mtx)[12], char (&stage)[64]) {
+        StagePose pose;
+        if (!s_StagePose.TryLoad(pose) || pose.m_Stage.m_Value[0] == '\0')
+            return false;
+        std::memcpy(mtx, pose.m_Mtx, sizeof(mtx));
+        std::memcpy(stage, pose.m_Stage.m_Value, sizeof(stage));
+        return true;
     }
 
     bool CanReadMemory(std::uintptr_t addr, std::size_t size) {
@@ -670,8 +762,7 @@ namespace coop::game {
     }
 
     namespace {
-        bool ComputeWorldReadyNow() {
-            PlayerState st;
+        bool ComputeWorldReadyNow(PlayerState& st) {
             if (!ReadPlayer(st) || st.m_PlayerActor == 0
                 || (st.m_Pos[0] == 0.0f && st.m_Pos[1] == 0.0f && st.m_Pos[2] == 0.0f))
                 return false;
@@ -736,6 +827,16 @@ namespace coop::game {
         /* BaseProcHandle {mUnit, mFailed} = ActorHandle (NOTES 1 septies). Fil du jeu. */
         using ReleaseFn = std::uintptr_t (*)(ActorHandle* handle);
         return reinterpret_cast<ReleaseFn>(MainBase() + s_Offsets->m_BaseProcHandle_ReleaseAndWakeProc)(&handle);
+    }
+
+    void CancelActorRequest(ActorHandle& handle) {
+        if (s_Offsets == nullptr || handle.m_Unit == 0)
+            return;
+        /* BaseProcHandle::deleteProc : main 1.9.0, transmet l'unite et la poignee a
+           0x1516940 (meme verrou et deleteLater que la decompilation), puis efface la poignee. */
+        constexpr std::uintptr_t DeleteProc = 0x1516908;
+        using DeleteProcFn = void (*)(ActorHandle*);
+        reinterpret_cast<DeleteProcFn>(MainBase() + DeleteProc)(&handle);
     }
 
     std::uintptr_t GetReadyActor(const ActorHandle& handle) {

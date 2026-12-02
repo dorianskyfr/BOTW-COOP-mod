@@ -106,6 +106,7 @@ namespace coop::remote_actor {
          * l'acteur pret est reveille par releaseAndWakeProc (le jeu endort un acteur a poignee).
          */
         coop::game::ActorHandle s_Handle;
+        std::uint64_t s_TargetTrack = 0;
         int s_HandleStatus = -2;
 
         /* Mesures pour le log. */
@@ -228,10 +229,11 @@ namespace coop::remote_actor {
          * Matrice cible du joueur distant a l'instant present.
          * false s'il n'y a pas de joueur distant (et pas de mode test).
          */
-        bool GetTarget(const coop::game::PlayerState& local, float out[12]) {
+        bool GetTarget(const coop::game::PlayerState& local, float out[12], std::uint64_t& track) {
             coop::session::Sample prev, last;
             std::uint64_t updates = 0;
             if (coop::session::g_Remote.Snapshot(prev, last, updates)) {
+                track = last.m_Track;
                 const std::uint64_t now = coop::clock::NowMs();
                 const std::uint64_t render = now > InterpDelayMs ? now - InterpDelayMs : 0;
 
@@ -302,6 +304,9 @@ namespace coop::remote_actor {
             && (local.m_Pos[0] != 0.0f || local.m_Pos[1] != 0.0f || local.m_Pos[2] != 0.0f);
 
         if (!inGame) {
+            if (s_State == State::Requested || s_UpgradeFrame != 0)
+                coop::game::CancelActorRequest(s_Handle);
+            s_UpgradeFrame = 0;
             coop::champion_fx::ClearRemote();
             /* Retour a l'ecran-titre ou chargement : l'acteur a ete detruit avec le monde. */
             if (s_State != State::WaitingForPlayer) {
@@ -316,6 +321,9 @@ namespace coop::remote_actor {
             return;
         }
         if (!coop::game::IsWorldReady()) {
+            if (s_State == State::Requested || s_UpgradeFrame != 0)
+                coop::game::CancelActorRequest(s_Handle);
+            s_UpgradeFrame = 0;
             coop::champion_fx::ClearRemote();
             /* Monde en chargement (Game Over, voyage) alors que le joueur se lit encore : on retire nous-memes
                le partenaire et ses pieces, sans plus y ecrire. Garde, le jeu restait bloque sur l'ecran de
@@ -395,7 +403,8 @@ namespace coop::remote_actor {
 #endif
 
         float target[12];
-        const bool hasTarget = GetTarget(local, target);
+        std::uint64_t targetTrack = 0;
+        const bool hasTarget = GetTarget(local, target, targetTrack);
         /*
          * Le personnage distant a un corps physique : pose sur le joueur local, il le pousse.
          * Les deux mondes se poussaient alors l'un l'autre (essais k9, ka, kd : les deux
@@ -454,6 +463,7 @@ namespace coop::remote_actor {
                 if (coop::game::RequestCreateActor(ActorName, targetPos, s_Handle)) {
                     s_State = State::Requested;
                     s_RequestFrame = s_Frames;
+                    s_TargetTrack = targetTrack;
                     Logging.Log("[botw-coop] acteur distant : creation de \"%s\" demandee en (%.2f, %.2f, %.2f)",
                         ActorName, static_cast<double>(targetPos[0]), static_cast<double>(targetPos[1]), static_cast<double>(targetPos[2]));
                 } else if (ActorName != FallbackName) {
@@ -467,7 +477,11 @@ namespace coop::remote_actor {
             }
 
             case State::Requested: {
-                /* Cree sans poignee : on le retrouve par son nom pres du point de creation. */
+                if (!hasTarget || targetTrack != s_TargetTrack) {
+                    coop::game::CancelActorRequest(s_Handle);
+                    s_State = State::Idle;
+                    break;
+                }
 #ifdef COOP_TEST_PUPPET_FAIL
                 /* Essai : pour les N premieres demandes du Link, on fait comme s'il n'apparaissait pas. */
                 const bool simulateFail = IsPuppet() && s_PuppetFailures < COOP_TEST_PUPPET_FAIL;
@@ -553,6 +567,8 @@ namespace coop::remote_actor {
                     if (s_QuickDeaths <= 5 || s_QuickDeaths % 20 == 0)
                         Logging.Log("[botw-coop] acteur distant : l'acteur n'est plus valide, il sera recree (destruction rapide n.%d, attente %lu images)",
                             s_QuickDeaths, wait);
+                    if (s_UpgradeFrame != 0)
+                        coop::game::CancelActorRequest(s_Handle);
                     s_Actor = 0;
                     coop::champion_fx::ForgetPuppet();
                     s_State = State::Idle;
@@ -562,12 +578,12 @@ namespace coop::remote_actor {
                     break;
                 }
 
-#ifndef COOP_TEST_SPAWN
-                /* Le joueur distant est parti (BYE, ou liaison coupee) : on retire son personnage.
-                   Il sera recree a son retour. */
-                if (!coop::session::g_Remote.IsActive()) {
+                if (!hasTarget || targetTrack != s_TargetTrack) {
+                    if (s_UpgradeFrame != 0)
+                        coop::game::CancelActorRequest(s_Handle);
                     const bool ok = coop::game::DeleteActor(s_Actor);
-                    Logging.Log("[botw-coop] acteur distant : joueur distant parti, personnage %s", ok ? "retire" : "non retire (refus du jeu)");
+                    Logging.Log("[botw-coop] acteur distant : position du partenaire indisponible ou autre scene, personnage %s",
+                        ok ? "retire" : "non retire (refus du jeu)");
                     coop::gear::RemoveAll(true);
                     coop::weapons::RemoveAll(true);
                     s_Actor = 0;
@@ -576,7 +592,6 @@ namespace coop::remote_actor {
                     RetryPuppet();
                     break;
                 }
-#endif
 
                 if (ActorName == FallbackName && coop::config::g_PuppetInstalled.load(std::memory_order_acquire) == 1) {
                     if (s_UpgradeFrame == 0 && s_Frames - s_UpgradeLast > UpgradeEvery) {

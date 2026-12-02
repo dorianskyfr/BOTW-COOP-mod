@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <cstring>
 
+#include "clock.hpp"
+#include "game.hpp"
 #include "seqvalue.hpp"
 
 /*
@@ -20,57 +22,80 @@ namespace coop::session {
     struct Sample {
         float         m_Mtx[12] = { 1, 0, 0, 0,  0, 1, 0, 0,  0, 0, 1, 0 };
         std::uint64_t m_TimeMs  = 0;
+        std::uint64_t m_Track   = 0; /* change avec le joueur, la scene ou la liaison */
     };
 
     class RemotePlayer {
     public:
         /* Fil reseau (seul ecrivain). */
-        void Push(int id, const float mtx[12], std::uint64_t nowMs) {
+        void Push(int id, const float mtx[12], const char (&stage)[64], std::uint64_t nowMs) {
+            if (id != m_Writer.m_Id || std::strcmp(stage, m_Writer.m_Stage) != 0
+                || nowMs - m_Writer.m_Last.m_TimeMs >= PoseLifetimeMs) {
+                m_Writer = {};
+                m_Writer.m_Id = id;
+                std::memcpy(m_Writer.m_Stage, stage, sizeof(stage));
+                m_Writer.m_Last.m_Track = ++m_Track;
+            }
+
             m_Writer.m_Prev = m_Writer.m_Last;
             std::memcpy(m_Writer.m_Last.m_Mtx, mtx, sizeof(m_Writer.m_Last.m_Mtx));
             m_Writer.m_Last.m_TimeMs = nowMs;
             m_Writer.m_Updates++;
             m_Shared.Store(m_Writer);
-            m_Id.store(id, std::memory_order_relaxed);
-            m_Updates.store(m_Writer.m_Updates, std::memory_order_relaxed);
-            m_Active.store(true, std::memory_order_release);
+            m_Id.store(id, std::memory_order_release);
+            m_Received++;
         }
 
-        void SetInactive() { m_Active.store(false, std::memory_order_release); }
+        void SetInactive() {
+            m_Writer = {};
+            m_Shared.Store(m_Writer);
+            m_Id.store(0, std::memory_order_release);
+        }
 
-        /* Fil du jeu : copie coherente des deux derniers echantillons (verrou par version, seqvalue.hpp). */
+        /* Seulement des positions fraiches dans la scene locale. Les canaux non spatiaux
+           utilisent IsActive(), qui indique la presence du partenaire dans la session. */
         bool Snapshot(Sample& prev, Sample& last, std::uint64_t& updates) const {
-            if (!m_Active.load(std::memory_order_acquire))
+            char stage[64];
+            if (!coop::game::ReadStageKey(stage))
                 return false;
-            State s;
+
+            State state;
             for (int attempt = 0; attempt < 8; attempt++) {
-                if (m_Shared.TryLoad(s)) {
-                    prev = s.m_Prev;
-                    last = s.m_Last;
-                    updates = s.m_Updates;
-                    return true;
-                }
+                if (!m_Shared.TryLoad(state))
+                    continue;
+                if (state.m_Id == 0 || std::strcmp(stage, state.m_Stage) != 0
+                    || coop::clock::NowMs() - state.m_Last.m_TimeMs >= PoseLifetimeMs)
+                    return false;
+                prev = state.m_Prev;
+                last = state.m_Last;
+                updates = state.m_Updates;
+                return true;
             }
             return false;
         }
 
-        bool IsActive() const { return m_Active.load(std::memory_order_acquire); }
-        int Id() const { return m_Id.load(std::memory_order_relaxed); }
-        std::uint64_t Updates() const { return m_Updates.load(std::memory_order_relaxed); }
+        bool IsActive() const { return Id() != 0; }
+        int Id() const { return m_Id.load(std::memory_order_acquire); }
+        /* Compteur de diagnostic du fil reseau. */
+        std::uint64_t Updates() const { return m_Received; }
         /* Dernier echantillon ecrit : fil reseau (l'ecrivain) seulement. */
         const Sample& LastUnsafe() const { return m_Writer.m_Last; }
 
     private:
+        static constexpr std::uint64_t PoseLifetimeMs = 3000;
+
         struct State {
             Sample        m_Prev;
             Sample        m_Last;
             std::uint64_t m_Updates = 0;
+            char          m_Stage[64] = {};
+            int           m_Id = 0;
         };
-        State                       m_Writer;   /* copie de travail du fil reseau */
-        SeqValue<State>             m_Shared;   /* copie publiee aux autres fils */
-        std::atomic<bool>           m_Active { false };
-        std::atomic<int>            m_Id { 0 };
-        std::atomic<std::uint64_t>  m_Updates { 0 };
+        State             m_Writer;   /* copie de travail du fil reseau */
+        SeqValue<State>   m_Shared;   /* copie publiee aux autres fils */
+        std::atomic<int>  m_Id { 0 };
+        std::uint64_t     m_Track = 0;
+        std::uint64_t     m_Received = 0;
     };
 
     /*

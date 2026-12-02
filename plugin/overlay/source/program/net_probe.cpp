@@ -278,14 +278,30 @@ namespace coop::net_probe {
             return true;
         }
 
+        bool IsStageKey(const char* stage) {
+            if (std::strcmp(stage, "MainField") == 0)
+                return true;
+            constexpr char StageChars[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-";
+            const std::size_t typeSize = std::strspn(stage, StageChars);
+            if (typeSize == 0 || stage[typeSize] != '/')
+                return false;
+            const char* name = stage + typeSize + 1;
+            const std::size_t nameSize = std::strspn(name, StageChars);
+            return nameSize != 0 && name[nameSize] == '\0';
+        }
+
         void HandleLine(const char* line) {
             int id = 0;
             int m_days = 0, m_weather = 0;
             [[maybe_unused]] int m_lx = 0, m_ly = 0, m_ms = 0;
-            float m[12];
-            if (unsigned anim = 0; std::sscanf(line, "MTX %d %f %f %f %f %f %f %f %f %f %f %f %f %u", &id,
-                    &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6], &m[7], &m[8], &m[9], &m[10], &m[11], &anim) >= 13) {
-                if (!SaneMtx(m, 100000.0f))
+            if (std::strncmp(line, "MTX ", 4) == 0) {
+                float m[12];
+                unsigned anim = 0;
+                char stage[64] = {};
+                int end = 0;
+                if (!Live() || std::sscanf(line, "MTX %d %f %f %f %f %f %f %f %f %f %f %f %f %u %63s %n", &id,
+                        &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6], &m[7], &m[8], &m[9], &m[10], &m[11], &anim,
+                        stage, &end) != 15 || line[end] != '\0' || id <= 0 || !IsStageKey(stage) || !SaneMtx(m, 100000.0f))
                     return;
                 if (id != s_LastRemoteId)
                     coop::champion_fx::ClearRemote();
@@ -295,9 +311,8 @@ namespace coop::net_probe {
                     std::snprintf(msg, sizeof(msg), "Joueur %d a rejoint la partie", id);
                     coop::notify::Post(msg);
                 }
-                /* 13e valeur facultative : etat d'animation (anim_state.hpp) ; absente = au sol. */
                 coop::anim_state::g_Remote.store(anim < coop::anim_state::Count ? static_cast<std::uint8_t>(anim) : 0);
-                coop::session::g_Remote.Push(id, m, coop::clock::NowMs());
+                coop::session::g_Remote.Push(id, m, stage, coop::clock::NowMs());
             } else if (int hpLife = 0, hpMax = 0; std::sscanf(line, "HP %d %d %d", &id, &hpLife, &hpMax) == 3) {
                 /* Bornes (quarts de coeur ; borne choisie, bien au-dessus du jeu) : status.cpp calcule
                    max * 2 / 5, qui debordait avec un maximum enorme (audit Codex 2026-11-16). */
@@ -679,20 +694,19 @@ namespace coop::net_probe {
 
                 /*
                  * Etat envoye : la matrice de l'acteur du joueur (rotation + translation),
-                 * 12 floats. Protocole texte provisoire, voir tools/relay.py.
+                 * 12 floats, l'animation et la scene chargee (tools/relay.py).
                  */
                 float mtx[12] = {};
-                if (inGame && st.m_PlayerActor != 0)
-                    coop::game::GetActorMtx(st.m_PlayerActor, mtx);
-
-                if (inGame && st.m_PlayerActor != 0 && Live()) {
-                    char line[256];
+                char stage[64] = {};
+                const bool hasStagePose = coop::game::ReadStagePose(mtx, stage);
+                if (inGame && st.m_PlayerActor != 0 && Live() && hasStagePose) {
+                    char line[320];
                     const int len = std::snprintf(line, sizeof(line),
-                        "MTX %.4f %.4f %.4f %.3f %.4f %.4f %.4f %.3f %.4f %.4f %.4f %.3f %u\n",
+                        "MTX %.4f %.4f %.4f %.3f %.4f %.4f %.4f %.3f %.4f %.4f %.4f %.3f %u %s\n",
                         static_cast<double>(mtx[0]), static_cast<double>(mtx[1]), static_cast<double>(mtx[2]), static_cast<double>(mtx[3]),
                         static_cast<double>(mtx[4]), static_cast<double>(mtx[5]), static_cast<double>(mtx[6]), static_cast<double>(mtx[7]),
                         static_cast<double>(mtx[8]), static_cast<double>(mtx[9]), static_cast<double>(mtx[10]), static_cast<double>(mtx[11]),
-                        static_cast<unsigned>(coop::anim_state::Local()));
+                        static_cast<unsigned>(coop::anim_state::Local()), stage);
                     if (len > 0 && len < static_cast<int>(sizeof(line)) && SendAll(s_Fd, line, static_cast<std::size_t>(len)))
                         s_Sent++;
                     else

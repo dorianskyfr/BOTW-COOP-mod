@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.64 Positions et téléportation limitées à la carte chargée (2026-12-02)
+
+- Deux journaux du Plateau montrent que le mod crée le personnage du partenaire alors que J1 est dans Ja Baij et J2 dans Oman Au. Le module interprétait leurs coordonnées relatives dans le mauvais sanctuaire. Leur distance apparente d’environ 107 m aurait aussi autorisé un placement direct si un joueur avait demandé une téléportation.
+- Le protocole v6 joint à chaque matrice la carte lue dans l’état natif de BOTW 1.9.0. Les tuiles d’Hyrule ont le même repère. Les sanctuaires et les Créatures divines ont chacun leur repère. Le personnage, le rapprochement et le sauvetage consultent uniquement une pose fraîche de leur carte. Les drapeaux de progression restent partagés.
+- Les 161 tests du relais ainsi que les builds de test et de production passent. Il reste à vérifier le retrait et le retour effectifs du personnage sous Eden. Les familles de messages des objets, des pouvoirs et de l’arbitrage des ennemis doivent encore être filtrées. [Journal et limites](docs/evidence/2026-12-02_positions-par-carte.log).
+
 ### 6.63 Quatrième rune et quatrième emblème à Keh Namut (2026-12-02, Eden)
 
 - Les deux sauvegardes coop ont repris au troisième emblème. J1 avait déjà ouvert Keh Namut. J2 a reçu cette ouverture et l’a gardée en attente, puis a ouvert la porte avec sa tablette. Chacun a pris l’ascenseur et obtenu Cryonis au terminal du jeu.

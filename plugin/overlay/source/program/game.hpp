@@ -47,6 +47,13 @@ namespace coop::game {
      */
     bool IsWorldReady();
 
+    /* Scene chargee (MainField ou type/nom), lisible de tout fil. False et chaine
+       vide si le monde n'est pas pret ou si la scene n'est pas encore stable. */
+    bool ReadStageKey(char (&out)[64]);
+
+    /* Matrice du joueur et scene, publiees ensemble le meme tour du fil du jeu. */
+    bool ReadStagePose(float (&mtx)[12], char (&stage)[64]);
+
     /* ---- Monde : heure, jours, meteo ---- */
 
     struct WorldState {
@@ -164,6 +171,9 @@ namespace coop::game {
      * poignee est vide (m_Unit = 0) et l'acteur vit comme un acteur cree sans poignee. Fil du jeu.
      */
     std::uintptr_t ReleaseAndWakeActor(ActorHandle& handle);
+
+    /* Annule une creation ou retire son acteur encore associe a la poignee. Fil du jeu. */
+    void CancelActorRequest(ActorHandle& handle);
 
     /* Lecture / ecriture de la translation de la matrice d'un acteur (Actor::mMtx). */
     void GetActorPos(std::uintptr_t actor, float out[3]);
