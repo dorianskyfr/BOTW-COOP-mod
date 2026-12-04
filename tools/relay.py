@@ -132,7 +132,7 @@ def auth_digest(challenge, password):
 #   FLAGR : drapeau que le jeu remet a zero a chaque lune de sang (ennemi tue...) ;
 #           valeur 1 = passe a 1, valeur 0 = revenu a 0 chez ce joueur.
 #   LIFE : points de vie d'un ennemi de carte (hachage d'objet, vie) apres un coup ;
-#          simplement retransmis aux autres, le serveur n'en garde rien.
+#          retransmis dans la meme carte et gardes en memoire vive pour STATE.
 #   EMTX : position d'un ennemi de carte (hachage d'objet, distance de l'emetteur, matrice
 #          3x4), retransmise telle quelle ; le plugin decide qui fait foi.
 #   HP : coeurs du joueur (vie et maximum, en quarts de coeur), retransmis tels quels.
@@ -184,7 +184,7 @@ ICE_SLOTS = 3
 #          retransmis dans la meme scene.
 FIRE_KINDS = 4
 SCENE_EFFECTS = {"BOMB", "ICE", "FIRE"}
-POSE_SCOPED = {"EMTX", "EDST", "EAS", "GDRP", "KAGO"}
+POSE_SCOPED = {"LIFE", "EMTX", "EDST", "EAS", "GDRP", "KAGO"}
 SCENE_POSE_LIFETIME = 3.0
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
 #   (le relais rend aux autres le climat du joueur de reference de la meteo, avec sa meteo).
@@ -252,6 +252,7 @@ class Client:
         self.dups = 0
         self.pending = collections.deque()  # (type, hachage) a relire par petits paquets
         self.next_state_at = 0.0
+        self.state_scene_since = 0.0
         self.pilot = False  # outil de test (tools/pilot.py), pas un joueur
         self.moon = None    # dernier minuteur de lune de sang annonce
         self.weather = None  # derniere meteo annoncee
@@ -356,7 +357,7 @@ def main():
     # Drapeaux « lune de sang » actuellement a 1 : contrairement aux autres, ils
     # sortent de la memoire quand un joueur signale leur remise a zero.
     moon_flags = set()
-    lives = {}           # identifiant d'ennemi -> derniere vie annoncee
+    lives = {}           # (carte, identifiant d'ennemi) -> derniere vie annoncee
     last_time = None
     session_abs = None   # heure de la session en unites absolues (jours * 360 + heure)
     clock_owner = None
@@ -443,10 +444,11 @@ def main():
         while client.outbox and client.outbox[0][0] <= time.monotonic() and budget > 0:
             due, data, scope = client.outbox[0]
             if scope is not None:
-                source, source_visit, target_visit = scope
+                scene, target_visit, source, source_visit = scope
                 now = time.monotonic()
-                if (source.sock not in clients or source.scene_since != source_visit or client.scene_since != target_visit
-                        or not in_scene(source, source.scene, now) or not in_scene(client, source.scene, now)):
+                if (client.scene_since != target_visit or not in_scene(client, scene, now)
+                        or (source is not None and (source.sock not in clients or source.scene_since != source_visit
+                                                   or not in_scene(source, scene, now)))):
                     client.outbox.popleft()
                     client.output_bytes -= len(data)
                     budget -= len(data)
@@ -473,7 +475,7 @@ def main():
         else:
             watch_output(client)
 
-    def send(client, text, always=False, *, scene_source=None):
+    def send(client, text, always=False, *, scene_source=None, state_scene=None):
         # Un jeu qui n'a pas encore annonce sa version ne recoit rien de la session.
         if not always and not client.pilot and client.version is None:
             return
@@ -485,7 +487,9 @@ def main():
             due += (args.lag + random.uniform(0.0, args.jitter)) / 1000.0
         scope = None
         if scene_source is not None:
-            scope = (scene_source, scene_source.scene_since, client.scene_since)
+            scope = (scene_source.scene, client.scene_since, scene_source, scene_source.scene_since)
+        elif state_scene is not None:
+            scope = (state_scene, client.scene_since, None, None)
         queue_output(client, text, due, scope)
 
     def flush_lagged():
@@ -697,8 +701,15 @@ def main():
                     kind, h = c.pending.popleft()
                     if kind == "FLAG" or (kind == "FLAGR" and h in moon_flags):
                         batch.append(f"{kind} 0 {h:08x} 1\n")
-                    elif kind == "LIFE" and h in lives:
-                        batch.append(f"LIFE 0 {h:08x} {lives[h]}\n")
+                    elif kind == "LIFE":
+                        scene, enemy = h
+                        if h not in lives or c.state_scene_since != c.scene_since or not in_scene(c, scene, now):
+                            continue
+                        if batch:
+                            send(c, "".join(batch))
+                            batch.clear()
+                        # Une entree spatiale par envoi pour ne terminer que la ligne TCP deja commencee.
+                        send(c, f"LIFE 0 {enemy:08x} {lives[h]}\n", state_scene=scene)
                     elif kind == "TIME" and last_time and c is not clock_owner:
                         batch.append(time_for(c, last_time))
                     elif kind == "STATEEND":
@@ -830,7 +841,9 @@ def main():
                     client.pending.clear()
                     client.pending.extend(("FLAG", h) for h in sorted(flags))
                     client.pending.extend(("FLAGR", h) for h in sorted(moon_flags))
-                    client.pending.extend(("LIFE", h) for h in sorted(lives))
+                    client.state_scene_since = client.scene_since
+                    if in_scene(client, client.scene, client.next_state_at):
+                        client.pending.extend(("LIFE", key) for key in sorted(lives) if key[0] == client.scene)
                     if last_time and client is not clock_owner:
                         client.pending.append(("TIME", None))
                     client.pending.append(("STATEEND", None))
@@ -1037,13 +1050,12 @@ def main():
                         # Derniere vie annoncee par ennemi, pour un joueur qui arrive plus tard.
                         # Memoire vive seulement (pas sur disque) : au redemarrage du serveur,
                         # les ennemis entames sont oublies.
-                        try:
-                            h, life = int(parts[1], 16), int(parts[2])
-                        except ValueError:
+                        if not in_scene(client, client.scene, time.monotonic()):
                             continue
-                        if h not in lives and full(lives, MAX_LIVES, "lives"):
+                        key = (client.scene, int(parts[1], 16))
+                        if key not in lives and full(lives, MAX_LIVES, "lives"):
                             continue
-                        lives[h] = life
+                        lives[key] = int(parts[2])
                         full(lives, MAX_LIVES, "lives")
                         client.lifes = getattr(client, "lifes", 0) + 1
                         if client.lifes <= 20 or client.lifes % 100 == 0:

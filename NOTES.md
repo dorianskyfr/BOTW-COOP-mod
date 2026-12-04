@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.80 Points de vie des ennemis par carte au relais (2026-12-04)
+
+- Les annonces `LIFE` suivent la dernière pose valide. Le relais garde la dernière valeur par couple carte et identifiant d’ennemi, jusqu’à une lune de sang ou un redémarrage du relais. Le nombre d’entrées reste borné pour toute la session.
+- `STATE` n’inclut que les PV de la carte annoncée par le destinataire. Une ligne en attente est écartée si sa visite a changé entre la demande et le début de l’envoi. Les drapeaux et l’horloge suivent le chemin global. Le protocole 7 conserve le même format.
+- Les tests du relais et du catalogue passent. Le module doit encore vérifier que ses PV en attente appartiennent à sa carte au moment de les appliquer. [Preuves et limites](docs/evidence/2026-12-04_baux-objets-prodiges-cartes_relais.log).
+
 ### 6.79 Souvenir de la source de la Force (2026-12-04, Eden)
 
 - J1 mène le souvenir jusqu’à sa fin. J2 conserve sa propre invite pendant le film de J1, lance `RememberTag / Talk_Demo135_0` et utilise le saut. Les deux répondent à une commande de déplacement après la scène.

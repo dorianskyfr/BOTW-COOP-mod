@@ -59,3 +59,27 @@ lynel_duo_game2.txt, lignes 5122 à 5200.
 
 Le contrôle utilise les cartes connues au moment d’écrire le premier octet.
 Le reste d’une ligne déjà commencée est envoyé pour préserver le flux TCP.
+
+Points de vie LIFE, deux clients locaux du protocole 7 :
+  Les deux poses indiquent Dungeon036 et Dungeon061, avec des coordonnées
+  identiques. Avant le correctif, le LIFE direct traverse les deux cartes.
+  Le passage dans Dungeon036 ramène encore les 3 PV annoncés dans Dungeon061.
+  Une connexion sans pose peut enregistrer 1 PV et le récupérer par STATE.
+  Après le correctif, chaque carte restitue sa valeur (respectivement 8 et 3
+  PV). En carte commune, un coup annoncé à 6 PV est relayé. Une reconnexion
+  avec une pose valide retrouve ces 6 PV. Le drapeau 00123456 est reçu dans
+  les deux cartes et après reconnexion, même avant la première pose.
+
+Le test sous 300 ms de retard et jusqu’à 200 ms de gigue écarte aussi un LIFE
+direct et un LIFE de STATE en file lors du changement de carte. FLAG et
+STATEEND arrivent. Un retour dans la carte commune transmet les nouvelles
+annonces. Les PV restent en mémoire vive et sont effacés à la lune de sang.
+  py -3.12 -u tools/test_relay.py : 187 / 187
+  build/venv/Scripts/python.exe tools/test_sync_rules.py : 22 / 22
+
+Redémarrage sous Eden avec une copie de l’état du relais, 150 ms de retard
+et jusqu’à 30 ms de gigue. J1 et J2 demandent puis reçoivent l’état avec les
+20 drapeaux existants. Trace locale : life-scene-eden_relay.log, 20:03:30.
+L’isolement sur collision d’identifiants est reproduit par les clients de
+test. Les messages en transit pendant le chargement d’une carte demandent
+un contrôle côté module.

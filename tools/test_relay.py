@@ -320,6 +320,8 @@ def robustness_tests(tmp, check):
         time.sleep(0.3)
         a, b = Fake(port), Fake(port)
         peers = [a, b]
+        a.send(MTX)
+        b.send(MTX)
         b.send("STATE")
         b.expect("STATEEND")
         for kind in ("FLAG", "FLAGR", "LIFE"):
@@ -357,15 +359,15 @@ def resume_tests(tmp, check):
         a = Fake(port)
         b = Fake(port)
         peers.extend((a, b))
-        a.send("FLAG 00000001 1\nFLAG 00000002 1\nFLAGR 09ac3cb2 1\nLIFE 52859ed1 8\nLIFE 52859ed2 20\nTIME 50.0 0 0")
+        a.send(MTX + "\nFLAG 00000001 1\nFLAG 00000002 1\nFLAGR 09ac3cb2 1\nLIFE 52859ed1 8\nLIFE 52859ed2 20\nTIME 50.0 0 0")
         b.expect("TIME")  # le relais a traite tous les etats initiaux avant la coupure
         b.close()
         a.expect(f"BYE {b.pid}")
         b = Fake(port)
         peers.append(b)
-        b.send("STATE")
+        b.send(MTX + "\nSTATE")
         first = b.expect("FLAG ")  # premier lot de deux drapeaux permanents, avant FLAGR et LIFE
-        a.send("FLAGR 09ac3cb2 0\nLIFE 52859ed2 7\nTIME 55.0 0 0\nPOS 1 2 3")
+        a.send(MTX + "\nFLAGR 09ac3cb2 0\nLIFE 52859ed2 7\nTIME 55.0 0 0\nPOS 1 2 3")
         marker = b.expect("POS ")
         end = b.expect("STATEEND")
         check("STATE en cours a la reconnexion : la remise a zero est prise en compte",
@@ -421,6 +423,60 @@ def resume_tests(tmp, check):
         finally:
             b.close()
     finally:
+        relay.kill()
+        relay.wait()
+
+
+def life_scene_tests(check):
+    port = free_port()
+    relay = start_relay(port, None)
+    peers = []
+    try:
+        a, b = Fake(port), Fake(port)
+        peers.extend((a, b))
+        first = f"{MTX_MATRIX} 0 CDungeon/Dungeon036"
+        second = f"{MTX_MATRIX} 0 CDungeon/Dungeon061"
+        a.send(first)
+        b.send(second)
+        a.expect(f"MTX {b.pid} ")
+
+        a.send("LIFE 52859ed1 8\nFLAG 00123456 1")
+        b.expect("FLAG ")
+        check("PV directs isoles pour un meme identifiant dans deux cartes", not b.take("LIFE "))
+
+        b.send("LIFE 52859ed1 3\nSTATE")
+        flag = b.expect("FLAG ")
+        b.expect("STATEEND")
+        lives = b.take("LIFE ")
+        check("STATE garde les PV de la carte courante et le drapeau global",
+              lives == ["LIFE 0 52859ed1 3"] and flag == "FLAG 0 00123456 1", str(lives))
+
+        b.send(first + "\nSTATE")
+        b.expect("STATEEND")
+        lives = b.take("LIFE ")
+        check("STATE apres changement de carte retrouve ses propres PV", lives == ["LIFE 0 52859ed1 8"], str(lives))
+        a.send(first + "\nLIFE 52859ed1 6\nHP 9 16")
+        b.expect("HP ")
+        lives = b.take("LIFE ")
+        check("PV directs partages apres retour dans la meme carte", lives == [f"LIFE {a.pid} 52859ed1 6"], str(lives))
+
+        b.close()
+        a.expect(f"BYE {b.pid}")
+        b = Fake(port)
+        peers.append(b)
+        b.send("LIFE 52859ed1 1\nSTATE")
+        flag = b.expect("FLAG ")
+        b.expect("STATEEND")
+        lives = b.take("LIFE ")
+        check("reconnexion sans pose : progression globale, aucun PV", not lives and flag == "FLAG 0 00123456 1", str(lives))
+        b.send(first + "\nSTATE")
+        b.expect("STATEEND")
+        lives = b.take("LIFE ")
+        check("reconnexion dans la carte : rattrapage des PV sans annonce de la nouvelle connexion",
+              lives == ["LIFE 0 52859ed1 6"], str(lives))
+    finally:
+        for peer in peers:
+            peer.close()
         relay.kill()
         relay.wait()
 
@@ -982,6 +1038,9 @@ def main():
         c.take("FLAG"); c.take("TIME")
 
         # Vie des ennemis : retransmise, gardee pour l'etat complet, oubliee a la lune de sang.
+        b.send(MTX)
+        c.send(MTX)
+        b.expect("MTX 3 ")
         b.send("LIFE 52859ed1 8")
         check("vie d'ennemi retransmise", c.expect("LIFE") == "LIFE 2 52859ed1 8")
         c.send("LIFE 52859ed1 3")
@@ -1069,7 +1128,7 @@ def main():
         f2.send(MTX)
         e.expect("MTX 2 ")
         effects = ("FIRE 0 10 20 30 MainField", "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1",
-                   "EAS cafe0061 QuickTurn 1")
+                   "EAS cafe0061 QuickTurn 1", "LIFE cafe0061 12")
         effect_prefixes = tuple(line.split(" ", 1)[0] + " " for line in effects)
         for line in (*effects, "EDST cafe0061 5.0", "HP 9 16"):
             e.send(line)
@@ -1096,6 +1155,17 @@ def main():
         received = [line for prefix in effect_prefixes for line in f2.take(prefix)]
         expected = [f"{verb} 1 {payload}" for verb, payload in (line.split(" ", 1) for line in effects)]
         check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))
+
+        e.send("FLAG 01234567 1")
+        f2.expect("FLAG ")
+        f2.send(MTX + "\nSTATE")
+        time.sleep(0.1)  # la reponse au STATE est en file et le retard n'est pas encore ecoule
+        f2.send(elsewhere)
+        flag = f2.expect("FLAG ")
+        f2.expect("STATEEND")
+        lives = f2.take("LIFE ")
+        check("--lag : le changement de carte invalide les PV en attente de STATE et conserve FLAG",
+              not lives and flag == "FLAG 0 01234567 1", str(lives))
         e.close()
         f2.close()
 
@@ -1154,6 +1224,7 @@ def main():
 
     robustness_tests(tmp, check)
     resume_tests(tmp, check)
+    life_scene_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")
