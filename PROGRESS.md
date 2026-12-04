@@ -1,6 +1,6 @@
 # PROGRESS
 
-États : non commencé / en cours / partiel / vérifié / bloqué / abandonné.
+Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
 Dernière mise à jour le 2026-12-04. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
@@ -133,6 +133,8 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
 - **Pare-feu Windows** : au premier lancement du relais sur l'adresse LAN, Windows demande d'autoriser Python. C'est à l'utilisateur de l'accepter (réglage de sécurité) ; sans cela, un second PC ne peut pas joindre le relais.
 
 ## Point de reprise
+
+**2026-12-04 (Géminés et Cocorico, vérifié en jeu)** — J1 active le socle des Géminés. À environ 1,7 km, J2 voit le relief apparaître sur la carte déjà ouverte, puis la rouvre et utilise le voyage rapide pour atteindre le sommet. Chacun termine son premier entretien d’Impa. J1 reprend après un refus. J2 conserve sa quête en cours jusqu’à sa propre visite, puis saute le récit par la commande du jeu et termine le dialogue. Les deux journaux d’aventure retrouvent les nouvelles quêtes après rechargement. Les 161 tests du relais passent. Avec deux clients locaux, cinq positions ont été reçues dans l’ordre pour chacune des latences simulées de 30, 50, 100, 150 et 250 ms. [Journal d’essai](docs/evidence/2026-12-04_gemines-cocorico_eden.log).
 
 **2026-12-04 (sortie du Plateau)** — Les deux joueurs ont reçu leur paravoile au Temple du Temps. Chacun a ensuite appliqué le drapeau témoin que son jeu avait gardé en attente. La sortie séparée en paravoile et sa sauvegarde sont vérifiées sous Eden. Les deux scènes du roi restent locales, y compris avec l’ancien catalogue. Une scène de test transmise entre Ja Baij et le monde ouvert a produit un bandeau sans demande de rapprochement. Les compilations et les 161 tests du relais passent. Le parcours reprend vers les Géminés et le premier entretien avec Impa, avec un joueur en avance sur l’autre. [Journal d’essai](docs/evidence/2026-12-04_paravoile-et-cinematiques_eden.log).
 

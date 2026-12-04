@@ -2,7 +2,7 @@
 
 L’objectif est de rendre **toute l’histoire principale jouable à deux**, du Plateau du Prélude au combat final. Le mod partage la progression et les récompenses. Chaque joueur conserve son inventaire, son équipement et sa santé.
 
-La version **1.0** vise la validation du parcours principal complet à deux. Cette feuille de route évolue avec les essais en jeu. Les versions déjà disponibles sont indiquées dans les [Releases](https://github.com/dorianskyfr/BOTW-COOP-mod/releases).
+La version **1.0** vise le parcours principal complet à deux. Sa validation finale inclut les essais du mainteneur sur deux PC physiques. Les essais de développement se font avec deux instances locales. Les versions déjà disponibles sont indiquées dans les [Releases](https://github.com/dorianskyfr/BOTW-COOP-mod/releases).
 
 Suivez les jalons et les validations en jeu sur le [tableau Trello public](https://trello.com/b/AAx38QaO/botw-coop-roadmap).
 
@@ -15,16 +15,18 @@ Suivez les jalons et les validations en jeu sur le [tableau Trello public](https
 
 - **Plateau du Prélude** · chacun a obtenu les quatre runes, les quatre emblèmes et la paravoile dans sa propre partie. Le roi a joué sa scène dans chaque jeu. Les deux joueurs ont quitté le Plateau à des moments différents et sauvegardé en plaine d’Hyrule. Certains trajets ont été assistés sous Eden. [Journal d’essai](docs/evidence/2026-12-04_paravoile-et-cinematiques_eden.log).
 
+- **Géminés et Cocorico** · J1 active la tour, J2 voyage au sommet après réouverture de la carte. Chacun termine son entretien d’Impa à son rythme. La reprise après refus, le saut de la tapisserie et la sauvegarde de la progression sont vérifiés en local sous Eden. [Journal d’essai](docs/evidence/2026-12-04_gemines-cocorico_eden.log).
+
 ## En cours
 
 - **Énigmes de sanctuaire** · couvrir les mécanismes encore à tester, puis vérifier que les deux joueurs peuvent utiliser les éléments partagés et poursuivre ensemble.
 - **Créatures divines** · la libération des quatre Créatures a été reproduite lors d’essais assistés. Refaire les combats, l’activation des terminaux et l’obtention des pouvoirs avec les commandes du jeu, de l’arrivée à la sortie.
 - **Sauvegarde et reconnexion** · la reprise après redémarrage du relais et la sauvegarde d’un sanctuaire reçu sont vérifiées sur un PC. Il reste à valider les reprises aux étapes clés de l'histoire sur deux installations.
-- **Route vers Cocorico** · reprendre les deux sauvegardes après la sortie du Plateau. Vérifier la tour des Géminés et le premier dialogue d’Impa avec un joueur en avance sur l’autre.
+- **Laboratoire d’Elimith** · faire la quête de la flamme bleue chez Pru’ha avec un joueur en avance sur l’autre. Vérifier la torche de prêt, l’allumage du fourneau et l’obtention de l’appareil photo dans les deux parties.
 
 ## À venir
 
-- **Essai sur deux PC** · en attente d’une deuxième machine équipée de BOTW 1.9.0 et d’Eden. Valider l’installation et une partie d’abord en réseau local puis par VPN. Tester un voyage, une coupure et une reconnexion avec conservation de la progression.
+- **Essai sur deux PC** · réservé au mainteneur, en LAN puis par VPN. Valider l’installation, le voyage et la reconnexion avec conservation de la progression.
 - **Château d’Hyrule et fin de l’histoire** · couvrir les événements du château, finir le combat à l’arc de lumière et vérifier l’état des deux sauvegardes après le générique.
 - **Parcours complet** · rejouer l’histoire principale du début à la fin sur deux installations, avec des interruptions, des rechargements et des choix d’ordre différents. Publier les scénarios vérifiés et les limites restantes.
 

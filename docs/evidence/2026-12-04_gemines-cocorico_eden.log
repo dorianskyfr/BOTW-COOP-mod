@@ -1,0 +1,85 @@
+BOTW Switch 1.9.0, Eden 0.2.1, deux profils de test et un relais sur le même PC.
+Les deux profils sont des copies des sauvegardes après la sortie du Plateau.
+Les voyages d’approche sont assistés. Les interactions de progression passent par le jeu.
+
+État initial dans les deux sauvegardes : FirstTouchdown=1, MapTower_08=0,
+Location_MapTower08=0, Find_Impa_Activated=1, Find_Impa_Finish=0,
+Npc_Kakariko001_Talk=0, Npc_Kakariko001_TalkEnd=0, Find_4Relic_Activated=0.
+
+J1 est placé au sommet des Géminés et examine le socle orange avec A.
+J1 [botw-coop] evenement demande : Demo004_0 / Demo004_0_08 -> accepte
+J1 [botw-coop] drapeau change : n.343 hachage=0228c21c 0 -> 1 (envoye)
+10:42:12.875 joueur 1 : drapeau nouveau n.18 = 0228c21c 1 (18 en memoire, 17 deja connus)
+J2 est dans la plaine, à environ 1,7 km, avec la carte déjà ouverte.
+J2 [botw-coop] tour partagee : point de voyage tour 8 en attente de la fermeture de la carte
+J2 [botw-coop] carte : tour 8 actualisee
+J2 [botw-coop] drapeau recu : n.343 hachage=0228c21c mis a 1 (octet 1 : categorie 0 gardee)
+J2 voit apparaître le relief sur la carte déjà ouverte. Il referme la carte.
+J2 [botw-coop] tour partagee : point de voyage 3929ee4c decouvert
+J2 rouvre la carte, sélectionne la tour devenue bleue et confirme « Travel ».
+Le jeu l’amène au sommet, à (1016.78, 184.03, 1723.08), sans recharger sa sauvegarde.
+Captures locales : cocorico_j2_tour_cible.png et cocorico_j2_sommet_voyage_natif.png.
+
+Après un voyage d’approche, J1 parle aux gardes, laisse Paya terminer son
+interpellation et ouvre la porte avec A. J2 attend en bas de la maison, à moins de 40 m.
+J1 [botw-coop] evenement demande : Find_Impa / Kakariko002_FirstTalk_Front -> accepte
+J1 [botw-coop] evenement demande : Demo380_0 / FirstDemo -> accepte
+J1 [botw-coop] cinematique : Demo380_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+L’introduction d’Impa se joue chez J1. J2 reste dans le village et garde ses commandes.
+Captures locales : cocorico_j1_impa_firstdemo.png et cocorico_j2_impa_temoin.png.
+
+Suite automatique du relais : 161 / 161 essais réussis.
+Contrôle supplémentaire sur boucle locale, cinq positions à chaque latence :
+30, 50, 100, 150 et 250 ms. Cinq positions reçues dans l’ordre pour chaque réglage.
+
+J1 refuse d’abord de poursuivre l’entretien et retrouve ses commandes devant Impa.
+Dans sa sauvegarde manuelle : Find_Impa_Sayonara00=1, IsPlayed_Demo380_0=1,
+Npc_Kakariko001_Talk=1, Npc_Kakariko001_TalkEnd=0, Find_Impa_Finish=0.
+Dans la sauvegarde de J2 devant la porte : Find_Impa_Activated=1, Find_Impa_Finish=0,
+Npc_Kakariko001_Talk=0, Npc_Kakariko001_TalkEnd=0, IsPlayed_Demo380_0=0.
+J1 reprend en parlant à nouveau à Impa avec A et accepte la proposition. Le récit
+de la tapisserie démarre dans la même partie.
+Captures locales : cocorico_j1_impa_reponse.png, cocorico_j1_impa_reprise.png
+et cocorico_j1_impa_legende2.png.
+
+J1 regarde le récit puis avance les dialogues jusqu’au retour des commandes.
+J1 sauvegarde après sa visite. J2 sauvegarde encore devant la porte, après J1.
+Valeurs relues dans les deux points manuels à ce stade :
+                                      J1  J2
+MapTower_08                            1   1
+Find_Impa_Activated                    1   1
+Find_Impa_Finish                       1   0
+Npc_Kakariko001_Talk                   1   0
+Npc_Kakariko001_TalkEnd                1   0
+IsPlayed_Demo380_0                     1   0
+Find_4Relic_Activated                  1   0
+CarryingBlueFireEXMini_Activated       1   0
+FirstTouchdown                         1   1
+
+Le catalogue effectivement chargé dans chaque profil contient MapTower_08
+dans le groupe 1. Les drapeaux narratifs du tableau et FirstTouchdown sont
+absents de la liste de partage. Demo004_0 et Demo380_0 sont hors catalogue
+de rejeu.
+
+J2 ouvre ensuite la porte avec A.
+J2 [botw-coop] evenement demande : Demo380_0 / FirstDemo -> accepte
+J2 [botw-coop] cinematique : Demo380_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+J1 recharge son point manuel à Cocorico pendant la visite de J2. Dans son
+journal d’aventure, « Seek Out Impa » est terminée. « Free the Divine Beasts »
+et « Locked Mementos » restent présentes.
+Captures locales : cocorico_j2_impa_firstdemo.png, cocorico_j1_impa_rechargement_liste.png
+et cocorico_j1_impa_quete_apres_charge.png.
+
+J2 accepte de poursuivre et lance le récit. Une touche affiche le raccourci
+« Skip + ». Il utilise +, revient au dialogue et obtient « Seek Out Impa
+Complete ». Il crée un point manuel à Cocorico.
+Dans les deux sauvegardes, Find_Impa_Finish=1, Npc_Kakariko001_TalkEnd=1,
+Find_4Relic_Activated=1 et CarryingBlueFireEXMini_Activated=1. Les données
+de parcours utilisées proviennent de copies des deux profils de test.
+Captures locales : cocorico_j2_impa_interruption_native.png,
+cocorico_j2_impa_apres_saut.png et cocorico_j2_impa_fin_dialogue.png.
+
+J2 recharge son point manuel à Cocorico. Son journal d’aventure retrouve
+« Seek Out Impa » terminée et les deux nouvelles quêtes actives, comme chez J1.
+Captures locales : cocorico_j2_impa_rechargement_liste.png
+et cocorico_j2_impa_quete_apres_reload.png.
