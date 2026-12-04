@@ -1,0 +1,28 @@
+Relais local, protocole 7, deux clients de test. Poses identiques dans
+CDungeon/Dungeon036 et CDungeon/Dungeon061.
+
+Avec l’ancien traitement, le témoin reçoit le bail et la distance émis depuis
+l’autre sanctuaire. Le même identifiant de placement ne prend qu’un seul bail.
+Avant le filtrage des lâchers et des Prodiges, le témoin reçoit également :
+  GDRP 1 7 Weapon_Sword_001 10 20 30 1800
+  KAGO 1 1
+
+Avec le correctif, les deux cartes arbitrent séparément le même placement.
+L’application du bail et l’envoi de la distance reprennent en carte commune.
+Un aller-retour invalide les rapports de la visite précédente. Une pose sans
+carte ou hors des bornes ne suffit pas pour établir un bail. Un ramassage déjà
+annoncé peut encore faire retirer une copie partagée avant la séparation.
+
+  python -u tools/test_relay.py : 175 / 175
+  build/venv/Scripts/python.exe tools/test_sync_rules.py : 22 / 22
+
+Retard simulé de 250 ms, gigue de 0 à 30 ms, 60 alternances sur 52,0 s.
+Chaque lot contient EDST (bail EOWN attendu), GDRP et KAGO. Un HP global sert
+de témoin après chaque lot. 30 lots reçus quand les deux clients partagent
+une carte et 30 filtrés lors de la séparation. Cinq reconnexions récupèrent
+le drapeau c0ffee12 par STATE. Délai HP médian de 328 ms, p95 de 343 ms.
+
+Le relais associe ces messages sans carte explicite à la dernière pose MTX.
+La génération de carte pour les messages différés doit encore être portée
+par le plugin. PV, animations et restitution des objets après une coupure
+suivent d’autres chemins. Essais de transport uniquement.

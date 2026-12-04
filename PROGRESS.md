@@ -134,6 +134,8 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
 
 ## Point de reprise
 
+**2026-12-04 (arbitrage et effets par carte, testés au relais)** — Le relais limite les baux et positions d’ennemis ou d’objets mobiles au repère de la dernière pose valide. Les annonces de lâcher et les effets visuels des Prodiges suivent aussi ce repère. Les 175 tests du relais et les 22 tests de partage passent. Sous retard et gigue simulés, 30 lots passent en carte commune et 30 sont filtrés entre sanctuaires. Cinq reconnexions retrouvent le drapeau témoin. Les contrôles en jeu de ces canaux restent à faire. [Journal d’essai](docs/evidence/2026-12-04_baux-objets-prodiges-cartes_relais.log).
+
 **2026-12-04 (sanctuaires, inventaire et preuves)** — Le relevé parcourt les 120 cartes de base. Il repère les candidats pour les circuits, l’eau, le gyroscope, les plateformes et les flammes. Les essais Eden existants couvrent des interactions précises. Le réceptacle électrique à deux, le capteur natif et la remise en état des dispositifs après rechargement restent prioritaires. [Audit des sanctuaires](docs/AUDIT_SANCTUAIRES.md).
 
 **2026-12-04 (tunique après le premier souvenir, vérifiée en jeu)** — J1 reçoit sa tunique lors de son propre dialogue avec Impa. J2 conserve son souvenir après redémarrage d’Eden et sa sauvegarde indique toujours la tunique comme non acquise. De retour à Cocorico, il reçoit sa tunique dans son propre dialogue. Les deux copies coop sauvegardent l’objet et la récompense. [Journal d’essai](docs/evidence/2026-12-04_tunique-impa_eden.log).

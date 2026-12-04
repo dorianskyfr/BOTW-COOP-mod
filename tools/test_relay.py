@@ -475,6 +475,15 @@ def main():
         check("position de J1 retransmise avec son identifiant et la scene MainField", line == "MTX 1 " + MTX[4:], line)
         a.pump(0.3)
         check("J1 ne recoit pas sa propre position", not a.take("MTX"))
+        b.send("POS 10 20 30")
+        a.expect("POS 2 ")
+        b.send("MTX 1 0 0 100001 0 1 0 20 0 0 1 30 0 MainField")
+        b.send("EDST cafe0000 5.0")
+        b.send("HP 9 16")
+        a.expect("HP 2 ")
+        a.take("MTX 2 ")
+        check("un rapport d'ennemi exige une pose dans les bornes avec une carte",
+              not (a.take("EOWN ") + a.take("EDST ")), str(a.lines))
         b.send(MTX)
         a.expect("MTX 2 ")
         scene = "CDungeon/Dungeon_A-036"
@@ -574,8 +583,62 @@ def main():
         check("ni explosion, ni glace, ni feu entre deux sanctuaires aux memes coordonnees",
               not any(b.take(kind) for kind in ("BOMB ", "ICE ", "FIRE ")), str(b.lines))
 
+        # Le meme placement peut exister dans deux cartes, aux memes coordonnees.
+        shared_hash = "cafe0036"
+        a.send(f"EMTX {shared_hash} 20.0 {MTX_MATRIX[4:]}")
+        a.send(f"EDST {shared_hash} 20.0")
+        own_a = a.expect(f"EOWN {a.pid} {shared_hash} ")
+        a.send("HP 9 16")
+        b.expect("HP 1 ")
+        foreign = b.take("EOWN ") + b.take("EDST ") + b.take("EMTX ")
+        check("un sanctuaire ne recoit ni le bail, ni la position, ni la distance de l'autre",
+              not foreign, str(foreign))
+        b.send(f"EDST {shared_hash} 5.0")
+        b.send("HP 9 16")
+        a.expect("HP 2 ")
+        b.pump(0.1)
+        own_b = b.take(f"EOWN {b.pid} {shared_hash} ")
+        check("deux sanctuaires arbitrent independamment le meme placement",
+              bool(own_b) and own_b[0] != own_a and not a.take(f"EOWN {b.pid} {shared_hash} "), str(own_b))
+
         b.send(f"{MTX_MATRIX} 0 {shrine_a}")
         a.expect("MTX 2 ")
+        b.take("EOWN ")
+        a.take("EOWN ")
+        a.send(f"EDST {shared_hash} 20.0")
+        line = b.expect(f"EDST {a.pid} {shared_hash} ")
+        check("les distances reprennent lorsque les joueurs partagent leur sanctuaire",
+              line == f"EDST {a.pid} {shared_hash} 20.0", line)
+        b.pump(1.05)
+        check("le bail de l'autre sanctuaire ne suit pas le joueur",
+              bool(b.take(f"EOWN {a.pid} {shared_hash} ")) and not b.take(f"EOWN {b.pid} {shared_hash} "), str(b.lines))
+        a.send(f"{MTX_MATRIX} 0 {shrine_b}")
+        a.send(f"{MTX_MATRIX} 0 {shrine_a}")
+        b.pump(1.05)
+        check("un aller-retour invalide la distance et le bail de la visite precedente",
+              not b.take(f"EOWN {a.pid} {shared_hash} "), str(b.lines))
+        b.take("MTX 1 ")
+
+        b.send(f"{MTX_MATRIX} 0 {shrine_b}")
+        a.expect("MTX 2 ")
+        a.send(f"{MTX_MATRIX} 0 {shrine_a}")
+        b.expect("MTX 1 ")
+        drop = "GDRP 7 Weapon_Sword_001 10 20 30 1800"
+        a.send(drop)
+        a.send("KAGO 1")
+        a.send("HP 9 16")
+        b.expect("HP 1 ")
+        foreign = b.take("GDRP ") + b.take("KAGO ")
+        check("objets laches et effets des Prodiges confines a leur sanctuaire", not foreign, str(foreign))
+        b.send("GPCK 6 1 0")
+        check("le retrait d'une copie deja partagee peut traverser les cartes", a.expect("GPCK 2 ") == "GPCK 2 6 1 0")
+
+        b.send(f"{MTX_MATRIX} 0 {shrine_a}")
+        a.expect("MTX 2 ")
+        a.send(drop)
+        check("objet lache dans la carte commune transmis", b.expect("GDRP 1 ") == "GDRP 1 " + drop[5:])
+        a.send("KAGO 1")
+        check("effet du Prodige dans la carte commune transmis", b.expect("KAGO 1 ") == "KAGO 1 1")
         for effect in effects:
             a.send(effect)  # ancienne carte de la source, recue apres la pose du nouveau sanctuaire
         a.send("HP 10 16")
@@ -649,6 +712,10 @@ def main():
         a.send("SAVED 19")
         b.expect("SAVED")
         check("SWAI hors de 0/1, hachage nul ou invalide non retransmis", not b.take("SWAI"), str(b.lines))
+        a.send(MTX)
+        b.expect("MTX 1 ")
+        b.send(MTX)
+        a.expect("MTX 2 ")
         a.send("KAGO 1")
         got = b.expect("KAGO")
         check("effet visuel de Revali retransmis avec l'identifiant", got == "KAGO 1 1", got)
@@ -731,6 +798,10 @@ def main():
         a.send("DROT 123456789 0.1")
         a.pump(0.6)
         check("inclinaison invalide (angle non fini, hachage trop long) non retransmise", not b.take("DROT"), str(b.lines))
+        a.send(MTX)
+        b.expect("MTX 1 ")
+        b.send(MTX)
+        a.expect("MTX 2 ")
         a.send("EDST e0fd0fdd 11.25")
         line = b.expect("EDST")
         check("distance du joueur qui suit retransmise avec l'identifiant", line == "EDST 1 e0fd0fdd 11.25", line)
@@ -740,23 +811,24 @@ def main():
         check("distance invalide (non finie, hachage invalide) non retransmise", not b.take("EDST"), str(b.lines))
         # Arbitrage du role des ennemis (NOTES 6.00) : le plus proche fait foi, avec 2 m de marge.
         # Numeros de bail : un compteur commun du serveur (un autre ennemi a deja pu en prendre).
-        emtx = " ".join(["0.5"] * 12)
         a.send("EDST cafe0001 20.0")
         line = b.expect("EOWN 1 cafe0001")
         n1 = int(line.split()[3])
         check("arbitre : un seul joueur annonce l'ennemi, il fait foi", line.startswith("EOWN 1 cafe0001 "), line)
         b.take("EOWN")
         check("arbitre : le bail est aussi envoye a celui qui le recoit", a.expect("EOWN 1 cafe0001") == line)
-        b.send(f"EMTX cafe0001 19.0 {emtx}")
+        b.send("EDST cafe0001 19.0")
         b.pump(0.4)
         check("arbitre : l'autre plus pres de 1 m seulement ne prend pas la main", not b.take("EOWN 2 cafe0001"), str(b.lines))
-        b.send(f"EMTX cafe0001 10.0 {emtx}")
+        b.send("EDST cafe0001 10.0")
         b.pump(0.4)
         check("arbitre : bail garde 1,5 s par son proprietaire a jour (NOTES 6.10), meme si l'autre est bien plus pres",
               not b.take("EOWN 2 cafe0001"), str(b.lines))
         time.sleep(1.3)
+        a.send(MTX)
+        b.send(MTX)
         a.send("EDST cafe0001 20.0")  # le proprietaire reste a jour
-        b.send(f"EMTX cafe0001 10.0 {emtx}")
+        b.send("EDST cafe0001 10.0")
         line = b.expect("EOWN 2 cafe0001")
         n2 = int(line.split()[3])
         check("arbitre : apres ce delai, l'autre plus pres de 10 m prend la main (numero plus grand)", n2 > n1, line)
@@ -765,7 +837,9 @@ def main():
         check("arbitre : retour seulement au-dela de la marge (9 m contre 10 m : rien de nouveau)",
               not [l for l in b.take("EOWN 1 cafe0001") if int(l.split()[3]) > n2], str(b.lines))
         time.sleep(1.3)
-        b.send(f"EMTX cafe0001 10.0 {emtx}")
+        a.send(MTX)
+        b.send(MTX)
+        b.send("EDST cafe0001 10.0")
         a.send("EDST cafe0001 5.0")
         line = b.expect(f"EOWN 1 cafe0001 {n2 + 1}")
         check("arbitre : 5 m contre 10 m, la main revient", line == f"EOWN 1 cafe0001 {n2 + 1}", line)

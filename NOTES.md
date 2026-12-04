@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.73 Baux, lâchers et effets des Prodiges limités par le relais (2026-12-04)
+
+- Les baux `EOWN` sont indexés par carte et identifiant de placement. Le relais utilise les poses `MTX` de moins de trois secondes pour calculer les distances et décider à qui transmettre `EMTX` et `EDST`. Un passage dans une autre carte invalide les distances de la visite précédente, même lors d’un retour rapide. Le compteur de baux reste croissant sur l’ensemble de la session.
+- `GDRP` et `KAGO` suivent le même filtrage selon la dernière pose. `GPCK` peut encore retirer une copie déjà partagée quand les joueurs se séparent. Les drapeaux globaux sont reçus à la reconnexion, y compris si les deux joueurs chargent des cartes différentes.
+- Le format du protocole 7 est conservé. Un message créé pendant une transition peut encore être interprété selon la dernière pose connue. En jeu, il reste à contrôler les messages en attente pendant un chargement, les PV et les animations. Les 175 tests du relais, les 22 tests de partage et l’alternance sous gigue sont consignés dans le [journal d’essai](docs/evidence/2026-12-04_baux-objets-prodiges-cartes_relais.log).
+
 ### 6.72 Récompense d’Impa après le premier souvenir (2026-12-04)
 
 - J1 termine le dialogue de récompense à Cocorico. Son emplacement `coop/1` contient la tunique (`IsGet_Armor_116_Upper`) et le drapeau de récompense (`PictureMemory_GetShirt`). J2 relance Eden sur une copie de test après un arrêt de la production d’images. Il reprend le souvenir acquis dans la forêt avec les deux drapeaux à zéro. Il rejoint J1 par le voyage vers le partenaire, parle à Impa et reçoit son propre objet. L’emplacement `coop/4` conserve les deux valeurs à 1. Les points coop testés ont été recopiés avant les essais en sanctuaire. [Journal d’essai](docs/evidence/2026-12-04_tunique-impa_eden.log).

@@ -184,6 +184,7 @@ ICE_SLOTS = 3
 #          retransmis dans la meme scene.
 FIRE_KINDS = 4
 SCENE_EFFECTS = {"BOMB", "ICE", "FIRE"}
+POSE_SCOPED = {"EMTX", "EDST", "GDRP", "KAGO"}
 SCENE_POSE_LIFETIME = 3.0
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
 #   (le relais rend aux autres le climat du joueur de reference de la meteo, avec sa meteo).
@@ -262,10 +263,10 @@ class Client:
         self.output_bytes = 0
         self.connected_at = time.monotonic()
         self.closing = None  # motif de fermeture apres l'envoi de REFUSE ou DENY
-        self.pos = None      # derniere position annoncee (MTX ou POS) et son instant, pour l'arbitre (NOTES 6.11)
+        self.pos = None      # derniere position MTX, dans sa carte, pour l'arbitre (NOTES 6.11)
         self.scene = None
         self.scene_at = 0.0
-        self.pos_at = 0.0
+        self.scene_since = 0.0
         self.close_deadline = None
 
 
@@ -537,7 +538,7 @@ def main():
     # Il l'annonce a tous : EOWN <joueur qui fait foi> <hachage> <numero du bail>, a chaque changement et
     # chaque seconde. Avant, chaque jeu decidait seul, avec la distance souvent perimee de l'autre : les deux
     # pouvaient se suivre l'un l'autre (essai gl4) ou se passer la main plusieurs fois par seconde (gd4).
-    leases = {}  # hachage -> Lease
+    leases = {}  # (carte, hachage) -> Lease
 
     class Lease:
         __slots__ = ("owner", "epoch", "reports", "since", "enemy", "enemy_at")
@@ -550,44 +551,46 @@ def main():
             self.enemy = None  # position de l'ennemi annoncee par le proprietaire (EMTX) et son instant
             self.enemy_at = 0.0
 
-    def lease_distances(lease, fresh, now):
+    def in_scene(client, scene, now):
+        return scene is not None and client.scene == scene and now - client.scene_at < SCENE_POSE_LIFETIME
+
+    def lease_distances(lease, fresh, players, now):
         """NOTES 6.11 : distances calculees par le serveur, depuis la position de l'ennemi annoncee par celui qui fait
         foi et la derniere position de chaque joueur. Les distances annoncees par les jeux ne sont pas comparables
         pour un ennemi rapide : celui qui suit mesure sa copie, en retard (essai gf4). Seulement pour les joueurs qui
         ont annonce l'ennemi (un joueur dans un autre lieu n'a pas les memes coordonnees) ; sinon, leurs distances."""
-        if lease.enemy is None or now - lease.enemy_at > LEASE_FRESH:
+        if (lease.owner not in fresh or lease.enemy is None
+                or lease.enemy_at < players[lease.owner].scene_since or now - lease.enemy_at > LEASE_FRESH):
             return fresh, False
-        by_pid = {c.pid: c for c in clients.values() if not c.pilot}
-        out = {}
-        for pid in fresh:
-            c = by_pid.get(pid)
-            if c is None or c.pos is None or now - c.pos_at > LEASE_FRESH:
-                return fresh, False
-            out[pid] = math.dist(c.pos, lease.enemy)
-        return out, True
+        return {pid: math.dist(players[pid].pos, lease.enemy) for pid in fresh}, True
 
-    def lease_broadcast(h, lease):
+    def lease_broadcast(scene, h, lease, now):
         line = f"EOWN {lease.owner} {h:08x} {lease.epoch}\n"
         for other in list(clients.values()):
-            if not other.pilot:
+            if not other.pilot and in_scene(other, scene, now):
                 send(other, line)
 
-    def lease_decide(h, lease, now, resend=False):
-        online = {c.pid for c in clients.values() if not c.pilot}
-        fresh = {pid: d for pid, (d, t) in lease.reports.items() if pid in online and now - t <= LEASE_FRESH}
+    def lease_decide(key, lease, now, resend=False):
+        scene, h = key
+        players = {c.pid: c for c in clients.values() if not c.pilot and in_scene(c, scene, now)}
+        fresh = {pid: d for pid, (d, t) in lease.reports.items()
+                 if pid in players and t >= players[pid].scene_since and now - t <= LEASE_FRESH}
         if not fresh:
             return
-        fresh, computed = lease_distances(lease, fresh, now)
+        fresh, computed = lease_distances(lease, fresh, players, now)
         best = min(fresh, key=lambda pid: (fresh[pid], pid))
         owner = lease.owner
         # Essai gf4 (NOTES 6.10) : pour un ennemi rapide, les distances d'un meme joueur sautent de plusieurs metres
         # selon qu'il mesure sa copie suivie (en retard) ou l'ennemi qui fait foi chez lui ; la marge ne suffisait
         # pas, la main changeait plusieurs fois par seconde. Le proprietaire a jour la garde LEASE_HOLD secondes.
-        held = owner in fresh and now - lease.since < LEASE_HOLD
-        if owner not in fresh or (not held and best != owner and fresh[best] < fresh[owner] - LEASE_MARGIN):
+        current = owner in fresh and lease.since >= players[owner].scene_since
+        held = current and now - lease.since < LEASE_HOLD
+        if not current or (not held and best != owner and fresh[best] < fresh[owner] - LEASE_MARGIN):
             # Numero pris dans un compteur commun a tous les ennemis : un ennemi oublie puis revu repart plus
             # haut, jamais a 1 (sinon le plugin, qui ignore un bail plus ancien, le refusait ; relecture Codex).
             lease_epoch[0] += 1
+            if owner is not None:
+                lease.enemy = None
             lease.owner = best
             lease.epoch = lease_epoch[0]
             lease.since = now
@@ -596,41 +599,42 @@ def main():
                 where = ", ".join(f"J{pid} {d:.1f} m" for pid, d in sorted(fresh.items()))
                 log(f"ennemi {h:08x} : la main passe a J{best} (bail n.{lease.epoch} ; {where}"
                     f"{', calculees par le serveur' if computed else ''})")
-            lease_broadcast(h, lease)
+            lease_broadcast(scene, h, lease, now)
         elif resend:
-            lease_broadcast(h, lease)
+            lease_broadcast(scene, h, lease, now)
 
     lease_changes = [0]
     lease_epoch = [0]
 
     def lease_report(client, h, dist, now, enemy=None):
-        if client.pilot or not (0.0 <= dist < 100000.0):
+        if client.pilot or not in_scene(client, client.scene, now) or not (0.0 <= dist < 100000.0):
             return
-        lease = leases.get(h)
+        key = (client.scene, h)
+        lease = leases.get(key)
         if lease is None:
             if len(leases) >= MAX_LEASES:
                 return
-            lease = leases[h] = Lease()
+            lease = leases[key] = Lease()
         lease.reports[client.pid] = (dist, now)
         # Position de l'ennemi : seulement celle de son proprietaire (ou du premier qui l'annonce).
         if enemy is not None and lease.owner in (None, client.pid):
             lease.enemy, lease.enemy_at = enemy, now
-        lease_decide(h, lease, now)
+        lease_decide(key, lease, now)
 
     # Un envoi peut deconnecter un client trop lent (send -> drop), qui retire alors ses distances et des
     # baux pendant qu'on les parcourt : chaque bail est revu seulement s'il existe encore, et les retraits
     # ne lèvent pas d'erreur (relecture Codex : KeyError qui arretait le relais).
     def lease_tick(now):
-        for h, lease in list(leases.items()):
-            if leases.get(h) is not lease:
+        for key, lease in list(leases.items()):
+            if leases.get(key) is not lease:
                 continue
             for pid, (_, t) in list(lease.reports.items()):
                 if now - t > LEASE_FORGET:
                     lease.reports.pop(pid, None)
             if not lease.reports:
-                leases.pop(h, None)
+                leases.pop(key, None)
                 continue
-            lease_decide(h, lease, now, resend=True)
+            lease_decide(key, lease, now, resend=True)
 
     def drop(client, why, announce=True):
         nonlocal clock_owner
@@ -647,17 +651,18 @@ def main():
         if clock_owner is client:
             clock_owner = None
         # Ennemis qu'il tenait : la main passe tout de suite a un joueur encore en ligne.
-        for h, lease in list(leases.items()):
-            if leases.get(h) is not lease:
+        for key, lease in list(leases.items()):
+            if leases.get(key) is not lease:
                 continue
             lease.reports.pop(client.pid, None)
             if not lease.reports:
-                leases.pop(h, None)
+                leases.pop(key, None)
             elif lease.owner == client.pid:
                 # Personne d'autre n'a de distance fraiche : plus de proprietaire, le prochain qui annonce
                 # l'ennemi le prend (relecture Gemini).
                 lease.owner = None
-                lease_decide(h, lease, time.monotonic())
+                lease.enemy = None
+                lease_decide(key, lease, time.monotonic())
         # Un jeu refuse n'est jamais entre dans la session : rien a annoncer aux autres.
         if client.pilot or not announce or not entered(client):
             return
@@ -1035,26 +1040,27 @@ def main():
                         if client.lifes <= 20 or client.lifes % 100 == 0:
                             log(f"joueur {client.pid} : vie d'ennemi n.{client.lifes} = {payload}")
                     else:
-                        if parts[0] in ("MTX", "POS"):
-                            idx = (4, 8, 12) if parts[0] == "MTX" else (1, 2, 3)
-                            pos = tuple(float(parts[i]) for i in idx)
+                        if parts[0] == "MTX":
+                            pos = tuple(float(parts[i]) for i in (4, 8, 12))
                             if all(abs(v) < 100000.0 for v in pos):
-                                client.pos, client.pos_at = pos, time.monotonic()
-                                if parts[0] == "MTX":
-                                    client.scene, client.scene_at = parts[-1], client.pos_at
+                                now = time.monotonic()
+                                scene = parts[-1]
+                                if not in_scene(client, scene, now):
+                                    client.scene_since = now
+                                client.pos, client.scene, client.scene_at = pos, scene, now
                         client.count += 1
                         client.last = payload
                         if client.count == 1 or client.count % 100 == 0:
                             log(f"joueur {client.pid} : etat n.{client.count} = {parts[0]} {payload}")
-                    if parts[0] in SCENE_EFFECTS:
-                        # La scene de l'objet doit correspondre a la derniere pose valide de sa source.
-                        scene = parts[-1]
+                    if parts[0] in SCENE_EFFECTS or parts[0] in POSE_SCOPED:
+                        # BOMB, ICE et FIRE portent leur carte. Les autres messages
+                        # spatiaux utilisent la derniere pose dans le protocole actuel.
+                        scene = parts[-1] if parts[0] in SCENE_EFFECTS else client.scene
                         now = time.monotonic()
-                        if client.scene != scene or now - client.scene_at >= SCENE_POSE_LIFETIME:
+                        if not in_scene(client, scene, now):
                             continue
                         for other in list(clients.values()):
-                            if other is not client and (other.pilot or (other.scene == scene
-                                    and now - other.scene_at < SCENE_POSE_LIFETIME)):
+                            if other is not client and (other.pilot or in_scene(other, scene, now)):
                                 send(other, f"{parts[0]} {client.pid} {payload}\n")
                     else:
                         for other in list(clients.values()):
