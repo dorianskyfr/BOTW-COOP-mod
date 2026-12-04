@@ -259,7 +259,7 @@ class Client:
         self.version = None  # version du protocole annoncee par VER
         self.challenge = secrets.token_hex(8)  # defi de HELLO, neuf a chaque connexion
         self.authed = False  # reponse au defi acceptee (AUTH)
-        self.outbox = collections.deque()  # (heure d'envoi, octets restants), dans l'ordre
+        self.outbox = collections.deque()  # (heure d'envoi, octets restants, portee de carte), dans l'ordre
         self.output_bytes = 0
         self.connected_at = time.monotonic()
         self.closing = None  # motif de fermeture apres l'envoi de REFUSE ou DENY
@@ -420,7 +420,7 @@ def main():
         if sel.get_key(client.sock).events != events:
             sel.modify(client.sock, events, client)
 
-    def queue_output(client, text, due):
+    def queue_output(client, text, due, scope=None):
         if client.sock not in clients or client.closing:
             return
         try:
@@ -433,18 +433,24 @@ def main():
             return
         if client.outbox:
             due = max(due, client.outbox[-1][0])
-        client.outbox.append((due, memoryview(data)))
+        client.outbox.append((due, memoryview(data), scope))
         client.output_bytes += len(data)
         watch_output(client)
-
-    def send_now(client, text):
-        queue_output(client, text, time.monotonic())
 
     def write_ready(client):
         # Un budget par tour laisse les autres sockets progresser, meme sous une rafale.
         budget = WRITE_BATCH
         while client.outbox and client.outbox[0][0] <= time.monotonic() and budget > 0:
-            due, data = client.outbox[0]
+            due, data, scope = client.outbox[0]
+            if scope is not None:
+                source, source_visit, target_visit = scope
+                now = time.monotonic()
+                if (source.sock not in clients or source.scene_since != source_visit or client.scene_since != target_visit
+                        or not in_scene(source, source.scene, now) or not in_scene(client, source.scene, now)):
+                    client.outbox.popleft()
+                    client.output_bytes -= len(data)
+                    budget -= len(data)
+                    continue
             try:
                 sent = client.sock.send(data[:budget])
             except BlockingIOError:
@@ -460,24 +466,27 @@ def main():
             if sent == len(data):
                 client.outbox.popleft()
             else:
-                client.outbox[0] = (due, data[sent:])
+                # La ligne commencee doit se terminer pour conserver le cadrage TCP.
+                client.outbox[0] = (due, data[sent:], None)
         if client.closing and not client.outbox:
             drop(client, client.closing, announce=False)
         else:
             watch_output(client)
 
-    def send(client, text, always=False):
+    def send(client, text, always=False, *, scene_source=None):
         # Un jeu qui n'a pas encore annonce sa version ne recoit rien de la session.
         if not always and not client.pilot and client.version is None:
             return
         # Avec un mot de passe, rien de la session avant une reponse juste au defi.
         if not always and password and not client.authed:
             return
-        if args.lag <= 0 and args.jitter <= 0:
-            send_now(client, text)
-            return
-        due = time.monotonic() + (args.lag + random.uniform(0.0, args.jitter)) / 1000.0
-        queue_output(client, text, due)
+        due = time.monotonic()
+        if args.lag > 0 or args.jitter > 0:
+            due += (args.lag + random.uniform(0.0, args.jitter)) / 1000.0
+        scope = None
+        if scene_source is not None:
+            scope = (scene_source, scene_source.scene_since, client.scene_since)
+        queue_output(client, text, due, scope)
 
     def flush_lagged():
         now = time.monotonic()
@@ -491,9 +500,9 @@ def main():
     def close_after(client, text, why):
         # Finir les lignes deja commencees avant le refus, sans attendre --lag.
         now = time.monotonic()
-        client.outbox = collections.deque((now, data) for _, data in client.outbox)
+        client.outbox = collections.deque((now, data, scope) for _, data, scope in client.outbox)
         client.pending.clear()
-        send_now(client, text)
+        queue_output(client, text, now)
         if client.sock in clients:
             client.closing = why
             client.close_deadline = now + args.handshake_timeout
@@ -564,11 +573,11 @@ def main():
             return fresh, False
         return {pid: math.dist(players[pid].pos, lease.enemy) for pid in fresh}, True
 
-    def lease_broadcast(scene, h, lease, now):
+    def lease_broadcast(scene, h, lease, source, now):
         line = f"EOWN {lease.owner} {h:08x} {lease.epoch}\n"
         for other in list(clients.values()):
             if not other.pilot and in_scene(other, scene, now):
-                send(other, line)
+                send(other, line, scene_source=source)
 
     def lease_decide(key, lease, now, resend=False):
         scene, h = key
@@ -599,9 +608,9 @@ def main():
                 where = ", ".join(f"J{pid} {d:.1f} m" for pid, d in sorted(fresh.items()))
                 log(f"ennemi {h:08x} : la main passe a J{best} (bail n.{lease.epoch} ; {where}"
                     f"{', calculees par le serveur' if computed else ''})")
-            lease_broadcast(scene, h, lease, now)
+            lease_broadcast(scene, h, lease, players[best], now)
         elif resend:
-            lease_broadcast(scene, h, lease, now)
+            lease_broadcast(scene, h, lease, players[owner], now)
 
     lease_changes = [0]
     lease_epoch = [0]
@@ -1061,7 +1070,7 @@ def main():
                             continue
                         for other in list(clients.values()):
                             if other is not client and (other.pilot or in_scene(other, scene, now)):
-                                send(other, f"{parts[0]} {client.pid} {payload}\n")
+                                send(other, f"{parts[0]} {client.pid} {payload}\n", scene_source=None if other.pilot else client)
                     else:
                         for other in list(clients.values()):
                             if other is not client:

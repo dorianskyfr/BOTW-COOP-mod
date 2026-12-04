@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.76 Messages spatiaux en attente de transmission (2026-12-04, relais)
+
+- Sous retard et gigue, une annonce spatiale acceptée pouvait rester en file jusqu’après le départ de l’un des joueurs. Le relais conserve désormais la visite de carte de chaque côté. Avant le premier octet, il vérifie que les deux poses restent fraîches dans la même carte et appartiennent aux mêmes visites.
+- En cas d’écriture partielle, le relais termine la ligne pour préserver le flux TCP. Ce contrôle repose sur les poses déjà reçues. Il reste à porter la carte et la génération dans les messages qui en manquent pour que le plugin puisse aussi écarter un paquet arrivé après le changement de carte.
+- Les tests reproduisent le départ du destinataire, l’aller-retour de l’émetteur et la reprise de l’envoi dans la carte commune. Les 178 tests du relais passent. [Journal d’essai](docs/evidence/2026-12-04_baux-objets-prodiges-cartes_relais.log).
+
 ### 6.75 Entrée du Domaine et ouverture de Vah Ruta chez J1 (2026-12-04, Eden)
 
 - L’entretien du pont d’Inogo ouvre `GotoZoraVillage_Activated`. Un voyage assisté vers le sanctuaire du Domaine puis un placement direct dans la salle du roi lancent l’accueil court. La quête avance après le passage au déclencheur d’entrée vers `(3277, 243, -417)`. `ZoraArrival` pose `GotoZoraVillage_Step1`, puis `GyokuzaArrive` et l’audience `Demo344_0` closent l’arrivée et ouvrent `Water_Relic_Activated`. Le relais n’annonce pas cet événement comme une cinématique à rejouer chez le partenaire.

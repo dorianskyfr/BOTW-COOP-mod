@@ -30,3 +30,14 @@ Le relais associe ces messages sans carte explicite à la dernière pose MTX.
 La génération de carte pour les messages différés doit encore être portée
 par le plugin. PV, animations et restitution des objets après une coupure
 suivent d’autres chemins. Essais de transport uniquement.
+
+Contrôle supplémentaire de la file TCP avec 300 ms de retard et jusqu’à
+200 ms de gigue. Avant correction, quand le destinataire change de carte
+après la mise en file, il reçoit encore FIRE, GDRP, KAGO, EDST et EOWN.
+Un aller-retour de l’émetteur laisse passer FIRE, GDRP et KAGO de sa visite
+précédente. Après correction, ces deux lots sont écartés. Le témoin HP
+arrive et un lot de la nouvelle visite circule dans la carte commune.
+  python -u tools/test_relay.py : 176 / 178 avant, 178 / 178 après.
+
+Le contrôle utilise les cartes connues au moment d’écrire le premier octet.
+Le reste d’une ligne déjà commencée est envoyé pour préserver le flux TCP.

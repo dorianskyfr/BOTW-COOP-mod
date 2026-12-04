@@ -1055,6 +1055,36 @@ def main():
         order = [l.split()[5] for l in got]
         check("--lag 300 : lignes retardees d'au moins 0,3 s", delay >= 0.28, f"{delay:.3f} s")
         check("... et --jitter ne change pas leur ordre", order == ["0", "1", "2", "3", "4"], str(order))
+
+        elsewhere = f"{MTX_MATRIX} 0 CDungeon/Dungeon061"
+        f2.send(MTX)
+        e.expect("MTX 2 ")
+        effects = ("FIRE 0 10 20 30 MainField", "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1")
+        for line in (*effects, "EDST cafe0061 5.0", "HP 9 16"):
+            e.send(line)
+        time.sleep(0.1)  # la file est alimentee, aucune ligne retardee ne peut encore etre ecrite
+        f2.send(elsewhere)
+        e.expect("MTX 2 ")
+        f2.expect("HP 1 9 16")
+        scoped = ("FIRE ", "GDRP ", "KAGO ", "EDST ", "EOWN ")
+        stale = [line for prefix in scoped for line in f2.take(prefix)]
+        check("--lag : le changement de carte du destinataire annule les messages spatiaux en file", not stale, str(stale))
+
+        f2.send(MTX)
+        e.expect("MTX 2 ")
+        for line in (*effects, elsewhere, MTX, "HP 10 16"):
+            e.send(line)
+        f2.expect("HP 1 10 16")
+        stale = [line for prefix in scoped[:3] for line in f2.take(prefix)]
+        check("--lag : un aller-retour de la source annule les effets de son ancienne visite", not stale, str(stale))
+
+        for line in effects:
+            e.send(line)
+        e.send("HP 11 16")
+        f2.expect("HP 1 11 16")
+        received = [line for prefix in scoped[:3] for line in f2.take(prefix)]
+        expected = [f"{verb} 1 {payload}" for verb, payload in (line.split(" ", 1) for line in effects)]
+        check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))
         e.close()
         f2.close()
 
