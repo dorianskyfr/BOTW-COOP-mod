@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.70 Réparation de la tablette à Elimith et reconnexions (2026-12-04)
+
+- Sous Eden, J1 parle à Pru’ha et acquiert l’appareil photo. À moins de 15 m, la rune de J2 reste indisponible jusqu’à sa propre réparation. Chacun a déclenché le dialogue et obtenu localement la rune avec l’ancienne liste CSF1. Les deux sauvegardes manuelles contiennent aussi l’album et l’encyclopédie. Chaque joueur présente sa propre photo. J2 enregistre la première et l’album de J1 reste vide jusqu’à sa prise de vue. Pru’ha refuse le premier cliché de J2. Le second est pris lorsque le viseur indique son nom. Les deux points manuels enregistrent `Camera=1` et `Repaired=1`, et le retour chez Impa reste à jouer. Le partenaire peut masquer l’image pendant le dialogue lorsqu’il se tient devant la caméra. [Journal d’essai](docs/evidence/2026-12-04_elimith-tablette-appareil-photo_eden.log).
+- Les fenêtres de jeu affichent 12 à 14 FPS. Les derniers relevés d’environ 78 ms par image incluaient environ 0,7 ms mesurées dans la boucle principale du module. Le compteur ne mesure pas son effet indirect sur le moteur ni le coût du réseau hors de cette boucle. L’accès aux fenêtres sans module de pilotage a échoué. Le témoin à deux instances sans mod reste à mesurer avant d’attribuer la baisse.
+- Relais isolé sur le poste, retard configuré de 250 ms avec 0 à 30 ms de gigue. Sur six connexions successives, avec une interruption TCP forcée entre elles, J2 retrouve le drapeau par `STATE` et reçoit 300 positions dans l’ordre par connexion. Les 1 800 relevés sont reçus, et le fichier du relais contient le drapeau après arrêt par `SHUTDOWN`. Les latences observées par le client de test sont de 297 ms en médiane et 344 ms au 95e centile. Cet essai d’environ 90 secondes couvre les coupures de connexion, sans mesure de pertes au niveau IP ni d’endurance en jeu.
+
 ### 6.69 Ennemis de quête et génération du catalogue au premier démarrage (2026-12-04)
 
 - Les deux Lynels du mont de la Foudre dépendent de `RinelMt_Enter` et `Water_Relic_Step1_1`. Leur retrait à distance était déjà bloqué par leurs CRC `9c820609` et `ab8b3665`. Le protocole de combat utilise leurs identifiants de placement `53391ba1` et `88983cc1`. Il pouvait encore réduire leurs PV, jusqu’à 1 PV pour une annonce à zéro, et changer leurs mouvements.

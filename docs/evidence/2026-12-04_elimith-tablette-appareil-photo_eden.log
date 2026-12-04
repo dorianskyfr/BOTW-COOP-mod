@@ -1,0 +1,67 @@
+2026-12-04 — Elimith, deux instances locales d’Eden 0.2.1, BOTW Switch 1.9.0
+
+Module de test du point de reprise 6e342e6, ancien catalogue CSF1. Les profils
+coopératifs t_flamme_1 et t_flamme_2 reprennent les fourneaux allumés. Placement
+assisté pour se présenter à Pru’ha. Les dialogues, la réparation et les menus
+sont commandés par les boutons du jeu. Aucun drapeau de quête forcé.
+
+1. J1 parle à Pru’ha. J2 attend près du fourneau, à moins de 15 m.
+   J1, journal Eden :
+   [botw-coop] evenement demande : CarryingBlueFireEXMini / Fired_Npc_AncientDoctor_Talk -> accepte
+   [botw-coop] drapeau change : n.40748 hachage=f7dd3e03 0 -> 1
+   [botw-coop] drapeau change : n.23662 hachage=8fb46bf2 0 -> 1
+   Visuel J1 : séquence du terminal, tutoriel et rune Camera. Le menu des runes
+   de J2 présente encore une case vide à la même place après le gain de J1.
+   Captures locales : flamme_j1_pruha_camera.png, flamme_j2_runes_temoin.png.
+
+2. J2 parle à Pru’ha, voit son propre terminal lancer la réparation et obtient
+   à son tour la rune Camera.
+   J2, journal Eden :
+   [botw-coop] evenement demande : CarryingBlueFireEXMini / Fired_Npc_AncientDoctor_Talk -> accepte
+   [botw-coop] drapeau change : n.40748 hachage=f7dd3e03 0 -> 1
+   [botw-coop] drapeau change : n.23662 hachage=8fb46bf2 0 -> 1
+   Captures locales : flamme_j2_tablette_terminal.png,
+   flamme_j2_appareil_photo_apres_reparation.png.
+
+3. Après les deux sauvegardes manuelles, lecture du point coop/2 de chacun.
+   Open_HatenoLabo=1, CarryingBlueFireEXMini_Permit=1,
+   CarryingBlueFireEXMini_Fired=1, IsGet_Obj_Camera=1,
+   IsGet_Obj_Album=1, IsGet_Obj_PictureBook=1.
+   CarryingBlueFireEXMini_Camera=0, CarryingBlueFireEXMini_Repaired=0,
+   PictureMemory_Activated=0 à cet instant. Le menu du jeu affiche la rune.
+   Captures locales : flamme_j1_appareil_photo_apres_sauvegarde.png,
+   flamme_j2_camera_sauvegardee.png.
+
+4. J2 prend un premier cliché avec sa rune et l’enregistre dans son album.
+   Le viseur de J1 indique encore 00/48 quand celui de J2 indique 01/48.
+   Pru’ha refuse le cliché de J2. Le second cliché, pris quand le viseur
+   identifie Pru’ha, est accepté. J1 présente aussi son propre cliché.
+   Captures : flamme_j2_photo_dans_album.png, flamme_j1_approche_photo.png,
+   flamme_j2_reponse_photo.png, flamme_j2_pruha_essai2.png,
+   flamme_j1_resultat_photo.png, flamme_j1_dialogue_final.png,
+   flamme_j2_dialogue_final2.png.
+   Dans les deux journaux Eden, le jeu passe les deux drapeaux à 1 :
+   [botw-coop] drapeau change : n.19110 hachage=7357b7f4 0 -> 1
+   [botw-coop] drapeau change : n.34170 hachage=cfd4b174 0 -> 1
+
+5. Nouvelle sauvegarde manuelle auprès de Pru’ha dans chaque partie.
+   Dans les deux fichiers coop/2/game_data.sav, les six drapeaux des
+   fourneaux, réparation et acquisitions relevés au point 3 restent à 1.
+   CarryingBlueFireEXMini_Camera=1, CarryingBlueFireEXMini_Repaired=1.
+   CarryingBlueFireEXMini_Finish=0 et PictureMemory_Activated=0 chez chacun.
+   Le dossier album de J1 contient 1 photo, celui de J2 en contient 2.
+   Le personnage du partenaire peut masquer le dialogue s’il est juste devant
+   la caméra. Le changement de position dégage l’image dans cet essai.
+   Capture : flamme_j1_choix_photo.png.
+
+6. Chacun ouvre le menu Charger et sélectionne son dernier point manuel.
+   De retour au laboratoire, la rune fonctionne et les compteurs d’album
+   restent 01/48 chez J1 et 02/48 chez J2.
+   Captures : flamme_j1_album_apres_rechargement.png,
+   flamme_j2_album_apres_rechargement.png.
+
+Mesure pendant cette session à deux : 12–14 FPS affichées sous Eden. Sur les
+quatre fenêtres de 900 images relevées par instance, la moyenne de l’intervalle
+reste vers 77,7–78,0 ms et le module mesure 0,65–0,70 ms par appel de sa boucle.
+Le transport et l’émulateur sont en dehors de ce chronomètre. Le témoin sans
+mod reste à exécuter. Cette mesure seule ne permet pas d’attribuer l’écart.
