@@ -22,7 +22,7 @@ Suivez les jalons et les validations en jeu sur le [tableau Trello public](https
 - **Énigmes de sanctuaire** · couvrir les mécanismes encore à tester, puis vérifier que les deux joueurs peuvent utiliser les éléments partagés et poursuivre ensemble.
 - **Créatures divines** · la libération des quatre Créatures a été reproduite lors d’essais assistés. Refaire les combats, l’activation des terminaux et l’obtention des pouvoirs avec les commandes du jeu, de l’arrivée à la sortie.
 - **Sauvegarde et reconnexion** · la reprise après redémarrage du relais et la sauvegarde d’un sanctuaire reçu sont vérifiées sur un PC. Il reste à valider les reprises aux étapes clés de l'histoire sur deux installations.
-- **Laboratoire d’Elimith** · faire la quête de la flamme bleue chez Pru’ha avec un joueur en avance sur l’autre. Vérifier la torche de prêt, l’allumage du fourneau et l’obtention de l’appareil photo dans les deux parties.
+- **Laboratoire d’Elimith** · chaque joueur a ramassé sa propre torche de prêt sous Eden. Poursuivre la quête de la flamme bleue avec un joueur en avance pour vérifier l’allumage du fourneau, la réparation de la tablette et l’appareil photo dans les deux parties. [Journal d’essai](docs/evidence/2026-12-04_elimith-torche-pret_eden.log).
 
 ## À venir
 

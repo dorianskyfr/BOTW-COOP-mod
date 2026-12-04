@@ -64,6 +64,9 @@ EXCLUDE = re.compile(
     r"|CDungeon_DgnObj_DownloadTerminal_A_01)_\d+$"
 )
 
+# La torche de pret du laboratoire d'Elimith sert a la quete de la flamme bleue de chaque joueur.
+LOCAL_QUEST_OBJECTS = {"MainField_Weapon_Sword_043_1046727917"}
+
 # Drapeaux lus par le plugin pour ses gardes (jamais partages eux-memes).
 GUARDS = ["IsGet_PlayerStole2", "FirstTouchdown"]
 
@@ -76,7 +79,7 @@ def main(tsv, out):
     cands = [r for r in rows if r["type"] == "bool_data" and r["IsSave"] == "True"]
     chosen, per_group, samples = {}, Counter(), {}
     for r in cands:
-        if EXCLUDE.match(r["name"]):
+        if r["name"] in LOCAL_QUEST_OBJECTS or EXCLUDE.match(r["name"]):
             continue
         for g, rx in RULES:
             if rx.match(r["name"]) and (g == 1 or r["IsProgramWritable"] == "True"):

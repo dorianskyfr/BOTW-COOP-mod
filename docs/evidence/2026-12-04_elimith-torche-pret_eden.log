@@ -1,0 +1,45 @@
+BOTW Switch 1.9.0, Eden 0.2.1, deux profils de test et un relais sur la boucle locale.
+Les profils proviennent des deux points après le premier entretien d’Impa à
+Cocorico. Les voyages d’approche et le placement au laboratoire sont assistés.
+Le ramassage utilise l’invite du jeu.
+
+Avant correction, les deux joueurs voient l’indication A – Take près de la torche
+du laboratoire d’Elimith. J1 la ramasse, J2 ne fait aucune interaction.
+J1 [botw-coop] drapeau change : n.33548 hachage=cbfc9661 0 -> 1 (envoye, lune de sang)
+11:18:14.783 joueur 1 : drapeau de lune de sang cbfc9661 a 1 (1 en memoire)
+J2 [botw-coop] drapeau recu : n.33548 hachage=cbfc9661 mis a 1 (octet 1 : categorie 0 gardee)
+J2 [botw-coop] objet : Weapon_Sword_043 pris, ouvert ou vaincu par l'autre joueur (drapeau cbfc9661) -> retire ici
+La torche et son invite de ramassage disparaissent dans le jeu de J2.
+Captures locales : cocorico_j2_elimith_torche_avant.png,
+cocorico_j1_elimith_torche_ramassee.png et cocorico_j2_elimith_torche_place_apres.png.
+
+Ce placement est MainField_Weapon_Sword_043_1046727917. Le générateur l’écarte
+du catalogue et le plugin refuse son partage même avec une ancienne liste.
+
+Compilation réussie du module de test et du module de production. Les deux
+exécutions du générateur sur le même catalogue GameData donnent 33 234
+drapeaux avant correction et 33 233 après. Seul cbfc9661, du groupe 2,
+est retiré. Les autres hachages et groupes sont identiques.
+
+Contre-essai dans deux nouvelles copies avec le plugin corrigé. Les deux jeux
+chargent l’ancien catalogue de 33 374 drapeaux, où cbfc9661 est au groupe 2.
+Les points de départ ont Find_Impa_Finish=1 et cbfc9661=0 dans les deux jeux.
+
+J1 ramasse la torche avec A. Le jeu montre la fiche « Torch ».
+J1 [botw-coop] drapeau change : n.33548 hachage=cbfc9661 0 -> 1
+Le relais ne reçoit aucune annonce de cbfc9661 après ce ramassage.
+J2 voit encore la torche et son invite « A Take ». Un client de test envoie
+ensuite l’ancienne annonce FLAGR au relais pour vérifier la réception :
+11:28:42.885 joueur 3 : drapeau de lune de sang cbfc9661 a 1 (1 en memoire)
+J2 [botw-coop] drapeau recu : hachage=cbfc9661 ignore (index 33548, valeur ici 0, groupe 2, proprietes 0x27, bascule 0)
+J2 garde la torche à l’écran, la ramasse avec A et voit la fiche « Torch ».
+Captures locales : elimith_j1_torche_ramassee.png, elimith_j2_torche_apres_j1.png,
+elimith_j2_torche_apres_ancien_drapeau.png et elimith_j2_torche_ramassee.png.
+
+Les deux joueurs enregistrent un point manuel au laboratoire. Relecture des
+deux fichiers après écriture : cbfc9661=1, IsGet_Weapon_Sword_043=1,
+Find_Impa_Finish=1 et Open_HatenoLabo=0 chez chacun. Le fourneau reste à tester.
+
+Eden affiche de 12 à 14 images/s sur les captures du contre-essai.
+La tenue des 30 ou 60 images/s reste à mesurer.
+Suite automatique du relais après fermeture des deux jeux : 161 / 161.

@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.67 Torche de prêt du laboratoire d’Elimith (2026-12-04, Eden)
+
+- Avant correction, J1 ramasse la torche de prêt. Le drapeau `cbfc9661` est transmis par le relais et le jeu de J2 retire `Weapon_Sword_043` alors que J2 n’a rien pris.
+- Le catalogue et le plugin gardent local le ramassage de cet exemplaire. Les deux modules compilent. Avec le plugin corrigé et l’ancien catalogue chargé dans les deux jeux, J2 garde sa torche après le ramassage de J1. Le jeu de J2 ignore aussi une annonce de test de l’ancien drapeau et le laisse ramasser sa propre torche.
+- La quête de la flamme bleue reste en cours de validation. Tester les deux fourneaux, la réparation et la photo chez Pru’ha avec un joueur en retard. Examiner `6459aebf`, `d7128463` et `43716d20` si le cœur du fourneau, la source ou le terminal change chez l’autre joueur avant son geste. [Journal d’essai](docs/evidence/2026-12-04_elimith-torche-pret_eden.log).
+
 ### 6.66 Activation des Géminés et premier entretien à Cocorico (2026-12-04, Eden)
 
 - J1 reprend après la sortie du Plateau. Il examine le socle des Géminés après un voyage d’approche assisté. Le jeu accepte `Demo004_0 / Demo004_0_08`, puis J1 envoie `MapTower_08`. J2 voit le relief apparaître avec sa carte déjà ouverte. Il referme la carte, la rouvre et utilise le point de voyage bleu pour rejoindre le sommet dans la même partie.

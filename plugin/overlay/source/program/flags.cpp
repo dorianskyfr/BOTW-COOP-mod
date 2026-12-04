@@ -99,6 +99,8 @@ namespace coop::flags {
             Crc32("MainField_Weapon_Sword_070_2427157272"), Crc32("AocField_Weapon_Sword_070_753456110"),
             Crc32("AocField_Weapon_Sword_070_1103301631"), Crc32("AocField_Weapon_Sword_070_1177494317"),
             Crc32("AocField_Weapon_Sword_070_3293659694"),
+            /* Torche de pret du laboratoire d'Elimith : chacun peut la prendre pour la flamme bleue. */
+            Crc32("MainField_Weapon_Sword_043_1046727917"),
         };
 
         /* Terminaux d'entree (y compris les fins d'epreuve) et de rune du catalogue GameData 1.9.0.
