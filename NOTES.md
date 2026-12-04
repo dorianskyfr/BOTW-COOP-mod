@@ -1201,7 +1201,7 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
 ### 6.79 Souvenir de la source de la Force (2026-12-04, Eden)
 
 - J1 mène le souvenir jusqu’à sa fin. J2 conserve sa propre invite pendant le film de J1, lance `RememberTag / Talk_Demo135_0` et utilise le saut. Les deux répondent à une commande de déplacement après la scène.
-- `IsPlayed_Demo135_0` passe à 1 chez les deux et figure dans le point manuel de J1 et le point automatique de J2. Le point manuel antérieur de J2 reste à 0. [Journaux, captures locales et empreintes des copies](docs/evidence/2026-12-04_souvenir-source-force_eden.log).
+- `IsPlayed_Demo135_0` passe à 1 chez les deux et figure dans le point manuel de J1 et le point automatique de J2. Le point manuel antérieur de J2 reste à 0. Après rechargement des deux points sur des profils isolés, le journal d’aventure affiche le souvenir n°13 dans chaque jeu. [Journaux, captures locales et empreintes des copies](docs/evidence/2026-12-04_souvenir-source-force_eden.log).
 
 ### 6.78 Animations des ennemis limitées à la carte au relais (2026-12-04)
 

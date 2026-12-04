@@ -32,5 +32,13 @@ entrée à l’octet 805252 et valeur entière à l’octet 805256 (little-endia
     SHA-256 db8ba4b23e4ef9c30f085024784ef384cd60091d017c03a460991aa472c618b9
   J2 coop/2, point manuel antérieur de 18 h 44 min 43 s : 0
 Ces deux dossiers coop ont été copiés vers build/source-force-checkpoint/
-avant les essais suivants. Les valeurs sont relues sur disque. Un chargement
-de ces points après le souvenir reste à essayer.
+avant les essais suivants. Leurs empreintes ont été revérifiées après la copie
+dans les profils isolés t_life_stage_1 et t_life_stage_2.
+
+Après redémarrage des deux instances, Continuer charge les deux points à la
+source de la Force, près de (3742,86 ; 109,06 ; -2654,32). Le journal
+d’aventure de chaque jeu affiche le souvenir n°13 « Slumbering Power »,
+avec la vignette et le texte de la source de la Force. Les deux jeux reçoivent
+aussi les 21 drapeaux globaux du relais. Le souvenir provient des copies coop.
+Captures locales : build/runs/life-stage_eden_j1_souvenir_recharge.png et
+build/runs/life-stage_eden_j2_souvenir_recharge.png.
