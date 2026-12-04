@@ -73,6 +73,26 @@ sont commandés par les boutons du jeu. Aucun drapeau de quête forcé.
    Captures : flamme_j1_souvenirs_quest.png, flamme_j2_etat_avant_retour.png,
    flamme_j2_impa_reprise_dialogue.png.
 
+8. Souvenir de la forêt, repère Demo137_0 en MainField/F-5. Voyage et
+   placement assistés, puis appui d’action dans le jeu. Le repère près du
+   relais des Géminés appartenait au dernier souvenir. Un placement d’essai
+   a laissé J1 exposé aux ennemis nocturnes. Il a repris son point manuel
+   de Cocorico avec la quête des souvenirs déjà active.
+   J1 déclenche le rappel. À environ quatre mètres chez J2, le faisceau
+   reste visible, le HUD reste actif et les ennemis continuent de bouger.
+   J2 utilise ensuite sa propre invite. Les deux journaux donnent :
+   [botw-coop] evenement demande : RememberTag / Talk_Demo137_0 -> accepte
+   J2 déclenche le saut avec + après apparition de la commande. Il retrouve
+   le HUD et la mise à jour dans le journal d’aventure alors que J1 est
+   toujours dans le film. Le point manuel de J2 contient
+   PictureMemory_First1=1 et IsPlayed_Demo137_0=1. J1 laisse le film aller
+   jusqu’au bout, retrouve les commandes et voit le même objectif mis à jour.
+   Les deux points manuels coop/2 contiennent les deux mêmes drapeaux à 1.
+   Captures : flamme_j1_sauvegarde_137.png, flamme_j1_sauvegarde_manuelle137.png,
+   flamme_j2_temoin_pendant_souvenir137.png,
+   flamme_j2_souvenir137_indication_saut.png,
+   flamme_j1_souvenir137_apres_saut_j2.png, flamme_j2_retour_apres_saut137.png.
+
 Mesure pendant cette session à deux : 12–14 FPS affichées sous Eden. Sur les
 quatre fenêtres de 900 images relevées par instance, la moyenne de l’intervalle
 reste vers 77,7–78,0 ms et le module mesure 0,65–0,70 ms par appel de sa boucle.
