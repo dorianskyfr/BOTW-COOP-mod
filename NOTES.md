@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.82 Flèches électriques du mont de la Foudre sans lien de quête (2026-12-04)
+
+- Le deuxième arbre fournit une flèche dont le drapeau `1dd1fbfe` est resté partagé après l’audit d’origine. Un placement peut contribuer à un seuil d’inventaire sans référencer un drapeau nommé de progression. Le groupe de liens du placement et le catalogue ne suffisent alors pas à le reconnaître.
+- L’audit applique une règle de zone au type de flèches demandé par Ruta. Sur les données 1.9.0 et DLC, il ajoute 20 placements de flèches et conserve les 181 ennemis de quête. Le lanceur génère la liste filtrée et la table du module protège les listes déjà installées. [Journal et relevés](docs/evidence/2026-12-04_fleches-ruta-mont-foudre_eden.log).
+
 ### 6.81 Points de vie en attente pendant un changement de carte (2026-12-04)
 
 - Le relais ajoute la carte aux lignes `LIFE` qu’il émet, y compris les réponses à `STATE`. Le module associe les files d’envoi et de réception ainsi que les valeurs en attente sur un ennemi à la visite locale. Au changement de visite, il repart des PV lus dans le nouveau monde. Il redemande l’état après chargement.

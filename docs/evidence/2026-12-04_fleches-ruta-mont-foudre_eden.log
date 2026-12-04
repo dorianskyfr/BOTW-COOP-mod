@@ -1,0 +1,27 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · profils de test locaux
+
+Reproduction à partir du point de J2 qui contient déjà une flèche électrique.
+J2 rejoint le deuxième arbre du mont de la Foudre et ramasse l’exemplaire
+6b8afbc5 en (3753,86 ; 547,71 ; -657,80) avec A. L’approche est assistée.
+J1 reste dans Dungeon073. Le drapeau 1dd1fbfe passe à 1 chez J2, entre dans
+l’état global du relais et est appliqué chez J1.
+
+  build/runs/life-stage_eden_game2.txt:3022
+    [botw-coop] drapeau change : n.4952 hachage=1dd1fbfe 0 -> 1 (envoye)
+  build/runs/life-stage-eden_relay.log:257
+    joueur 2 : drapeau nouveau n.1 = 1dd1fbfe 1
+  build/runs/life-stage_eden_game.txt:2443
+    [botw-coop] drapeau recu : n.4952 hachage=1dd1fbfe mis a 1
+
+La quête regarde le stock de flèches électriques dans l’inventaire. Plusieurs
+placements du mont ne portent ni drapeau nommé de progression dans les liens
+de leur groupe ni marqueur IsEventAssociated. Les règles antérieures ne les
+reconnaissaient pas comme objets de quête.
+
+L’audit traite les flèches électriques placées dans la zone du mont pour cette
+quête individuelle. Le total passe de 674 à 694, avec les mêmes 181 ennemis.
+Les 20 entrées ajoutées sont des flèches du mont. Le titre hors DLC produit
+une liste blanche de 32 573 entrées, qui exclut 1dd1fbfe. La table compilée
+du module protège aussi les installations qui gardent leur ancienne liste.
+Les tests de règles passent de 22/24 avant correction à 24/24 après.
+Les modules de test et de production compilent.

@@ -121,6 +121,14 @@ class QuestObjectRules(unittest.TestCase):
         res = aq.audit_units({"MainField": [(o, "t") for o in objs]}, rows)
         self.assertEqual(set(res), {"MainField_Weapon_Sword_022_1"})
 
+    def test_ruta_arrow_stock_stays_local_without_quest_links(self):
+        objs = [obj(1, "Obj_ElectricArrow_A_01", pos=(3753.86, 547.71, -657.80)),
+                obj(2, "Obj_ElectricArrow_B_01", pos=(3800.72, 597.00, -611.43)),
+                obj(3, "Obj_ElectricArrow_A_01", pos=(3337.40, 256.70, -491.70)),
+                obj(4, "Obj_FireArrow_A_01", pos=(3753.86, 547.71, -657.80))]
+        self.assertEqual(set(run(objs, [row("Water_Relic_Step1")])),
+                         {"MainField_Obj_ElectricArrow_A_01_1", "MainField_Obj_ElectricArrow_B_01_2"})
+
     def test_shrines_divine_beasts_and_hidden_shrines_stay_shared(self):
         gate = obj(3, "LinkTagAnd", [("Create", 1)], {"SaveFlag": "IsPlayed_Demo115_0"})
         eye = obj(1, "TwnObj_GanonGrudgeSolid_Eyeball_A_01")
@@ -242,6 +250,13 @@ class RealData(unittest.TestCase):
         for n in ("MainField_Weapon_Sword_043_1046727917", "MainField_TwnObj_AncientReactorCoreOff_A_01_1862424862",
                   "MainField_FldObj_DownloadTerminal_A_01_2750385337"):
             self.assertIn(n, self.local)
+
+    def test_unlinked_ruta_arrows_found_in_audit_and_include(self):
+        for flag, crc in (("MainField_Obj_ElectricArrow_A_01_1804270533", 0x1dd1fbfe),
+                          ("MainField_Obj_ElectricArrow_A_01_3442737001", 0xe3f81cd9),
+                          ("MainField_Obj_ElectricArrow_B_01_3315793647", 0x57f3b8f6)):
+            self.assertIn(flag, self.local)
+            self.assertIn(crc, inc_hashes())
 
     def test_rule_stays_narrow(self):
         # Garde-fou contre une regle trop large : moins de 3 % des objets de carte partages.

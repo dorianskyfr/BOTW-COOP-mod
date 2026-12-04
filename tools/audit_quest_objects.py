@@ -11,7 +11,7 @@ Regle (au lieu d'une liste d'identifiants trouves un par un) :
   propre exemplaire. Si le drapeau est partage (progression, Creatures divines...), l'etat reste coherent
   chez les deux et l'objet peut l'etre aussi.
 
-Trois motifs, lus dans les liens des cartes (LinksToObj) et le catalogue GameData :
+Motifs lus dans les liens des cartes (LinksToObj) et le catalogue GameData :
   apparition : l'objet (ou un membre de son groupe SyncLink) est cree ou supprime par une porte logique
                LinkTag* dont la condition lit un drapeau nomme non partage. Ex. : la torche d'Elimith
                apparait avec le journal du docteur (AncientLabo_AncientDoctor001_Diary).
@@ -19,6 +19,8 @@ Trois motifs, lus dans les liens des cartes (LinksToObj) et le catalogue GameDat
                drapeau nomme non partage. Ex. : le fourneau d'Elimith (Open_HatenoLabo).
   evenement  : objet a ramasser (arme, objet, fleches...) marque IsEventAssociated dans GameData et
                non porte par un ennemi : un evenement de quete le reference.
+  quantite   : stock place sur le mont de la Foudre. Ruta demande des fleches electriques dans
+               l'inventaire et ne reference pas tous leurs placements dans les liens de carte.
 
 Ce qui reste partage malgre tout (sinon la regle retirerait du partage sans eviter de blocage) :
   - les drapeaux non sauvegardes ne sont pas des quetes, ni ceux du monde WM_* (heure, meteo) : le mod
@@ -185,6 +187,14 @@ def audit(romfs, aoc, rows):
     return audit_units(load_maps(romfs, aoc), rows)
 
 
+def is_ruta_arrow(actor, position):
+    if not actor.startswith("Obj_ElectricArrow_") or position is None:
+        return False
+    x, y, z = map(float, position)
+    # Arbres de la montee, arene du Lynel et promontoire du mont de la Foudre.
+    return 3700 <= x <= 4000 and y >= 500 and -700 <= z <= -400
+
+
 def audit_units(units, rows):
     """units : {prefixe de carte: [(objet BYML ou dict, source)]}. Renvoie {drapeau: (motif, ...)}."""
     by_name = {r["name"]: r for r in rows}
@@ -218,6 +228,9 @@ def audit_units(units, rows):
                       and str((o.get("!Parameters") or {}).get("EnemyOwnItem", "False")) != "True"
                       and not any(k == "Reference" and g.name(s).startswith("Enemy_") for k, s in g.inc[h])):
                     reason, why = "evenement", {"IsEventAssociated"}
+                elif (prefix == "MainField" and unshared("Water_Relic_Step1")
+                      and is_ruta_arrow(actor, o.get("Translate"))):
+                    reason, why = "quantite", {"Water_Relic_Step1"}
             if reason:
                 t = o.get("Translate")
                 pos = ",".join(f"{float(x):.1f}" for x in t) if t is not None else ""
