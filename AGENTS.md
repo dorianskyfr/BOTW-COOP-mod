@@ -43,7 +43,7 @@ Mettre à jour la carte concernée sur le [tableau Trello public](https://trello
 - Préserver les modifications existantes.
 - Éviter les écritures concurrentes entre agents.
 - Effectuer des commits cohérents.
-- Ne jamais effectuer de push sans autorisation.
+- Publier de sa propre initiative les commits vérifiés sur `public/main` (`dorianskyfr/BOTW-COOP-mod`), puis vérifier que la branche GitHub pointe sur le commit publié. Cette autorisation concerne ce dépôt. Les autres destinations et les releases restent sur demande.
 - Lorsque Codex contribue à un commit, ajouter :
 
 Co-authored-by: Codex <codex@openai.com>
