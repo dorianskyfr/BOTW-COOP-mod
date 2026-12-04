@@ -1,0 +1,36 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · deux profils de test sur un PC
+Relais aa5ac5e · 150 ms de retard et jusqu’à 30 ms de gigue
+
+J1 (profil t_cartes_1) déclenche le souvenir à la source de la Force avec A.
+J2 (t_ruta_lynel_2) arrive pendant le film de J1 et voit encore sa propre
+invite. Il lance le souvenir à son tour avec A. Les deux approches sont
+assistées. J1 laisse le film se terminer, puis enregistre un point manuel.
+J2 utilise Plus sur sa propre projection et retrouve le terrain.
+
+Extraits des journaux, numéros de lignes au moment du relevé :
+  build/runs/cartes_game.txt:14329
+    [botw-coop] drapeau change : n.27354 hachage=a64ad14b 0 -> 1
+  build/runs/lynel_duo_game2.txt:5812
+    [botw-coop] evenement demande : RememberTag / Talk_Demo135_0 -> accepte
+  build/runs/lynel_duo_game2.txt:6047
+    [botw-coop] drapeau change : n.27354 hachage=a64ad14b 0 -> 1
+
+Contrôle après retour au jeu, stick gauche pendant 1,1 s :
+  J1, après avoir fermé le menu Système : (3742,86 ; 109,06 ; -2654,32)
+    vers (3744,29 ; 109,06 ; -2654,22).
+  J2 : (3742,86 ; 109,06 ; -2654,32) vers (3744,15 ; 109,06 ; -2653,39).
+  Journal local : build/runs/lynel_duo_pilot.log.
+  Captures locales : lynel_duo_source_force_j1_film.png,
+    lynel_duo_source_force_j2_invite.png, lynel_duo_source_force_j1_sauve.png,
+    lynel_duo_source_force_j1_controle.png, lynel_duo_source_force_j2_controle.png.
+
+Lecture des fichiers game_data.sav : IsPlayed_Demo135_0 (a64ad14b),
+entrée à l’octet 805252 et valeur entière à l’octet 805256 (little-endian).
+  J1 coop/2, manuel de 18 h 57 min 54 s : 1
+    SHA-256 0e374a0ad65904434ad26fad9a22f8204121501cfa6ce58c3fe9648789f4a458
+  J2 coop/1, automatique de 18 h 59 min 11 s : 1
+    SHA-256 db8ba4b23e4ef9c30f085024784ef384cd60091d017c03a460991aa472c618b9
+  J2 coop/2, point manuel antérieur de 18 h 44 min 43 s : 0
+Ces deux dossiers coop ont été copiés vers build/source-force-checkpoint/
+avant les essais suivants. Les valeurs sont relues sur disque. Un chargement
+de ces points après le souvenir reste à essayer.
