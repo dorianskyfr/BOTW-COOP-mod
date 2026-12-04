@@ -154,10 +154,11 @@ def build_rules(rows):
 
 def condition_flags(g, tag, unshared, depth=DEPTH, seen=None):
     """Drapeaux nommes non partages lus par une porte logique et les portes qui l'alimentent."""
-    seen = seen if seen is not None else set()
-    if tag in seen or depth < 0 or not g.is_tag(tag):
+    seen = seen if seen is not None else {}
+    if depth < 0 or depth <= seen.get(tag, -1) or not g.is_tag(tag):
         return set()
-    seen.add(tag)
+    # Un chemin plus court laisse assez d'etapes pour visiter d'autres portes.
+    seen[tag] = depth
     found = {g.save_flag(tag)} if unshared(g.save_flag(tag)) else set()
     for kind, src in g.inc[tag]:
         if kind not in PASSIVE_LINKS and g.is_tag(src):
@@ -167,12 +168,12 @@ def condition_flags(g, tag, unshared, depth=DEPTH, seen=None):
 
 def effect_flags(g, h, unshared, depth=DEPTH, seen=None):
     """Drapeaux nommes non partages ecrits par les portes que l'objet alimente."""
-    seen = seen if seen is not None else set()
+    seen = seen if seen is not None else {}
     found = set()
     for kind, dest in g.out[h]:
-        if kind in PASSIVE_LINKS or dest in seen or not g.is_tag(dest):
+        if kind in PASSIVE_LINKS or depth <= seen.get(dest, -1) or not g.is_tag(dest):
             continue
-        seen.add(dest)
+        seen[dest] = depth
         if unshared(g.save_flag(dest)):
             found.add(g.save_flag(dest))
         if depth > 0:
@@ -224,9 +225,30 @@ def audit_units(units, rows):
     return result
 
 
+def quest_enemy_ids(result, units):
+    """Les messages d'ennemis identifient le placement par son HashId, sans carte."""
+    enemies = set()
+    for flag in result:
+        prefix, actor_and_id = flag.split("_", 1)
+        actor, placement_id = actor_and_id.rsplit("_", 1)
+        if actor.startswith("Enemy_"):
+            enemies.add((prefix, actor, int(placement_id)))
+
+    ids = {placement_id for _, _, placement_id in enemies}
+    for prefix, objects in units.items():
+        for obj, source in objects:
+            placement_id = int(obj["HashId"])
+            if placement_id in ids and (prefix, str(obj["UnitConfigName"]), placement_id) not in enemies:
+                raise SystemExit(f"identifiant ennemi de quete ambigu : {placement_id:08x} dans {source}")
+    return sorted(ids)
+
+
 def main(romfs, aoc, tsv, out_tsv, out_inc=None):
-    rows = list(csv.DictReader(open(tsv, encoding="utf-8"), delimiter="\t"))
-    result = audit(romfs, aoc, rows)
+    with open(tsv, encoding="utf-8") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    units = load_maps(romfs, aoc)
+    result = audit_units(units, rows)
+    enemy_ids = quest_enemy_ids(result, units) if out_inc else None
     os.makedirs(os.path.dirname(os.path.abspath(out_tsv)), exist_ok=True)
     with open(out_tsv, "w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, delimiter="\t", lineterminator="\n")
@@ -238,9 +260,11 @@ def main(romfs, aoc, tsv, out_tsv, out_inc=None):
         hashes = sorted({zlib.crc32(flag.encode()) for flag in result})
         with open(out_inc, "w", encoding="utf-8", newline="\n") as f:
             f.write("/* Genere par tools/audit_quest_objects.py : objets de carte individuels (quetes). */\n")
-            f.write(f"/* {len(hashes)} hachages CRC32 tries ; voir NOTES (audit des objets de quete). */\n")
-            for i in range(0, len(hashes), 6):
-                f.write("    " + ", ".join(f"0x{h:08x}" for h in hashes[i:i + 6]) + ",\n")
+            for name, values in (("QuestLocalFlags", hashes), ("QuestLocalEnemyIds", enemy_ids)):
+                f.write(f"constexpr std::uint32_t {name}[] = {{\n")
+                for i in range(0, len(values), 6):
+                    f.write("    " + ", ".join(f"0x{h:08x}" for h in values[i:i + 6]) + ",\n")
+                f.write("};\n")
     reasons = Counter(v[0] for v in result.values())
     actors = Counter(re.sub(r"_\d+$", "", k) for k in result)
     print(f"{len(result)} objets individuels : " + ", ".join(f"{k} {v}" for k, v in sorted(reasons.items())))

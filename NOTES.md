@@ -1192,6 +1192,13 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.69 Ennemis de quête et génération du catalogue au premier démarrage (2026-12-04)
+
+- Les deux Lynels du mont de la Foudre dépendent de `RinelMt_Enter` et `Water_Relic_Step1_1`. Leur retrait à distance était déjà bloqué par leurs CRC `9c820609` et `ab8b3665`. Le protocole de combat utilise leurs identifiants de placement `53391ba1` et `88983cc1`. Il pouvait encore réduire leurs PV, jusqu’à 1 PV pour une annonce à zéro, et changer leurs mouvements.
+- L’audit produit une table triée des 181 placements d’ennemis parmi les 674 objets de quête. Le module écarte leurs PV, positions, animations et changements d’autorité à l’émission et à la réception. La génération complète vérifie les collisions entre identifiants de placement. L’exploration des liens revisite une porte si un trajet plus court permet de poursuivre plus loin. La liste de 674 reste identique sur les données 1.9.0 et DLC vérifiées.
+- Le lanceur extrait désormais les cartes nécessaires à l’audit. Deux installations en ligne de commande ont abouti depuis des dossiers vierges. L’archive avec audit génère 32 593 drapeaux et exclut la torche de prêt et les deux Lynels. L’ancienne archive, sans script d’audit, installe sa liste de 33 374 drapeaux et conserve ces trois entrées dans le groupe 2. Les données de jeu utilisées pour la génération restent sur le poste.
+- Les modules de test et de production compilent. Les 22 tests de partage et les 161 tests du relais passent. Le contre-essai en jeu contre les Lynels et un ennemi partagé reste à faire lors de l’accès natif à Ruta.
+
 ### 6.68 Audit des objets de quête : une règle à la place des exclusions au cas par cas (2026-12-04) - [V] par les données et les tests, pas encore en jeu
 
 - **Problème.** Le groupe 2 partage l’état de tous les objets placés (ramassés, détruits, allumés). Quand un objet sert à une quête qui, elle, n’est pas partagée, son retrait chez l’autre joueur peut bloquer sa progression. La torche d’Elimith (6.67) était le premier cas rencontré. Le fourneau qu’elle allume en est un second, trouvé avant l’essai en jeu.

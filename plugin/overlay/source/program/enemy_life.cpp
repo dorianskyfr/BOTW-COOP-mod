@@ -340,6 +340,8 @@ namespace coop::enemy_life {
         bool OnActor(const coop::game::ActorInfo& info, void*) {
             if (info.m_HashId == 0 || info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0)
                 return false;
+            if (coop::flags::IsQuestLocalEnemy(info.m_HashId))
+                return false;
             int life = 0, maxLife = 0;
             std::uintptr_t lifePtr = 0;
             if (!coop::game::GetEnemyLife(info.m_Actor, life, maxLife, lifePtr))
@@ -450,6 +452,8 @@ namespace coop::enemy_life {
             if (info.m_HashId == 0 || info.m_Name == nullptr)
                 return false;
             const bool enemy = std::strncmp(info.m_Name, "Enemy_", 6) == 0;
+            if (enemy && coop::flags::IsQuestLocalEnemy(info.m_HashId))
+                return false;
             if (enemy ? !coop::config::g_EnemyPos : !IsPuzzleObject(info))
                 return false;
             const float dx = info.m_Pos[0] - s_PlayerPos[0], dy = info.m_Pos[1] - s_PlayerPos[1], dz = info.m_Pos[2] - s_PlayerPos[2];
@@ -648,7 +652,7 @@ namespace coop::enemy_life {
         /* Positions : a chaque image. */
         PosMsg pm;
         for (int n = 0; n < 64 && g_PosIncoming.Pop(pm); n++) {
-            if (!ready)
+            if (!ready || coop::flags::IsQuestLocalEnemy(pm.m_Hash))
                 continue;
             /* Un bail ne cree pas d'entree (la table est partagee avec les vies) : l'entree vient de notre releve
                ou d'un EMTX ; le serveur rappelle chaque bail une fois par seconde. */
@@ -681,7 +685,7 @@ namespace coop::enemy_life {
         }
         SeqMsg sm;
         for (int n = 0; n < 64 && g_SeqIncoming.Pop(sm); n++) {
-            if (!ready)
+            if (!ready || coop::flags::IsQuestLocalEnemy(sm.m_Hash))
                 continue;
             if (sm.m_Slot < 0 || sm.m_Slot >= SeqSlots)
                 continue;
@@ -717,6 +721,8 @@ namespace coop::enemy_life {
         }
         coop::flags::Change in {};
         for (int n = 0; n < 64 && g_Incoming.Pop(in); n++) {
+            if (coop::flags::IsQuestLocalEnemy(in.m_Hash))
+                continue;
             Entry* e = Find(in.m_Hash, true);
             const int life = static_cast<int>(in.m_Value);
             if (e->m_Pending < 0 || life < e->m_Pending)

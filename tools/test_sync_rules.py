@@ -88,6 +88,31 @@ class QuestObjectRules(unittest.TestCase):
         res = run(objs, [row("Village_Raid_Activated")])
         self.assertEqual(res["MainField_Enemy_Bokoblin_Middle_1"][0], "apparition")
 
+    def test_shorter_path_to_spawn_condition_is_checked(self):
+        objs = [obj(1, "Item_Apple"),
+                obj(2, "LinkTagAnd", [("Create", 1)]),
+                obj(3, "LinkTagOr", [("BasicSig", 2)]),
+                obj(4, "LinkTagOr", [("BasicSig", 3)]),
+                obj(5, "LinkTagOr", [("BasicSig", 4)]),
+                obj(6, "LinkTagOr", [("BasicSig", 5), ("BasicSig", 2)]),
+                obj(7, "LinkTagAnd", [("BasicSig", 6)], {"SaveFlag": "Quest_Start"})]
+        for order in (objs, list(reversed(objs))):
+            res = run(order, [row("Quest_Start")])
+            self.assertEqual(res["MainField_Item_Apple_1"][:2], ("apparition", ["Quest_Start"]))
+
+    def test_shorter_path_to_quest_effect_is_checked(self):
+        objs = [obj(1, "Item_Apple", [("BasicSig", 2), ("BasicSig", 6)]),
+                obj(2, "LinkTagOr", [("BasicSig", 3)]),
+                obj(3, "LinkTagOr", [("BasicSig", 4)]),
+                obj(4, "LinkTagOr", [("BasicSig", 5)]),
+                obj(5, "LinkTagOr", [("BasicSig", 6)]),
+                obj(6, "LinkTagOr", [("BasicSig", 7)]),
+                obj(7, "LinkTagAnd", [], {"SaveFlag": "Quest_Done"})]
+        for order in (objs[0]["LinksToObj"], list(reversed(objs[0]["LinksToObj"]))):
+            objs[0]["LinksToObj"] = order
+            res = run(objs, [row("Quest_Done")])
+            self.assertEqual(res["MainField_Item_Apple_1"][:2], ("effet", ["Quest_Done"]))
+
     def test_event_pickup_unless_owned_by_enemy(self):
         objs = [obj(1, "Weapon_Sword_022"), obj(2, "Weapon_Sword_004", params={"EnemyOwnItem": True}),
                 obj(3, "BoarMeat"), obj(4, "Enemy_Bokoblin_Junior", [("Reference", 3)])]
@@ -108,6 +133,20 @@ class QuestObjectRules(unittest.TestCase):
         objs = [obj(1, "Item_Apple", [("Reference", 6)]),
                 obj(6, "LinkTagAnd", [], {"SaveFlag": "Quest_Done"})]
         self.assertEqual(run(objs, [row("Quest_Done")]), {})
+
+    def test_only_quest_enemy_placements_are_included(self):
+        names = {"MainField_Enemy_Bokoblin_Junior_123", "MainField_Item_Enemy_Loot_456"}
+        units = {"MainField": [(obj(123, "Enemy_Bokoblin_Junior"), "quest"),
+                              (obj(124, "Enemy_Bokoblin_Junior"), "ordinary"),
+                              (obj(456, "Item_Enemy_Loot"), "quest")]}
+        self.assertEqual(aq.quest_enemy_ids(names, units), [123])
+
+    def test_collision_with_an_independent_placement_is_refused(self):
+        names = {"MainField_Enemy_Bokoblin_Junior_123"}
+        units = {"MainField": [(obj(123, "Enemy_Bokoblin_Junior"), "outside")],
+                 "CDungeon": [(obj(123, "FldObj_Box"), "shrine")]}
+        with self.assertRaisesRegex(SystemExit, "identifiant ennemi de quete ambigu"):
+            aq.quest_enemy_ids(names, units)
 
 
 class WhitelistGeneration(unittest.TestCase):
@@ -163,8 +202,13 @@ class WhitelistGeneration(unittest.TestCase):
                 bsf.main(tsv, os.path.join(d, "x.bin"))
 
 
-def inc_hashes():
-    return [int(h, 16) for h in re.findall(r"0x([0-9a-f]{8})", open(INC, encoding="utf-8").read())]
+def inc_hashes(name="QuestLocalFlags"):
+    with open(INC, encoding="utf-8") as f:
+        contents = f.read()
+    array = re.search(rf"\b{name}\[\]\s*=\s*\{{([^}}]*)\}};", contents)
+    if array is None:
+        raise AssertionError(f"Table absente de {INC}: {name}")
+    return [int(h, 16) for h in re.findall(r"0x([0-9a-f]{8})", array[1])]
 
 
 class PluginInclude(unittest.TestCase):
@@ -174,16 +218,25 @@ class PluginInclude(unittest.TestCase):
         for n in bsf.KNOWN_QUEST_OBJECTS:
             self.assertIn(zlib.crc32(n.encode()), hashes)
 
+    def test_quest_enemy_placements_are_sorted_and_include_ruta_lynels(self):
+        ids = inc_hashes("QuestLocalEnemyIds")
+        self.assertEqual(ids, sorted(set(ids)))
+        self.assertIn(0x53391ba1, ids)
+        self.assertIn(0x88983cc1, ids)
+
 
 @unittest.skipUnless(os.path.isfile(os.path.join(GAMEDATA, "quest-local.tsv")), "audit non genere dans build/")
 class RealData(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        rows = csv.DictReader(open(os.path.join(GAMEDATA, "quest-local.tsv"), encoding="utf-8"), delimiter="\t")
-        cls.local = {r["flag"]: r for r in rows}
+        with open(os.path.join(GAMEDATA, "quest-local.tsv"), encoding="utf-8") as f:
+            cls.local = {r["flag"]: r for r in csv.DictReader(f, delimiter="\t")}
 
     def test_include_matches_audit(self):
         self.assertEqual(set(inc_hashes()), {zlib.crc32(n.encode()) for n in self.local})
+        enemies = {int(n.rsplit("_", 1)[1]) for n in self.local
+                   if n.startswith(("MainField_Enemy_", "AocField_Enemy_"))}
+        self.assertEqual(set(inc_hashes("QuestLocalEnemyIds")), enemies)
 
     def test_blue_flame_objects_found(self):
         for n in ("MainField_Weapon_Sword_043_1046727917", "MainField_TwnObj_AncientReactorCoreOff_A_01_1862424862",

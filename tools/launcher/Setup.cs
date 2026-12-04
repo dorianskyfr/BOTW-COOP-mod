@@ -70,6 +70,8 @@ public sealed class Setup
         "/Event/Demo",
     };
 
+    static readonly string[] QuestAuditPrefixes = { "/Pack/TitleBG.pack", "/Map/MainField/" };
+
     readonly Action<string> _log;
     readonly Action<int> _progress;
     static readonly HttpClient Http = CreateHttp();
@@ -276,25 +278,33 @@ public sealed class Setup
 
         // 2. Fichiers generes depuis le jeu de l'utilisateur (une fois par version et par copie du jeu)
         var generated = Path.Combine(Work, "generated", "romfs");
+        var scripts = Path.Combine(modDir, "scripts");
+        var questAudit = Path.Combine(scripts, "audit_quest_objects.py");
+        var hasQuestAudit = File.Exists(questAudit);
+        var questLocal = Path.Combine(Work, "generated", "quest-local.tsv");
+        var syncFlags = Path.Combine(generated, "botw-coop", "sync-flags.bin");
         var key = GenerationKey(s, modDir);
-        if (s.GeneratedKey != key || !File.Exists(Path.Combine(generated, "Actor", "ActorInfo.product.sbyml")))
+        if (s.GeneratedKey != key || !File.Exists(Path.Combine(generated, "Actor", "ActorInfo.product.sbyml"))
+            || !File.Exists(syncFlags) || (hasQuestAudit && !File.Exists(questLocal)))
         {
             var python = await EnsurePythonAsync();
             _progress(30);
             var romfs = Path.Combine(Work, "romfs-1.9.0");
-            ExtractRomfs(keys, s.BaseNsp, s.UpdateNsp, romfs);
+            ExtractRomfs(keys, s.BaseNsp, s.UpdateNsp, romfs, hasQuestAudit);
             _progress(50);
             if (Directory.Exists(Path.Combine(Work, "generated")))
                 Directory.Delete(Path.Combine(Work, "generated"), true);
             Directory.CreateDirectory(Path.Combine(generated, "botw-coop"));
-            var scripts = Path.Combine(modDir, "scripts");
             var flags = Path.Combine(Work, "generated", "flags.tsv");
             await RunAsync(python, $"-I \"{Path.Combine(scripts, "gamedata_names.py")}\" \"{romfs}\" \"{flags}\"", "catalogue des drapeaux");
-            // Objets de quete gardes individuels (NOTES 6.68). Sans le DLC extrait : "-" ; le plugin
-            // embarque de toute facon la liste complete, DLC compris.
-            var questLocal = Path.Combine(Work, "generated", "quest-local.tsv");
-            await RunAsync(python, $"-I \"{Path.Combine(scripts, "audit_quest_objects.py")}\" \"{romfs}\" - \"{flags}\" \"{questLocal}\"", "objets de quête individuels");
-            await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_sync_flags.py")}\" \"{flags}\" \"{Path.Combine(generated, "botw-coop", "sync-flags.bin")}\" \"{questLocal}\"", "liste blanche");
+            var syncArgs = $"-I \"{Path.Combine(scripts, "build_sync_flags.py")}\" \"{flags}\" \"{syncFlags}\"";
+            if (hasQuestAudit)
+            {
+                // La liste compilee dans le plugin couvre aussi le DLC, que le lanceur n'extrait pas.
+                await RunAsync(python, $"-I \"{questAudit}\" \"{romfs}\" - \"{flags}\" \"{questLocal}\"", "objets de quête individuels");
+                syncArgs += $" \"{questLocal}\"";
+            }
+            await RunAsync(python, syncArgs, "liste blanche");
             _progress(60);
             await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_travel_points.py")}\" \"{romfs}\" \"{Path.Combine(generated, "botw-coop", "travel-points.txt")}\"", "points de voyage");
             await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_puppet.py")}\" \"{romfs}\" \"{generated}\"", "Link du partenaire, armures, armes");
@@ -676,7 +686,7 @@ public sealed class Setup
 
     // ---- Lecture des fichiers du jeu (meme methode que tools/romfs-extract) ----
 
-    void ExtractRomfs(string keysPath, string baseNsp, string updateNsp, string outDir)
+    void ExtractRomfs(string keysPath, string baseNsp, string updateNsp, string outDir, bool hasQuestAudit)
     {
         _log("Lecture des fichiers nécessaires dans votre jeu (lecture seule)…");
         var keys = new KeySet();
@@ -688,9 +698,10 @@ public sealed class Setup
         var romfs = new RomFsFileSystem(program.OpenStorageWithPatch(update, NcaSectionType.Data, IntegrityCheckLevel.None));
         int count = 0;
         long total = 0;
+        var prefixes = hasQuestAudit ? RomfsPrefixes.Concat(QuestAuditPrefixes).ToArray() : RomfsPrefixes;
         foreach (DirectoryEntryEx e in romfs.EnumerateEntries("/", "*", SearchOptions.RecurseSubdirectories))
         {
-            if (e.Type != DirectoryEntryType.File || !RomfsPrefixes.Any(p => e.FullPath.StartsWith(p, StringComparison.Ordinal)))
+            if (e.Type != DirectoryEntryType.File || !prefixes.Any(p => e.FullPath.StartsWith(p, StringComparison.Ordinal)))
                 continue;
             var dest = Path.Combine(outDir, e.FullPath.TrimStart('/').Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);

@@ -137,7 +137,7 @@ Le mod ne partage que les drapeaux d'une liste générée depuis **votre** copie
 2. Outil de lecture de la RomFS (`tools\romfs-extract`, bibliothèque `Ryujinx.LibHac`) :
    ```
    build\tools\dotnet\dotnet.exe build tools\romfs-extract\RomfsExtract.csproj -c Release -o build\tools\romfs-extract
-   build\tools\romfs-extract\RomfsExtract.exe "%APPDATA%\Ryujinx\system\prod.keys" "<jeu de base .nsp>" "<mise à jour 1.9.0 .nsp>" build\romfs-1.9.0 /Pack/Bootup.pack
+   build\tools\romfs-extract\RomfsExtract.exe "%APPDATA%\Ryujinx\system\prod.keys" "<jeu de base .nsp>" "<mise à jour 1.9.0 .nsp>" build\romfs-1.9.0 /Pack/Bootup.pack /Pack/TitleBG.pack /Map/MainField/
    ```
    Clés et NSP sont seulement lus. Pour le DLC (outil d'essai seulement) : `RomfsExtract.exe <prod.keys> --aoc "<DLC The Master Trials .nsp>" build\romfs-aoc /Map/AocField/` (ou `--list <filtre>`).
 3. Catalogue des drapeaux puis liste blanche (Python avec le paquet `oead` de PyPI) :
@@ -145,8 +145,8 @@ Le mod ne partage que les drapeaux d'une liste générée depuis **votre** copie
    python -m venv build\venv
    build\venv\Scripts\python.exe -m pip install oead
    build\venv\Scripts\python.exe -I tools\gamedata_names.py build\romfs-1.9.0 build\gamedata\flags.tsv
-   build\venv\Scripts\python.exe -I tools\audit_quest_objects.py build\romfs-1.9.0 build\romfs-aoc build\gamedata\flags.tsv build\gamedata\quest-local.tsv plugin\overlay\source\program\quest_local_flags.inc
-   build\venv\Scripts\python.exe -I tools\build_sync_flags.py build\gamedata\flags.tsv build\deploy\romfs\botw-coop\sync-flags.bin
+   build\venv\Scripts\python.exe -I tools\audit_quest_objects.py build\romfs-1.9.0 - build\gamedata\flags.tsv build\gamedata\quest-local.tsv
+   build\venv\Scripts\python.exe -I tools\build_sync_flags.py build\gamedata\flags.tsv build\deploy\romfs\botw-coop\sync-flags.bin build\gamedata\quest-local.tsv
    build\venv\Scripts\python.exe -I tools\build_travel_points.py build\romfs-1.9.0 build\deploy\romfs\botw-coop\travel-points.txt
    ```
    La dernière ligne liste les sanctuaires et tours (voyage vers un partenaire à plus de 250 m).
@@ -166,7 +166,9 @@ Le mod ne partage que les drapeaux d'une liste générée depuis **votre** copie
 
 `install-mod.ps1` et `run-live.ps1` copient ensuite `build\deploy\romfs` dans le mod.
 
-Groupes (réglage `share_groups=` dans `romfs\botw-coop.txt`, par défaut `1,2,6,8`) : 1 progression (430 drapeaux : sanctuaires, Créatures divines, tours), 2 objets de carte (29 909, y compris dans les sanctuaires et les Créatures divines), 3 camps d'ennemis nettoyés (485 portes logiques `LinkTag` : coffre du camp débloqué chez l'autre ; inactif par défaut, non vérifié), 4 coffres (1 608, inactif par défaut : un coffre chacun), 6 Koroks (900, graine donnée aux deux), 7 réceptacles de cœur (22, inactif par défaut : un chacun), 8 énigmes des Créatures divines (29 : portes, volets, fissures, raccourcis). Tant qu'un joueur n'a pas la paravoile, la progression reçue attend (les sanctuaires du plateau donnent les runes).
+Groupes (réglage `share_groups=` dans `romfs\botw-coop.txt`, par défaut `1,2,6,8`) : 1 progression (430 drapeaux : sanctuaires, Créatures divines, tours), 2 objets de carte (y compris dans les sanctuaires et les Créatures divines), 3 camps d'ennemis nettoyés (485 portes logiques `LinkTag` : coffre du camp débloqué chez l'autre ; inactif par défaut, non vérifié), 4 coffres (1 608, inactif par défaut : un coffre chacun), 6 Koroks (900, graine donnée aux deux), 7 réceptacles de cœur (22, inactif par défaut : un chacun), 8 énigmes des Créatures divines (29 : portes, volets, fissures, raccourcis). Tant qu'un joueur n'a pas la paravoile, la progression reçue attend (les sanctuaires du plateau donnent les runes).
+
+Les objets dont le fonctionnement dépend d’une quête individuelle restent propres à chaque partie. Cela couvre les articles de boutique, les outils de quête et certains ennemis. Ces ennemis conservent leurs points de vie, leurs mouvements et leurs animations dans chaque jeu. Le module applique cette protection aussi avec une ancienne liste de drapeaux.
 
 ## Outils de test
 `tools\run-live.ps1` et `tools\drive.py` lancent une ou deux instances (Ryujinx, ou Eden avec `-Emu eden`) et les pilotent par le réseau (déplacements, voyages, boutons, captures d'écran). Ils demandent une build de test (`-Defines '-DCOOP_REMOTE_PAD'`), à ne pas utiliser pour jouer ; une build de release n'en contient aucun. Autres options d'essai : `-DCOOP_TEST_GODMODE` (vie de Link maintenue), `-DCOOP_TEST_SETLOCAL=0x<hachage>` (le joueur 1 pose un drapeau), `-DCOOP_TEST_LOG_ALL_SEQ` (toutes les animations d'ennemis au journal). Options d'essai de l'armure : `-DCOOP_TEST_SPAWN -DCOOP_TEST_GEAR` (Link témoin à 3 m, en tenue hylienne), `-DCOOP_TEST_WEAR` (deux instances : J1 annonce la tenue 001, J2 la tenue 005), `-DCOOP_TEST_GIVE` (ajoute pommes, armure hylienne, épée, bouclier et arc à l'inventaire de la copie de test, à équiper par le menu ; avec `-DCOOP_TEST_BONUS`, l'épée a le bonus « Attaque + » 10). `drive.py <nom> lift` soulève Link de 50 m (essai du sauvetage). Réseau dégradé : `relay.py --lag 150 --jitter 50` retarde chaque message de 150 à 200 ms (`run-live.ps1 -RelayArgs '--lag 150 --jitter 50'`) ; `--pretend-version 99` fait passer le relais pour une autre version.

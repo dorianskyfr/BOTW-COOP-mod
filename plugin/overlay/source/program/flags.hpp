@@ -32,6 +32,9 @@ namespace coop::flags {
     /* Hachage du drapeau booleen d'indice index dans la table du jeu ; 0 si illisible. Fil du jeu. */
     std::uint32_t HashOfBoolIndex(int index);
 
+    /* HashId de placement des ennemis lies a une quete individuelle. */
+    bool IsQuestLocalEnemy(std::uint32_t placementId);
+
     /*
      * Ecrit le minuteur de lune de sang dans le drapeau numerique WM_BloodyMoonTimer.
      * expectedLocal : valeur lue dans TimeMgr, pour reconnaitre le drapeau. Fil du jeu.

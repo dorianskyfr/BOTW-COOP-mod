@@ -104,9 +104,7 @@ namespace coop::flags {
            boutique, ennemis de quete...) : chacun garde son exemplaire. Liste triee generee par
            tools/audit_quest_objects.py, regles dans NOTES (audit des objets de quete). Appliquee aussi
            aux drapeaux recus, ce qui protege les joueurs dont la liste blanche est plus ancienne. */
-        constexpr std::uint32_t QuestLocalFlags[] = {
 #include "quest_local_flags.inc"
-        };
 
         /* Terminaux d'entree (y compris les fins d'epreuve) et de rune du catalogue GameData 1.9.0.
            Ils restent locaux aussi avec une ancienne liste CSF1 qui les classait parmi les objets.
@@ -928,6 +926,10 @@ namespace coop::flags {
         *byte = value ? static_cast<std::uint8_t>(*byte | 1) : static_cast<std::uint8_t>(*byte & ~1);
         s_LastBool[idx] = value ? 1 : 0; /* pas de « drapeau change » pour cette ecriture */
         return true;
+    }
+
+    bool IsQuestLocalEnemy(std::uint32_t placementId) {
+        return std::binary_search(std::begin(QuestLocalEnemyIds), std::end(QuestLocalEnemyIds), placementId);
     }
 
     std::uint32_t HashOfBoolIndex(int index) {
