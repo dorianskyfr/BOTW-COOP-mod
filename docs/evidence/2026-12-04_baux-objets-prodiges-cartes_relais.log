@@ -22,6 +22,10 @@ de témoin après chaque lot. 30 lots reçus quand les deux clients partagent
 une carte et 30 filtrés lors de la séparation. Cinq reconnexions récupèrent
 le drapeau c0ffee12 par STATE. Délai HP médian de 328 ms, p95 de 343 ms.
 
+Second passage avec 240 alternances et les mêmes réglages sur 194,4 s.
+120 lots reçus en carte commune et 120 filtrés entre cartes. Dix
+reconnexions récupèrent le drapeau. Délai HP médian de 328 ms, p95 de 329 ms.
+
 Le relais associe ces messages sans carte explicite à la dernière pose MTX.
 La génération de carte pour les messages différés doit encore être portée
 par le plugin. PV, animations et restitution des objets après une coupure

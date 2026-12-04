@@ -1192,6 +1192,19 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.75 Entrée du Domaine et ouverture de Vah Ruta chez J1 (2026-12-04, Eden)
+
+- L’entretien du pont d’Inogo ouvre `GotoZoraVillage_Activated`. Un voyage assisté vers le sanctuaire du Domaine puis un placement direct dans la salle du roi lancent l’accueil court. La quête avance après le passage au déclencheur d’entrée vers `(3277, 243, -417)`. `ZoraArrival` pose `GotoZoraVillage_Step1`, puis `GyokuzaArrive` et l’audience `Demo344_0` closent l’arrivée et ouvrent `Water_Relic_Activated`. Le relais n’annonce pas cet événement comme une cinématique à rejouer chez le partenaire.
+- J1 a l’armure Zora dans l’inventaire et son point manuel coop enregistre `IsGet_Armor_006_Upper=1`. J2, resté dans `Dungeon061`, garde l’audience et la quête à faire. Les copies prises après la tunique ont gardé leurs empreintes. [Preuves et valeurs relues](docs/evidence/2026-12-04_acces-domaine-zora_eden.log).
+- Un redémarrage du relais pendant le dialogue de Muzu conserve la scène ouverte chez J1. Les deux instances se reconnectent et reçoivent les 20 drapeaux du relais. J2 continue dans `Dungeon061` pendant que J1 reprend le dialogue. Le relais d’essai ajoute 150 ms de retard et jusqu’à 30 ms de gigue.
+- J1 voit ensuite le souvenir de Mipha et retourne au dialogue devant la statue. Le jeu active `Water_Relic_Step1`, qui lance la recherche des flèches électriques.
+
+### 6.74 Reprise d’un objet partagé après une interruption (2026-12-04, relais)
+
+- Deux clients locaux envoient des poses valides. J1 annonce un drapeau témoin et un lâcher `GDRP 7 Weapon_Sword_001 10 20 30 1800`. J2 reçoit les deux. Après reconnexion de J2, `STATE` restitue le drapeau sans restituer le lâcher. Le résultat est identique après un arrêt coopératif et un redémarrage avec le même fichier d’état.
+- Le suivi d’un lâcher combine un identifiant de connexion et un compteur du processus de jeu. Le premier peut être réutilisé après le départ d’un joueur et le second repart à 1 après relance. Le code retire la copie dès `GPCK`, à partir du constat de ramassage dans l’inventaire courant, avant un éventuel point de sauvegarde. La protection de `gd10` évite déjà d’annoncer un objet comme détruit quand le monde se décharge. Effacer les copies au départ du partenaire risquerait de perdre un objet dont le donneur a sauvegardé l’absence.
+- Pour le test de persistance prioritaire, sauvegarder le donneur après le lâcher, puis ramasser chez le receveur et recharger son point antérieur. Vérifier la présence d’un seul exemplaire récupérable après relance du relais, puis rejouer les confirmations dans un ordre différent. Une transaction devra avoir un identifiant stable et permettre de rapprocher les états durables des deux profils coop. Pour le jeu de base, conserver le chemin de sauvegarde séparé.
+
 ### 6.73 Baux, lâchers et effets des Prodiges limités par le relais (2026-12-04)
 
 - Les baux `EOWN` sont indexés par carte et identifiant de placement. Le relais utilise les poses `MTX` de moins de trois secondes pour calculer les distances et décider à qui transmettre `EMTX` et `EDST`. Un passage dans une autre carte invalide les distances de la visite précédente, même lors d’un retour rapide. Le compteur de baux reste croissant sur l’ensemble de la session.

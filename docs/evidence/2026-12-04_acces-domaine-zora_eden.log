@@ -1,0 +1,54 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils isolés
+
+Départ : les copies de reprise `build/cartes-story-save` contiennent la tunique
+d’Impa et aucune étape du Domaine déjà faite. Derniers points relus :
+  J1 coop/1 : 36a25f7649c8533bb7e35a46b70f2e5c3defdb9e6073e80098e77bdc16dbd4fa
+  J2 coop/4 : 4a866c737d20912624ba50724cd1253a6b2ea395b1317adafa9211bb9b9bce7d
+
+J1 accepte la demande de Sidon au pont avec les commandes du jeu.
+  [botw-coop] drapeau change : n.2133 hachage=0c91cd1f 0 -> 1
+Arrivée assistée au Domaine depuis le point du sanctuaire 005. Un placement
+direct dans la salle du roi ouvre un accueil court. Le retour par l’entrée du
+Domaine déclenche la scène de Sidon et débloque la suite de l’audience.
+  [botw-coop] evenement demande : GotoZoraVillage / ZoraArrival -> accepte
+  [botw-coop] drapeau change : n.39001 hachage=ece1cb3b 0 -> 1
+  [botw-coop] evenement demande : GotoZoraVillage / GyokuzaArrive -> accepte
+  [botw-coop] evenement demande : Demo344_0 / Demo344_0 -> accepte
+  [botw-coop] drapeau change : n.39057 hachage=ed5efc6a 0 -> 1
+  [botw-coop] drapeau change : n.16526 hachage=6327eaab 0 -> 1
+
+J1 reçoit l’armure Zora dans l’audience et la voit dans l’inventaire. Il crée
+un point manuel dans le menu Système. La lecture de `coop/2/game_data.sav`
+confirme `GotoZoraVillage_Activated`, `GotoZoraVillage_Step1`,
+`GotoZoraVillage_Finish`, `Water_Relic_Activated`, `IsGet_Armor_006_Upper`
+et la tunique d’Impa à 1. Empreinte du point manuel :
+  d3725908c91f65f98dfc05ca130785483c88730f283a28e346cc5ce6486840f1
+
+J1 choisit le point manuel du Domaine (17:35) dans le menu Charger. Après
+chargement, il est de retour dans la salle du roi et porte l’armure Zora.
+Le menu Inventaire confirme l’équipement et le bonus de nage.
+
+J2 continue de publier CDungeon/Dungeon061 pendant la scène de J1. Son point
+`coop/0` conserve ces étapes du Domaine et de Ruta à 0. Les deux copies de
+reprise conservent leurs empreintes. L’aller-retour vers le Domaine a été
+assisté. Les dialogues et la sauvegarde ont utilisé les commandes du jeu.
+
+Captures locales : cartes_ruta_declencheur_entree.png,
+cartes_ruta_audience_apres_sid.png, cartes_ruta_stade_menu.png,
+cartes_ruta_recharge_armure.png.
+
+Reconnexion pendant la scène de Muzu : J1 parle à Muzu devant la statue.
+Le relais de test est arrêté et relancé sur une copie de son état avec
+150 ms de retard et jusqu’à 30 ms de gigue. Le relais relit 20 drapeaux à
+17:44:07.600. Les poses des deux instances reprennent à 17:44:10.967 pour
+J2 (Dungeon061) et à 17:44:10.976 pour J1 (MainField). Les deux jeux reçoivent
+l’état complet de 20 drapeaux. Leurs identifiants réseau sont inversés après
+la reconnexion. J1 garde le dialogue de Muzu ouvert et la commande A le fait
+avancer. Capture locale : cartes_ruta_muzu_apres_reconnexion.png.
+
+La scène continue chez J1 avec le souvenir de Mipha. J2 reste dans le
+sanctuaire pendant la projection. Après le souvenir, le jeu de J1 revient
+au dialogue de la statue et active `Water_Relic_Step1` pour la recherche
+des flèches électriques.
+  [botw-coop] drapeau change : n.27941 hachage=aa20432c 0 -> 1
+Captures locales : cartes_ruta_muzu_natif.png, cartes_ruta_fleches_muzu.png.
