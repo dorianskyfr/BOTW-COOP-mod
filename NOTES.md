@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.77 Lynel du mont de la Foudre, relevé de dégâts à deux (2026-12-04, Eden)
+
+- Deux profils de test reprennent le point manuel créé après Muzu. L’approche est assistée. Les deux jeux déclenchent leur scène du mont. Lors des coups de torche de J1, le Lynel actif `88983cc1` passe de 2 000 à 1 996 PV et se déplace. J2 attend dans l’inventaire, garde sa propre position de Lynel et relève toujours 2 000 PV après avoir fermé son menu.
+- J1 reprend au Domaine après le Game Over. L’acteur `53391ba1` reste inactif pendant les mesures. Les animations, la mort du Lynel et le combat témoin contre un ennemi ordinaire avec ce build restent à vérifier. [Relevés et procédure](docs/evidence/2026-12-04_lynel-mont-foudre_eden.log).
+
 ### 6.76 Messages spatiaux en attente de transmission (2026-12-04, relais)
 
 - Sous retard et gigue, une annonce spatiale acceptée pouvait rester en file jusqu’après le départ de l’un des joueurs. Le relais conserve désormais la visite de carte de chaque côté. Avant le premier octet, il vérifie que les deux poses restent fraîches dans la même carte et appartiennent aux mêmes visites.

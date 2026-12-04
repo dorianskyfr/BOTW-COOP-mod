@@ -1,0 +1,51 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils locaux
+
+J1 termine le dialogue de Muzu et Sidon après le souvenir de Mipha.
+Le point manuel du Domaine (18:08, coop/2) contient Water_Relic_Step1=1,
+Water_Relic_Step1_1=1, IsGet_Armor_006_Upper=1 et RinelMt_Enter=0.
+Empreinte de la copie de reprise :
+  8b5d134158099eb257ba5940349820280e5afe3c8ac502a0682d28407975967d
+Le profil de J2 resté dans Dungeon061 garde ces valeurs à zéro.
+
+Approche assistée du mont : J1 passe par les hauteurs à l’est du Domaine
+et atteint (3803.00, 592.67, -614.01). Le jeu déclenche la scène du Lynel.
+  [botw-coop] drapeau change : n.29875 hachage=b59613ca 0 -> 1
+  Enemy_Lynel_Junior_Mountain hash=53391ba1 etat=0 pos=(3864.50, 591.60, -603.00)
+  Enemy_Lynel_Junior_Mountain hash=88983cc1 etat=1 pos=(3850.56, 591.01, -593.47)
+Les flèches électriques sont présentes sur le terrain. J1 atteint un Game
+Over après la scène et choisit Continuer. Il retrouve le Domaine et son
+armure. Le point manuel est aussi sélectionnable dans le menu Charger. Le
+test n’a fait aucune écriture directe des PV.
+
+Captures locales : cartes_ruta_approche_lynel.png,
+cartes_ruta_lynel_commandes.png, cartes_ruta_reprise_apres_lynel.png.
+
+Contre-essai sur la même carte : le profil Eden initial de J2 est conservé.
+Pour le combat témoin, un second profil de test reçoit une copie du point
+manuel ci-dessus. Chaque instance déclenche la scène du mont dans son jeu.
+Les numéros du relais sont inversés pendant cet essai (J1 de jeu = 2).
+
+Placement actif `88983cc1` avant les coups :
+  J1 : 2000/2000 PV, position (3855.11, 591.72, -589.50).
+  J2 : 2000/2000 PV, position (3855.02, 591.70, -589.66).
+
+J2 attend dans son inventaire. J1 approche puis utilise ZL et Y à la
+manette avec sa torche. Après les coups :
+  J1 : 1996/2000 PV, position (3855.89, 591.73, -589.76).
+  J2 : 2000/2000 PV, position (3855.02, 591.70, -589.66).
+  J2 : 2000/2000 PV également lors du premier relevé après fermeture du menu.
+J1 est ensuite vaincu par le Lynel. J2 garde son inventaire ouvert et ses
+cœurs. La commande Continuer ramène J1 au point manuel du Domaine.
+
+Le placement `53391ba1` est présent à la même adresse de carte mais son
+acteur est inactif (`etat=0`) pendant les relevés. Aucun PV n’est relevé
+pour cette variante. Un observateur du relais pendant la présence des deux
+jeux sur le mont ne reçoit aucune ligne pour ces deux identifiants. Le
+relevé n’isole pas les animations par acteur et aucun Lynel n’est tué.
+Il reste à vérifier ces deux cas et à refaire un combat témoin contre un
+ennemi ordinaire avec le même build.
+
+Extraits locaux : cartes_game.txt (vie et position autour des lignes 11310
+et 11562), lynel_duo_game2.txt (2743 et 3117), lynel_duo_passthrough.log.
+Captures locales : cartes_j1_coups_lynel.png,
+lynel_duo_j2_apres_coups_de_j1.png, lynel_duo_apres_continuer.png.
