@@ -84,6 +84,12 @@ namespace coop::cutscene {
             return std::strcmp(event, "Demo011_0") == 0;
         }
 
+        /* Les deux scenes du roi font partie de la remise locale de la paravoile.
+           Le jeu utilise IsPlayed_Demo154_1 pour retirer le vieil homme du toit. */
+        bool IsLocalQuestCutscene(const char* event) {
+            return std::strcmp(event, "Demo154_1") == 0 || std::strcmp(event, "Demo154_2") == 0;
+        }
+
         /*
          * Evenements que chaque jeu demande de lui-meme (essai cs1 : Demo025_0 a l'entree en jeu, Demo318_0
          * environ 2 min apres, chez les deux joueurs) : on ne les rejoue pas en double.
@@ -154,6 +160,10 @@ namespace coop::cutscene {
                 const bool demo = ok && named && std::strncmp(d.m_Event, "Demo", 4) == 0;
                 if (demo && !replay)
                     RememberLocal(d.m_Event);
+                if (demo && IsLocalQuestCutscene(d.m_Event)) {
+                    Logging.Log("[botw-coop] cinematique : %s / %s acceptee pour la quete locale", d.m_Event, d.m_Entry);
+                    return ok;
+                }
                 const auto since = s_InGameSinceMs.load(std::memory_order_relaxed);
                 const bool settled = since != 0 && coop::clock::NowMs() - since >= SettleMs;
                 /* Seules les vraies cinematiques (liste tiree du jeu) sont partagees : un Game Over (Demo006_0)
@@ -230,6 +240,10 @@ namespace coop::cutscene {
         while (g_Incoming.Pop(in)) {
             if (!coop::config::g_Cutscene || !ready)
                 continue;
+            if (IsLocalQuestCutscene(in.m_Event)) {
+                Logging.Log("[botw-coop] cinematique de J%d : %s ignoree (quete locale)", in.m_From, in.m_Event);
+                continue;
+            }
 #ifndef COOP_REMOTE_PAD
             /* Un autre jeu (version plus ancienne) peut annoncer un evenement du jeu : jamais rejoue. */
             if (!coop::config::IsSharedCutscene(in.m_Event)) {
@@ -273,8 +287,10 @@ namespace coop::cutscene {
             /*
              * Partenaire trop loin : on le rejoint (teleportation jusqu'a 250 m, voyage du jeu au-dela),
              * puis on rejoue la cinematique a l'arrivee ; au plus 60 s d'attente (choix).
+             * Sans pose dans la carte locale, seul le bandeau est affiche. Un voyage
+             * deja lance peut cependant rendre la pose indisponible pendant le chargement.
              */
-            if (!near && coop::config::g_CutsceneTeleport) {
+            if (!near && coop::config::g_CutsceneTeleport && (joining || dist >= 0)) {
                 if (!joining) {
                     p.m_JoinUntilMs = now + JoinWaitMs;
                     p.m_DueMs = now + 1000;

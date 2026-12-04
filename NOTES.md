@@ -1192,6 +1192,14 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.65 Scènes du roi et progression locale de la paravoile (2026-12-04, Eden)
+
+- `Demo154_1` et `Demo154_2` sont liées à la quête du Temple du Temps. Le mod laisse chaque partie déclencher son événement `FindDungeon / Demo154_0`. Le catalogue écarte les deux scènes, et le module filtre aussi l’envoi et la réception pour les anciennes installations. Le nouveau catalogue contient 61 entrées. Seules ces deux scènes diffèrent du catalogue de 63 entrées.
+- Deux profils Eden ont déclenché leurs scènes à des moments différents après un placement assisté. Un client de test a annoncé les deux scènes aux jeux déjà chargés. Les deux jeux les ont ignorées, y compris J1 avec l’ancien catalogue. Le roi a remis la paravoile à chacun. Les deux sauvegardes coop contiennent `FindDungeon_Finish=1` et `IsGet_PlayerStole2=1`.
+- Le relais a reçu un drapeau témoin `Enter_Dungeon100` avant la remise. Les deux jeux l’ont gardé en attente, ont redemandé l’état à l’obtention locale de la paravoile, puis l’ont appliqué.
+- Une demande de rapprochement requiert une pose valide. Un rapprochement en cours peut encore attendre la fin d’un chargement. Lors d’un essai, J1 était dans Ja Baij et J2 en monde ouvert. J2 a annoncé la scène de test de la lune de sang et J1 a reçu uniquement le bandeau. Les compilations de test et de production ainsi que les 161 tests du relais passent.
+- Après un voyage assisté à Oman Au, chaque joueur a grimpé le rempart nord, déployé sa paravoile et atterri en plaine d’Hyrule à son tour. J2 a retrouvé J1 au point d’arrivée. Les sauvegardes manuelles gardent `FirstTouchdown=1`, les deux scènes vues, la paravoile et le drapeau témoin. [Journal et relevés](docs/evidence/2026-12-04_paravoile-et-cinematiques_eden.log).
+
 ### 6.64 Positions et téléportation limitées à la carte chargée (2026-12-02)
 
 - Deux journaux du Plateau montrent que le mod crée le personnage du partenaire alors que J1 est dans Ja Baij et J2 dans Oman Au. Le module interprétait leurs coordonnées relatives dans le mauvais sanctuaire. Leur distance apparente d’environ 107 m aurait aussi autorisé un placement direct si un joueur avait demandé une téléportation.

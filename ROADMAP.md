@@ -13,12 +13,14 @@ Suivez les jalons et les validations en jeu sur le [tableau Trello public](https
 - **Pouvoirs** · bombes, piliers de Cryonis et effets visuels de Revali, Urbosa et Daruk vérifiés en jeu dans les scénarios décrits dans le [journal d’avancement](PROGRESS.md).
 - **Tours après la paravoile** · le relief des Collines apparaît pendant la consultation. Une réouverture de la carte rend le voyage rapide disponible. L’arrivée au sommet dans la même partie est vérifiée sous Eden. [Suivi Trello](https://trello.com/c/1hI8rQcX).
 
+- **Plateau du Prélude** · chacun a obtenu les quatre runes, les quatre emblèmes et la paravoile dans sa propre partie. Le roi a joué sa scène dans chaque jeu. Les deux joueurs ont quitté le Plateau à des moments différents et sauvegardé en plaine d’Hyrule. Certains trajets ont été assistés sous Eden. [Journal d’essai](docs/evidence/2026-12-04_paravoile-et-cinematiques_eden.log).
+
 ## En cours
 
 - **Énigmes de sanctuaire** · couvrir les mécanismes encore à tester, puis vérifier que les deux joueurs peuvent utiliser les éléments partagés et poursuivre ensemble.
 - **Créatures divines** · la libération des quatre Créatures a été reproduite lors d’essais assistés. Refaire les combats, l’activation des terminaux et l’obtention des pouvoirs avec les commandes du jeu, de l’arrivée à la sortie.
 - **Sauvegarde et reconnexion** · la reprise après redémarrage du relais et la sauvegarde d’un sanctuaire reçu sont vérifiées sur un PC. Il reste à valider les reprises aux étapes clés de l'histoire sur deux installations.
-- **Plateau du Prélude** · dans deux nouvelles parties, chacun a obtenu sa tablette et franchi les deux portes. Une activation au socle a débloqué la première tour chez les deux joueurs. Chacun a obtenu Polaris à Oman Au, les bombes à Ja Baij et ses deux premiers emblèmes. Certains trajets ont été assistés. Les essais de Cinetis, de Cryonis, de la paravoile et de la sortie indépendante du Plateau se poursuivent.
+- **Route vers Cocorico** · reprendre les deux sauvegardes après la sortie du Plateau. Vérifier la tour des Géminés et le premier dialogue d’Impa avec un joueur en avance sur l’autre.
 
 ## À venir
 

@@ -15,15 +15,22 @@ import sys
 import oead
 
 
+# La quete locale FindDungeon commande les scenes du roi au Temple du Temps.
+LOCAL_QUEST_CUTSCENES = {"Demo154_1", "Demo154_2"}
+
+
 def main(romfs, out):
     names = []
     for path in sorted(glob.glob(os.path.join(romfs, "Event", "Demo*.sbeventpack"))):
+        name = os.path.basename(path).split(".")[0]
+        if name in LOCAL_QUEST_CUTSCENES:
+            continue
         data = open(path, "rb").read()
         if data[:4] == b"Yaz0":
             data = oead.yaz0.decompress(data)
         files = [f.name for f in oead.Sarc(data).get_files()]
         if any(n.endswith(".bfevtm") for n in files):
-            names.append(os.path.basename(path).split(".")[0])
+            names.append(name)
     if not names:
         raise SystemExit(f"aucune cinematique trouvee dans {os.path.join(romfs, 'Event')}")
     dest = os.path.join(out, "botw-coop", "cutscenes.txt")

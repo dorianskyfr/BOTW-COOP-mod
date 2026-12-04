@@ -1,7 +1,7 @@
 # PROGRESS
 
 États : non commencé / en cours / partiel / vérifié / bloqué / abandonné.
-Dernière mise à jour le 2026-12-02. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-12-04. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
@@ -108,7 +108,7 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
   - restent à chacun : l'inventaire, la santé, l'équipement, l'épée de légende ;
   - les récompenses sont données aux deux.
 - Le Link du partenaire porte son armure et ses armes et joue ses actions (attaques, tirs, sauts, parades, NOTES 5.59). C'est un personnage du jeu : il a une collision (on ne le traverse pas) ; l'invite « Parler » est retirée. Il est créé jusqu'à 250 m (`partner_range`).
-- **Début du Plateau du Prélude**. Deux parties neuves sous Eden ont passé le réveil, pris chacune la tablette, ouvert les deux portes et grimpé jusqu’au Plateau. Une seule activation au socle a ensuite débloqué le relief et le point de voyage chez J2. Après rechargement, J2 a commencé la quête du vieil homme. Son jeu a gardé la fin reçue d’Oman Au en attente tant qu’il était sans paravoile. Les quatre runes, la paravoile et la sortie du Plateau restent à vérifier (NOTES 6.48 à 6.51).
+- **Plateau du Prélude**. Dans deux parties commencées au réveil sous Eden, chacun a obtenu sa tablette, ses quatre runes, ses quatre emblèmes et sa paravoile. Les deux joueurs ont quitté le Plateau en vol à des moments différents, puis sauvegardé en plaine d’Hyrule. Certains trajets ont été assistés (NOTES 6.48 à 6.65).
 - **Tours après la paravoile**. Les 15 activations empruntent le même chemin. À la Plaine, la carte et la mini-carte se sont actualisées et le destinataire a pu voyager dans la même partie. Sous Eden, le relief des Collines apparaît pendant la consultation. Après fermeture et réouverture de la carte, le point de voyage est bleu. Le destinataire a confirmé le voyage dans le menu et a atteint le sommet sans recharger sa sauvegarde. Deux activations reçues dans le même échange ont dévoilé leurs secteurs et inscrit leurs points de voyage (NOTES 6.50, 6.52 et 6.53).
 - **Pouvoirs** (NOTES 6.26) : bombes et piliers de Cryonis partagés (6.22, 6.25 et 6.40). Avec la vraie rune, création et destruction visibles dans les deux sens sous Eden. J2 a commencé à grimper sur la copie. Les piliers préchargés en sommeil sont ignorés. Magnétisme et Stasis partagent les objets déplacés. Les particules de Revali, d'Urbosa et de Daruk sont partagées sous Eden (NOTES 6.36, 6.38 et 6.39). Revali a été activé en jeu. Le bouclier de Daruk apparaît à la garde et disparaît au relâchement dans les deux sens. Les éclairs d'Urbosa déclenchés par une attaque chargée sont visibles chez le partenaire dans les deux sens (NOTES 6.39). La Grâce de Mipha reste individuelle.
 - **Feu** : les départs de feu des projectiles (flèches de feu, bâton de feu) sont recréés chez l'autre, dont la propre chimie propage le feu (NOTES 6.24 ; chaîne complète vue à l'image avec une boule de feu de bâton, vraie flèche de feu non essayée). Les autres feux (silex, torche, foudre, ennemis) restent propres à chacun.
@@ -133,6 +133,8 @@ Plan, architecture et décisions à valider : `docs/AUDIT_ET_ARCHITECTURE.md`. I
 - **Pare-feu Windows** : au premier lancement du relais sur l'adresse LAN, Windows demande d'autoriser Python. C'est à l'utilisateur de l'accepter (réglage de sécurité) ; sans cela, un second PC ne peut pas joindre le relais.
 
 ## Point de reprise
+
+**2026-12-04 (sortie du Plateau)** — Les deux joueurs ont reçu leur paravoile au Temple du Temps. Chacun a ensuite appliqué le drapeau témoin que son jeu avait gardé en attente. La sortie séparée en paravoile et sa sauvegarde sont vérifiées sous Eden. Les deux scènes du roi restent locales, y compris avec l’ancien catalogue. Une scène de test transmise entre Ja Baij et le monde ouvert a produit un bandeau sans demande de rapprochement. Les compilations et les 161 tests du relais passent. Le parcours reprend vers les Géminés et le premier entretien avec Impa, avec un joueur en avance sur l’autre. [Journal d’essai](docs/evidence/2026-12-04_paravoile-et-cinematiques_eden.log).
 
 **2026-12-02** — Le relais relit les PV, les drapeaux de lune de sang et l’heure au moment d’envoyer chaque lot d’état. Le lanceur demande la sauvegarde finale avant de fermer le relais. Les 159 tests du relais passent. Le vrai lanceur a sauvegardé le dernier drapeau reçu lors d’un essai isolé. Le catalogue et le module protègent aussi les 42 terminaux de fin d’épreuve. L’essai de Joloo Nah reste à faire (NOTES 6.61 et 6.62).
 

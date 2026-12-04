@@ -1,0 +1,46 @@
+BOTW 1.9.0, Eden 0.2.1, deux copies de profils de test et un relais local.
+Le module d’essai contient COOP_REMOTE_PAD. Les déplacements jusqu’au Temple du Temps
+et les voyages vers les points de départ sont assistés. Les scènes, les dialogues
+et les récompenses passent par le jeu.
+
+Le catalogue généré contient 61 entrées. En comparant à l’ancien catalogue de 63,
+seules Demo154_1 et Demo154_2 ont disparu. J1 utilise l’ancien et J2 le nouveau.
+Le client de test J3 annonce les deux événements quand les deux jeux sont prêts.
+J1 et J2 [botw-coop] cinematique de J3 : Demo154_1 ignoree (quete locale)
+J1 et J2 [botw-coop] cinematique de J3 : Demo154_2 ignoree (quete locale)
+
+Chaque joueur déclenche séparément la scène du roi sur le toit.
+J1 et J2 [botw-coop] evenement demande : FindDungeon / Demo154_0 -> accepte
+Le roi remet la paravoile dans les deux parties.
+Captures locales : paravoile_j1_paravoile_recue.png et paravoile_j2_paravoile_recue.png.
+Sauvegardes coop relues après la remise : FindDungeon_Finish=1, IsGet_PlayerStole2=1
+chez J1 et J2.
+
+Le client de test annonce Enter_Dungeon100 (3678c8aa), témoin de progression du groupe 1.
+J1 et J2 [botw-coop] drapeau recu : hachage=3678c8aa mis en attente (pas de paravoile)
+Le relais reçoit une demande d’état de J1 à 10:01:19, puis de J2 à 10:05:26.
+J1 et J2 [botw-coop] drapeaux : paravoile obtenue, 1 drapeaux de progression mis en attente : etat redemande
+J1 et J2 [botw-coop] drapeau recu : n.9008 hachage=3678c8aa mis a 1 (octet 1 : categorie 0 gardee)
+
+J1 prend l’ascenseur de Ja Baij. Le relais reçoit CDungeon/Dungeon041 chez J1 et
+MainField chez J2. L’outil de test demande la scène de la lune de sang chez J2,
+que son jeu accepte et annonce. La lune de sang sert ici de scène de test.
+J1 [botw-coop] cinematique de J2 : Demo011_0 / Demo011_0, partenaire a -1 m : bandeau seulement, n.1
+J1 reste dans la salle (-18, 2, 21.52). Le jeu ne tente pas de rapprochement.
+
+Les deux joueurs rejoignent Oman Au par un voyage assisté. Ils grimpent le rempart
+nord avec les commandes du jeu et décollent séparément en paravoile. J1 atterrit en
+(-623.77, 138.58, 1375.69), puis J2 en (-626.31, 139.64, 1377.97).
+Le jeu affiche « Hyrule Kingdom » après chaque descente. J2 voit J1 au point d’arrivée.
+Captures locales : paravoile_j1_hors_plateau.png et paravoile_j2_hors_plateau.png.
+Sauvegardes manuelles en plaine d’Hyrule, emplacement coop/2 chez chacun.
+J1 sauvegarde à 10:12:25 et J2 à 10:12:32. Les deux fichiers contiennent :
+FindDungeon_Finish=1, IsPlayed_Demo154_1=1, IsPlayed_Demo154_2=1,
+IsGet_PlayerStole2=1, FirstTouchdown=1, Enter_Dungeon100=1.
+Rechargement par le menu du jeu : les deux profils reprennent en plaine d’Hyrule
+aux positions enregistrées. Le relais reçoit les demandes d’état à 10:15:20
+et à 10:15:27. Captures locales : paravoile_j1_recharge_hyrule.png et
+paravoile_j2_recharge_hyrule.png.
+
+Compilations de production et de test : réussies.
+Relais : 161 / 161 essais réussis.
