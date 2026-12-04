@@ -1,0 +1,46 @@
+BOTW Switch 1.9.0, Eden 0.2.1, deux profils de test (t_flamme_1, t_flamme_2) et un relais
+sur la boucle locale. Les deux jeux reprennent le point manuel de 11:30 au laboratoire
+d'Elimith (torche de prêt ramassée par chacun, Open_HatenoLabo=0).
+Plugin : module de test avec la liste des objets de quête (commit c40c342,
+quest_local_flags.inc). Liste blanche chargée : l'ancienne (build/deploy, 33 374
+drapeaux), où 6459aebf est encore au groupe 2. L'essai vérifie donc la protection
+côté plugin. Les voyages entre la source et le laboratoire sont assistés (tp par
+sauts de moins de 250 m). L'allumage de la torche et celui du fourneau utilisent
+le coup de torche du jeu (Y).
+
+Avant tout geste, les deux mondes ont leur fourneau éteint et leur terminal :
+J1 acteurs : TwnObj_AncientReactorCoreOff_A_01 (3787.48, 355.95, 2115.73), FldObj_DownloadTerminal_A_01
+J2 acteurs : TwnObj_AncientReactorCoreOff_A_01 (3787.48, 355.95, 2115.73), FldObj_DownloadTerminal_A_01
+
+J1 allume sa torche à la source de flamme bleue (3445, 253, 1982).
+Captures : flamme_j1_torche_allumee.png, flamme_j1_retour_labo.png (flamme gardée après les sauts).
+J1 [botw-coop] drapeau change : n.35334 hachage=d7128463 0 -> 1 (envoye)
+J2 [botw-coop] drapeau recu : n.35334 hachage=d7128463 mis a 1 (octet 1 : categorie 0 gardee)
+d7128463 = MainField_TwnObj_AncientReactorCore_A_01_525213852, la source.
+
+J1 allume le fourneau du laboratoire :
+J1 [botw-coop] drapeau change : n.16695 hachage=6459aebf 0 -> 1      (fourneau éteint, non envoyé)
+J1 [botw-coop] drapeau change : n.24795 hachage=965a64a8 0 -> 1      (Open_HatenoLabo)
+J1 [botw-coop] drapeau change : n.37591 hachage=e4652422 0 -> 1      (CarryingBlueFireEXMini_Carry)
+J1 [botw-coop] drapeau change : hachage=efd90eab 0 -> 1              (IsPlayed_Demo363_0)
+Le relais ne reçoit pas 6459aebf. J2 ne reçoit ni 6459aebf ni Open_HatenoLabo.
+
+J2, toujours au laboratoire, garde son fourneau éteint. J2 va à la source : elle est
+présente avec sa flamme, aucun retrait journalisé malgré d7128463=1 reçu.
+Capture : flamme_j2_source.png. J2 allume sa torche (flamme_j2_torche_allumee2.png),
+revient et voit encore son fourneau :
+J2 acteurs (AncientReactorCore) : TwnObj_AncientReactorCoreOff_A_01 (3787.48, 355.95, 2115.73)
+J2 allume son fourneau :
+J2 [botw-coop] drapeau change : n.16695 hachage=6459aebf 0 -> 1
+J2 [botw-coop] drapeau change : n.24795 hachage=965a64a8 0 -> 1      (Open_HatenoLabo)
+J2 [botw-coop] drapeau change : n.37591 hachage=e4652422 0 -> 1
+La cinématique de la plateforme de voyage du laboratoire se joue chez J2
+(flamme_j2_fourneau_y.png).
+
+Après le fourneau, J1 retrouve Pru'ha sous sa nouvelle apparence et la tablette
+lumineuse à sa ceinture (flamme_j1_pruha_apres.png). Le dialogue suivant n'a pas
+été ouvert : la réparation de la tablette et l'appareil photo restent à vérifier.
+
+Bilan : chaque joueur allume son propre fourneau et obtient Open_HatenoLabo, J1 en
+avance sur J2. Le drapeau partagé de la source n'empêche pas J2 de rallumer sa torche.
+Eden affiche 12 à 14 images/s pendant l'essai. Captures locales dans build/runs (hors git).

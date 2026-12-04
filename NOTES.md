@@ -1213,7 +1213,8 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - objets de la flamme bleue : torche `cbfc9661`, fourneau `6459aebf`, terminal `43716d20`.
 - **Mise en œuvre.** `build_sync_flags.py` lit `build/gamedata/quest-local.tsv` et refuse de produire une liste si l’audit manque ou ne retrouve plus la torche et le fourneau. Le plugin reçoit les mêmes hachages (`quest_local_flags.inc`, généré) et les refuse à l’envoi comme à la réception, ce qui protège aussi une ancienne liste blanche. L’exclusion isolée de la torche dans `flags.cpp` est remplacée par cette liste.
 - **Tests.** `tools/test_sync_rules.py` : 17 essais. Ils couvrent les motifs et les exceptions sur des cartes synthétiques, la liste générée, l’include trié, ainsi que l’ancienne et la nouvelle liste sur les vraies données. Les deux modules compilent et les 161 tests du relais passent.
-- **Reste à vérifier.** L’essai en jeu de la flamme bleue avec un joueur en retard. La source de flamme `d7128463` (`AncientReactorCore_A_01`) n’a ni lien ni événement : elle reste partagée, à surveiller pendant cet essai.
+- **Essai en jeu (même jour, Eden, module de test, ancienne liste blanche).** Chacun allume son propre fourneau, J1 en avance sur J2. Le drapeau du fourneau de J1 (`6459aebf`) n’est pas envoyé. J2 garde son fourneau éteint, rallume sa torche à la source, puis allume son fourneau : `Open_HatenoLabo` passe à 1 dans les deux mondes, et la plateforme du laboratoire s’active chez J2. La source `d7128463`, qui n’a ni lien ni événement, est partagée quand J1 y allume sa torche. Elle reste pourtant présente et utilisable chez J2 : elle peut rester partagée. [Journal d’essai](docs/evidence/2026-12-04_flamme-bleue-fourneaux_eden.log).
+- **Reste à vérifier.** La réparation de la tablette et l’appareil photo chez Pru’ha, dans les deux parties.
 
 ### 6.67 Torche de prêt du laboratoire d’Elimith (2026-12-04, Eden)
 
