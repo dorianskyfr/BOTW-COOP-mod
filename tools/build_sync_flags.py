@@ -31,7 +31,11 @@ Groupes :
                   (RemainsWind_RotLeft...) ne sont pas sauvegardees par le jeu et restent hors liste.
 
 Format de sortie (petit-boutiste) : "CSF1", u32 nombre, nombre x u32 hachage trie, nombre x u8 groupe.
+Les objets de carte lies a une quete non partagee restent individuels (quest-local.tsv, produit par
+tools/audit_quest_objects.py, lu par defaut a cote du catalogue).
+
 Usage : python -I tools\\build_sync_flags.py build\\gamedata\\flags.tsv build\\deploy\\romfs\\botw-coop\\sync-flags.bin
+            [build\\gamedata\\quest-local.tsv]
 """
 import csv
 import os
@@ -64,22 +68,39 @@ EXCLUDE = re.compile(
     r"|CDungeon_DgnObj_DownloadTerminal_A_01)_\d+$"
 )
 
-# La torche de pret du laboratoire d'Elimith sert a la quete de la flamme bleue de chaque joueur.
-LOCAL_QUEST_OBJECTS = {"MainField_Weapon_Sword_043_1046727917"}
+# Objets lies aux quetes non partagees : lus dans quest-local.tsv (tools/audit_quest_objects.py, regles
+# dans son en-tete et dans NOTES). Cas deja rencontres en jeu, que l'audit doit toujours retrouver :
+# la torche de pret du laboratoire d'Elimith (flamme bleue), le fourneau qu'elle allume.
+KNOWN_QUEST_OBJECTS = {"MainField_Weapon_Sword_043_1046727917", "MainField_TwnObj_AncientReactorCoreOff_A_01_1862424862"}
+
+
+def load_quest_local(path):
+    if not os.path.isfile(path):
+        raise SystemExit(f"{path} absent : lancer d'abord tools/audit_quest_objects.py")
+    names = {r["flag"] for r in csv.DictReader(open(path, encoding="utf-8"), delimiter="\t")}
+    missing = KNOWN_QUEST_OBJECTS - names
+    if missing:
+        raise SystemExit(f"audit des objets de quete incomplet, manquent : {sorted(missing)}")
+    return names
 
 # Drapeaux lus par le plugin pour ses gardes (jamais partages eux-memes).
 GUARDS = ["IsGet_PlayerStole2", "FirstTouchdown"]
 
 
-def main(tsv, out):
+def main(tsv, out, quest_local=None):
     rows = list(csv.DictReader(open(tsv, encoding="utf-8"), delimiter="\t"))
     by_name = {r["name"]: r for r in rows}
+    local = load_quest_local(quest_local or os.path.join(os.path.dirname(tsv), "quest-local.tsv"))
+    kept_local = 0
     # Booleens sauvegardes. Les groupes 2 et 3 exigent aussi IsProgramWritable ; pas le groupe 1 :
     # les tours (MapTower_NN) ne sont posees que par un evenement (IsProgramWritable = False).
     cands = [r for r in rows if r["type"] == "bool_data" and r["IsSave"] == "True"]
     chosen, per_group, samples = {}, Counter(), {}
     for r in cands:
-        if r["name"] in LOCAL_QUEST_OBJECTS or EXCLUDE.match(r["name"]):
+        if EXCLUDE.match(r["name"]):
+            continue
+        if r["name"] in local:
+            kept_local += 1
             continue
         for g, rx in RULES:
             if rx.match(r["name"]) and (g == 1 or r["IsProgramWritable"] == "True"):
@@ -101,7 +122,8 @@ def main(tsv, out):
         f.write(struct.pack(f"<{len(hashes)}I", *hashes))
         f.write(bytes(chosen[h] for h in hashes))
 
-    print(f"{len(cands)} candidats, {len(hashes)} retenus -> {out} ({os.path.getsize(out)} octets)")
+    print(f"{len(cands)} candidats, {len(hashes)} retenus -> {out} ({os.path.getsize(out)} octets), "
+          f"{kept_local} objets de quete gardes individuels")
     for g in sorted(per_group):
         print(f"  groupe {g} : {per_group[g]}  ex. {samples[g][:3]}")
     left = Counter(re.sub(r"_\d+$", "", r["name"]).split("_")[0] for r in cands if int(r["crc32"], 16) not in chosen)
@@ -110,7 +132,7 @@ def main(tsv, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
+    if len(sys.argv) not in (3, 4):
         print(__doc__)
         sys.exit(2)
-    sys.exit(main(sys.argv[1], sys.argv[2]))
+    sys.exit(main(*sys.argv[1:]))

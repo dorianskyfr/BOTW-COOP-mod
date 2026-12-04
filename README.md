@@ -145,6 +145,7 @@ Le mod ne partage que les drapeaux d'une liste générée depuis **votre** copie
    python -m venv build\venv
    build\venv\Scripts\python.exe -m pip install oead
    build\venv\Scripts\python.exe -I tools\gamedata_names.py build\romfs-1.9.0 build\gamedata\flags.tsv
+   build\venv\Scripts\python.exe -I tools\audit_quest_objects.py build\romfs-1.9.0 build\romfs-aoc build\gamedata\flags.tsv build\gamedata\quest-local.tsv plugin\overlay\source\program\quest_local_flags.inc
    build\venv\Scripts\python.exe -I tools\build_sync_flags.py build\gamedata\flags.tsv build\deploy\romfs\botw-coop\sync-flags.bin
    build\venv\Scripts\python.exe -I tools\build_travel_points.py build\romfs-1.9.0 build\deploy\romfs\botw-coop\travel-points.txt
    ```

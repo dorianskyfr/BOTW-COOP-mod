@@ -1,0 +1,218 @@
+"""Essais des regles de partage des drapeaux (audit des objets de quete, liste blanche, plugin).
+
+Cas synthetiques sans le jeu, puis, si le catalogue et l'audit ont ete generes dans build/,
+controles sur les vraies donnees : ancienne et nouvelle liste blanche, include du plugin.
+
+Usage : build\\venv\\Scripts\\python.exe -I tools\\test_sync_rules.py   (code 0 si tout passe)
+"""
+import csv
+import os
+import re
+import struct
+import sys
+import tempfile
+import unittest
+import zlib
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import audit_quest_objects as aq  # noqa: E402
+import build_sync_flags as bsf  # noqa: E402
+
+GAMEDATA = os.path.join(ROOT, "build", "gamedata")
+INC = os.path.join(ROOT, "plugin", "overlay", "source", "program", "quest_local_flags.inc")
+
+
+def row(name, save=True, event=False):
+    return {"type": "bool_data", "name": name, "crc32": f"{zlib.crc32(name.encode()):08x}",
+            "IsSave": str(save), "IsProgramWritable": "True", "IsEventAssociated": str(event)}
+
+
+def obj(h, name, links=(), params=None, pos=(0.0, 0.0, 0.0)):
+    o = {"HashId": h, "UnitConfigName": name, "Translate": list(pos),
+         "LinksToObj": [{"DefinitionName": k, "DestUnitHashId": d} for k, d in links]}
+    if params:
+        o["!Parameters"] = params
+    return o
+
+
+def run(objs, extra_rows=(), prefix="MainField"):
+    rows = [row(f"{prefix}_{o['UnitConfigName']}_{o['HashId']}") for o in objs
+            if not o["UnitConfigName"].startswith("LinkTag")]
+    rows += list(extra_rows)
+    return aq.audit_units({prefix: [(o, "test") for o in objs]}, rows)
+
+
+class QuestObjectRules(unittest.TestCase):
+    def test_torch_spawned_with_quest_object_stays_local(self):
+        # Torche d'Elimith : SyncLink avec le journal, cree par une porte qui lit un drapeau de quete.
+        objs = [obj(1, "Weapon_Sword_043", [("SyncLink", 9)]),
+                obj(2, "Obj_DiaryTamul_A_01", [("SyncLink", 9)]),
+                obj(9, "LinkTagNone"),
+                obj(3, "LinkTagAnd", [("Create", 2)], {"SaveFlag": "Quest_Diary"})]
+        res = run(objs, [row("Quest_Diary")])
+        self.assertEqual(res["MainField_Weapon_Sword_043_1"][0], "apparition")
+        self.assertIn("Quest_Diary", res["MainField_Weapon_Sword_043_1"][1])
+
+    def test_furnace_signal_to_quest_flag_stays_local(self):
+        # Fourneau : son signal passe par une porte sans drapeau puis par celle qui ecrit la quete.
+        objs = [obj(1, "TwnObj_AncientReactorCoreOff_A_01", [("BasicSig", 5)]),
+                obj(5, "LinkTagAnd", [("BasicSig", 6)]),
+                obj(6, "LinkTagAnd", [], {"SaveFlag": "Open_HatenoLabo"})]
+        res = run(objs, [row("Open_HatenoLabo")])
+        self.assertEqual(res["MainField_TwnObj_AncientReactorCoreOff_A_01_1"][0], "effet")
+
+    def test_shared_progress_flag_keeps_object_shared(self):
+        objs = [obj(1, "Obj_RockBroken_A_02"),
+                obj(3, "LinkTagAnd", [("Create", 1)], {"SaveFlag": "Clear_RemainsWater"})]
+        self.assertEqual(run(objs, [row("Clear_RemainsWater")]), {})
+
+    def test_world_state_and_phase_flags_are_not_quests(self):
+        objs = [obj(1, "Enemy_Stal", []), obj(2, "FldObj_DownloadTerminal_A_01"),
+                obj(3, "LinkTagAnd", [("Create", 1)], {"SaveFlag": "WM_IsNightA"}),
+                obj(4, "LinkTagAnd", [("Create", 2)], {"SaveFlag": "MapTower_07_Demo"})]
+        self.assertEqual(run(objs, [row("WM_IsNightA"), row("MapTower_07_Demo")]), {})
+
+    def test_unsaved_or_map_state_flag_is_not_a_quest(self):
+        objs = [obj(1, "Item_Fruit_A"), obj(2, "Item_Fruit_B"),
+                obj(3, "LinkTagAnd", [("Create", 1)], {"SaveFlag": "TempQuestFlag"}),
+                obj(4, "LinkTagAnd", [("Create", 2)], {"SaveFlag": "MainField_LinkTagAnd_77"})]
+        self.assertEqual(run(objs, [row("TempQuestFlag", save=False), row("MainField_LinkTagAnd_77")]), {})
+
+    def test_condition_read_through_upstream_gate(self):
+        # La porte qui cree l'objet est alimentee par une autre porte qui lit la quete.
+        objs = [obj(1, "Enemy_Bokoblin_Middle"),
+                obj(3, "LinkTagAnd", [("Create", 1)]),
+                obj(4, "LinkTagOr", [("BasicSig", 3)], {"SaveFlag": "Village_Raid_Activated"})]
+        res = run(objs, [row("Village_Raid_Activated")])
+        self.assertEqual(res["MainField_Enemy_Bokoblin_Middle_1"][0], "apparition")
+
+    def test_event_pickup_unless_owned_by_enemy(self):
+        objs = [obj(1, "Weapon_Sword_022"), obj(2, "Weapon_Sword_004", params={"EnemyOwnItem": True}),
+                obj(3, "BoarMeat"), obj(4, "Enemy_Bokoblin_Junior", [("Reference", 3)])]
+        rows = [row("MainField_Weapon_Sword_022_1", event=True), row("MainField_Weapon_Sword_004_2", event=True),
+                row("MainField_BoarMeat_3", event=True)]
+        res = aq.audit_units({"MainField": [(o, "t") for o in objs]}, rows)
+        self.assertEqual(set(res), {"MainField_Weapon_Sword_022_1"})
+
+    def test_shrines_divine_beasts_and_hidden_shrines_stay_shared(self):
+        gate = obj(3, "LinkTagAnd", [("Create", 1)], {"SaveFlag": "IsPlayed_Demo115_0"})
+        eye = obj(1, "TwnObj_GanonGrudgeSolid_Eyeball_A_01")
+        self.assertEqual(run([eye, gate], [row("IsPlayed_Demo115_0")], prefix="MainFieldDungeon"), {})
+        self.assertEqual(run([eye, gate], [row("IsPlayed_Demo115_0")], prefix="CDungeon"), {})
+        sp = obj(1, "DgnObj_DungeonEntranceSP")
+        self.assertEqual(run([sp, gate], [row("IsPlayed_Demo115_0")]), {})
+
+    def test_passive_links_do_not_propagate(self):
+        objs = [obj(1, "Item_Apple", [("Reference", 6)]),
+                obj(6, "LinkTagAnd", [], {"SaveFlag": "Quest_Done"})]
+        self.assertEqual(run(objs, [row("Quest_Done")]), {})
+
+
+class WhitelistGeneration(unittest.TestCase):
+    def _catalog(self, d, names):
+        tsv = os.path.join(d, "flags.tsv")
+        with open(tsv, "w", encoding="utf-8", newline="") as f:
+            w = csv.DictWriter(f, ["type", "name", "crc32", "IsSave", "IsProgramWritable", "IsEventAssociated"],
+                               delimiter="\t", lineterminator="\n")
+            w.writeheader()
+            for n in names:
+                w.writerow(row(n))
+        return tsv
+
+    def _quest_local(self, d, names):
+        path = os.path.join(d, "quest-local.tsv")
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write("flag\tcrc32\treason\tquest_flags\tsource\tpos\n")
+            for n in names:
+                f.write(f"{n}\t0\tapparition\tX\tt\t\n")
+        return path
+
+    def _read(self, path):
+        with open(path, "rb") as f:
+            data = f.read()
+        n = struct.unpack_from("<I", data, 4)[0]
+        return set(struct.unpack_from(f"<{n}I", data, 8))
+
+    def test_quest_objects_removed_others_kept(self):
+        known = sorted(bsf.KNOWN_QUEST_OBJECTS)
+        other = "MainField_Item_Ore_A_123"
+        names = known + [other] + bsf.GUARDS
+        with tempfile.TemporaryDirectory() as d:
+            tsv = self._catalog(d, names)
+            self._quest_local(d, known)
+            out = os.path.join(d, "sync-flags.bin")
+            self.assertEqual(bsf.main(tsv, out), 0)
+            got = self._read(out)
+        self.assertIn(zlib.crc32(other.encode()), got)
+        for n in known:
+            self.assertNotIn(zlib.crc32(n.encode()), got)
+
+    def test_incomplete_audit_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            tsv = self._catalog(d, list(bsf.KNOWN_QUEST_OBJECTS) + bsf.GUARDS)
+            self._quest_local(d, [])
+            with self.assertRaises(SystemExit):
+                bsf.main(tsv, os.path.join(d, "x.bin"))
+
+    def test_missing_audit_is_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            tsv = self._catalog(d, bsf.GUARDS)
+            with self.assertRaises(SystemExit):
+                bsf.main(tsv, os.path.join(d, "x.bin"))
+
+
+def inc_hashes():
+    return [int(h, 16) for h in re.findall(r"0x([0-9a-f]{8})", open(INC, encoding="utf-8").read())]
+
+
+class PluginInclude(unittest.TestCase):
+    def test_sorted_unique_and_contains_known_cases(self):
+        hashes = inc_hashes()
+        self.assertEqual(hashes, sorted(set(hashes)), "binary_search exige une liste triee sans doublon")
+        for n in bsf.KNOWN_QUEST_OBJECTS:
+            self.assertIn(zlib.crc32(n.encode()), hashes)
+
+
+@unittest.skipUnless(os.path.isfile(os.path.join(GAMEDATA, "quest-local.tsv")), "audit non genere dans build/")
+class RealData(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        rows = csv.DictReader(open(os.path.join(GAMEDATA, "quest-local.tsv"), encoding="utf-8"), delimiter="\t")
+        cls.local = {r["flag"]: r for r in rows}
+
+    def test_include_matches_audit(self):
+        self.assertEqual(set(inc_hashes()), {zlib.crc32(n.encode()) for n in self.local})
+
+    def test_blue_flame_objects_found(self):
+        for n in ("MainField_Weapon_Sword_043_1046727917", "MainField_TwnObj_AncientReactorCoreOff_A_01_1862424862",
+                  "MainField_FldObj_DownloadTerminal_A_01_2750385337"):
+            self.assertIn(n, self.local)
+
+    def test_rule_stays_narrow(self):
+        # Garde-fou contre une regle trop large : moins de 3 % des objets de carte partages.
+        self.assertLess(len(self.local), 1000)
+        self.assertFalse([n for n in self.local if n.startswith(("CDungeon_", "MainFieldDungeon_"))])
+
+    def test_new_and_old_whitelists(self):
+        """La nouvelle liste n'a aucun objet de quete. Une ancienne liste peut en contenir : le plugin les
+        refuse alors a l'envoi comme a la reception (include)."""
+        tsv = os.path.join(GAMEDATA, "flags.tsv")
+        if not os.path.isfile(tsv):
+            self.skipTest("catalogue absent")
+        quest = {zlib.crc32(n.encode()) for n in self.local}
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "new.bin")
+            bsf.main(tsv, out)
+            new = WhitelistGeneration._read(None, out)
+        self.assertFalse(new & quest)
+        self.assertGreater(len(new), 30000, "le partage general ne doit pas etre reduit")
+        old_path = os.path.join(ROOT, "build", "deploy", "romfs", "botw-coop", "sync-flags.bin")
+        if os.path.isfile(old_path):
+            old = WhitelistGeneration._read(None, old_path)
+            self.assertTrue(old & quest <= set(inc_hashes()))
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

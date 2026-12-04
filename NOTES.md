@@ -1192,6 +1192,29 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.68 Audit des objets de quête : une règle à la place des exclusions au cas par cas (2026-12-04) - [V] par les données et les tests, pas encore en jeu
+
+- **Problème.** Le groupe 2 partage l’état de tous les objets placés (ramassés, détruits, allumés). Quand un objet sert à une quête qui, elle, n’est pas partagée, son retrait chez l’autre joueur peut bloquer sa progression. La torche d’Elimith (6.67) était le premier cas rencontré. Le fourneau qu’elle allume en est un second, trouvé avant l’essai en jeu.
+- **Règle.** Un objet de carte reste individuel quand son apparition, sa disparition ou son effet dépend d’un drapeau nommé qui n’est pas partagé. `tools/audit_quest_objects.py` la lit dans les liens des cartes (`LinksToObj`) et le catalogue GameData. Trois motifs :
+  - **apparition** : l’objet, ou un membre de son groupe `SyncLink`, est créé ou supprimé par une porte `LinkTag*` dont la condition lit ce drapeau, directement ou par les portes qui l’alimentent. Exemple : la torche apparaît avec le journal du docteur (`AncientLabo_AncientDoctor001_Diary`).
+  - **effet** : un signal de l’objet aboutit, à travers les portes, à une porte qui écrit ce drapeau. Exemple : le fourneau d’Elimith pose `Open_HatenoLabo`.
+  - **événement** : objet à ramasser marqué `IsEventAssociated`, sans appartenir à un ennemi.
+- **Ce qui reste partagé.** Le but est d’éviter les blocages sans réduire le partage plus que nécessaire :
+  - drapeaux non sauvegardés et drapeaux `WM_*` (heure, météo, alignées sur J1) ;
+  - drapeaux de phase posés chez chacun sur le Plateau ou fixés par le mode : `FirstTouchdown`, `MapTower_07_Demo` (terminaux des tours, dont l’activation partagée est vérifiée), `AoC_HardMode_Enabled` ;
+  - sanctuaires et Créatures divines : les deux joueurs y résolvent la même épreuve, dont l’issue est partagée (groupes 1 et 8) ;
+  - entrées des sanctuaires cachés : leur effet relève de la progression partagée (`Enter_`/`Open_DungeonNNN`).
+- **Résultat sur la 1.9.0 et le DLC.** 674 objets individuels (399 apparition, 229 effet, 46 événement), soit environ 2 % des objets partagés. 641 étaient dans la liste blanche, qui passe de 33 234 à 32 593 drapeaux. Familles principales :
+  - articles exposés des boutiques (`*_SoldOut`) : chacun achète dans sa boutique ;
+  - ennemis et animaux des quêtes (port de Lurelin, Bourg-Euréka, Gerudo, chevaux de Firone) ;
+  - flèches et canons des quêtes d’accès aux Créatures (`Water_Relic_*`, `Fire_Relic_*`, `RinelMt_Enter`) ;
+  - épreuves gorons (`GoronCamp_*Course*`) ;
+  - réceptacles de vigueur offerts par un PNJ ;
+  - objets de la flamme bleue : torche `cbfc9661`, fourneau `6459aebf`, terminal `43716d20`.
+- **Mise en œuvre.** `build_sync_flags.py` lit `build/gamedata/quest-local.tsv` et refuse de produire une liste si l’audit manque ou ne retrouve plus la torche et le fourneau. Le plugin reçoit les mêmes hachages (`quest_local_flags.inc`, généré) et les refuse à l’envoi comme à la réception, ce qui protège aussi une ancienne liste blanche. L’exclusion isolée de la torche dans `flags.cpp` est remplacée par cette liste.
+- **Tests.** `tools/test_sync_rules.py` : 17 essais. Ils couvrent les motifs et les exceptions sur des cartes synthétiques, la liste générée, l’include trié, ainsi que l’ancienne et la nouvelle liste sur les vraies données. Les deux modules compilent et les 161 tests du relais passent.
+- **Reste à vérifier.** L’essai en jeu de la flamme bleue avec un joueur en retard. La source de flamme `d7128463` (`AncientReactorCore_A_01`) n’a ni lien ni événement : elle reste partagée, à surveiller pendant cet essai.
+
 ### 6.67 Torche de prêt du laboratoire d’Elimith (2026-12-04, Eden)
 
 - Avant correction, J1 ramasse la torche de prêt. Le drapeau `cbfc9661` est transmis par le relais et le jeu de J2 retire `Weapon_Sword_043` alors que J2 n’a rien pris.

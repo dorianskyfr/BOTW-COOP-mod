@@ -290,7 +290,11 @@ public sealed class Setup
             var scripts = Path.Combine(modDir, "scripts");
             var flags = Path.Combine(Work, "generated", "flags.tsv");
             await RunAsync(python, $"-I \"{Path.Combine(scripts, "gamedata_names.py")}\" \"{romfs}\" \"{flags}\"", "catalogue des drapeaux");
-            await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_sync_flags.py")}\" \"{flags}\" \"{Path.Combine(generated, "botw-coop", "sync-flags.bin")}\"", "liste blanche");
+            // Objets de quete gardes individuels (NOTES 6.68). Sans le DLC extrait : "-" ; le plugin
+            // embarque de toute facon la liste complete, DLC compris.
+            var questLocal = Path.Combine(Work, "generated", "quest-local.tsv");
+            await RunAsync(python, $"-I \"{Path.Combine(scripts, "audit_quest_objects.py")}\" \"{romfs}\" - \"{flags}\" \"{questLocal}\"", "objets de quête individuels");
+            await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_sync_flags.py")}\" \"{flags}\" \"{Path.Combine(generated, "botw-coop", "sync-flags.bin")}\" \"{questLocal}\"", "liste blanche");
             _progress(60);
             await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_travel_points.py")}\" \"{romfs}\" \"{Path.Combine(generated, "botw-coop", "travel-points.txt")}\"", "points de voyage");
             await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_puppet.py")}\" \"{romfs}\" \"{generated}\"", "Link du partenaire, armures, armes");

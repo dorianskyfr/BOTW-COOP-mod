@@ -99,8 +99,13 @@ namespace coop::flags {
             Crc32("MainField_Weapon_Sword_070_2427157272"), Crc32("AocField_Weapon_Sword_070_753456110"),
             Crc32("AocField_Weapon_Sword_070_1103301631"), Crc32("AocField_Weapon_Sword_070_1177494317"),
             Crc32("AocField_Weapon_Sword_070_3293659694"),
-            /* Torche de pret du laboratoire d'Elimith : chacun peut la prendre pour la flamme bleue. */
-            Crc32("MainField_Weapon_Sword_043_1046727917"),
+        };
+        /* Objets de carte lies a une quete non partagee (torche et fourneau d'Elimith, articles de
+           boutique, ennemis de quete...) : chacun garde son exemplaire. Liste triee generee par
+           tools/audit_quest_objects.py, regles dans NOTES (audit des objets de quete). Appliquee aussi
+           aux drapeaux recus, ce qui protege les joueurs dont la liste blanche est plus ancienne. */
+        constexpr std::uint32_t QuestLocalFlags[] = {
+#include "quest_local_flags.inc"
         };
 
         /* Terminaux d'entree (y compris les fins d'epreuve) et de rune du catalogue GameData 1.9.0.
@@ -146,6 +151,8 @@ namespace coop::flags {
             if (group <= 0 || (coop::config::g_ShareGroups & (1u << group)) == 0)
                 return false;
             if (std::binary_search(std::begin(ShrineTerminalFlags), std::end(ShrineTerminalFlags), hash))
+                return false;
+            if (std::binary_search(std::begin(QuestLocalFlags), std::end(QuestLocalFlags), hash))
                 return false;
             std::uint8_t props = 0;
             const std::uint8_t need = group == 1 ? Prop_Save : (Prop_Save | Prop_Writable);
