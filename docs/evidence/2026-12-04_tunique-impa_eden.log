@@ -1,0 +1,24 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · deux profils sur un même PC
+
+Départ : les deux sauvegardes coop ont le souvenir de la forêt. J1 retourne à
+Cocorico par un placement assisté, puis parle à Impa dans le jeu.
+
+J1, édition précédente du module, protocole 6 :
+  [botw-coop] drapeau change : n.23739 hachage=901d9e38 0 -> 1
+  [botw-coop] drapeau change : n.3996 hachage=17d069ed 0 -> 1
+  Slot coop/1 : IsGet_Armor_116_Upper=1, PictureMemory_GetShirt=1.
+
+Après arrêt de la production d’images de J2 dans la session précédente, les
+sauvegardes de test sont copiées vers deux nouveaux profils. Le jeu de J2 lit le
+point de la forêt. Les deux drapeaux valent 0 dans ses emplacements 2 et 3.
+J2 voyage vers J1 par le raccourci de coopération et parle à Impa avec A.
+L’écran affiche l’explication de la tenue, puis la mise à jour des souvenirs.
+
+J2, nouveau module, protocole 7 :
+  [botw-coop] drapeau change : n.23739 hachage=901d9e38 0 -> 1
+  [botw-coop] drapeau change : n.3996 hachage=17d069ed 0 -> 1
+  Slot coop/4 : IsGet_Armor_116_Upper=1, PictureMemory_GetShirt=1.
+
+Les deux points relus contiennent PictureMemory_First1=1. Les deux fichiers
+copiés conservent leurs valeurs après l’essai. Captures locales :
+flamme_j1_tunique_impa.png, cartes_j2_apres_recompense.png, cartes_j2_tunique.png.

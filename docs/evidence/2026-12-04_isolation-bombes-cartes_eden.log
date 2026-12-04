@@ -1,0 +1,25 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+
+Le module d’essai est installé dans les deux profils. Les entrées dans les
+sanctuaires sont assistées. Sortir, poser et déclencher la bombe se fait avec
+les commandes du jeu (L, A, L).
+
+Témoin, les deux instances publient CDungeon/Dungeon036 :
+  J1 [botw-coop] bombe : notre bombe ronde RemoteBomb (n.1)
+  J2 [botw-coop] bombe du partenaire : RemoteBomb n.1 CREEE apres 1 images
+  J2 [botw-coop] acteur : RemoteBomb hash=00000000 etat=1 pos=(0.00, 0.02, 21.16) dist=7.3
+  J1 [botw-coop] bombe : notre RemoteBomb n.1 commence son explosion
+  J2 [botw-coop] bombe du partenaire : RemoteBomb n.1 explosee en (0.0, 0.0, 21.2), notre copie mise a feu (rc=0)
+  J2 [botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+  J2 [botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+
+Séparation, poses encore reçues au relais pendant l’essai :
+  J1 CDungeon/Dungeon036, près de (1.25, 0.00, 29.47)
+  J2 CDungeon/Dungeon061, près de (0.00, 6.00, 22.50)
+  J1 [botw-coop] bombe : notre bombe ronde RemoteBomb (n.2)
+  J1 [botw-coop] bombe : notre RemoteBomb n.2 commence son explosion
+  J2 : ni création ni mise à feu dans le journal ; 0 RemoteBomb au relevé.
+
+Captures locales : cartes_j2_apres_bombe_commune.png,
+cartes_j2_autre_sanctuaire.png. Cryonis et feux n’ont pas été rejoués dans ce
+duo ; leur filtrage dans les deux cartes a été testé automatiquement au relais.
