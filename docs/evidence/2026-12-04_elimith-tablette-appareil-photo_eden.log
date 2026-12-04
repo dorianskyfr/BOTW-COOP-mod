@@ -60,6 +60,19 @@ sont commandés par les boutons du jeu. Aucun drapeau de quête forcé.
    Captures : flamme_j1_album_apres_rechargement.png,
    flamme_j2_album_apres_rechargement.png.
 
+7. Retour à Cocorico avec voyage et placement assistés, la prise de parole
+   et la suite du dialogue étant déclenchées par les boutons du jeu.
+   J1 parle à Impa et reçoit la quête des souvenirs. Pendant ce temps,
+   le journal d’aventure de J2 n’affiche encore que la quête du laboratoire.
+   J2 rejoint Impa et déclenche à son tour la suite par sa propre conversation.
+   Chaque journal Eden enregistre ces drapeaux au cours de son dialogue :
+   [botw-coop] drapeau change : n.34826 hachage=d401b469 0 -> 1
+   [botw-coop] drapeau change : n.4647 hachage=1bd50e08 0 -> 1
+   Après sauvegarde, CarryingBlueFireEXMini_Finish=1 et
+   PictureMemory_Activated=1 dans le point manuel coop/2 de chacun.
+   Captures : flamme_j1_souvenirs_quest.png, flamme_j2_etat_avant_retour.png,
+   flamme_j2_impa_reprise_dialogue.png.
+
 Mesure pendant cette session à deux : 12–14 FPS affichées sous Eden. Sur les
 quatre fenêtres de 900 images relevées par instance, la moyenne de l’intervalle
 reste vers 77,7–78,0 ms et le module mesure 0,65–0,70 ms par appel de sa boucle.
