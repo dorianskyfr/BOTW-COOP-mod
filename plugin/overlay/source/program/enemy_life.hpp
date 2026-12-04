@@ -7,7 +7,7 @@
  *
  * Chaque joueur garde ses propres ennemis (decision D1). Quand la vie d'un ennemi
  * baisse chez un joueur, il l'annonce (message LIFE <hachage d'objet> <vie>) ; l'autre
- * abaisse la vie de sa copie si elle est plus haute. La vie ne remonte jamais par le
+ * abaisse la vie de sa copie dans la meme carte si elle est plus haute. La vie ne remonte jamais par le
  * reseau, et on n'ecrit jamais moins de 1 : la mort reste repliquee par le drapeau
  * de l'ennemi (objects.cpp). Mesures : NOTES.md 5.24.
  */
@@ -21,9 +21,14 @@ namespace coop::enemy_life {
     /* Outil de test : ennemis actifs a moins de radius m mis a value points de vie (1, ou 0 pour essayer la mort). */
     void DebugWeakenAll(float radius, int value);
 
-    /* Change::m_Hash = Actor::mHashId, Change::m_Value = points de vie. */
-    inline coop::flags::Queue g_Outgoing; /* fil du jeu -> fil reseau */
-    inline coop::flags::Queue g_Incoming; /* fil reseau -> fil du jeu */
+    struct LifeMsg {
+        std::uint32_t m_Hash = 0;
+        std::uint32_t m_Value = 0;
+        std::uint64_t m_StageRevision = 0;
+    };
+
+    inline coop::flags::Queue<LifeMsg> g_Outgoing; /* fil du jeu -> fil reseau */
+    inline coop::flags::Queue<LifeMsg> g_Incoming; /* fil reseau -> fil du jeu */
 
     /*
      * Position des ennemis (message EMTX). Pour chaque ennemi, le joueur le plus proche

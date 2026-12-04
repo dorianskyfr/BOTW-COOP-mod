@@ -83,3 +83,28 @@ et jusqu’à 30 ms de gigue. J1 et J2 demandent puis reçoivent l’état avec 
 L’isolement sur collision d’identifiants est reproduit par les clients de
 test. Les messages en transit pendant le chargement d’une carte demandent
 un contrôle côté module.
+
+Contre-essai avec le module qui associe les PV à la visite locale.
+Eden 0.2.1, deux profils de test et un client TCP de diagnostic. Le relais
+retarde les envois de 150 ms, avec jusqu’à 30 ms de gigue. J1 active
+le Gardien 1b271ced du Dungeon073, à 375 PV. J2 se trouve dans Dungeon061.
+Le client de diagnostic annonce 355 PV dans Dungeon061, puis 365 PV dans
+Dungeon073. J1 applique 375 -> 365 et relève ensuite 365 PV.
+
+Le client de diagnostic quitte la session. J2 entre dans Dungeon073 et
+demande STATE. Après activation de son Gardien, le jeu applique 375 -> 365.
+Il n’applique pas les 355 PV annoncés dans sa carte précédente. Les deux
+connexions récupèrent les drapeaux globaux. Les dégâts de cet essai sont
+simulés au niveau du transport. Aucun acteur n’est tué.
+
+  build/runs/life-stage-eden_relay.log:179-180 : annonces du diagnostic.
+  build/runs/life-stage_eden_game.txt:1931,2010,2030 : 375 puis 365 chez J1.
+  build/runs/life-stage_eden_game2.txt:1734 : PV restitués chez J2.
+  build/runs/life-stage_eden_j2_gardien_pv_apres_state.png : témoin local.
+
+Les variantes de production et de test compilent. Après l’ajout de la
+carte aux réponses LIFE, les 187 tests du relais et les 22 tests de
+partage passent. Les anciens modules v7 lisent les trois premières
+valeurs comme auparavant. Pour les réponses d’un ancien relais qui
+omettent la carte, le module peut filtrer par visite locale mais ne peut
+pas contrôler la carte d’origine du message.

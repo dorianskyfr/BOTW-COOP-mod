@@ -403,12 +403,14 @@ namespace coop::game {
         return stage;
     }
 
-    bool ReadStagePose(float (&mtx)[12], char (&stage)[64]) {
+    bool ReadStagePose(float (&mtx)[12], LoadedStage& stage) {
+        stage = {};
         StagePose pose;
-        if (!s_StagePose.TryLoad(pose) || pose.m_Stage.m_Value[0] == '\0')
+        if (!s_StagePose.TryLoad(pose) || pose.m_Revision == 0)
             return false;
         std::memcpy(mtx, pose.m_Mtx, sizeof(mtx));
-        std::memcpy(stage, pose.m_Stage.m_Value, sizeof(stage));
+        std::memcpy(stage.m_Key, pose.m_Stage.m_Value, sizeof(stage.m_Key));
+        stage.m_Revision = pose.m_Revision;
         return true;
     }
 

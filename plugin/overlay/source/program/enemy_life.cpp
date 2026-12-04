@@ -315,6 +315,7 @@ namespace coop::enemy_life {
         constexpr int Capacity = 256; /* 128 avant les objets d'enigme (NOTES 6.23) */
         Entry s_Entries[Capacity];
         int s_Next = 0;
+        std::uint64_t s_LifeStageRevision = 0;
         std::uint64_t s_Frames = 0, s_Sent = 0, s_Applied = 0;
 
         Entry* Find(std::uint32_t hash, bool create) {
@@ -376,7 +377,8 @@ namespace coop::enemy_life {
             if (e->m_LastLife >= 0 && life < e->m_LastLife) {
                 if (Tracked* t = TrackedByHash(info.m_HashId))
                     t->m_HurtFrame.store(s_Frames, std::memory_order_release);
-                const bool pushed = g_Outgoing.Push({ info.m_HashId, static_cast<std::uint32_t>(life < 0 ? 0 : life) });
+                const bool pushed = g_Outgoing.Push({ info.m_HashId, static_cast<std::uint32_t>(life < 0 ? 0 : life),
+                                                      s_LifeStageRevision });
                 s_Sent += pushed;
                 if (s_Sent <= 40 || s_Sent % 50 == 0)
                     Logging.Log("[botw-coop] vie ennemi : %s %08x %d -> %d chez nous (max %d)%s, n.%lu",
@@ -714,14 +716,22 @@ namespace coop::enemy_life {
 
         if (s_Frames % 6 != 0)
             return;
-        if (!ready) {
-            coop::flags::Change dropped {};
+        const auto stage = coop::game::ReadLoadedStage();
+        if (s_LifeStageRevision != stage.m_Revision) {
+            s_LifeStageRevision = stage.m_Revision;
+            for (auto& entry : s_Entries) {
+                entry.m_LastLife = -1;
+                entry.m_Pending = -1;
+            }
+        }
+        if (!ready || stage.m_Revision == 0) {
+            LifeMsg dropped;
             while (g_Incoming.Pop(dropped)) { }
             return;
         }
-        coop::flags::Change in {};
+        LifeMsg in;
         for (int n = 0; n < 64 && g_Incoming.Pop(in); n++) {
-            if (coop::flags::IsQuestLocalEnemy(in.m_Hash))
+            if (in.m_StageRevision != stage.m_Revision || coop::flags::IsQuestLocalEnemy(in.m_Hash))
                 continue;
             Entry* e = Find(in.m_Hash, true);
             const int life = static_cast<int>(in.m_Value);

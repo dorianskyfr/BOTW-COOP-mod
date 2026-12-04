@@ -132,7 +132,7 @@ def auth_digest(challenge, password):
 #   FLAGR : drapeau que le jeu remet a zero a chaque lune de sang (ennemi tue...) ;
 #           valeur 1 = passe a 1, valeur 0 = revenu a 0 chez ce joueur.
 #   LIFE : points de vie d'un ennemi de carte (hachage d'objet, vie) apres un coup ;
-#          retransmis dans la meme carte et gardes en memoire vive pour STATE.
+#          retransmis avec leur carte et gardes en memoire vive pour STATE.
 #   EMTX : position d'un ennemi de carte (hachage d'objet, distance de l'emetteur, matrice
 #          3x4), retransmise telle quelle ; le plugin decide qui fait foi.
 #   HP : coeurs du joueur (vie et maximum, en quarts de coeur), retransmis tels quels.
@@ -709,7 +709,7 @@ def main():
                             send(c, "".join(batch))
                             batch.clear()
                         # Une entree spatiale par envoi pour ne terminer que la ligne TCP deja commencee.
-                        send(c, f"LIFE 0 {enemy:08x} {lives[h]}\n", state_scene=scene)
+                        send(c, f"LIFE 0 {enemy:08x} {lives[h]} {scene}\n", state_scene=scene)
                     elif kind == "TIME" and last_time and c is not clock_owner:
                         batch.append(time_for(c, last_time))
                     elif kind == "STATEEND":
@@ -1080,9 +1080,10 @@ def main():
                         now = time.monotonic()
                         if not in_scene(client, scene, now):
                             continue
+                        relayed = f"{payload} {scene}" if parts[0] == "LIFE" else payload
                         for other in list(clients.values()):
                             if other is not client and (other.pilot or in_scene(other, scene, now)):
-                                send(other, f"{parts[0]} {client.pid} {payload}\n", scene_source=None if other.pilot else client)
+                                send(other, f"{parts[0]} {client.pid} {relayed}\n", scene_source=None if other.pilot else client)
                     else:
                         for other in list(clients.values()):
                             if other is not client:

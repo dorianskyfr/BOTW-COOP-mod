@@ -62,9 +62,10 @@ namespace coop::flags {
     constexpr std::uint32_t Change_MoonSet   = 3; /* drapeau « lune de sang » passe a 1 */
 
     /* File a un producteur et un consommateur, sans verrou. */
+    template <typename Message = Change>
     class Queue {
     public:
-        bool Push(const Change& c) {
+        bool Push(const Message& c) {
             const auto head = m_Head.load(std::memory_order_relaxed);
             const auto next = (head + 1) % Capacity;
             if (next == m_Tail.load(std::memory_order_acquire))
@@ -73,7 +74,7 @@ namespace coop::flags {
             m_Head.store(next, std::memory_order_release);
             return true;
         }
-        bool Pop(Change& out) {
+        bool Pop(Message& out) {
             const auto tail = m_Tail.load(std::memory_order_relaxed);
             if (tail == m_Head.load(std::memory_order_acquire))
                 return false;
@@ -84,13 +85,13 @@ namespace coop::flags {
 
     private:
         static constexpr std::uint32_t Capacity = 4096;
-        Change m_Items[Capacity];
+        Message m_Items[Capacity];
         std::atomic<std::uint32_t> m_Head { 0 };
         std::atomic<std::uint32_t> m_Tail { 0 };
     };
 
-    inline Queue g_Outgoing; /* fil du jeu -> fil reseau */
-    inline Queue g_Incoming; /* fil reseau -> fil du jeu */
+    inline Queue<> g_Outgoing; /* fil du jeu -> fil reseau */
+    inline Queue<> g_Incoming; /* fil reseau -> fil du jeu */
 
     /*
      * Fil du jeu, appele par OnFrame (NOTES 6.17) : le compteur de terminaux restants de chaque Creature divine

@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.81 Points de vie en attente pendant un changement de carte (2026-12-04)
+
+- Le relais ajoute la carte aux lignes `LIFE` qu’il émet, y compris les réponses à `STATE`. Le module associe les files d’envoi et de réception ainsi que les valeurs en attente sur un ennemi à la visite locale. Au changement de visite, il repart des PV lus dans le nouveau monde. Il redemande l’état après chargement.
+- Sur deux profils Eden et un client de diagnostic, J1 applique 365 PV dans Dungeon073. J2 arrive de Dungeon061, où 355 PV ont été annoncés pour le même identifiant. Le Gardien de J2 prend les 365 PV de la nouvelle carte à sa première activation. [Journaux et limites](docs/evidence/2026-12-04_baux-objets-prodiges-cartes_relais.log).
+
 ### 6.80 Points de vie des ennemis par carte au relais (2026-12-04)
 
 - Les annonces `LIFE` suivent la dernière pose valide. Le relais garde la dernière valeur par couple carte et identifiant d’ennemi, jusqu’à une lune de sang ou un redémarrage du relais. Le nombre d’entrées reste borné pour toute la session.

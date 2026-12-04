@@ -525,9 +525,15 @@ namespace coop::net_probe {
                    l'emetteur renvoie son angle toutes les 4 s (beast_rotate.cpp). */
                 if (bm.m_Hash != 0 && std::isfinite(bm.m_Angle) && std::fabs(bm.m_Angle) < 12.6f)
                     coop::beast_rotate::g_Incoming.Push(bm);
-            } else if (unsigned lifeHash = 0; std::sscanf(line, "LIFE %d %x %d", &id, &lifeHash, &m_days) == 3) {
-                if (m_days >= 0)
-                    coop::enemy_life::g_Incoming.Push({ lifeHash, static_cast<std::uint32_t>(m_days) });
+            } else if (std::strncmp(line, "LIFE ", 5) == 0) {
+                unsigned lifeHash = 0;
+                int life = -1, stageAt = 0;
+                if (!Live() || std::sscanf(line, "LIFE %d %x %d %n", &id, &lifeHash, &life, &stageAt) != 3 || life < 0)
+                    return;
+                const auto stage = coop::game::ReadLoadedStage();
+                /* Les relais v7 anterieurs n'ajoutent pas la carte. */
+                if (stage.m_Revision != 0 && (line[stageAt] == '\0' || std::strcmp(line + stageAt, stage.m_Key) == 0))
+                    coop::enemy_life::g_Incoming.Push({ lifeHash, static_cast<std::uint32_t>(life), stage.m_Revision });
             } else if (float t = 0, moon = -1.0f; std::sscanf(line, "TIME %d %f %d %d %f", &id, &t, &m_days, &m_weather, &moon) >= 4) {
                 /* 6e valeur facultative : climat du joueur de reference de la meteo (-1 inconnu). */
                 int climate = -1;
@@ -715,16 +721,17 @@ namespace coop::net_probe {
                  * 12 floats, l'animation et la scene chargee (tools/relay.py).
                  */
                 float mtx[12] = {};
-                char stage[64] = {};
-                const bool hasStagePose = coop::game::ReadStagePose(mtx, stage);
-                if (inGame && st.m_PlayerActor != 0 && Live() && hasStagePose) {
+                coop::game::LoadedStage spatialStage;
+                const bool hasStagePose = coop::game::ReadStagePose(mtx, spatialStage);
+                const bool canSendSpatial = inGame && st.m_PlayerActor != 0 && hasStagePose;
+                if (canSendSpatial && Live()) {
                     char line[320];
                     const int len = std::snprintf(line, sizeof(line),
                         "MTX %.4f %.4f %.4f %.3f %.4f %.4f %.4f %.3f %.4f %.4f %.4f %.3f %u %s\n",
                         static_cast<double>(mtx[0]), static_cast<double>(mtx[1]), static_cast<double>(mtx[2]), static_cast<double>(mtx[3]),
                         static_cast<double>(mtx[4]), static_cast<double>(mtx[5]), static_cast<double>(mtx[6]), static_cast<double>(mtx[7]),
                         static_cast<double>(mtx[8]), static_cast<double>(mtx[9]), static_cast<double>(mtx[10]), static_cast<double>(mtx[11]),
-                        static_cast<unsigned>(coop::anim_state::Local()), stage);
+                        static_cast<unsigned>(coop::anim_state::Local()), spatialStage.m_Key);
                     if (len > 0 && len < static_cast<int>(sizeof(line)) && SendAll(s_Fd, line, static_cast<std::size_t>(len)))
                         s_Sent++;
                     else
@@ -853,9 +860,6 @@ namespace coop::net_probe {
 
                 /* Bombes de la tablette (bombs.hpp) : a chaque envoi quand il y en a une et pendant 2 s apres sa
                    disparition (le partenaire retire sa copie sans attendre, relecture Gemini), puis une fois par seconde. */
-                const auto spatialStage = coop::game::ReadLoadedStage();
-                const bool canSendSpatial = inGame && hasStagePose && spatialStage.m_Revision != 0
-                    && std::strcmp(stage, spatialStage.m_Key) == 0;
                 if (canSendSpatial && Live()) {
                     static int s_BombQuiet[coop::bombs::Slots] = {};
                     for (int k = 0; k < coop::bombs::Slots && Live(); k++) {
@@ -1012,6 +1016,7 @@ namespace coop::net_probe {
                  */
                 static std::uint32_t inGameTicks = 0;
                 static int stateFd = -1;
+                static std::uint64_t stateStageRevision = 0;
                 /* « Monde pret » : l'acteur du joueur est dans la liste des acteurs et actif.
                    Faux pendant un chargement, y compris apres un Game Over : l'etat est
                    alors redemande une fois le monde recharge. */
@@ -1020,8 +1025,11 @@ namespace coop::net_probe {
                 if (!worldReady || !Live())
                     stateFd = -1;
                 const bool again = worldReady && Live() && stateFd == s_Fd && coop::flags::g_StateRequested.exchange(false);
-                if (again || (worldReady && Live() && stateFd != s_Fd && inGameTicks >= 30 && coop::session::g_LocalId != 0)) {
+                const bool newStage = canSendSpatial && stateStageRevision != spatialStage.m_Revision;
+                if (again || (worldReady && Live() && (stateFd != s_Fd || newStage)
+                              && inGameTicks >= 30 && coop::session::g_LocalId != 0)) {
                     stateFd = s_Fd;
+                    stateStageRevision = canSendSpatial ? spatialStage.m_Revision : 0;
                     if (SendAll(s_Fd, "STATE\n", 6)) {
                         coop::flags::g_ResyncRequested.store(true);
                         Logging.Log("[botw-coop] net: etat complet demande au serveur");
@@ -1040,9 +1048,13 @@ namespace coop::net_probe {
                             c.m_Value == coop::flags::Change_Set ? "FLAG %08x 1\n"
                                 : c.m_Value == coop::flags::Change_MoonSet ? "FLAGR %08x 1\n" : "FLAGR %08x 0\n",
                             c.m_Hash));
-                    for (int n = 0; n < 16 && used + 24 < sizeof(flagBuf) && coop::enemy_life::g_Outgoing.Pop(c); n++)
+                    coop::enemy_life::LifeMsg life;
+                    for (int n = 0; n < 16 && used + 24 < sizeof(flagBuf) && coop::enemy_life::g_Outgoing.Pop(life); n++) {
+                        if (!canSendSpatial || life.m_StageRevision != spatialStage.m_Revision)
+                            continue;
                         used += static_cast<std::size_t>(std::snprintf(flagBuf + used, sizeof(flagBuf) - used,
-                            "LIFE %08x %u\n", c.m_Hash, c.m_Value));
+                            "LIFE %08x %u\n", life.m_Hash, life.m_Value));
+                    }
                     if (used > 0 && !SendAll(s_Fd, flagBuf, used))
                         Disconnect("echec d'envoi");
                 }

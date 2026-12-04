@@ -16,7 +16,8 @@ namespace coop::protocol {
            le relais rend WELCOME (le jeu peut envoyer son etat) ou DENY (mauvais mot de passe, liaison fermee).
        5 : EAS porte le creneau de la sequence (0 ou 1) : EAS <hachage> <sequence> <creneau>.
        6 : MTX porte la matrice (12 floats), l'animation et la scene chargee.
-       7 : BOMB, ICE et FIRE portent la scene ou l'objet est apparu. */
+       7 : BOMB, ICE et FIRE portent la scene ou l'objet est apparu.
+           Le relais peut ajouter la scene en fin de ligne LIFE. Les anciens modules v7 l'ignorent. */
     inline constexpr int Version = 7;
 
 }

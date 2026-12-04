@@ -328,9 +328,11 @@ def robustness_tests(tmp, check):
             a.sock.sendall("".join(f"{kind} {i:08x} 1\n" for i in range(12)).encode("ascii"))
             a.send("ACT 1")
             b.expect("ACT")
-            check(f"memoire {kind} bornee, surplus non retransmis", b.take(kind + " ") == [f"{kind} {a.pid} {i:08x} 1" for i in range(8)])
+            suffix = " MainField" if kind == "LIFE" else ""
+            check(f"memoire {kind} bornee, surplus non retransmis",
+                  b.take(kind + " ") == [f"{kind} {a.pid} {i:08x} 1{suffix}" for i in range(8)])
         a.send("LIFE 00000000 3")
-        check("vie deja connue encore modifiable a la borne", b.expect("LIFE") == f"LIFE {a.pid} 00000000 3")
+        check("vie deja connue encore modifiable a la borne", b.expect("LIFE") == f"LIFE {a.pid} 00000000 3 MainField")
         b.send("STATE")
         end = b.expect("STATEEND")
         check("etat complet respecte les trois bornes", end == "STATEEND 16" and len(b.take("FLAG ")) == 8
@@ -339,7 +341,7 @@ def robustness_tests(tmp, check):
         a.send("FLAGR 00000010 1")
         a.send("LIFE 00000010 5")
         check("place recuperable dans les drapeaux de lune de sang", b.expect("FLAGR") == f"FLAGR {a.pid} 00000010 1")
-        check("vies reutilisables apres lune de sang", b.expect("LIFE") == f"LIFE {a.pid} 00000010 5")
+        check("vies reutilisables apres lune de sang", b.expect("LIFE") == f"LIFE {a.pid} 00000010 5 MainField")
         with open(memory_log, encoding="utf-8") as f:
             log = f.read()
         check("chaque borne de memoire journalisee une seule fois",
@@ -375,7 +377,7 @@ def resume_tests(tmp, check):
               and not b.take("FLAGR "), str(b.lines))
         lives = b.take("LIFE ")
         check("STATE en cours : les vies effacees disparaissent et les nouvelles remplacent les anciennes",
-              lives == [f"LIFE {a.pid} 52859ed2 7", "LIFE 0 52859ed2 7"], str(lives))
+              lives == [f"LIFE {a.pid} 52859ed2 7 MainField", "LIFE 0 52859ed2 7 MainField"], str(lives))
         times = b.take("TIME ")
         check("STATE en cours : l'horloge de session ne recule pas au dernier lot",
               times == ["TIME 0 55.0 0 0", "TIME 0 55.0 0 0"], str(times))
@@ -449,16 +451,18 @@ def life_scene_tests(check):
         b.expect("STATEEND")
         lives = b.take("LIFE ")
         check("STATE garde les PV de la carte courante et le drapeau global",
-              lives == ["LIFE 0 52859ed1 3"] and flag == "FLAG 0 00123456 1", str(lives))
+              lives == ["LIFE 0 52859ed1 3 CDungeon/Dungeon061"] and flag == "FLAG 0 00123456 1", str(lives))
 
         b.send(first + "\nSTATE")
         b.expect("STATEEND")
         lives = b.take("LIFE ")
-        check("STATE apres changement de carte retrouve ses propres PV", lives == ["LIFE 0 52859ed1 8"], str(lives))
+        check("STATE apres changement de carte retrouve ses propres PV",
+              lives == ["LIFE 0 52859ed1 8 CDungeon/Dungeon036"], str(lives))
         a.send(first + "\nLIFE 52859ed1 6\nHP 9 16")
         b.expect("HP ")
         lives = b.take("LIFE ")
-        check("PV directs partages apres retour dans la meme carte", lives == [f"LIFE {a.pid} 52859ed1 6"], str(lives))
+        check("PV directs partages avec leur carte apres le retour",
+              lives == [f"LIFE {a.pid} 52859ed1 6 CDungeon/Dungeon036"], str(lives))
 
         b.close()
         a.expect(f"BYE {b.pid}")
@@ -473,7 +477,7 @@ def life_scene_tests(check):
         b.expect("STATEEND")
         lives = b.take("LIFE ")
         check("reconnexion dans la carte : rattrapage des PV sans annonce de la nouvelle connexion",
-              lives == ["LIFE 0 52859ed1 6"], str(lives))
+              lives == ["LIFE 0 52859ed1 6 CDungeon/Dungeon036"], str(lives))
     finally:
         for peer in peers:
             peer.close()
@@ -1042,13 +1046,13 @@ def main():
         c.send(MTX)
         b.expect("MTX 3 ")
         b.send("LIFE 52859ed1 8")
-        check("vie d'ennemi retransmise", c.expect("LIFE") == "LIFE 2 52859ed1 8")
+        check("vie d'ennemi retransmise", c.expect("LIFE") == "LIFE 2 52859ed1 8 MainField")
         c.send("LIFE 52859ed1 3")
-        check("... dans les deux sens", b.expect("LIFE") == "LIFE 3 52859ed1 3")
+        check("... dans les deux sens", b.expect("LIFE") == "LIFE 3 52859ed1 3 MainField")
         c.send("STATE")
         got = c.expect("LIFE")
         c.expect("STATEEND")
-        check("derniere vie annoncee donnee dans l'etat complet", got == "LIFE 0 52859ed1 3", str(got))
+        check("derniere vie annoncee donnee dans l'etat complet", got == "LIFE 0 52859ed1 3 MainField", str(got))
         c.take("FLAG"); c.take("TIME")
         b.send("FLAGR aaaa0002 1")
         c.expect("FLAGR")
@@ -1153,7 +1157,8 @@ def main():
         e.send("HP 11 16")
         f2.expect("HP 1 11 16")
         received = [line for prefix in effect_prefixes for line in f2.take(prefix)]
-        expected = [f"{verb} 1 {payload}" for verb, payload in (line.split(" ", 1) for line in effects)]
+        expected = ["FIRE 1 0 10 20 30 MainField", "GDRP 1 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1 1",
+                    "EAS 1 cafe0061 QuickTurn 1", "LIFE 1 cafe0061 12 MainField"]
         check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))
 
         e.send("FLAG 01234567 1")
