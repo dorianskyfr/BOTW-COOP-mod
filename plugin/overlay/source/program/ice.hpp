@@ -3,6 +3,8 @@
 #include <atomic>
 #include <cstdint>
 
+#include "session.hpp"
+
 #include "seqvalue.hpp"
 
 /*
@@ -10,7 +12,7 @@
  * (ActorInfo.product.sbyml, profil MapDynamicActive) qui n'existaient que dans le monde du joueur qui les cree.
  *
  * - joueur local, toutes les 3 images : ses piliers (Obj_IceMakerBlock crees en jeu, HashId 0, a moins de 100 m, au plus
- *   3 comme le pouvoir) ; le fil reseau envoie ICE <emplacement 0..2> <numero> <present 0/1> <matrice 3x4 monde> ;
+ *   3 comme le pouvoir) ; le fil reseau envoie ICE <emplacement 0..2> <numero> <present 0/1> <matrice 3x4 monde> <scene> ;
  * - partenaire : le meme acteur cree au meme endroit (poignee de creation) et place a cette matrice ; retire quand le
  *   pilier disparait chez l'autre (present 0), quand le numero change ou sans nouvelles depuis ~3 s.
  */
@@ -19,6 +21,7 @@ namespace coop::ice {
     constexpr int Slots = 3;
 
     struct State {
+        coop::session::SpatialScope m_Scope;
         std::uint32_t m_Serial = 0; /* numero du pilier chez l'emetteur, change a chaque nouveau pilier */
         std::uint32_t m_Alive = 0;  /* 1 : le pilier existe */
         float m_Mtx[12] = {};

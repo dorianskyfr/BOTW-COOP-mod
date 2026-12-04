@@ -3,13 +3,15 @@
 #include <atomic>
 #include <cstdint>
 
+#include "session.hpp"
+
 /*
  * Departs de feu partages (NOTES 6.24). Chaque jeu fait tourner sa propre chimie : un feu allume par un joueur ne
  * brulait que dans son monde.
  *
  * - joueur local : ses projectiles de feu (acteurs FireArrow, FireRodLv1Fire, FireRodLv2Fire, FireRodLv2FireChild,
  *   ActorInfo.product.sbyml de la RomFS 1.9.0, profil Bullet) sont suivis ; quand l'un disparait (impact), sa
- *   derniere place est annoncee : FIRE <type> <x> <y> <z> ;
+ *   derniere place est annoncee : FIRE <type> <x> <y> <z> <scene> ;
  * - partenaire : une boule de feu du baton de feu (acteur FireRodLv1Fire, Pack/TitleBG.pack) est creee 0,8 m au-dessus
  *   du meme endroit s'il est a moins de 150 m ; elle s'embrase et sa propre chimie propage le feu (essai fe3 : l'herbe
  *   haute brule). Un projectile qui apparait la ou nous venons d'en creer un n'est jamais renvoye.
@@ -17,6 +19,7 @@
 namespace coop::fire {
 
     struct Event {
+        coop::session::SpatialScope m_Scope;
         std::uint32_t m_Kind = 0; /* index dans Sources (fire.cpp) */
         float         m_Pos[3] = {};
         std::uint64_t m_Frame = 0; /* image du jeu de l'impact (envoi seulement) */

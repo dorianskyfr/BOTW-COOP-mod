@@ -15,7 +15,8 @@ namespace coop::protocol {
        4 : entree dans la session : HELLO <id> <version> <defi> ; le jeu repond AUTH <SHA-256(defi + mot de passe)> ;
            le relais rend WELCOME (le jeu peut envoyer son etat) ou DENY (mauvais mot de passe, liaison fermee).
        5 : EAS porte le creneau de la sequence (0 ou 1) : EAS <hachage> <sequence> <creneau>.
-       6 : MTX porte la matrice (12 floats), l'animation et la scene chargee. */
-    inline constexpr int Version = 6;
+       6 : MTX porte la matrice (12 floats), l'animation et la scene chargee.
+       7 : BOMB, ICE et FIRE portent la scene ou l'objet est apparu. */
+    inline constexpr int Version = 7;
 
 }

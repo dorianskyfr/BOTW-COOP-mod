@@ -51,6 +51,12 @@ namespace coop::game {
        vide si le monde n'est pas pret ou si la scene n'est pas encore stable. */
     bool ReadStageKey(char (&out)[64]);
 
+    struct LoadedStage {
+        char m_Key[64] = {};
+        std::uint64_t m_Revision = 0; /* 0 hors jeu, change aussi au rechargement de la meme carte */
+    };
+    LoadedStage ReadLoadedStage();
+
     /* Matrice du joueur et scene, publiees ensemble le meme tour du fil du jeu. */
     bool ReadStagePose(float (&mtx)[12], char (&stage)[64]);
 

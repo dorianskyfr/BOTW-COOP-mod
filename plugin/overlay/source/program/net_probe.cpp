@@ -290,6 +290,13 @@ namespace coop::net_probe {
             return nameSize != 0 && name[nameSize] == '\0';
         }
 
+        coop::session::SpatialScope ScopeFromPeer(int id, const char* receivedStage) {
+            const auto stage = coop::game::ReadLoadedStage();
+            if (id != coop::session::g_Remote.Id() || std::strcmp(stage.m_Key, receivedStage) != 0)
+                return {};
+            return coop::session::g_Remote.ScopeInStage(stage);
+        }
+
         void HandleLine(const char* line) {
             int id = 0;
             int m_days = 0, m_weather = 0;
@@ -374,11 +381,14 @@ namespace coop::net_probe {
                 unsigned kind = 0, serial = 0, exploded = 0;
                 coop::bombs::State b;
                 float* o = b.m_Mtx;
-                /* 16e valeur facultative : 1 = bombe explosee (bombs.hpp). */
-                if (std::sscanf(line, "BOMB %d %d %u %u %f %f %f %f %f %f %f %f %f %f %f %f %u", &id, &slot, &kind, &serial,
-                        &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7], &o[8], &o[9], &o[10], &o[11], &exploded) >= 16
-                    && slot >= 0 && slot < coop::bombs::Slots && kind < static_cast<unsigned>(coop::bombs::KindCount)
-                    && SaneMtx(o, 20000.0f)) {
+                char sourceStage[64];
+                int end = 0;
+                if (std::sscanf(line, "BOMB %d %d %u %u %f %f %f %f %f %f %f %f %f %f %f %f %u %63s %n",
+                        &id, &slot, &kind, &serial, &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7],
+                        &o[8], &o[9], &o[10], &o[11], &exploded, sourceStage, &end) == 18 && line[end] == '\0'
+                    && Live() && slot >= 0 && slot < coop::bombs::Slots && kind < static_cast<unsigned>(coop::bombs::KindCount)
+                    && exploded <= 1 && SaneMtx(o, 20000.0f)
+                    && (b.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
                     b.m_Kind = kind;
                     b.m_Serial = serial;
                     b.m_Exploded = exploded == 1 ? 1u : 0u; /* aussi type non nul : explosion commencee (NOTES 6.05) */
@@ -429,9 +439,13 @@ namespace coop::net_probe {
                 unsigned serial = 0, alive = 0;
                 coop::ice::State st;
                 float* o = st.m_Mtx;
-                if (std::sscanf(line, "ICE %d %d %u %u %f %f %f %f %f %f %f %f %f %f %f %f", &id, &slot, &serial, &alive,
-                        &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7], &o[8], &o[9], &o[10], &o[11]) == 16
-                    && slot >= 0 && slot < coop::ice::Slots && alive <= 1 && SaneMtx(o, 20000.0f)) {
+                char sourceStage[64];
+                int end = 0;
+                if (std::sscanf(line, "ICE %d %d %u %u %f %f %f %f %f %f %f %f %f %f %f %f %63s %n",
+                        &id, &slot, &serial, &alive, &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7],
+                        &o[8], &o[9], &o[10], &o[11], sourceStage, &end) == 17 && line[end] == '\0'
+                    && Live() && slot >= 0 && slot < coop::ice::Slots && alive <= 1 && SaneMtx(o, 20000.0f)
+                    && (st.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
                     st.m_Serial = serial;
                     st.m_Alive = alive;
                     coop::ice::g_Remote[slot].Store(st);
@@ -440,10 +454,14 @@ namespace coop::net_probe {
                 /* Depart de feu du partenaire (fire.hpp, NOTES 6.24) : type de projectile, position monde bornee comme BOMB. */
                 unsigned kind = 0;
                 coop::fire::Event e;
-                if (std::sscanf(line, "FIRE %d %u %f %f %f", &id, &kind, &e.m_Pos[0], &e.m_Pos[1], &e.m_Pos[2]) == 5
-                    && kind < coop::fire::KindCount && std::isfinite(e.m_Pos[0]) && std::isfinite(e.m_Pos[1])
+                char sourceStage[64];
+                int end = 0;
+                if (std::sscanf(line, "FIRE %d %u %f %f %f %63s %n", &id, &kind, &e.m_Pos[0], &e.m_Pos[1],
+                        &e.m_Pos[2], sourceStage, &end) == 6 && line[end] == '\0'
+                    && Live() && kind < coop::fire::KindCount && std::isfinite(e.m_Pos[0]) && std::isfinite(e.m_Pos[1])
                     && std::isfinite(e.m_Pos[2]) && std::fabs(e.m_Pos[0]) < 20000.0f && std::fabs(e.m_Pos[1]) < 20000.0f
-                    && std::fabs(e.m_Pos[2]) < 20000.0f) {
+                    && std::fabs(e.m_Pos[2]) < 20000.0f
+                    && (e.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
                     e.m_Kind = kind;
                     coop::fire::g_Incoming.Push(e);
                 }
@@ -835,11 +853,14 @@ namespace coop::net_probe {
 
                 /* Bombes de la tablette (bombs.hpp) : a chaque envoi quand il y en a une et pendant 2 s apres sa
                    disparition (le partenaire retire sa copie sans attendre, relecture Gemini), puis une fois par seconde. */
-                if (inGame && Live()) {
+                const auto spatialStage = coop::game::ReadLoadedStage();
+                const bool canSendSpatial = inGame && hasStagePose && spatialStage.m_Revision != 0
+                    && std::strcmp(stage, spatialStage.m_Key) == 0;
+                if (canSendSpatial && Live()) {
                     static int s_BombQuiet[coop::bombs::Slots] = {};
                     for (int k = 0; k < coop::bombs::Slots && Live(); k++) {
                         coop::bombs::State b;
-                        if (!coop::bombs::g_Local[k].TryLoad(b))
+                        if (!coop::bombs::g_Local[k].TryLoad(b) || b.m_Scope.m_StageRevision != spatialStage.m_Revision)
                             continue;
                         s_BombQuiet[k] = b.m_Kind != 0 ? 0 : s_BombQuiet[k] + 1;
                         if (b.m_Kind == 0 && s_BombQuiet[k] > 20 && tick % 10 != 4)
@@ -847,12 +868,12 @@ namespace coop::net_probe {
                         const float* o = b.m_Mtx;
                         char bomb[256];
                         const int len = std::snprintf(bomb, sizeof(bomb),
-                            "BOMB %d %u %u %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %u\n", k, static_cast<unsigned>(b.m_Kind),
+                            "BOMB %d %u %u %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %u %s\n", k, static_cast<unsigned>(b.m_Kind),
                             static_cast<unsigned>(b.m_Serial),
                             static_cast<double>(o[0]), static_cast<double>(o[1]), static_cast<double>(o[2]), static_cast<double>(o[3]),
                             static_cast<double>(o[4]), static_cast<double>(o[5]), static_cast<double>(o[6]), static_cast<double>(o[7]),
                             static_cast<double>(o[8]), static_cast<double>(o[9]), static_cast<double>(o[10]), static_cast<double>(o[11]),
-                            static_cast<unsigned>(b.m_Exploded));
+                            static_cast<unsigned>(b.m_Exploded), spatialStage.m_Key);
                         if (len > 0 && len < static_cast<int>(sizeof(bomb)) && !SendAll(s_Fd, bomb, static_cast<std::size_t>(len)))
                             Disconnect("echec d'envoi");
                     }
@@ -860,11 +881,11 @@ namespace coop::net_probe {
 
                 /* Piliers de glace (ice.hpp, NOTES 6.25) : comme les bombes, a chaque envoi tant qu'un pilier existe et 2 s
                    apres sa disparition, puis une fois par seconde. */
-                if (inGame && Live()) {
+                if (canSendSpatial && Live()) {
                     static int s_IceQuiet[coop::ice::Slots] = {};
                     for (int k = 0; k < coop::ice::Slots && Live(); k++) {
                         coop::ice::State st;
-                        if (!coop::ice::g_Local[k].TryLoad(st))
+                        if (!coop::ice::g_Local[k].TryLoad(st) || st.m_Scope.m_StageRevision != spatialStage.m_Revision)
                             continue;
                         s_IceQuiet[k] = st.m_Alive != 0 ? 0 : s_IceQuiet[k] + 1;
                         if (st.m_Alive == 0 && s_IceQuiet[k] > 20 && tick % 10 != 6)
@@ -872,11 +893,12 @@ namespace coop::net_probe {
                         const float* o = st.m_Mtx;
                         char ice[256];
                         const int len = std::snprintf(ice, sizeof(ice),
-                            "ICE %d %u %u %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f\n", k,
+                            "ICE %d %u %u %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %.3f %s\n", k,
                             static_cast<unsigned>(st.m_Serial), static_cast<unsigned>(st.m_Alive),
                             static_cast<double>(o[0]), static_cast<double>(o[1]), static_cast<double>(o[2]), static_cast<double>(o[3]),
                             static_cast<double>(o[4]), static_cast<double>(o[5]), static_cast<double>(o[6]), static_cast<double>(o[7]),
-                            static_cast<double>(o[8]), static_cast<double>(o[9]), static_cast<double>(o[10]), static_cast<double>(o[11]));
+                            static_cast<double>(o[8]), static_cast<double>(o[9]), static_cast<double>(o[10]), static_cast<double>(o[11]),
+                            spatialStage.m_Key);
                         if (len > 0 && len < static_cast<int>(sizeof(ice)) && !SendAll(s_Fd, ice, static_cast<std::size_t>(len)))
                             Disconnect("echec d'envoi");
                     }
@@ -957,11 +979,13 @@ namespace coop::net_probe {
                 {
                     coop::fire::Event fe;
                     while (Live() && coop::fire::g_Outgoing.Pop(fe)) {
-                        if (!inGame || coop::fire::g_GameFrame.load(std::memory_order_relaxed) - fe.m_Frame > coop::fire::MaxAgeFrames)
+                        if (!canSendSpatial || fe.m_Scope.m_StageRevision != spatialStage.m_Revision
+                            || coop::fire::g_GameFrame.load(std::memory_order_relaxed) - fe.m_Frame > coop::fire::MaxAgeFrames)
                             continue;
-                        char fl[96];
-                        const int len = std::snprintf(fl, sizeof(fl), "FIRE %u %.2f %.2f %.2f\n", static_cast<unsigned>(fe.m_Kind),
-                            static_cast<double>(fe.m_Pos[0]), static_cast<double>(fe.m_Pos[1]), static_cast<double>(fe.m_Pos[2]));
+                        char fl[128];
+                        const int len = std::snprintf(fl, sizeof(fl), "FIRE %u %.2f %.2f %.2f %s\n", static_cast<unsigned>(fe.m_Kind),
+                            static_cast<double>(fe.m_Pos[0]), static_cast<double>(fe.m_Pos[1]), static_cast<double>(fe.m_Pos[2]),
+                            spatialStage.m_Key);
                         if (len > 0 && len < static_cast<int>(sizeof(fl)) && !SendAll(s_Fd, fl, static_cast<std::size_t>(len)))
                             Disconnect("echec d'envoi");
                     }

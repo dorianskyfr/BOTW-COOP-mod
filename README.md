@@ -30,6 +30,9 @@ Images prises pendant les essais à deux instances (toutes les preuves : [`docs/
 Journal d'avancement : [`PROGRESS.md`](PROGRESS.md). Détails techniques : [`NOTES.md`](NOTES.md), [`ARCHITECTURE.md`](ARCHITECTURE.md). Décisions : [`DECISIONS.md`](DECISIONS.md).
 
 ## Ce que fait la version actuelle
+
+Sur la branche `main`, le protocole 7 exige de mettre à jour le relais et le plugin des deux joueurs ensemble. Il conserve les sauvegardes coop et leurs catalogues de synchronisation.
+
 - Chaque joueur voit l'autre dans son monde sous la forme d'un Link animé (attente, marche, course, sprint, escalade, nage, vol plané, chute, surf, saut, coups d'épée, tir à l'arc, parade), avec son armure (tête, torse, jambes, teintures comprises) et ses armes, bouclier, arc et carquois.
 - Heure de la session (elle ne recule jamais ; un joueur en pause ne retient pas l'autre), jours, minuteur de lune de sang, météo (quand les deux joueurs sont dans le même climat).
 - Drapeaux de la liste blanche : progression (sanctuaires, tours, Créatures divines, Koroks) et objets de carte (ramassés, ennemis tués). Les coffres, les étapes de quête, l'inventaire et le Compendium restent à chacun.
@@ -71,8 +74,8 @@ Pas encore vérifié : une partie **entre deux PC** et **par VPN** ; à l'image 
 
 **Limites connues, gardées volontairement** :
 - **Deux joueurs** au plus.
-- **Pouvoirs** : les bombes et les piliers de glace de Cryonis se voient chez l'autre ; un objet déplacé par Magnétisme ou Stasis bouge chez les deux. Le tourbillon de Revali, les éclairs d'Urbosa et le bouclier de Daruk se voient quand le partenaire apparaît sous la forme de Link. Le rayon de Magnétisme et la Grâce de Mipha restent individuels. Les effets sur les ennemis sont partagés par la synchronisation des combats.
-- **Feu** : un feu allumé par une flèche de feu ou un bâton de feu démarre aussi chez l'autre, et son jeu le propage ; l'étendue brûlée peut différer un peu. Les autres feux (silex, torche, foudre, ennemis) restent propres à chacun.
+- **Pouvoirs** : les bombes et les piliers de glace de Cryonis se voient chez l'autre dans la même carte ; un objet déplacé par Magnétisme ou Stasis bouge chez les deux. Le tourbillon de Revali, les éclairs d'Urbosa et le bouclier de Daruk se voient quand le partenaire apparaît sous la forme de Link. Le rayon de Magnétisme et la Grâce de Mipha restent individuels. Les effets sur les ennemis sont partagés par la synchronisation des combats.
+- **Feu** : un feu allumé par une flèche de feu ou un bâton de feu démarre aussi chez l'autre dans la même carte, et son jeu le propage ; l'étendue brûlée peut différer un peu. Les autres feux (silex, torche, foudre, ennemis) restent propres à chacun.
 - **Énigmes de sanctuaire**. Les objets qu'on déplace (blocs, boules, caisses de métal, boules électriques), les objets détruits (lierre brûlé, caisse cassée, bloc fissuré), les interrupteurs au sol et l'inclinaison des labyrinthes sont partagés. L'allumage et l'extinction des torches sont partagés, y compris pour la flamme bleue du sanctuaire 028. À Shimo'Itose (026), la grille commandée par la roue à eau s'ouvre et se referme chez les deux joueurs.
 - **Cristaux et minuteries**. À Shi'Jito, frapper le cristal change sa couleur et actionne le bloc mobile chez les deux joueurs. À Shoda'Sah, un seul joueur annonce l'état de la minuterie autonome. `switch_ai=0` désactive ce partage.
 - **Le Link du partenaire a une collision** : on ne le traverse pas.

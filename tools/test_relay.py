@@ -512,46 +512,88 @@ def main():
         check("WPN emplacement 9 (ou hors de 0..5) non retransmis", not b.take("WPN"), str(b.lines))
         a.send("WPN 5 0badf00d " + " ".join(["0.100"] * 12))
         check("WPN emplacement 5 toujours accepte", b.expect("WPN").startswith("WPN 1 5 "))
-        bomb = "BOMB 0 1 7 " + " ".join(["0.500"] * 12)
+        # Revenir a des poses fraiches sur la meme carte apres les tests de MTX.
+        a.send(MTX)
+        b.expect("MTX 1 ")
+        b.send(MTX)
+        a.expect("MTX 2 ")
+        matrix = " ".join(["0.500"] * 12)
+        bomb = f"BOMB 0 1 7 {matrix} 0 MainField"
         a.send(bomb)
         line = b.expect("BOMB")
-        check("bombe de la tablette retransmise avec l'identifiant", line == "BOMB 1 " + bomb[5:], line)
-        a.send("BOMB 0 x 7 " + " ".join(["0.500"] * 12))
-        a.send("BOMB 1 3 7 nan " + " ".join(["0.500"] * 11))
-        a.send("BOMB 1 3 7 " + " ".join(["0.500"] * 11))
+        check("bombe de la tablette retransmise avec l'identifiant et la scene", line == "BOMB 1 " + bomb[5:], line)
+        for bad in (f"BOMB 0 x 7 {matrix} 0 MainField", "BOMB 1 3 7 nan " + " ".join(["0.500"] * 11) + " 0 MainField",
+                    "BOMB 1 3 7 " + " ".join(["0.500"] * 11) + " 0 MainField",
+                    f"BOMB 0 0 7 {matrix} x MainField", f"BOMB 0 0 7 {matrix} 1 2 MainField",
+                    f"BOMB 0 0 7 {matrix} 2 MainField", f"BOMB 0 0 7 {matrix} 1",
+                    f"BOMB 0 0 7 {matrix} 1 CDungeon//Dungeon036"):
+            a.send(bad)
         for slot in (2, -1, 99):
-            a.send(f"BOMB {slot} 1 7 " + " ".join(["0.500"] * 12))
-        a.send("BOMB 0 0 7 " + " ".join(["0.500"] * 12) + " x")
-        a.send("BOMB 0 0 7 " + " ".join(["0.500"] * 12) + " 1 2")
+            a.send(f"BOMB {slot} 1 7 {matrix} 0 MainField")
         a.send("SAVED 12")
         line = b.expect("SAVED")
-        check("BOMB a type non entier, valeur non finie, trop courte, trop longue ou hors des emplacements 0..1 non retransmise",
-              not b.take("BOMB"), str(b.lines))
-        exploded = "BOMB 0 0 7 " + " ".join(["0.500"] * 12) + " 1"
+        check("sauvetage annonce au partenaire avec l'identifiant", line == "SAVED 1 12", line)
+        check("BOMB incorrecte ou sans cle de scene valide non retransmise", not b.take("BOMB"), str(b.lines))
+        exploded = f"BOMB 0 0 7 {matrix} 1 MainField"
         a.send(exploded)
         got = b.expect("BOMB")
-        check("bombe explosee (16e valeur) retransmise", got == "BOMB 1 " + exploded[5:], got)
-        # Departs de feu (NOTES 6.24) : type 0..3 et position finie seulement.
-        a.send("FIRE 0 -630.25 128.50 -334.00")
+        check("bombe explosee retransmise avec sa scene", got == "BOMB 1 " + exploded[5:], got)
+        # Departs de feu (NOTES 6.24) : type 0..3, position finie et carte.
+        a.send("FIRE 0 -630.25 128.50 -334.00 MainField")
         got = b.expect("FIRE")
-        check("depart de feu retransmis avec l'identifiant", got == "FIRE 1 0 -630.25 128.50 -334.00", got)
-        for bad in ("FIRE 4 1 2 3", "FIRE -1 1 2 3", "FIRE 0 nan 2 3", "FIRE 0 1 2", "FIRE 0 1 2 3 4", "FIRE x 1 2 3"):
+        check("depart de feu retransmis avec l'identifiant et la scene", got == "FIRE 1 0 -630.25 128.50 -334.00 MainField", got)
+        for bad in ("FIRE 4 1 2 3 MainField", "FIRE -1 1 2 3 MainField", "FIRE 0 nan 2 3 MainField",
+                    "FIRE 0 1 2 MainField", "FIRE 0 1 2 3 4 MainField", "FIRE x 1 2 3 MainField", "FIRE 0 1 2 3"):
             a.send(bad)
         a.send("SAVED 13")
         b.expect("SAVED")
         check("FIRE hors des types 0..3, non fini, trop court ou trop long non retransmis", not b.take("FIRE"), str(b.lines))
-        # Piliers de glace (NOTES 6.25) : emplacement 0..2, present 0/1, matrice finie.
-        ice = "ICE 2 5 1 " + " ".join(["0.250"] * 12)
+        # Piliers de glace (NOTES 6.25) : emplacement 0..2, present 0/1, matrice finie et carte.
+        ice = "ICE 2 5 1 " + " ".join(["0.250"] * 12) + " MainField"
         a.send(ice)
         got = b.expect("ICE")
-        check("pilier de glace retransmis avec l'identifiant", got == "ICE 1 " + ice[4:], got)
-        for bad in ("ICE 3 5 1 " + " ".join(["0.250"] * 12), "ICE 0 5 2 " + " ".join(["0.250"] * 12),
+        check("pilier de glace retransmis avec l'identifiant et la scene", got == "ICE 1 " + ice[4:], got)
+        for bad in ("ICE 3 5 1 " + matrix, "ICE 0 5 2 " + matrix,
                     "ICE 0 5 1 nan " + " ".join(["0.250"] * 11), "ICE 0 5 1 " + " ".join(["0.250"] * 11)):
-            a.send(bad)
+            a.send(bad + " MainField")
         a.send("SAVED 14")
         b.expect("SAVED")
         check("ICE hors des emplacements 0..2, present different de 0/1, non fini ou trop court non retransmis",
               not b.take("ICE"), str(b.lines))
+
+        shrine_a, shrine_b = "CDungeon/Dungeon036", "CDungeon/Dungeon061"
+        a.send(f"{MTX_MATRIX} 0 {shrine_a}")
+        b.expect("MTX 1 ")
+        b.send(f"{MTX_MATRIX} 0 {shrine_b}")
+        a.expect("MTX 2 ")
+        effects = (exploded, ice, "FIRE 0 10 20 30 MainField")
+        for effect in effects:
+            a.send(effect.replace("MainField", shrine_a))
+        a.send("HP 9 16")
+        check("le canal global reste utilisable entre deux sanctuaires", b.expect("HP 1 ") == "HP 1 9 16")
+        check("ni explosion, ni glace, ni feu entre deux sanctuaires aux memes coordonnees",
+              not any(b.take(kind) for kind in ("BOMB ", "ICE ", "FIRE ")), str(b.lines))
+
+        b.send(f"{MTX_MATRIX} 0 {shrine_a}")
+        a.expect("MTX 2 ")
+        for effect in effects:
+            a.send(effect)  # ancienne carte de la source, recue apres la pose du nouveau sanctuaire
+        a.send("HP 10 16")
+        b.expect("HP 1 ")
+        check("les effets mis en file sur la carte precedente restent ignores apres deplacement",
+              not any(b.take(kind) for kind in ("BOMB ", "ICE ", "FIRE ")), str(b.lines))
+        restored = []
+        for effect in effects:
+            packet = effect.replace("MainField", shrine_a)
+            a.send(packet)
+            verb, payload = packet.split(" ", 1)
+            restored.append(b.expect(verb + " ") == f"{verb} {a.pid} {payload}")
+        check("explosion, glace et feu repartent avec les deux joueurs dans le meme sanctuaire", all(restored))
+        a.send(MTX)
+        b.expect("MTX 1 ")
+        b.send(MTX)
+        a.expect("MTX 2 ")
+
         # Interrupteurs au sol (NOTES 6.27) : HashId hexadecimal, 0 ou 1.
         a.send("SWST 1a2b3c4d 1")
         got = b.expect("SWST")
@@ -624,7 +666,6 @@ def main():
         a.send("SAVED 20")
         b.expect("SAVED")
         check("KAGO invalide non retransmis", not b.take("KAGO"), str(b.lines))
-        check("sauvetage annonce au partenaire avec l'identifiant", line == "SAVED 1 12", line)
         a.send("GIFT Weapon_Sword_001 1800")
         line = b.expect("GIFT")
         check("don d'arme retransmis avec l'identifiant", line == "GIFT 1 Weapon_Sword_001 1800", line)

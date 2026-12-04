@@ -82,7 +82,8 @@ import time
 # (plugin/overlay/source/program/protocol.hpp) ; tools/test_relay.py compare les deux.
 # 2 : GIFT porte le bonus de l'arme ; 3 : TIME porte le climat ; 4 : defi et mot de passe (AUTH, WELCOME, DENY)
 # 5 : EAS porte le creneau de la sequence ; 6 : MTX porte l'animation et la scene (obligatoires).
-PROTOCOL_VERSION = 6
+# 7 : BOMB, ICE et FIRE portent la scene de l'objet.
+PROTOCOL_VERSION = 7
 
 
 # Octets recus sans fin de ligne au-dela desquels un client est deconnecte (la plus longue ligne
@@ -160,11 +161,10 @@ def auth_digest(challenge, password):
 #   GPCK : objet partage ramasse (numero, joueur qui l'avait lache), retransmis tel quel ; l'autre retire
 #          sa copie. Les deux sont ignores par un plugin plus ancien.
 #   BOMB : bombe de la tablette (emplacement 0 ronde / 1 cube, type 0 aucune .. 4, numero de la bombe chez
-#          l'emetteur, matrice 3x4 monde ; 16e valeur facultative : 1 = bombe explosee),
-#          retransmise telle quelle ; l'autre montre la meme bombe (NOTES 5.99). Ignoree par un plugin plus ancien.
+#          l'emetteur, matrice 3x4 monde, 1 si la bombe explose, cle de la scene), retransmise dans la meme scene.
 STATE_FIELDS = {"MTX": 14, "POS": 3, "TIME": 3, "FLAG": 2, "FLAGR": 2, "LIFE": 2, "EMTX": 14, "HP": 2, "GEAR": 3,
                 "WPN": 14, "SAVED": 1, "GIFT": 2, "MEAL": 1, "EAS": 2, "DEMO": 2, "ACT": 1, "DROT": 2, "EDST": 2,
-                "GDRP": 6, "GPCK": 2, "BOMB": 15, "FIRE": 4, "ICE": 15, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1}
+                "GDRP": 6, "GPCK": 2, "BOMB": 17, "FIRE": 5, "ICE": 16, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1}
 #   KAGO : Revali (1), Urbosa (2), bouclier de Daruk (3 = éteint, 4..6 = 1..3 charges).
 #   SWAI : interrupteur a IA On/Off (cristal, cible, minuterie ; HashId hexadecimal, 1 actif / 0 inactif, version
 #          entiere > 0 = numero de changement x 256 + joueur auteur ; plugin switch_ai.hpp, NOTES 6.35), retransmis tel
@@ -177,12 +177,14 @@ STATE_FIELDS = {"MTX": 14, "POS": 3, "TIME": 3, "FLAG": 2, "FLAGR": 2, "LIFE": 2
 #          quel ; l'autre retire le meme objet. Ignore par un plugin plus ancien.
 #   SWST : interrupteur au sol (HashId hexadecimal, 1 enfonce / 0 relache ; plugin switches.hpp, NOTES 6.27),
 #          retransmis tel quel ; l'autre enfonce son bouton tant que le joueur est dessus. Ignore par un plugin plus ancien.
-#   ICE : pilier de glace de Cryonis (emplacement 0..2, numero, present 0/1, matrice 3x4 monde ; plugin ice.hpp,
-#         NOTES 6.25), retransmis tel quel ; l'autre montre le meme pilier. Ignore par un plugin plus ancien.
+#   ICE : pilier de glace de Cryonis (emplacement 0..2, numero, present 0/1, matrice 3x4 monde, cle de la scene),
+#         retransmis dans la meme scene.
 ICE_SLOTS = 3
-#   FIRE : depart de feu chez un joueur (type de projectile 0..3, position monde ; plugin fire.hpp, NOTES 6.24),
-#          retransmis tel quel ; l'autre cree un champ de feu au meme endroit. Ignore par un plugin plus ancien.
+#   FIRE : depart de feu chez un joueur (type de projectile 0..3, position monde, cle de la scene),
+#          retransmis dans la meme scene.
 FIRE_KINDS = 4
+SCENE_EFFECTS = {"BOMB", "ICE", "FIRE"}
+SCENE_POSE_LIFETIME = 3.0
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
 #   (le relais rend aux autres le climat du joueur de reference de la meteo, avec sa meteo).
 # GIFT peut porter 2 valeurs de plus : le bonus de l'arme (bits WeaponModifier en hexadecimal, valeur).
@@ -190,15 +192,15 @@ FIRE_KINDS = 4
 # DROT peut porter une 3e valeur : les drapeaux d'etat de la Creature chez l'emetteur (bits, hexadecimal).
 # GDRP peut porter 2 valeurs de plus : le bonus de l'arme (bits hexadecimaux, valeur) ; GPCK une 3e : 0 ramasse,
 #   1 detruit (NOTES 5.96).
-OPTIONAL_EXTRA = {"TIME": 2, "GIFT": 2, "EAS": 1, "DROT": 1, "GDRP": 2, "GPCK": 1, "BOMB": 1}
+OPTIONAL_EXTRA = {"TIME": 2, "GIFT": 2, "EAS": 1, "DROT": 1, "GDRP": 2, "GPCK": 1}
 
 # Nature de chaque valeur, valeurs facultatives comprises : f nombre fini, i entier, x hexadecimal,
 # n nom d'acteur, d entier decimal, s scene. Une ligne dont une valeur ne correspond pas est ignoree.
 FIELD_KINDS = {"MTX": "f" * 12 + "ds", "POS": "fff", "TIME": "fiifi", "FLAG": "xi", "FLAGR": "xi", "LIFE": "xi",
                "EMTX": "x" + "f" * 13, "HP": "ii", "GEAR": "xxx", "WPN": "ix" + "f" * 12, "SAVED": "i",
                "GIFT": "nixi", "MEAL": "i", "EAS": "xni", "DEMO": "nn", "ACT": "i", "DROT": "xfx", "EDST": "xf",
-               "GDRP": "xnfffixi", "GPCK": "xii", "BOMB": "iii" + "f" * 12 + "i", "FIRE": "ifff",
-               "ICE": "iii" + "f" * 12, "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i"}
+               "GDRP": "xnfffixi", "GPCK": "xii", "BOMB": "iii" + "f" * 12 + "is", "FIRE": "ifffs",
+               "ICE": "iii" + "f" * 12 + "s", "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i"}
 
 DECIMAL_INTEGER = re.compile(r"[+-]?[0-9]+")
 SCENE_KEY = re.compile(r"MainField|[A-Za-z0-9_-]+/[A-Za-z0-9_-]+")
@@ -261,6 +263,8 @@ class Client:
         self.connected_at = time.monotonic()
         self.closing = None  # motif de fermeture apres l'envoi de REFUSE ou DENY
         self.pos = None      # derniere position annoncee (MTX ou POS) et son instant, pour l'arbitre (NOTES 6.11)
+        self.scene = None
+        self.scene_at = 0.0
         self.pos_at = 0.0
         self.close_deadline = None
 
@@ -960,7 +964,7 @@ def main():
                         # Emplacement borne (0 ronde, 1 cube) : sinon un client pouvait remplir sans fin le
                         # dictionnaire ci-dessous (relecture Codex).
                         slot = int(parts[1])
-                        if not 0 <= slot < BOMB_SLOTS:
+                        if not 0 <= slot < BOMB_SLOTS or parts[16] not in ("0", "1"):
                             continue
                         bombs = getattr(client, "bombs", {})
                         client.bombs = bombs
@@ -1036,13 +1040,26 @@ def main():
                             pos = tuple(float(parts[i]) for i in idx)
                             if all(abs(v) < 100000.0 for v in pos):
                                 client.pos, client.pos_at = pos, time.monotonic()
+                                if parts[0] == "MTX":
+                                    client.scene, client.scene_at = parts[-1], client.pos_at
                         client.count += 1
                         client.last = payload
                         if client.count == 1 or client.count % 100 == 0:
                             log(f"joueur {client.pid} : etat n.{client.count} = {parts[0]} {payload}")
-                    for other in list(clients.values()):
-                        if other is not client:
-                            send(other, f"{parts[0]} {client.pid} {payload}\n")
+                    if parts[0] in SCENE_EFFECTS:
+                        # La scene de l'objet doit correspondre a la derniere pose valide de sa source.
+                        scene = parts[-1]
+                        now = time.monotonic()
+                        if client.scene != scene or now - client.scene_at >= SCENE_POSE_LIFETIME:
+                            continue
+                        for other in list(clients.values()):
+                            if other is not client and (other.pilot or (other.scene == scene
+                                    and now - other.scene_at < SCENE_POSE_LIFETIME)):
+                                send(other, f"{parts[0]} {client.pid} {payload}\n")
+                    else:
+                        for other in list(clients.values()):
+                            if other is not client:
+                                send(other, f"{parts[0]} {client.pid} {payload}\n")
                 else:
                     log(f"joueur {client.pid} : ligne ignoree {raw[:80]!r}")
 

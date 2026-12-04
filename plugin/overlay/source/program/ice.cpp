@@ -2,6 +2,7 @@
 
 #include "config.hpp"
 #include "game.hpp"
+#include "session.hpp"
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -106,7 +107,7 @@ namespace coop::ice {
             return false;
         }
 
-        void ScanLocal() {
+        void ScanLocal(std::uint64_t stageRevision) {
             ScanResult r;
             coop::game::ForEachListedActor(ScanOne, &r);
             /* Piliers disparus : emplacement libre. */
@@ -138,6 +139,7 @@ namespace coop::ice {
             }
             for (int s = 0; s < Slots; s++) {
                 State st;
+                st.m_Scope.m_StageRevision = stageRevision;
                 st.m_Serial = s_OwnSerial[s];
                 st.m_Alive = s_Own[s] != 0 ? 1u : 0u;
                 if (s_Own[s] != 0)
@@ -163,7 +165,7 @@ namespace coop::ice {
             c = Copy {};
         }
 
-        void ApplyRemote(int s) {
+        void ApplyRemote(int s, const coop::session::SpatialScope& peerStage) {
             Copy& c = s_Copies[s];
             State want = s_LastRemote[s];
             if (State fresh; g_Remote[s].TryLoad(fresh))
@@ -173,7 +175,12 @@ namespace coop::ice {
                 s_RemoteCount[s] = count;
                 s_RemoteChanged[s] = s_Frames;
             }
-            const bool stale = s_RemoteChanged[s] == 0 || s_Frames - s_RemoteChanged[s] > StaleFrames;
+            const bool wrongStage = !want.m_Scope.Matches(peerStage);
+            const bool stale = wrongStage || s_RemoteChanged[s] == 0 || s_Frames - s_RemoteChanged[s] > StaleFrames;
+            if (wrongStage && c.m_State == CopyState::Requested) {
+                coop::game::CancelActorRequest(s_Handles[s]);
+                c = Copy {};
+            }
             const float at[3] = { want.m_Mtx[3], want.m_Mtx[7], want.m_Mtx[11] };
             const bool wanted = !stale && want.m_Alive != 0 && want.m_Serial != 0 && Dist2(at, s_PlayerPos) <= ShowRadius * ShowRadius;
 
@@ -235,7 +242,8 @@ namespace coop::ice {
 
     void OnFrame() {
         s_Frames++;
-        if (!coop::game::IsWorldReady()) {
+        const auto stage = coop::game::ReadLoadedStage();
+        if (stage.m_Revision == 0) {
             /* Chargement : les acteurs disparaissent avec le monde ; une creation en cours finit apres. */
             for (int s = 0; s < Slots; s++) {
                 s_Own[s] = 0;
@@ -257,7 +265,7 @@ namespace coop::ice {
             return;
         PruneDying();
         if (s_Frames % ScanEvery == 0)
-            ScanLocal();
+            ScanLocal(stage.m_Revision);
 #ifdef COOP_TEST_ICE_LOCAL
         {
             /* Essai (NOTES 6.25) : appui impair, un pilier cree 6 m devant Link, comme par Cryonis ; appui pair, nos piliers
@@ -282,8 +290,9 @@ namespace coop::ice {
             }
         }
 #endif
+        const auto peerStage = coop::session::g_Remote.ScopeInStage(stage);
         for (int s = 0; s < Slots; s++)
-            ApplyRemote(s);
+            ApplyRemote(s, peerStage);
     }
 
 }

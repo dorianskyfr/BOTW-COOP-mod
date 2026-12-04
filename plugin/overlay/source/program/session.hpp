@@ -25,6 +25,16 @@ namespace coop::session {
         std::uint64_t m_Track   = 0; /* change avec le joueur, la scene ou la liaison */
     };
 
+    struct SpatialScope {
+        std::uint64_t m_StageRevision = 0;
+        std::uint64_t m_PeerTrack = 0;
+
+        bool Matches(const SpatialScope& current) const {
+            return m_PeerTrack != 0 && m_StageRevision == current.m_StageRevision
+                && m_PeerTrack == current.m_PeerTrack;
+        }
+    };
+
     class RemotePlayer {
     public:
         /* Fil reseau (seul ecrivain). */
@@ -56,9 +66,21 @@ namespace coop::session {
            utilisent IsActive(), qui indique la presence du partenaire dans la session. */
         bool Snapshot(Sample& prev, Sample& last, std::uint64_t& updates) const {
             char stage[64];
-            if (!coop::game::ReadStageKey(stage))
-                return false;
+            return coop::game::ReadStageKey(stage) && SnapshotInStage(stage, prev, last, updates);
+        }
 
+        SpatialScope ScopeInStage(const coop::game::LoadedStage& stage) const {
+            Sample prev, last;
+            std::uint64_t updates = 0;
+            if (stage.m_Revision == 0 || !SnapshotInStage(stage.m_Key, prev, last, updates))
+                return {};
+            return { stage.m_Revision, last.m_Track };
+        }
+
+    private:
+        bool SnapshotInStage(const char (&stage)[64], Sample& prev, Sample& last, std::uint64_t& updates) const {
+            if (stage[0] == '\0')
+                return false;
             State state;
             for (int attempt = 0; attempt < 8; attempt++) {
                 if (!m_Shared.TryLoad(state))
@@ -74,6 +96,7 @@ namespace coop::session {
             return false;
         }
 
+    public:
         bool IsActive() const { return Id() != 0; }
         int Id() const { return m_Id.load(std::memory_order_acquire); }
         /* Compteur de diagnostic du fil reseau. */

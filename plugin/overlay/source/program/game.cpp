@@ -291,11 +291,13 @@ namespace coop::game {
         struct StagePose {
             StageKey m_Stage;
             float m_Mtx[12] = {};
+            std::uint64_t m_Revision = 0;
         };
 
         SeqValue<StagePose> s_StagePose;
         StageKey s_PreviousStageCandidate;
         bool s_StageWasKnown = false;
+        std::uint64_t s_StageRevision = 0;
 
         bool ReadStagePart(std::uintptr_t offset, char (&out)[32]) {
             /* ksys::StageInfo : FixedSafeString<32>, pointeur texte a +8 vers le
@@ -351,8 +353,12 @@ namespace coop::game {
             if (!known && !s_StageWasKnown)
                 return;
             StagePose pose { stage };
-            if (known)
+            if (known) {
+                if (!s_StageWasKnown)
+                    ++s_StageRevision;
+                pose.m_Revision = s_StageRevision;
                 GetActorMtx(player.m_PlayerActor, pose.m_Mtx);
+            }
             s_StagePose.Store(pose);
             s_StageWasKnown = known;
         }
@@ -385,6 +391,16 @@ namespace coop::game {
         const bool known = s_StagePose.TryLoad(pose) && pose.m_Stage.m_Value[0] != '\0';
         std::memcpy(out, pose.m_Stage.m_Value, sizeof(out));
         return known;
+    }
+
+    LoadedStage ReadLoadedStage() {
+        LoadedStage stage;
+        StagePose pose;
+        if (s_StagePose.TryLoad(pose) && pose.m_Revision != 0) {
+            std::memcpy(stage.m_Key, pose.m_Stage.m_Value, sizeof(stage.m_Key));
+            stage.m_Revision = pose.m_Revision;
+        }
+        return stage;
     }
 
     bool ReadStagePose(float (&mtx)[12], char (&stage)[64]) {

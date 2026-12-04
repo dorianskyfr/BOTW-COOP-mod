@@ -3,6 +3,8 @@
 #include <atomic>
 #include <cstdint>
 
+#include "session.hpp"
+
 #include "seqvalue.hpp"
 
 /*
@@ -13,18 +15,18 @@
  * apparait dans la liste des acteurs, 1,8 m au-dessus de Link, des que J1 sort la bombe, et J2 n'en voyait aucune).
  *
  * - joueur local, toutes les 3 images : ses bombes (une ronde, une cube au plus) ; le fil reseau envoie
- *   BOMB <emplacement 0 ronde / 1 cube> <type 0..4> <numero> <matrice 3x4 monde> ;
+ *   BOMB <emplacement 0 ronde / 1 cube> <type 0..4> <numero> <matrice 3x4 monde> <explosee 0/1> <scene> ;
  * - partenaire : le meme acteur cree au meme endroit (poignee de creation), pose a chaque image ; retire quand
  *   le type passe a 0 (bombe explosee ou rangee), quand le numero change ou sans nouvelles depuis ~3 s.
- * - bombe disparue monde charge (explosion) : type 0 avec le drapeau « explosee » et sa derniere place ; le
- *   partenaire le journalise et retire sa copie. L'explosion n'est pas recreee chez lui (NOTES 6.02 : ni
- *   l'acteur Explode ni la sequence Bomb_Explode ne se voient).
+ * - explosion : le drapeau « explosee » et la derniere position de la bombe declenchent la mise a feu de la
+ *   copie deja montree, si les deux joueurs sont toujours dans la meme scene.
  */
 namespace coop::bombs {
 
     constexpr int Slots = 2; /* 0 : bombe ronde, 1 : bombe cube */
 
     struct State {
+        coop::session::SpatialScope m_Scope;
         std::uint32_t m_Kind = 0;   /* 0 aucune, 1..4 : type (bombs.cpp, Names) */
         std::uint32_t m_Serial = 0; /* numero de la bombe chez l'emetteur, change a chaque nouvelle bombe */
         /* 1 : la bombe m_Serial explose (explosion commencee, acteur+0x518 bit 0x20, ou disparue monde charge) ;

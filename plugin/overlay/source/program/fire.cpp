@@ -2,6 +2,7 @@
 
 #include "config.hpp"
 #include "game.hpp"
+#include "session.hpp"
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -45,6 +46,7 @@ namespace coop::fire {
         struct Pending {
             coop::game::ActorHandle m_Handle;
             std::uint64_t           m_Since = 0;
+            coop::session::SpatialScope m_Scope;
             bool                    m_Used = false;
             /* Creation en echec : le plugin ne sait pas encore rendre l'unite de creation au jeu (relecture Codex). La
                poignee reste donc attachee et l'emplacement n'est plus jamais reutilise : au plus MaxPending unites
@@ -108,7 +110,7 @@ namespace coop::fire {
             return false;
         }
 
-        void Scan() {
+        void Scan(std::uint64_t stageRevision) {
             for (Tracked& t : s_Tracked)
                 t.m_Seen = false;
             coop::game::ForEachListedActor(OnActor, nullptr);
@@ -118,6 +120,7 @@ namespace coop::fire {
                 /* Disparu : impact (ou sortie de la zone chargee, filtree par la distance). */
                 if (!t.m_Ours && t.m_Scans >= MinScans && Dist2(t.m_Pos, s_PlayerPos) <= AnnounceRadius * AnnounceRadius) {
                     Event e;
+                    e.m_Scope.m_StageRevision = stageRevision;
                     e.m_Kind = t.m_Kind;
                     std::memcpy(e.m_Pos, t.m_Pos, sizeof(e.m_Pos));
                     e.m_Frame = s_Frames;
@@ -135,10 +138,15 @@ namespace coop::fire {
         }
 
         /* Creations en cours : l'acteur pret est reveille (il part comme une boule de feu lancee) et note comme le notre. */
-        void PollPending() {
+        void PollPending(const coop::session::SpatialScope& peerStage) {
             for (Pending& p : s_Pending) {
                 if (!p.m_Used || p.m_Dead)
                     continue;
+                if (!p.m_Scope.Matches(peerStage)) {
+                    coop::game::CancelActorRequest(p.m_Handle);
+                    p = Pending {};
+                    continue;
+                }
                 const int status = coop::game::GetHandleStatus(p.m_Handle);
                 if (status == 2) {
                     const std::uintptr_t actor = coop::game::ReleaseAndWakeActor(p.m_Handle);
@@ -167,7 +175,10 @@ namespace coop::fire {
     void OnFrame() {
         s_Frames++;
         g_GameFrame.store(s_Frames, std::memory_order_relaxed);
-        if (!coop::game::IsWorldReady()) {
+        const auto stage = coop::game::ReadLoadedStage();
+        const auto peerStage = coop::session::g_Remote.ScopeInStage(stage);
+        PollPending(peerStage);
+        if (stage.m_Revision == 0) {
             for (Tracked& t : s_Tracked)
                 t = Tracked {}; /* disparus avec le chargement : pas des impacts */
             for (std::uintptr_t& a : s_Ours)
@@ -176,7 +187,6 @@ namespace coop::fire {
             while (g_Incoming.Pop(dropped)) { }
             return;
         }
-        PollPending();
         coop::game::PlayerState st;
         if (!coop::game::ReadPlayer(st) || st.m_PlayerActor == 0)
             return;
@@ -187,7 +197,7 @@ namespace coop::fire {
             return;
         }
         if (s_Frames % ScanEvery == 0)
-            Scan();
+            Scan(stage.m_Revision);
 #ifdef COOP_TEST_FIRE_LOCAL
         {
             /* Essai (NOTES 6.24) : chaque appui cree chez ce joueur une boule de feu du baton 6 m devant Link, comme s'il
@@ -216,6 +226,7 @@ namespace coop::fire {
                 float m[12];
                 coop::game::GetActorMtx(st.m_PlayerActor, m);
                 Event e;
+                e.m_Scope.m_StageRevision = stage.m_Revision;
 #ifdef COOP_TEST_FIRE_KIND
                 e.m_Kind = COOP_TEST_FIRE_KIND; /* type de projectile annonce (Sources) */
 #endif
@@ -244,7 +255,8 @@ namespace coop::fire {
             return; /* creations encore en cours : les departs attendent en file */
         Event in;
         while (g_Incoming.Pop(in)) {
-            if (in.m_Kind >= KindCount || Dist2(in.m_Pos, s_PlayerPos) > CreateRadius * CreateRadius)
+            if (!in.m_Scope.Matches(peerStage) || in.m_Kind >= KindCount
+                || Dist2(in.m_Pos, s_PlayerPos) > CreateRadius * CreateRadius)
                 continue;
             const float at[3] = { in.m_Pos[0], in.m_Pos[1] + DropHeight, in.m_Pos[2] };
             *slot = Pending {};
@@ -252,6 +264,7 @@ namespace coop::fire {
             if (ok) {
                 slot->m_Used = true;
                 slot->m_Since = s_Frames;
+                slot->m_Scope = peerStage;
             }
             s_LastCreate = s_Frames;
             if (s_Logs++ < 40)

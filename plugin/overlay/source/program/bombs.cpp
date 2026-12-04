@@ -1,6 +1,7 @@
 #include "bombs.hpp"
 
 #include "game.hpp"
+#include "session.hpp"
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -222,7 +223,7 @@ namespace coop::bombs {
         }
 #endif
 
-        void ScanLocal() {
+        void ScanLocal(std::uint64_t stageRevision) {
             ScanResult r;
             coop::game::ForEachListedActor(ScanOne, &r);
             for (int s = 0; s < Slots; s++) {
@@ -249,6 +250,7 @@ namespace coop::bombs {
                 }
                 s_Own[s] = r.m_Actor[s];
                 State st;
+                st.m_Scope.m_StageRevision = stageRevision;
                 st.m_Kind = r.m_Kind[s];
                 st.m_Serial = s_OwnSerial[s];
                 if (r.m_Actor[s] != 0) {
@@ -286,7 +288,7 @@ namespace coop::bombs {
             c.m_Actor = 0;
         }
 
-        void ApplyRemote(int s, const float player[3]) {
+        void ApplyRemote(int s, const float player[3], const coop::session::SpatialScope& peerStage) {
             Copy& c = s_Copies[s];
             State want = s_LastRemote[s];
             if (State fresh; g_Remote[s].TryLoad(fresh))
@@ -296,7 +298,12 @@ namespace coop::bombs {
                 s_RemoteCount[s] = count;
                 s_RemoteChanged[s] = s_Frames;
             }
-            const bool stale = s_Frames - s_RemoteChanged[s] > StaleFrames;
+            const bool wrongStage = !want.m_Scope.Matches(peerStage);
+            const bool stale = wrongStage || s_Frames - s_RemoteChanged[s] > StaleFrames;
+            if (wrongStage && c.m_State == CopyState::Requested) {
+                coop::game::CancelActorRequest(s_Handles[s]);
+                c = Copy {};
+            }
             if (stale || want.m_Kind >= KindCount)
                 want.m_Kind = 0;
             /* Explosion annoncee de la bombe qu'on montrait (meme numero) : l'acteur Explode a sa derniere place,
@@ -429,7 +436,8 @@ namespace coop::bombs {
 
     void OnFrame() {
         s_Frames++;
-        if (!coop::game::IsWorldReady()) {
+        const auto stage = coop::game::ReadLoadedStage();
+        if (stage.m_Revision == 0) {
             for (Exploding& x : s_Exploding)
                 x = Exploding {}; /* disparues avec le monde */
             /* Chargement : les acteurs disparaissent avec le monde. Une creation en cours n'est pas abandonnee ici
@@ -455,7 +463,7 @@ namespace coop::bombs {
         CheckExplosions();
         PruneDying();
         if (s_Frames % ScanEvery == 0)
-            ScanLocal();
+            ScanLocal(stage.m_Revision);
 #ifdef COOP_TEST_BOMB_WATCH
         Watch();
 #endif
@@ -503,8 +511,9 @@ namespace coop::bombs {
             }
         }
 #endif
+        const auto peerStage = coop::session::g_Remote.ScopeInStage(stage);
         for (int s = 0; s < Slots; s++)
-            ApplyRemote(s, st.m_Pos);
+            ApplyRemote(s, st.m_Pos, peerStage);
     }
 
 }
