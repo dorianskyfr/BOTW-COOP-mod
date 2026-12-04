@@ -33,7 +33,7 @@ Journal d'avancement : [`PROGRESS.md`](PROGRESS.md). Détails techniques : [`NOT
 
 Sur la branche `main`, le protocole 7 exige de mettre à jour le relais et le plugin des deux joueurs ensemble. Il conserve les sauvegardes coop et leurs catalogues de synchronisation.
 
-Le relais arbitre la position des ennemis et des objets mobiles par carte. Les annonces de lâcher d’objet et les effets visuels des Prodiges ne sont relayés qu’aux jeux dont la dernière pose indique la même carte depuis moins de trois secondes. Les drapeaux de progression restent partagés à l’échelle de la session.
+Le relais arbitre la position des ennemis et des objets mobiles par carte. Les animations des ennemis, les annonces de lâcher d’objet et les effets visuels des Prodiges ne sont relayés qu’aux jeux dont la dernière pose, reçue depuis moins de trois secondes, indique la même carte. Le relais revérifie les visites avant de commencer l’envoi d’une annonce différée. Les drapeaux de progression restent partagés à l’échelle de la session.
 
 - Chaque joueur voit l'autre dans son monde sous la forme d'un Link animé (attente, marche, course, sprint, escalade, nage, vol plané, chute, surf, saut, coups d'épée, tir à l'arc, parade), avec son armure (tête, torse, jambes, teintures comprises) et ses armes, bouclier, arc et carquois.
 - Heure de la session (elle ne recule jamais ; un joueur en pause ne retient pas l'autre), jours, minuteur de lune de sang, météo (quand les deux joueurs sont dans le même climat).

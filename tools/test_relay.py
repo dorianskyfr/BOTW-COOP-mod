@@ -585,14 +585,19 @@ def main():
 
         # Le meme placement peut exister dans deux cartes, aux memes coordonnees.
         shared_hash = "cafe0036"
+        animation = f"EAS {shared_hash} QuickTurn 1"
         a.send(f"EMTX {shared_hash} 20.0 {MTX_MATRIX[4:]}")
         a.send(f"EDST {shared_hash} 20.0")
+        a.send(animation)
         own_a = a.expect(f"EOWN {a.pid} {shared_hash} ")
         a.send("HP 9 16")
         b.expect("HP 1 ")
         foreign = b.take("EOWN ") + b.take("EDST ") + b.take("EMTX ")
         check("un sanctuaire ne recoit ni le bail, ni la position, ni la distance de l'autre",
               not foreign, str(foreign))
+        foreign_animation = b.take("EAS ")
+        check("un sanctuaire ne recoit pas l'animation du meme placement dans l'autre",
+              not foreign_animation, str(foreign_animation))
         b.send(f"EDST {shared_hash} 5.0")
         b.send("HP 9 16")
         a.expect("HP 2 ")
@@ -609,6 +614,10 @@ def main():
         line = b.expect(f"EDST {a.pid} {shared_hash} ")
         check("les distances reprennent lorsque les joueurs partagent leur sanctuaire",
               line == f"EDST {a.pid} {shared_hash} 20.0", line)
+        a.send(animation)
+        line = b.expect("EAS ")
+        check("l'animation retrouve son creneau dans la carte commune",
+              line == f"EAS {a.pid} {shared_hash} QuickTurn 1", line)
         b.pump(1.05)
         check("le bail de l'autre sanctuaire ne suit pas le joueur",
               bool(b.take(f"EOWN {a.pid} {shared_hash} ")) and not b.take(f"EOWN {b.pid} {shared_hash} "), str(b.lines))
@@ -1059,14 +1068,16 @@ def main():
         elsewhere = f"{MTX_MATRIX} 0 CDungeon/Dungeon061"
         f2.send(MTX)
         e.expect("MTX 2 ")
-        effects = ("FIRE 0 10 20 30 MainField", "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1")
+        effects = ("FIRE 0 10 20 30 MainField", "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1",
+                   "EAS cafe0061 QuickTurn 1")
+        effect_prefixes = tuple(line.split(" ", 1)[0] + " " for line in effects)
         for line in (*effects, "EDST cafe0061 5.0", "HP 9 16"):
             e.send(line)
         time.sleep(0.1)  # la file est alimentee, aucune ligne retardee ne peut encore etre ecrite
         f2.send(elsewhere)
         e.expect("MTX 2 ")
         f2.expect("HP 1 9 16")
-        scoped = ("FIRE ", "GDRP ", "KAGO ", "EDST ", "EOWN ")
+        scoped = (*effect_prefixes, "EDST ", "EOWN ")
         stale = [line for prefix in scoped for line in f2.take(prefix)]
         check("--lag : le changement de carte du destinataire annule les messages spatiaux en file", not stale, str(stale))
 
@@ -1075,14 +1086,14 @@ def main():
         for line in (*effects, elsewhere, MTX, "HP 10 16"):
             e.send(line)
         f2.expect("HP 1 10 16")
-        stale = [line for prefix in scoped[:3] for line in f2.take(prefix)]
+        stale = [line for prefix in effect_prefixes for line in f2.take(prefix)]
         check("--lag : un aller-retour de la source annule les effets de son ancienne visite", not stale, str(stale))
 
         for line in effects:
             e.send(line)
         e.send("HP 11 16")
         f2.expect("HP 1 11 16")
-        received = [line for prefix in scoped[:3] for line in f2.take(prefix)]
+        received = [line for prefix in effect_prefixes for line in f2.take(prefix)]
         expected = [f"{verb} 1 {payload}" for verb, payload in (line.split(" ", 1) for line in effects)]
         check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))
         e.close()

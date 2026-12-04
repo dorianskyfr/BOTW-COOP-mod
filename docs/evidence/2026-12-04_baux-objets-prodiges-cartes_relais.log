@@ -39,5 +39,23 @@ précédente. Après correction, ces deux lots sont écartés. Le témoin HP
 arrive et un lot de la nouvelle visite circule dans la carte commune.
   python -u tools/test_relay.py : 176 / 178 avant, 178 / 178 après.
 
+Animations d’ennemis EAS : deux clients testent un même identifiant de
+placement dans Dungeon036 et Dungeon061. La séquence `QuickTurn`, créneau 1,
+passe seulement quand les deux joueurs sont à nouveau dans le même sanctuaire.
+À 300 ms de retard et jusqu’à 200 ms de gigue, le départ du destinataire
+et l’aller-retour de l’émetteur invalident aussi une animation en attente.
+Les mêmes annonces fraîches sont livrées après réunion dans la carte commune.
+  py -3.12 -u tools/test_relay.py : 177 / 180 avant, 180 / 180 après.
+  build/venv/Scripts/python.exe tools/test_sync_rules.py : 22 / 22.
+
+Sur deux profils Eden déjà ouverts, le relais corrigé redémarre avec une
+copie de son état, 150 ms de retard et jusqu’à 30 ms de gigue. Les deux
+jeux se reconnectent et redemandent leur état, dont les 20 drapeaux globaux.
+J1 reprend après un Game Over et rejoint J2 en monde ouvert. Le jeu de
+J2 rejoue les annonces `Notice`, `SignalStart` et `ArrowShoot` du Lézalfos
+`1a3c37ab` de J1. Le filtrage entre sanctuaires est couvert par le relais
+simulé. Extraits locaux : eas-eden_relay.log à 18:49–18:51 et
+lynel_duo_game2.txt, lignes 5122 à 5200.
+
 Le contrôle utilise les cartes connues au moment d’écrire le premier octet.
 Le reste d’une ligne déjà commencée est envoyé pour préserver le flux TCP.

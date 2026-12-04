@@ -184,7 +184,7 @@ ICE_SLOTS = 3
 #          retransmis dans la meme scene.
 FIRE_KINDS = 4
 SCENE_EFFECTS = {"BOMB", "ICE", "FIRE"}
-POSE_SCOPED = {"EMTX", "EDST", "GDRP", "KAGO"}
+POSE_SCOPED = {"EMTX", "EDST", "EAS", "GDRP", "KAGO"}
 SCENE_POSE_LIFETIME = 3.0
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
 #   (le relais rend aux autres le climat du joueur de reference de la meteo, avec sa meteo).
