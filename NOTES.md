@@ -1195,7 +1195,9 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
 ### 6.77 Lynel du mont de la Foudre, relevé de dégâts à deux (2026-12-04, Eden)
 
 - Deux profils de test reprennent le point manuel créé après Muzu. L’approche est assistée. Les deux jeux déclenchent leur scène du mont. Lors des coups de torche de J1, le Lynel actif `88983cc1` passe de 2 000 à 1 996 PV et se déplace. J2 attend dans l’inventaire, garde sa propre position de Lynel et relève toujours 2 000 PV après avoir fermé son menu.
-- J1 reprend au Domaine après le Game Over. L’acteur `53391ba1` reste inactif pendant les mesures. Les animations, la mort du Lynel et le combat témoin contre un ennemi ordinaire avec ce build restent à vérifier. [Relevés et procédure](docs/evidence/2026-12-04_lynel-mont-foudre_eden.log).
+- J1 reprend au Domaine après le Game Over. L’acteur `53391ba1` reste inactif pendant les mesures. Les animations et la mort du Lynel restent à vérifier.
+- J1 puis J2 ramassent chacun la flèche `25c9a535` avec A dans le même secteur. Le ramassage de J1 n’enlève pas l’acteur chez J2. J2 retrouve une flèche électrique dans son inventaire après rechargement. Le point de J2 a été recopié pour reprendre la collecte.
+- Le Lézalfos ordinaire `1a3c37ab` prend les mêmes dégâts dans les deux jeux (50 à 44 PV). Le bail de position change d’un joueur à l’autre et J2 rejoue notamment `SmallDamage` et `BlownOff`. Après la projection, les corrections de position continuent avec un écart de 4,24 m dans le cas observé. [Relevés et procédure](docs/evidence/2026-12-04_lynel-mont-foudre_eden.log).
 
 ### 6.76 Messages spatiaux en attente de transmission (2026-12-04, relais)
 

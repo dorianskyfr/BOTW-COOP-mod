@@ -49,3 +49,29 @@ Extraits locaux : cartes_game.txt (vie et position autour des lignes 11310
 et 11562), lynel_duo_game2.txt (2743 et 3117), lynel_duo_passthrough.log.
 Captures locales : cartes_j1_coups_lynel.png,
 lynel_duo_j2_apres_coups_de_j1.png, lynel_duo_apres_continuer.png.
+
+Flèche électrique gardée pour chacun. J1 reprend au Domaine puis ramasse
+avec A l’exemplaire `25c9a535` au premier arbre `(3744.03, 547.95, -628.80)`.
+Le drapeau `838d1a70` passe à 1 chez J1 et l’acteur devient inactif. J2
+observe encore son exemplaire actif à ces coordonnées et le ramasse à son
+tour. Les deux journaux enregistrent chacun `838d1a70 0 -> 1`. Le relevé du
+relais ne contient pas ce drapeau. Le profil de J2 sauvegarde en `coop/2`,
+recharge depuis le menu et retrouve une flèche électrique dans l’inventaire.
+  Copie du point de J2 : build/ruta-mont-fleche-checkpoint-j2
+  SHA-256 du point manuel :
+  2f10453d404c359982fbe1de84f1da3ec3572247195f7ba97dd639a4dc4d75c7
+  Water_Relic_Step1=1, Water_Relic_Step1_1=1, RinelMt_Enter=0, 838d1a70=1
+Le point du Domaine sauvegardé avant l’essai garde son empreinte et
+`838d1a70=0`. Il reste à réunir le lot demandé et à rejoindre Sidon.
+Captures : lynel_duo_fleches_retrait.png, lynel_duo_fleches_j2_apres_reprise.png,
+lynel_duo_j2_fleche_inventaire.png.
+
+Combat témoin en monde ouvert avec le même build et le relais `5e8226b`.
+Le bail du Lézalfos `1a3c37ab` change de joueur lorsque la proximité change.
+J1 touche l’ennemi à la torche avec les commandes du jeu. Les deux journaux
+montrent 50 -> 48 -> 46 -> 44 PV. J2 rejoue notamment `SmallDamage`,
+`BlownOff` et `DownRecover`. Le relevé local de J2 confirme 44/50 PV.
+La copie de J2 suit les corrections de position. Après la projection, des
+corrections répétées signalent encore un écart de 4,24 m dans ce scénario.
+L’ennemi survit. Extraits : cartes_game.txt vers 13145, lynel_duo_game2.txt
+vers 4803 et 4933, cartes_reconnexion_relay.log à 18:47:30–18:47:32.
