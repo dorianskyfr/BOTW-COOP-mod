@@ -41,6 +41,10 @@ def main():
         return 1
 
     user32 = ctypes.windll.user32
+    if user32.IsIconic(wt.HWND(hwnd)):
+        print("fenetre reduite : restaurer la fenetre avant la capture")
+        return 1
+
     # La fenetre passe au-dessus des autres SANS prendre le clavier : l'utilisateur
     # peut jouer a autre chose sur l'autre ecran pendant les essais.
     SWP = 0x0001 | 0x0002 | 0x0010  # NOSIZE | NOMOVE | NOACTIVATE
@@ -63,36 +67,40 @@ def main():
     msize = (info.rcMonitor.right - mx, info.rcMonitor.bottom - my)
     primary = bool(info.dwFlags & 1)
 
-    import dxcam
-    from PIL import Image
+    try:
+        import dxcam
+        from PIL import Image
 
-    # Sortie dxcam correspondante : reperee par sa taille et son statut d'ecran principal.
-    idx = 0
-    for line in dxcam.output_info().splitlines():
-        if f"Res:{msize}" in line and f"Primary:{primary}" in line:
-            idx = int(line.split("Output[")[1].split("]")[0])
-            break
+        # Sortie dxcam correspondante : reperee par sa taille et son statut d'ecran principal.
+        idx = None
+        for line in dxcam.output_info().splitlines():
+            if f"Res:{msize}" in line and f"Primary:{primary}" in line:
+                idx = int(line.split("Output[")[1].split("]")[0])
+                break
 
-    # BGRA natif : la conversion de couleur de dxcam demande OpenCV, on la fait nous-memes.
-    cam = dxcam.create(output_idx=idx, output_color="BGRA")
-    sw, sh = cam.width, cam.height
-    region = (max(0, rect.left - mx), max(0, rect.top - my), min(sw, rect.right - mx), min(sh, rect.bottom - my))
-    frame = None
-    for _ in range(20):
-        frame = cam.grab(region=region)
+        frame = None
+        if idx is not None:
+            # BGRA natif : la conversion de couleur de dxcam demande OpenCV, on la fait nous-memes.
+            cam = dxcam.create(output_idx=idx, output_color="BGRA")
+            left = max(0, rect.left - mx)
+            top = max(0, rect.top - my)
+            right = min(cam.width, rect.right - mx)
+            bottom = min(cam.height, rect.bottom - my)
+            if left < right and top < bottom:
+                for _ in range(20):
+                    frame = cam.grab(region=(left, top, right, bottom))
+                    if frame is not None:
+                        break
+                    time.sleep(0.1)
         if frame is not None:
-            break
-        time.sleep(0.1)
-    img = None
-    if frame is not None:
-        img = Image.fromarray(frame[:, :, [2, 1, 0]])
-    else:
-        # Repli (2026-11-19) : sur l'ecran virtuel Parsec, dxcam ne rend aucune image alors que la copie
-        # d'ecran GDI (PIL ImageGrab) montre bien les fenetres d'Eden (capture verifiee a l'oeil).
-        from PIL import ImageGrab
-        img = ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom), all_screens=True)
-        print("dxcam sans image : copie d'ecran GDI")
-    user32.SetWindowPos(wt.HWND(hwnd), wt.HWND(-2), 0, 0, 0, 0, SWP)  # plus "toujours au-dessus"
+            img = Image.fromarray(frame[:, :, [2, 1, 0]])
+        else:
+            # Sur l'ecran virtuel Parsec, la copie GDI peut montrer Eden quand dxcam echoue.
+            from PIL import ImageGrab
+            img = ImageGrab.grab(bbox=(rect.left, rect.top, rect.right, rect.bottom), all_screens=True)
+            print("dxcam sans image : copie d'ecran GDI")
+    finally:
+        user32.SetWindowPos(wt.HWND(hwnd), wt.HWND(-2), 0, 0, 0, 0, SWP)  # plus "toujours au-dessus"
     if img is None:
         print("aucune image obtenue")
         return 1
