@@ -77,7 +77,8 @@ KNOWN_QUEST_OBJECTS = {"MainField_Weapon_Sword_043_1046727917", "MainField_TwnOb
 def load_quest_local(path):
     if not os.path.isfile(path):
         raise SystemExit(f"{path} absent : lancer d'abord tools/audit_quest_objects.py")
-    names = {r["flag"] for r in csv.DictReader(open(path, encoding="utf-8"), delimiter="\t")}
+    with open(path, encoding="utf-8") as source:
+        names = {r["flag"] for r in csv.DictReader(source, delimiter="\t")}
     missing = KNOWN_QUEST_OBJECTS - names
     if missing:
         raise SystemExit(f"audit des objets de quete incomplet, manquent : {sorted(missing)}")
@@ -88,7 +89,8 @@ GUARDS = ["IsGet_PlayerStole2", "FirstTouchdown"]
 
 
 def main(tsv, out, quest_local=None):
-    rows = list(csv.DictReader(open(tsv, encoding="utf-8"), delimiter="\t"))
+    with open(tsv, encoding="utf-8") as source:
+        rows = list(csv.DictReader(source, delimiter="\t"))
     by_name = {r["name"]: r for r in rows}
     local = load_quest_local(quest_local or os.path.join(os.path.dirname(tsv), "quest-local.tsv"))
     kept_local = 0
