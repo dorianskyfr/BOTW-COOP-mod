@@ -1,0 +1,30 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+Sessions ruta4 à ruta6 (build/runs/ruta*_game*.txt), module de test avec -DCOOP_TEST_FULLHEALTH.
+
+Mécanique du combat d'approche (analyse GPT Plus en lecture seule, recoupée en jeu) :
+- Le dialogue de la digue (Npc_ZoraB001, Step2_Npc_ZoraB001_Talk -> Demo344_2) contrôle le haut
+  d'armure zora et 20 flèches électriques (4 après Retry_Check). En course, Sidon est
+  Npc_Zora030[RelicBattleZora] (ZoraHeroRelicBattle.baiprog) et suit seul le rail fermé
+  0x29492f17 : le stick gauche n'agit pas (vérifié : cap identique stick à droite et à gauche).
+- Water_Relic_BattleTime (42522375) passe à 1 au départ. RemainsWater tire des salves
+  (RemainsWaterChaseBullet ×3 au départ). ChanceTime (0790b00a) ne s'ouvre qu'à la fin d'une
+  salve ; Sidon rejoint alors un bassin (BasinTag) au pied d'une des quatre cascades, A sur
+  « Swim Upward », puis ZR maintenu en l'air pour viser un RemainsWater_WeakPoint (flèche
+  électrique exigée).
+
+Constats :
+- J1 n'avait pas d'arc : Weapon_Bow_014 (Silver Bow) ramassé sous le Domaine, fenêtre de premier
+  objet Demo002_0 -> partenaire masqué (« masque (evenement local, dernier demande Demo002_0) »).
+- ruta4 : après un voyage rapide en pleine course puis une relance, Sidon tourne sans fin et le jeu
+  refuse la sauvegarde (« You cannot save right now. »). Rechargement du point coop/4.
+- ruta5 : BattleTime 0 -> 1 ; trois RemainsWaterChaseBullet actifs à 37-69 m de J1 ; aucun
+  ChanceTime en 7 min de course sans destruction des projectiles.
+- Incident outil : la première version de tools/aim.py relâchait ZR entre deux messages ; J1 est
+  passé de 20 à 2 flèches. Corrigé (maintien 400 ms, B pour annuler la visée, HUD exclu) ;
+  rechargement de coop/4 (20 flèches relues).
+- ruta6 : départ complet (firstPrinceRide ca51a626 0 -> 1, BattleTime 0 -> 1). En 200 s, l'outil
+  n'a tiré qu'une flèche (19 restantes) : les projectiles bleus, rapides à 12 images/s, ne sont
+  pas suivis ; détections parasites sur les bords, désormais exclues.
+
+État : combat d'approche lancé chez J1, aucune salve détruite, aucun point faible touché.
+J2 reste au mont de la Foudre avec ses 20 flèches, sans arc.
