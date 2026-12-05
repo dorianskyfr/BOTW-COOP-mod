@@ -13,6 +13,8 @@ class AimTests(unittest.TestCase):
         frame[48:52, 48:72] = [115, 145, 245]
         frame[80:90, 80:90] = [220, 230, 245]
         self.assertEqual(list(blobs(mask_for(frame, "blue"))), [(60.0, 52.0, 3)])
+        frame[29:30, 52:64] = [115, 145, 245]
+        self.assertIn((58.0, 30.0, 3), list(blobs(mask_for(frame, "blue"), cell=4)))
 
     def test_track_follows_motion_instead_of_switching_to_larger_blob(self):
         track = TargetTrack()

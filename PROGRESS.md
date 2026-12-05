@@ -1,11 +1,15 @@
 # PROGRESS
 
 Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
-Dernière mise à jour le 2026-12-04. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-12-05. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
+
+**2026-12-05 (Ruta et cadence d’Eden).** J1 a repris ses 20 flèches, ramassé l’arc d’argent et relancé le combat par le dialogue de Sidon. Après trois expirations de la commande de visée et une annulation explicite, le carquois affiche toujours 20 flèches. L’essai Cryonis s’est terminé sans salve détruite. Eden reste à 12–14 FPS en mode standard avec et sans mod, sur un seul profil. Au même point de sauvegarde sans mod, le mode Turbo affiche 29–30 FPS. Le profil de production garde ses paramètres. Le pilotage utilise des captures WinRT lorsqu’elles sont disponibles et un profilage détaillé par module compile de nouveau. [Journal d’essai](docs/evidence/2026-12-05_ruta-commandes-et-cadence_eden.log).
+
+**2026-12-05 (objets lâchés et changements de carte).** Le relais joint la carte à l’annonce de lâcher. Le plugin vérifie qu’elle correspond à la visite en cours, y compris à la sortie de sa file d’attente. Le format reste lisible par les clients v7 antérieurs et le retrait d’une copie existante continue de traverser les cartes. Les builds de développement et de production compilent. Les 195 tests du relais et les 24 tests de partage passent. La reprise d’une transaction après arrêt ou rechargement reste à traiter.
 
 ## Ce qui marche aujourd'hui (version jouable minimale)
 
@@ -268,8 +272,9 @@ Sauvegarde de test en monde ouvert (plateau du Prélude, sortie du sanctuaire) :
 ## Outils en place
 - `plugin/build.sh` : build exlaunch + devkitA64, correction de l'en-tête pour le rtld 1.9.0.
 - `tools/install-mod.ps1` : installe la build dans un dossier de données Ryujinx, avec l'adresse du relais et le mot de passe de session (`-Password`).
-- `tools/relay.py` : relais TCP côté hôte (`--host` pour écouter sur le LAN, `--password` pour le mot de passe de session ; essais : `--lag`, `--jitter`, `--pretend-version`). `tools/test_relay.py` : ses essais automatiques, sans le jeu (69). Le relais vérifie chaque valeur avant de la retransmettre et coupe un client qui envoie plus de 64 Ko sans fin de ligne (NOTES §5.49).
+- `tools/relay.py` : relais TCP côté hôte (`--host` pour écouter sur le LAN, `--password` pour le mot de passe de session ; essais : `--lag`, `--jitter`, `--pretend-version`). `tools/test_relay.py` : 195 essais automatiques sans le jeu. Le relais vérifie chaque valeur avant de la retransmettre et coupe un client qui envoie plus de 64 Ko sans fin de ligne (NOTES §5.49).
 - `tools/run-live.ps1` + `tools/drive.py` : une ou deux instances pilotées pas à pas par le réseau (déplacements, boutons, captures, liste des acteurs). Demande une build `-DCOOP_REMOTE_PAD`.
+- `tools/aim.py` : suivi visuel et visée par les commandes du jeu. Exemple `python tools/aim.py <essai> 1 32 cryonis 5` après avoir sélectionné la rune et fermé son réticule. `dxcam[winrt]` permet la capture WinRT sur Windows lorsque DXGI ne livre aucune image. Le mode arc requiert le build de développement avec la commande de visée protégée.
 - `tools/run-pilot.ps1`, `tools/pilot.py`, `tools/pilot_plans.py` : plans de pilotage complets, non interactifs.
 - `tools/play-duo.ps1` : deux fenêtres pour jouer à la main.
 - `tools/run-test.ps1`, `tools/run-duo.ps1` : anciens tests automatiques (script d'entrées).

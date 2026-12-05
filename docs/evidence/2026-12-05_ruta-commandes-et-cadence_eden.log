@@ -1,0 +1,28 @@
+BOTW Switch 1.9.0, Eden 0.2.1, RTX 3070, Ryzen 5 5600X, deux profils de test possibles sur le même PC.
+
+J1, profil de test t_life_stage_1, session ruta_guard_solo
+- La sauvegarde coop charge avec 20 flèches. Déplacements assistés jusqu'à l'arc sous le Domaine, puis jusqu'à la digue. L'arc d'argent est ramassé avec A. Le jeu ouvre Demo002_0 et le plugin journalise l'activation du masquage.
+- Cryonis est sélectionné depuis le menu des runes. Sur la digue, trois commandes ZR protégées expirent, puis une quatrième vise et reçoit une annulation explicite. Le réticule de la visée suivante indique 20 flèches. Aucun ordre de tir n'a été envoyé dans cet essai.
+- Le dialogue natif Water_Relic / Step2_Npc_ZoraB001_Talk est accepté. Les drapeaux ca51a626 et 42522375 passent spontanément de 0 à 1. J1 monte sur Sidon et commence la course. Aucun voyage rapide pendant le combat.
+- Premier essai de visée Cryonis, 32,5 s de boucle. 192 images distinctes, 26,19 s de capture, aucun appui A déclenché par le suivi. Aucune ouverture de ChanceTime observée. J1 termine sur Game Over. Aucun point faible touché, aucun drapeau forcé, aucun boss forcé.
+
+Mesures de cadence sur Eden
+- Observation historique ruta6, deux instances avec mod. J1 à 12,7 images/s sur un bilan de 900 images, P95 à 140,8 ms, plugin à 0,541 ms par image.
+- Une instance avec le mod avant la nouvelle instrumentation, au point de reprise. Bilan de 900 images à 12,7 images/s, P95 à 139,5 ms et plugin à 0,418 ms par image.
+- Une instance, build de développement instrumenté, monde ouvert et digue. Bilans à 12,7–12,8 images/s, P95 à 136,8–142,2 ms, plugin en moyenne à 0,64–0,94 ms par image sur les fenêtres stabilisées. Le profilage sépare 23 mesures de modules et de groupes de modules.
+- Deux instances, J1 en mode Turbo et J2 en mode standard. Avant le combat, J1 atteint 59,8 images/s sur 900 images, P95 à 19,0 ms et plugin à 0,687 ms par image. Cette mesure utilise la cadence automatique d'Eden. Le mode Turbo de l'essai sans mod utilisait la cible de 30 FPS.
+- Désactivation temporaire du limiteur par Ctrl+U pendant l'introduction de Ruta. Compteur d'Eden jusqu'à 88 FPS. Un bilan de 900 lectures d'image du plugin affiche 74,2 images/s, médiane à 12,6 ms, P95 à 20,6 ms et plugin à 0,509 ms par image. Au retour en mode standard, le compteur affiche de nouveau 12–14 FPS.
+- Sur 8,08 s en phase débridée et en transition de la cinématique à l'approche, charge du processus à 39,45 % du CPU machine, RAM à 6 913 Mio, RAM disponible à 13 324 Mio. Lecture instantanée du GPU à 33 %, VRAM globale à 4 090/8 192 Mio. Cette mesure inclut le changement de cadence et la simulation accélérée.
+- Une instance sans aucun mod sur une copie de la même sauvegarde, au Domaine Zora. Le mode standard affiche environ 13 FPS et 78–80 ms par image. Le réglage de cadence cible à 30 n'augmente pas la cadence en mode standard. À l'arrêt, échantillon de 8,07 s avec 9,98 % du CPU machine et 6 533 Mio de RAM pour Eden. Lecture instantanée du GPU à 7 %, VRAM globale à 4 066/8 192 Mio et RAM disponible à 13 706 Mio. Dans la même scène, bascule Turbo à 200 % par le raccourci natif, compteurs de 29–30 FPS et d'environ 33 ms par image.
+- Le déroulé sans mod utilise trois appuis A via la lecture TAS d'Eden pour lancer la sauvegarde copiée. Les lectures du compteur d'Eden, les bilans du plugin et les instantanés GPU ont une granularité différente. Aucun changement de configuration n'est déployé en production.
+
+Capture de l'outil de développement
+- Sur cette sortie vidéo virtuelle, DXGI ne livre aucune image pendant la fenêtre d'initialisation. GDI sur le seul HWND retourne une zone de jeu noire pendant l'essai. GDI sur le bureau donne une image en environ 95–103 ms à la résolution utilisée.
+- Le repli WinRT du pilote de développement est opérationnel avec le module facultatif dxcam[winrt] dans un environnement Python de test. Au Domaine Zora, 14 captures fraîchement disponibles sur 50 appels en 1,89 s, environ 16,9 ms par appel ayant retourné une image. Le test GDI suivant retourne 50 copies, y compris les images répétées, en 6,55 s et prend 103,1 ms par appel de capture. Les appels sans nouvelle image ne font pas avancer le suivi.
+
+Contrôles de compatibilité et limites
+- Compilations Switch 1.9.0 avec devkitA64 réussies pour les builds de développement et de production. Les cas de visée sûre passent à la compilation. Les tests de suivi d'image, les 195 essais du relais et les 24 essais des règles de partage passent.
+- Session ruta_guard_duo avec le relais et le plugin recompilés. Les deux profils chargent leurs sauvegardes. Le relais leur attribue J1 et J2 et chaque jeu reçoit régulièrement la pose de l'autre. J1 est au Domaine Zora et J2 conserve son point au mont de la Foudre.
+- Objets lâchés : carte ajoutée par le relais et vérification de la visite par le plugin, de la réception à l'application en jeu. GPCK conserve son retrait d'une copie existante. Les échanges ne sont pas encore restaurés par STATE ou par un ancien slot.
+- La projection réelle du Lézalfos et les changements de phase restent à reproduire aux cadences demandées. La borne actuelle de 0,25 m donne un plafond de 3,2 m/s à 12,7 Hz, 7,5 m/s à 30 Hz et 15 m/s à 60 Hz avant l'effet du lissage, du ragdoll et du nombre de corrections effectivement appliquées.
+- La validation finale de Ruta, les autres Créatures et la fin de l'histoire restent ouvertes. Les tests ont utilisé exclusivement des profils de test locaux.

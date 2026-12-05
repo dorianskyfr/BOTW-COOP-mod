@@ -105,8 +105,9 @@ class WindowFrames:
     def __init__(self, bbox):
         self.bbox = bbox
         self.camera = None
-        self.initialized = time.monotonic()
-        self.has_frame = False
+        self.source = "GDI"
+        self.backends = iter(())
+        self.last_frame = 0.0
         try:
             import dxcam
 
@@ -114,10 +115,25 @@ class WindowFrames:
             # sortie principale, ce sont aussi les coordonnées du cadre de la fenêtre.
             outputs = dxcam.output_info().strip().splitlines()
             if len(outputs) == 1 and "Primary:True" in outputs[0] and min(bbox[:2]) >= 0:
-                self.camera = dxcam.create(output_color="BGRA")
-                if bbox[2] > self.camera.width or bbox[3] > self.camera.height:
-                    self.close()
+                self.backends = iter(("dxgi", "winrt"))
+                self.create = dxcam.create
         except (ImportError, OSError, RuntimeError, ValueError):
+            pass
+        self.next_backend()
+
+    def next_backend(self):
+        self.close()
+        self.source = "GDI"
+        for backend in self.backends:
+            try:
+                options = {} if backend == "dxgi" else {"backend": backend}
+                self.camera = self.create(output_color="BGRA", **options)
+            except (ImportError, OSError, RuntimeError, TypeError, ValueError):
+                continue
+            if self.bbox[2] <= self.camera.width and self.bbox[3] <= self.camera.height:
+                self.source = backend
+                self.last_frame = time.monotonic()
+                return
             self.close()
 
     def grab(self):
@@ -125,14 +141,16 @@ class WindowFrames:
             try:
                 frame = self.camera.grab(region=self.bbox)
             except (OSError, RuntimeError, ValueError):
-                self.close()
+                self.next_backend()
             else:
                 if frame is not None:
-                    self.has_frame = True
+                    self.last_frame = time.monotonic()
                     return Image.fromarray(frame[:, :, [2, 1, 0]])
-                if self.has_frame or time.monotonic() - self.initialized < 0.4:
+                if time.monotonic() - self.last_frame < 0.55:
                     return None
-                self.close()
+                self.next_backend()
+            if self.camera is not None:
+                return None
         return ImageGrab.grab(bbox=self.bbox, all_screens=True)
 
     def close(self):
@@ -157,14 +175,17 @@ def run(p, capture, duration, color, max_actions, min_size, width):
     last_frame = None
     last_frame_time = 0.0
     period = 1 / 20
-    # Retient la plus grande taille de l'ancienne image pour conserver le sens de taille_min.
+    # Compense le redimensionnement et garde une grille plus fine pour les traînées étroites.
     scale = min(1.0, 640 / width)
-    min_size = max(2, round(min_size * scale**2))
+    cell = 4 if color == "blue" else 8
+    area_scale = (scale * 8 / cell)**2
+    min_size = max(2, round(min_size * area_scale))
+    max_size = round(600 * area_scale)
     capture_time = 0.0
 
     try:
         if cryonis:
-            p.pad(buttons=0x40, ms=250)  # L : active Cryonis, préalablement sélectionné.
+            p.pad(buttons=0x40, ms=450)  # L : active Cryonis, préalablement sélectionné.
             time.sleep(0.65)
         while time.monotonic() < end and actions < max_actions and p.alive:
             now = time.monotonic()
@@ -224,8 +245,7 @@ def run(p, capture, duration, color, max_actions, min_size, width):
                 mask[:, :int(w * 0.15)] = False
                 mask[:, int(w * 0.85):] = False
                 mask[int(h * 0.85):, :] = False
-            max_size = round(600 * scale**2)
-            candidates = [b for b in blobs(mask) if b[2] >= min_size and (color != "blue" or b[2] <= max_size)]
+            candidates = [b for b in blobs(mask, cell=cell) if b[2] >= min_size and (color != "blue" or b[2] <= max_size)]
             center = w / 2, h / 2
             target = track.update(candidates, sample_time, period, center)
             if target is None:
@@ -266,7 +286,7 @@ def run(p, capture, duration, color, max_actions, min_size, width):
                 img.save(f"{p.log_file.name[:-4]}_{actions}.png")
                 time.sleep(0.6)
                 if cryonis and actions < max_actions:
-                    p.pad(buttons=0x40, ms=250)
+                    p.pad(buttons=0x40, ms=450)
                     time.sleep(0.65)
                 continue
 
@@ -283,7 +303,7 @@ def run(p, capture, duration, color, max_actions, min_size, width):
     finally:
         if aiming:
             p.pad(buttons=GUARD, ms=400)
-        p.log(f"visee : {actions} action(s), {frames} images distinctes, {capture_time:.2f} s de capture")
+        p.log(f"visee : {actions} action(s), {frames} images distinctes, {capture_time:.2f} s de capture ({capture.source})")
 
 
 def main():
