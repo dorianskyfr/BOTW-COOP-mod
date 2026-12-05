@@ -4,6 +4,7 @@
 #include "champion_fx.hpp"
 #include "clock.hpp"
 #include "config.hpp"
+#include "cutscene.hpp"
 #include "game.hpp"
 #include "gear.hpp"
 #include "weapons.hpp"
@@ -108,6 +109,21 @@ namespace coop::remote_actor {
         coop::game::ActorHandle s_Handle;
         std::uint64_t s_TargetTrack = 0;
         int s_HandleStatus = -2;
+
+        /*
+         * Masquage du partenaire (partner_hide, NOTES 6.84). Pendant un evenement du jeu local
+         * (dialogue, cinematique, coffre, objet recu), la camera du jeu cadre la scene sans savoir que
+         * le Link du partenaire existe : il pouvait masquer un dialogue. Pose au meme point que le
+         * joueur local (voyage commun, teleportation), il remplissait la camera. Dans ces deux cas le
+         * personnage est retire, puis recree par le chemin normal ShowDelayFrames images apres la fin
+         * de la cause. Distances et delai : choix, pas des mesures.
+         */
+        constexpr float OverlapHideM = 0.6f, OverlapShowM = 1.0f, OverlapHeightM = 2.0f;
+        constexpr std::uint64_t ShowDelayFrames = 15;
+        std::uint64_t s_ShowAfter = 0;
+        int s_HideCause = 0;              /* 0 visible, 1 evenement local, 2 chevauchement */
+        std::uint64_t s_HideSince = 0;
+        std::uint32_t s_HideLogs = 0;
 
         /* Mesures pour le log. */
         float s_LastWritten[3] = { 0, 0, 0 };
@@ -433,6 +449,39 @@ namespace coop::remote_actor {
         }
         const float targetPos[3] = { target[3], target[7], target[11] };
 
+        /* Masquage : cause courante, avec hysteresis pour le chevauchement. */
+        int hideCause = 0;
+        if (coop::config::g_PartnerHide) {
+            if (coop::cutscene::IsEventActive()) {
+                hideCause = 1;
+            } else if (hasTarget && IsPuppet()) {
+                const float hx = targetPos[0] - local.m_Pos[0];
+                const float hz = targetPos[2] - local.m_Pos[2];
+                const float hy = targetPos[1] - local.m_Pos[1];
+                const float r = s_HideCause == 2 ? OverlapShowM : OverlapHideM;
+                if (hx * hx + hz * hz < r * r && hy > -OverlapHeightM && hy < OverlapHeightM)
+                    hideCause = 2;
+            }
+        }
+        if (hideCause != 0)
+            s_ShowAfter = s_Frames + ShowDelayFrames;
+        if (hideCause != s_HideCause && (hideCause != 0 || s_Frames >= s_ShowAfter)) {
+            if (s_HideLogs++ < 200) {
+                char event[48];
+                coop::cutscene::LastEventName(event);
+                if (hideCause != 0)
+                    Logging.Log("[botw-coop] acteur distant : masque (%s%s%s)", hideCause == 1 ? "evenement local, dernier demande " : "Link superposes",
+                        hideCause == 1 ? (event[0] ? event : "-") : "", s_State == State::Alive ? ", personnage retire" : "");
+                else
+                    Logging.Log("[botw-coop] acteur distant : de nouveau affiche apres %lu images (dernier evenement %s)",
+                        s_Frames - s_HideSince, event[0] ? event : "-");
+            }
+            if (s_HideCause == 0)
+                s_HideSince = s_Frames;
+            s_HideCause = hideCause;
+        }
+        const bool hide = hideCause != 0 || s_Frames < s_ShowAfter;
+
         switch (s_State) {
             case State::WaitingForPlayer:
                 /* On laisse le monde se stabiliser ~20 s (600 images a 30 Hz) apres l'entree en jeu. */
@@ -441,7 +490,7 @@ namespace coop::remote_actor {
                 break;
 
             case State::Idle: {
-                if (!hasTarget || s_Frames < s_IdleUntil)
+                if (!hasTarget || s_Frames < s_IdleUntil || hide)
                     break;
                 /* Trop loin : le jeu ne garde pas d'acteur a cette distance du joueur local. */
                 const float ddx = targetPos[0] - local.m_Pos[0];
@@ -477,7 +526,7 @@ namespace coop::remote_actor {
             }
 
             case State::Requested: {
-                if (!hasTarget || targetTrack != s_TargetTrack) {
+                if (!hasTarget || targetTrack != s_TargetTrack || hide) {
                     coop::game::CancelActorRequest(s_Handle);
                     s_State = State::Idle;
                     break;
@@ -578,12 +627,15 @@ namespace coop::remote_actor {
                     break;
                 }
 
-                if (!hasTarget || targetTrack != s_TargetTrack) {
+                if (!hasTarget || targetTrack != s_TargetTrack || hide) {
                     if (s_UpgradeFrame != 0)
                         coop::game::CancelActorRequest(s_Handle);
                     const bool ok = coop::game::DeleteActor(s_Actor);
-                    Logging.Log("[botw-coop] acteur distant : position du partenaire indisponible ou autre scene, personnage %s",
-                        ok ? "retire" : "non retire (refus du jeu)");
+                    if (hide)
+                        Logging.Log("[botw-coop] acteur distant : masquage, personnage %s", ok ? "retire" : "non retire (refus du jeu)");
+                    else
+                        Logging.Log("[botw-coop] acteur distant : position du partenaire indisponible ou autre scene, personnage %s",
+                            ok ? "retire" : "non retire (refus du jeu)");
                     coop::gear::RemoveAll(true);
                     coop::weapons::RemoveAll(true);
                     s_Actor = 0;

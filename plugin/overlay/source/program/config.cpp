@@ -81,6 +81,8 @@ namespace coop::config {
                 g_ShareRewards = flag != 0;
             if (std::sscanf(line, "partner_range=%u", &flag) == 1 && flag >= 30 && flag <= 2000)
                 g_PartnerRangeM = static_cast<int>(flag);
+            if (std::sscanf(line, "partner_hide=%u", &flag) == 1)
+                g_PartnerHide = flag != 0;
             if (std::sscanf(line, "meal=%u", &flag) == 1)
                 g_Meal = flag != 0;
             if (std::sscanf(line, "map=%u", &flag) == 1)

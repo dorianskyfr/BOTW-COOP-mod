@@ -23,6 +23,14 @@ namespace coop::cutscene {
        16 derniers retenus. */
     bool PlayedLocallySinceMs(const char* event, std::uint64_t sinceMs);
 
+    /* Evenement en cours dans le jeu local : dialogue, cinematique, ouverture de coffre, objet recu...
+       evt::Manager::hasActiveEvent (main+0x110df98 en 1.9.0, 55 appels) teste le pointeur
+       d'evenement actif a mgr+0x1d2b8. False si le gestionnaire est illisible. Tout fil. */
+    bool IsEventActive();
+
+    /* Nom du dernier evenement accepte par le jeu local (journal), "" si aucun. */
+    void LastEventName(char (&out)[48]);
+
     struct Demo {
         char m_Event[48] = {};
         char m_Entry[48] = {};

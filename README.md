@@ -81,6 +81,7 @@ Pas encore vérifié : une partie **entre deux PC** et **par VPN** ; à l'image 
 - **Énigmes de sanctuaire**. Les objets qu'on déplace (blocs, boules, caisses de métal, boules électriques), les objets détruits (lierre brûlé, caisse cassée, bloc fissuré), les interrupteurs au sol et l'inclinaison des labyrinthes sont partagés. L'allumage et l'extinction des torches sont partagés, y compris pour la flamme bleue du sanctuaire 028. À Shimo'Itose (026), la grille commandée par la roue à eau s'ouvre et se referme chez les deux joueurs.
 - **Cristaux et minuteries**. À Shi'Jito, frapper le cristal change sa couleur et actionne le bloc mobile chez les deux joueurs. À Shoda'Sah, un seul joueur annonce l'état de la minuterie autonome. `switch_ai=0` désactive ce partage.
 - **Le Link du partenaire a une collision** : on ne le traverse pas.
+- **Le Link du partenaire s’efface pendant vos scènes** : il disparaît pendant les cinématiques et événements de votre partie, ainsi que lorsqu’il se trouve exactement à votre place (voyage vers le même point). Il réapparaît ensuite avec son équipement. `partner_hide=0` le laisse affiché.
 - **Chacun garde** son inventaire, sa santé, son équipement et l'épée de légende.
 - **Bombes** : l'explosion de la bombe de l'autre est une vraie explosion dans votre monde ; son souffle peut vous projeter et vous blesser.
 - **Pare-feu Windows** : au premier lancement du relais, Windows demande d'autoriser Python ; sans cela, un second PC ne peut pas le joindre.

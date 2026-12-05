@@ -1,0 +1,42 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+Module de test (-DCOOP_REMOTE_PAD) avec le masquage du partenaire (partner_hide=1 par défaut).
+Variante de production compilée séparément (aucun avertissement).
+J1 : t_life_stage_1 · J2 : t_arrows_2 · journaux build/runs/hide1_game.txt et hide1_game2.txt.
+
+Repère : evt::Manager::hasActiveEvent en 1.9.0 = main+0x110df98 (55 appels) :
+  ldr x8, [x0, #0x1d2b8] ; cmp x8, #0 ; cset w0, ne ; ret
+Instance du gestionnaire lue à main+0x1e3a638 (déjà utilisée par cutscene.cpp).
+
+1. Événements d'entrée en jeu et de voyage (aucune action du pilote)
+   hide1_game.txt:2219-2228   Demo025_0 : masqué puis réaffiché après 43 images
+   hide1_game2.txt:1803-1849  Demo008_2 (voyage) : masqué puis réaffiché après 269 images
+   L'indicateur retombe à 0 à la fin de chaque événement.
+
+2. Chevauchement (même sanctuaire extérieur, J1 en (3742.86, 109.06, -2654.32))
+   J2 posé à 0,92 m : pas de masquage, les deux Link visibles côte à côte
+     (capture locale hide1_j1_superposes.png).
+   J2 posé à 0,35 m : hide1_game.txt:2376 « masque (Link superposes, personnage retire) »
+     (capture hide1_j1_chevauchement.png : seul le Link de J1 est dessiné).
+   J2 écarté à 3,1 m : hide1_game.txt:2389-2391 « de nouveau affiche apres 134 images »,
+     recréé en (3746.00, 109.03, -2654.00) avec arme et bouclier dans le dos
+     (capture hide1_j1_reaffiche.png).
+
+3. Voyage commun : les deux joueurs voyagent vers le même point du Domaine Zora et arrivent
+   tous deux en (3319.81, 239.30, -510.44). Chacun masque le partenaire
+   (hide1_game.txt:2622, hide1_game2.txt:2410). Capture hide1_j1_meme_point.png : aucune
+   silhouette dans la caméra. Quand J2 s'écarte, le personnage est recréé
+   (hide1_game.txt:2905-2907).
+
+4. Cinématiques
+   Outil demo chez J1 (Demo011_0) : hide1_game.txt:3623-3627, personnage retiré pendant
+   la scène, recréé à la position de J2 après 1 230 images (3731-3733).
+   Le rejeu chez J2 masque aussi J1 (hide1_game2.txt:2760-2841).
+   Vraie lune de sang déclenchée par le jeu de J1 à minuit : hide1_game.txt:4091-4413,
+   masqué pendant 643 images puis recréé.
+
+5. Répliques ambiantes : « evenement demande : Npc_Zora008 / Near -> accepte » ne
+   déclenche pas de masquage (pas d'événement actif).
+
+Non vérifié : un vrai dialogue avec un PNJ (trois essais au Domaine Zora la nuit sans
+ouvrir de dialogue : PNJ en mouvement, caméra contre un mur), l'ouverture d'un coffre,
+et la fenêtre d'un premier objet ramassé.

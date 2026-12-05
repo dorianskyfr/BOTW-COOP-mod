@@ -42,6 +42,12 @@ namespace coop::cutscene {
         constexpr std::uintptr_t Metadata_EventName = 0x30;
         constexpr std::uintptr_t Metadata_EntryName = 0x88;
         constexpr std::size_t MetadataSize = 0x180; /* reserve comme la fonction du jeu */
+        /* evt::Manager::hasActiveEvent (main+0x110df98) : ldr x8, [x0, #0x1d2b8] ; cmp x8, #0 ; cset w0, ne. */
+        constexpr std::uintptr_t Manager_ActiveEvent = 0x1d2b8;
+
+        /* Dernier evenement accepte (journal du masquage du partenaire). */
+        char s_LastEvent[48] = {};
+        std::atomic_flag s_LastEventLock = ATOMIC_FLAG_INIT;
 
         /* Rejeu en cours (fil du jeu) : le crochet ne renvoie pas cette cinematique au partenaire. */
         std::atomic<bool> s_Replaying { false };
@@ -150,6 +156,11 @@ namespace coop::cutscene {
                 }
                 const bool replay = s_Replaying.load(std::memory_order_acquire);
                 const bool ok = Orig(mgr, request, code);
+                if (named && ok) {
+                    while (s_LastEventLock.test_and_set(std::memory_order_acquire)) { }
+                    std::memcpy(s_LastEvent, d.m_Event, sizeof(s_LastEvent));
+                    s_LastEventLock.clear(std::memory_order_release);
+                }
                 if (named && s_Logs.fetch_add(1, std::memory_order_relaxed) < 80)
                     Logging.Log("[botw-coop] evenement demande : %s / %s -> %s%s", d.m_Event, d.m_Entry[0] ? d.m_Entry : "-",
                         ok ? "accepte" : "refuse", replay ? " (rejeu)" : "");
@@ -225,6 +236,25 @@ namespace coop::cutscene {
 
     bool PlayedLocallySinceMs(const char* event, std::uint64_t sinceMs) {
         return PlayedLocallySince(event, sinceMs);
+    }
+
+    bool IsEventActive() {
+        if (!coop::game::IsSupported())
+            return false;
+        const auto base = Base();
+        if (!coop::game::CanReadMemory(base + ManagerInstance, 8))
+            return false;
+        const auto mgr = *reinterpret_cast<const std::uintptr_t*>(base + ManagerInstance);
+        if (mgr == 0 || !coop::game::CanReadMemory(mgr + Manager_ActiveEvent, 8))
+            return false;
+        return *reinterpret_cast<const std::uintptr_t*>(mgr + Manager_ActiveEvent) != 0;
+    }
+
+    void LastEventName(char (&out)[48]) {
+        while (s_LastEventLock.test_and_set(std::memory_order_acquire)) { }
+        std::memcpy(out, s_LastEvent, sizeof(out));
+        s_LastEventLock.clear(std::memory_order_release);
+        out[sizeof(out) - 1] = '\0';
     }
 
     void OnFrame() {

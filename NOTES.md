@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.84 Masquage du Link du partenaire (2026-12-05)
+
+- `evt::Manager::hasActiveEvent` se trouve à main+0x110df98 en 1.9.0 : il teste le pointeur à `mgr+0x1d2b8`. `cutscene::IsEventActive()` lit ce pointeur. Les répliques ambiantes (`Near`) ne l’activent pas.
+- `remote_actor` retire le personnage du partenaire pendant un événement local ou quand les deux Link se chevauchent (moins de 0,6 m à plat, 2 m en hauteur, réaffichage au-delà de 1 m). Le personnage est recréé par le chemin normal 15 images après la fin de la cause. L’armure et les armes reviennent avec lui. `partner_hide=0` désactive ce comportement.
+- Vérifié sous Eden : événements d’entrée en jeu et de voyage, chevauchement à 0,35 m (rien à 0,92 m), voyage commun vers le même point, cinématique d’essai, rejeu chez l’autre et vraie lune de sang. Un vrai dialogue n’a pas encore été ouvert pendant l’essai. [Journal](docs/evidence/2026-12-05_masquage-partenaire_eden.log).
+
 ### 6.83 Flèches électriques du mont, ramassages individuels en jeu (2026-12-05)
 
 - J2 part d’une copie antérieure au ramassage, avec l’ancienne liste blanche. La table compilée suffit : son ramassage au deuxième arbre garde `1dd1fbfe` en local, sans envoi. J1 voit toujours les quatre flèches, ramasse la sienne et garde aussi le drapeau en local. Le relais ne reçoit jamais ce drapeau. [Journal](docs/evidence/2026-12-05_fleches-ruta-individuelles_eden.log).

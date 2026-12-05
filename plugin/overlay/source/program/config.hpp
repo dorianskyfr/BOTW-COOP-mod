@@ -83,6 +83,9 @@ namespace coop::config {
 #define COOP_PARTNER_RANGE 250
 #endif
     inline int g_PartnerRangeM = COOP_PARTNER_RANGE;
+    /* Link du partenaire retire pendant un evenement du jeu local (dialogue, cinematique, coffre) et
+       quand les deux Link se chevauchent, puis recree (remote_actor.cpp). partner_hide=0 le garde. */
+    inline bool g_PartnerHide = true;
     inline int g_CutsceneRangeM = 50;
     /* Partenaire trop loin pour une cinematique : il rejoint le joueur (teleportation ou voyage) puis la voit. */
     inline bool g_CutsceneTeleport = true;
