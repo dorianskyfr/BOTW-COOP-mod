@@ -7,8 +7,8 @@
  *
  * Methode d'apres botw-coop (docs/reverse-engineering.md, « Save files ») : crochets sur les
  * fonctions nn::fs qui prennent un chemin. Noms mangles cherches dans la table des symboles du
- * SDK au demarrage ; s'il en manque un, rien n'est redirige et le jeu utilise ses sauvegardes
- * normales (journal explicite). Si la premiere copie echoue, idem.
+ * SDK au demarrage. Un symbole manquant arrête le chargement du mod avant l'ouverture
+ * des sauvegardes. Une erreur de copie bloque l'accès au stockage de la partie.
  *
  * Desactivation : build avec -DCOOP_NO_SEPARATE_SAVE (le fichier de reglages est lu trop tard :
  * le jeu ouvre ses sauvegardes avant).

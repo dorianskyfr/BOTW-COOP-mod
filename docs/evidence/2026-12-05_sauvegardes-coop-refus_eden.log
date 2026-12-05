@@ -1,0 +1,34 @@
+BOTW Switch 1.9.0, Eden 0.2.1, profil local jetable t_save_isolation_failure.
+
+Comportement corrigé
+- Lors d'un échec de la copie coop, les crochets renvoient le résultat FS
+  PermissionDenied. Les appels portant sur save: restent bloqués pour cette session.
+  La même règle couvre les chemins de déplacement et les chemins inexploitables.
+  Si un symbole requis manque sur la version prise en charge, le démarrage s'arrête
+  avant la première ouverture de sauvegarde.
+- La copie distingue une absence de fichier d'une erreur de lecture. Un fichier
+  déjà nommé coop est conservé. Un ancien marqueur seeded présent à la racine
+  d'un export reste dans la source et le module crée son propre marqueur dans coop.
+- Code FS et catégories d'erreurs :
+  https://raw.githubusercontent.com/Atmosphere-NX/Atmosphere/master/libraries/libvapours/include/vapours/results/fs_results.hpp
+
+Essai de refus et reprise avec le build de production
+- Un fichier témoin nommé coop remplace l'emplacement attendu du dossier dans
+  une copie jetable. Au démarrage, le module journalise « copie coop inaccessible,
+  acces a save: refuse ». Les 23 fichiers de la racine, témoin inclus, ont les mêmes
+  empreintes SHA-256 avant et après l'essai.
+- Le témoin est déplacé hors du volume de sauvegarde du jeu. Après redémarrage,
+  le module initialise sa copie de 21 fichiers et crée le marqueur coop/seeded.
+  Les accès à option.sav et aux emplacements de partie sont redirigés vers coop/.
+  Les 22 fichiers déjà présents à la racine conservent leurs empreintes SHA-256.
+- Les builds de développement et de production compilent. Les règles de partage
+  passent leurs 24 essais. Le cas d'échec a été provoqué uniquement dans ce profil jetable.
+
+Transactions entre joueurs
+- Le protocole actuel garde l'annonce de lâcher et la confirmation de ramassage
+  en mémoire, avec des identifiants liés à la session. Le secours de duplication
+  par nom n'identifie pas un exemplaire précis après rechargement.
+- Pour reprendre une transaction, il faut un identifiant durable et une preuve
+  locale enregistrée avec l'état de l'inventaire. Une simple réémission des objets
+  tombés depuis le relais peut recréer un doublon après le chargement d'un ancien slot.
+  Les interruptions de transaction restent à couvrir séparément.

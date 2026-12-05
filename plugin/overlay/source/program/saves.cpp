@@ -31,6 +31,8 @@ namespace coop::saves {
 
         constexpr int OpenMode_Read = 1, OpenMode_Write = 2, OpenMode_Append = 4;
         constexpr int OpenDirMode_All = 3;
+        constexpr Result PathNotFound = MAKERESULT(2, 1);
+        constexpr Result SaveUnavailable = MAKERESULT(2, 6400);
 
         /* Fonctions annexes (non accrochees), resolues par nom. */
         using ReadDirFn   = std::uint32_t (*)(std::int64_t*, DirectoryEntry*, DirectoryHandle, std::int64_t);
@@ -48,8 +50,7 @@ namespace coop::saves {
         CloseFn s_Close = nullptr;
         CommitFn s_Commit = nullptr;
 
-        std::atomic<bool> s_Hooked { false };
-        std::atomic<int> s_State { 0 };  /* 0 pas encore copie, 1 redirection active, -1 desactive */
+        std::atomic<int> s_State { 0 };  /* 0 : copie à préparer, 1 : prête, -1 : inaccessible */
         std::atomic_flag s_SeedLock = ATOMIC_FLAG_INIT;
         std::atomic<std::uint32_t> s_Logged { 0 };
 
@@ -57,31 +58,40 @@ namespace coop::saves {
             return p != nullptr && std::strncmp(p, "save:", 5) == 0;
         }
 
-        /* « save:/X » ou « save://X » -> « save:/coop/X » ; false si deja dans coop/ ou trop long. */
-        bool Rewrite(const char* in, char* out, std::size_t cap) {
-            const char* rest = in + 5;
-            while (*rest == '/')
-                rest++;
-            if (std::strncmp(rest, "coop", 4) == 0 && (rest[4] == '/' || rest[4] == '\0'))
-                return false;
-            const int n = std::snprintf(out, cap, "save:/coop/%s", rest);
-            return n > 0 && static_cast<std::size_t>(n) < cap;
-        }
-
         bool Seed();
 
-        /* Chemin a utiliser : redirige si actif (apres la premiere copie). */
+        /* nullptr bloque l'opération quand le chemin coop ne peut pas être utilisé. */
         const char* Map(const char* path, char* buf, std::size_t cap) {
             if (!IsSavePath(path))
                 return path;
+            const char* rest = path + 5;
+            while (*rest == '/')
+                rest++;
+            for (const char* segment = rest; *segment != '\0';) {
+                const auto length = std::strcspn(segment, "/\\");
+                if (length == 2 && segment[0] == '.' && segment[1] == '.')
+                    return nullptr;
+                segment += length;
+                if (*segment != '\0')
+                    segment++;
+            }
             if (s_State.load(std::memory_order_acquire) == 0) {
                 while (s_SeedLock.test_and_set(std::memory_order_acquire)) { }
-                if (s_State.load(std::memory_order_acquire) == 0)
-                    s_State.store(Seed() ? 1 : -1, std::memory_order_release);
+                if (s_State.load(std::memory_order_acquire) == 0) {
+                    const bool seeded = Seed();
+                    s_State.store(seeded ? 1 : -1, std::memory_order_release);
+                    if (!seeded)
+                        Logging.Log("[botw-coop] sauvegardes : copie coop inaccessible, acces a save: refuse");
+                }
                 s_SeedLock.clear(std::memory_order_release);
             }
-            if (s_State.load(std::memory_order_acquire) != 1 || !Rewrite(path, buf, cap))
+            if (s_State.load(std::memory_order_acquire) != 1)
+                return nullptr;
+            if (std::strncmp(rest, "coop", 4) == 0 && (rest[4] == '/' || rest[4] == '\0'))
                 return path;
+            const int n = std::snprintf(buf, cap, "save:/coop/%s", rest);
+            if (n <= 0 || static_cast<std::size_t>(n) >= cap)
+                return nullptr;
             if (s_Logged.fetch_add(1, std::memory_order_relaxed) < 30)
                 Logging.Log("[botw-coop] sauvegardes : %s -> %s", path, buf);
             return buf;
@@ -90,49 +100,58 @@ namespace coop::saves {
         HOOK_DEFINE_TRAMPOLINE(OpenFileHook) {
             static std::uint32_t Callback(FileHandle* out, const char* path, int mode) {
                 char buf[0x320];
-                return Orig(out, Map(path, buf, sizeof(buf)), mode);
+                const char* mapped = Map(path, buf, sizeof(buf));
+                return mapped ? Orig(out, mapped, mode) : SaveUnavailable;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(CreateFileHook) {
             static std::uint32_t Callback(const char* path, std::int64_t size) {
                 char buf[0x320];
-                return Orig(Map(path, buf, sizeof(buf)), size);
+                const char* mapped = Map(path, buf, sizeof(buf));
+                return mapped ? Orig(mapped, size) : SaveUnavailable;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(DeleteFileHook) {
             static std::uint32_t Callback(const char* path) {
                 char buf[0x320];
-                return Orig(Map(path, buf, sizeof(buf)));
+                const char* mapped = Map(path, buf, sizeof(buf));
+                return mapped ? Orig(mapped) : SaveUnavailable;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(GetEntryTypeHook) {
             static std::uint32_t Callback(int* out, const char* path) {
                 char buf[0x320];
-                return Orig(out, Map(path, buf, sizeof(buf)));
+                const char* mapped = Map(path, buf, sizeof(buf));
+                return mapped ? Orig(out, mapped) : SaveUnavailable;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(OpenDirectoryHook) {
             static std::uint32_t Callback(DirectoryHandle* out, const char* path, int mode) {
                 char buf[0x320];
-                return Orig(out, Map(path, buf, sizeof(buf)), mode);
+                const char* mapped = Map(path, buf, sizeof(buf));
+                return mapped ? Orig(out, mapped, mode) : SaveUnavailable;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(CreateDirectoryHook) {
             static std::uint32_t Callback(const char* path) {
                 char buf[0x320];
-                return Orig(Map(path, buf, sizeof(buf)));
+                const char* mapped = Map(path, buf, sizeof(buf));
+                return mapped ? Orig(mapped) : SaveUnavailable;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(DeleteDirectoryRecursivelyHook) {
             static std::uint32_t Callback(const char* path) {
                 char buf[0x320];
-                return Orig(Map(path, buf, sizeof(buf)));
+                const char* mapped = Map(path, buf, sizeof(buf));
+                return mapped ? Orig(mapped) : SaveUnavailable;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(RenameFileHook) {
             static std::uint32_t Callback(const char* from, const char* to) {
                 char a[0x320], b[0x320];
-                return Orig(Map(from, a, sizeof(a)), Map(to, b, sizeof(b)));
+                const char* source = Map(from, a, sizeof(a));
+                const char* target = Map(to, b, sizeof(b));
+                return source && target ? Orig(source, target) : SaveUnavailable;
             }
         };
 
@@ -190,7 +209,8 @@ namespace coop::saves {
                     break;
                 for (std::int64_t i = 0; ok && i < n; i++) {
                     const DirectoryEntry& e = entries[depth][i];
-                    if (depth == 0 && (std::strcmp(e.m_Name, "coop") == 0 || std::strncmp(e.m_Name, "coop_", 5) == 0))
+                    if (depth == 0 && (std::strcmp(e.m_Name, "coop") == 0 || std::strncmp(e.m_Name, "coop_", 5) == 0
+                        || std::strcmp(e.m_Name, "seeded") == 0))
                         continue;
                     char src[0x320], dst[0x320];
                     const int ns = std::snprintf(src, sizeof(src), "%s/%s", from, e.m_Name);
@@ -214,22 +234,27 @@ namespace coop::saves {
 
         bool Seed() {
             int type = -1;
-            if (GetEntryTypeHook::Orig(&type, "save:/coop/seeded") == 0) {
+            const auto marker = GetEntryTypeHook::Orig(&type, "save:/coop/seeded");
+            if (marker == 0 && type == 1) {
                 Logging.Log("[botw-coop] sauvegardes : copie coop deja faite, redirection vers save:/coop/");
                 return true;
             }
-            /* Copie incomplete d'une session precedente : on repart de zero. */
-            if (GetEntryTypeHook::Orig(&type, "save:/coop") == 0)
-                DeleteDirectoryRecursivelyHook::Orig("save:/coop");
+            if (marker != PathNotFound)
+                return false;
+            /* Le jeu distingue une copie incomplète d'une erreur de lecture ou d'un conflit de nom. */
+            const auto directory = GetEntryTypeHook::Orig(&type, "save:/coop");
+            if (directory != PathNotFound && (directory != 0 || type != 0 ||
+                DeleteDirectoryRecursivelyHook::Orig("save:/coop") != 0))
+                return false;
             if (CreateDirectoryHook::Orig("save:/coop") != 0) {
-                Logging.Log("[botw-coop] sauvegardes : impossible de creer save:/coop, sauvegardes normales utilisees");
+                Logging.Log("[botw-coop] sauvegardes : impossible de creer save:/coop");
                 return false;
             }
             const bool ok = CopyTree("save:", "save:/coop", 0);
             if (!ok || CreateFileHook::Orig("save:/coop/seeded", 0) != 0 || s_Commit("save") != 0) {
                 DeleteDirectoryRecursivelyHook::Orig("save:/coop");
                 s_Commit("save");
-                Logging.Log("[botw-coop] sauvegardes : premiere copie ECHOUEE (%d fichiers copies), sauvegardes normales utilisees", s_Files);
+                Logging.Log("[botw-coop] sauvegardes : premiere copie ECHOUEE (%d fichiers copies)", s_Files);
                 return false;
             }
             Logging.Log("[botw-coop] sauvegardes : premiere copie faite (%d fichiers, %ld octets), redirection vers save:/coop/", s_Files, s_Bytes);
@@ -279,8 +304,8 @@ namespace coop::saves {
                 missing++;
             }
         if (missing != 0) {
-            Logging.Log("[botw-coop] sauvegardes : %d fonction(s) introuvable(s), PAS de sauvegardes separees", missing);
-            s_State.store(-1);
+            Logging.Log("[botw-coop] sauvegardes : %d fonction(s) introuvable(s), arret avant ouverture des sauvegardes", missing);
+            R_ABORT_UNLESS(SaveUnavailable);
             return;
         }
         HookByName<OpenFileHook>(hooked[0]);
@@ -291,7 +316,6 @@ namespace coop::saves {
         HookByName<CreateDirectoryHook>(hooked[5]);
         HookByName<DeleteDirectoryRecursivelyHook>(hooked[6]);
         HookByName<RenameFileHook>(hooked[7]);
-        s_Hooked.store(true);
         Logging.Log("[botw-coop] sauvegardes : 8 crochets poses, copie coop a la premiere ouverture d'une sauvegarde");
 #endif
     }
