@@ -1,6 +1,7 @@
 """Pilote Vah Ruta à partir de la télémétrie de développement, sans capture d'écran.
 
-Build nécessaire : -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA. Lancer l'approche normalement avec
+Build nécessaire : -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA. Relais local avec --ruta-telemetry.
+Lancer l'approche normalement avec
 Cryonis sélectionné, le haut Zora, un arc et des flèches électriques équipés.
 Exemple : python tools/ruta_aim.py <essai> 1 --duration 70
 """
@@ -47,12 +48,19 @@ class Sample:
     aspect: float
     view: tuple
     actors: tuple
+    press: tuple = ()
 
     @classmethod
     def parse(cls, line):
-        _, present, payload = line.partition(MARKER)
-        if not present:
-            return None
+        if line.startswith(b"RUTA "):
+            wire = line.split(maxsplit=2)
+            if len(wire) != 3:
+                return None
+            payload = wire[2]
+        else:
+            _, present, payload = line.partition(MARKER)
+            if not present:
+                return None
         fields = payload.split()
         if len(fields) < 24:
             return None
@@ -60,12 +68,18 @@ class Sample:
             valid_camera = fields[9] == b"1"
             view = fixed(fields[12:24]) if valid_camera else ()
             actors = []
+            press = ()
             for record in fields[24:]:
+                if record.startswith(b"P,"):
+                    press = tuple(map(int, record.split(b",")[1:]))
+                    if len(press) != 4:
+                        return None
+                    continue
                 kind, key, x, y, z = record.decode("ascii").split(",")
                 if kind in ("B", "W"):
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
-            return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors))
+            return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press)
         except (ValueError, OverflowError):
             return None
 
@@ -116,21 +130,37 @@ class RoutePilot:
         self.weak_mask = 0
         self.shot_target = None
         self.hit_targets = set()
+        self.last_ice = None
 
     def cancel(self):
         if self.drawn:
             self.pilot.pad(GUARD, ms=450)
             self.drawn = False
 
-    def update(self, sample, now, earlier=None):
+    def update(self, sample, now, earlier=None, arrived=None):
         previous, self.previous = self.previous, sample
         changed_visit = previous is not None and previous.visit != sample.visit
         if changed_visit:
+            self.last_ice = None
             self.hit_targets.clear()
             self.shot_target = None
             self.climb_at = -10.0
             self.wait_until = now
             self.weak_mask = sample.broken
+        if self.last_ice and sample.press:
+            decision, key, seen = self.last_ice
+            sequence, received, down, up = sample.press
+            if received >= decision and down >= received:
+                if not seen:
+                    actor = next((p for p in sample.actors if p.key == key and p.kind == "B"), None)
+                    outcome = f"actif à {math.dist(sample.player, actor.position):.2f} m" if actor else "hors relevé"
+                    self.pilot.log(f"Ruta : A #{sequence}, du relevé à la réception {(received - decision) / 1000:.1f} ms, "
+                                   f"de la réception à la lecture {(down - received) / 1000:.1f} ms, cible {key:x} {outcome}")
+                    self.last_ice = (decision, key, sequence)
+                    seen = sequence
+                if seen == sequence and up >= down:
+                    self.pilot.log(f"Ruta : A #{sequence}, durée lue {(up - down) / 1000:.1f} ms")
+                    self.last_ice = None
         if sample.battle != 1 or sample.chance not in (0, 1) or sample.busy or changed_visit:
             self.cancel()
             self.mode = self.target = None
@@ -231,7 +261,11 @@ class RoutePilot:
             else:
                 self.pilot.pad(0x1, ms=240)
                 self.ice_actions += 1
-                self.mode = None
+                self.last_ice = (sample.us, actor.key, 0)
+                if arrived is not None:
+                    self.pilot.log(f"Ruta : décision A sur relevé {sample.us}, cible {actor.key:x}, "
+                                   f"monotone {now:.6f}, lecture côté pilote {(now - arrived) * 1000:.1f} ms avant")
+                # Shatter laisse le réticule ouvert. Un nouvel appui sur L alternerait son état.
                 self.wait_until = now + 0.48
             self.aligned = 0
             self.pilot.log(f"Ruta : commande {mode}, à {distance:.1f} m, écran ({screen[0]:+.3f}, {screen[1]:+.3f})")
@@ -249,6 +283,7 @@ def main():
     cli.add_argument("player", type=int, choices=(1, 2))
     cli.add_argument("--duration", type=float, default=65.0)
     cli.add_argument("--shots", type=int, default=5)
+    cli.add_argument("--journal", action="store_true", help="lire l’ancien flux dans le journal d’Eden")
     args = cli.parse_args()
     if args.duration <= 0 or args.shots < 0:
         cli.error("durée positive et nombre maximal de tirs positif ou nul requis")
@@ -262,28 +297,40 @@ def main():
     count = 0
     last_sample_at = time.monotonic()
     try:
-        with game_log.open("rb") as stream:
-            stream.seek(0, 2)
+        if not args.journal:
+            pilot.subscribe_ruta()
+        with game_log.open("rb") if args.journal else (runs / f"{args.session}_ruta{suffix}.txt").open("wb") as stream:
+            if args.journal:
+                stream.seek(0, 2)
             remainder = b""
             end = time.monotonic() + args.duration
             while time.monotonic() < end and pilot.alive and route.weak_mask != 0b1111:
-                batch = remainder + stream.read(65536)
-                records = batch.split(b"\n")
-                remainder = records.pop()
+                if args.journal:
+                    batch = remainder + stream.read(65536)
+                    lines = batch.split(b"\n")
+                    remainder = lines.pop()
+                    records = [(time.monotonic(), line) for line in lines]
+                else:
+                    records = pilot.read_ruta(0.10)
+                    for _, line in records:
+                        stream.write(line + b"\n")
                 earlier = latest = None
-                for line in records:
+                arrived = None
+                for at, line in records:
                     sample = Sample.parse(line)
                     if sample and (latest is None or sample.us > latest.us):
                         earlier = latest
                         latest = sample
+                        arrived = at
                         count += 1
                 now = time.monotonic()
                 if latest and (route.previous is None or latest.us > route.previous.us):
                     last_sample_at = now
-                    route.update(latest, now, earlier)
+                    route.update(latest, now, earlier, arrived)
                 elif now - last_sample_at > 0.25:
                     route.cancel()
-                time.sleep(0.022)
+                if args.journal:
+                    time.sleep(0.022)
     finally:
         route.cancel()
         pilot.log(f"Ruta : {count} relevés, {route.ice_actions} Cryonis, {route.shots} tirs, points faibles {route.weak_mask:04b}")

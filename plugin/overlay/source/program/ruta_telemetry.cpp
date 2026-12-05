@@ -6,12 +6,12 @@
 #include "cutscene.hpp"
 #include "flags.hpp"
 #include "game.hpp"
-#include <lib/log/logger_mgr.hpp>
 #include <lib/util/sys/modules.hpp>
 
 #include <charconv>
 #include <cmath>
 #include <cstring>
+#include <string_view>
 
 namespace coop::ruta_telemetry {
     namespace {
@@ -56,9 +56,7 @@ namespace coop::ruta_telemetry {
             return true;
         }
 
-        struct Line {
-            char m_Text[824] = {};
-            std::size_t m_Size = 0;
+        struct Line : Packet {
 
             void Append(std::string_view value) {
                 if (value.size() > sizeof(m_Text) - m_Size)
@@ -123,9 +121,32 @@ namespace coop::ruta_telemetry {
             const int result = coop::flags::Query(hash);
             return result >= 0 ? (result & 1) : -1;
         }
+
+        struct Press {
+            std::uint64_t m_Sequence = 0;
+            std::uint64_t m_Received = 0;
+            std::uint64_t m_Down = 0;
+            std::uint64_t m_Up = 0;
+        };
+        Press s_Press;
+        bool s_ADown = false;
+    }
+
+    void CapturePad(std::uint64_t sequence, std::uint64_t received, bool commandedA, bool appliedA) {
+        if (!g_Enabled.load(std::memory_order_relaxed) || appliedA == s_ADown)
+            return;
+        s_ADown = appliedA;
+        if (appliedA) {
+            if (commandedA)
+                s_Press = {sequence, received, coop::clock::NowUs(), 0};
+        } else if (s_Press.m_Sequence != 0 && s_Press.m_Up == 0) {
+            s_Press.m_Up = coop::clock::NowUs();
+        }
     }
 
     void OnFrame() {
+        if (!g_Enabled.load(std::memory_order_relaxed))
+            return;
         const auto now = coop::clock::NowUs();
         static std::uint64_t last = 0;
         if (now - last < 33000 || !coop::game::IsSupported())
@@ -147,7 +168,8 @@ namespace coop::ruta_telemetry {
         const bool validCamera = ReadCamera(camera);
         static Line line;
         line.m_Size = 0;
-        line.Append("[botw-coop] ruta sample:");
+        line.m_Us = now;
+        line.Append("RUTA");
         line.Write(now);
         line.Write(stage.m_Revision);
         line.Write(Flag(Crc32("Water_Relic_BattleTime")));
@@ -161,8 +183,16 @@ namespace coop::ruta_telemetry {
         line.Float(camera.m_Aspect);
         for (float value : camera.m_View)
             line.Float(value);
+        if (s_Press.m_Sequence != 0) {
+            line.Append(" P");
+            line.Write(s_Press.m_Sequence, ',');
+            line.Write(s_Press.m_Received, ',');
+            line.Write(s_Press.m_Down, ',');
+            line.Write(s_Press.m_Up, ',');
+        }
         coop::game::ForEachListedActor(Collect, &line);
-        Logging.Log(std::string_view(line.m_Text, line.m_Size));
+        line.Put('\n');
+        g_Latest.Store(line);
     }
 }
 

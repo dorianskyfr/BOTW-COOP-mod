@@ -150,16 +150,18 @@ namespace coop::session {
         int y = 0;
         std::uint64_t until = 0;
         std::uint64_t sequence = 0;
+        std::uint64_t receivedUs = 0;
     };
 
     class RemotePad {
     public:
-        void Write(std::uint64_t buttons, int x, int y, std::uint64_t until) {
+        void Write(std::uint64_t buttons, int x, int y, std::uint64_t until, std::uint64_t receivedUs) {
             m_Sequence.fetch_add(1);  // impaire : mise à jour en cours (un seul écrivain)
             m_Buttons.store(buttons);
             m_StickLX.store(x);
             m_StickLY.store(y);
             m_UntilMs.store(until);
+            m_ReceivedUs.store(receivedUs);
             m_Sequence.fetch_add(1);
         }
 
@@ -168,7 +170,7 @@ namespace coop::session {
             if (sequence == last.sequence || (sequence & 1) != 0)
                 return;
             const RemotePadCommand next{m_Buttons.load(), m_StickLX.load(), m_StickLY.load(),
-                m_UntilMs.load(), sequence};
+                m_UntilMs.load(), sequence, m_ReceivedUs.load()};
             if (m_Sequence.load() == sequence)
                 last = next;
         }
@@ -178,6 +180,7 @@ namespace coop::session {
         std::atomic<int>           m_StickLX { 0 };
         std::atomic<int>           m_StickLY { 0 };
         std::atomic<std::uint64_t> m_UntilMs { 0 };
+        std::atomic<std::uint64_t> m_ReceivedUs { 0 };
         std::atomic<std::uint64_t> m_Sequence { 0 };
     };
 

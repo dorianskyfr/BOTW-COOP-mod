@@ -556,6 +556,61 @@ def endurance_tests(check):
         relay.wait()
 
 
+def ruta_telemetry_tests(check):
+    port = free_port()
+    relay = start_relay(port, None, "--ruta-telemetry")
+    peers = []
+    try:
+        game, other, pilot = (Fake(port) for _ in range(3))
+        peers.extend((game, other, pilot))
+        pilot.send(f"PILOT\nRUTASUB {game.pid}")
+        start = game.expect("RUTASTART", seconds=1)
+        observation = "1000000 5 1 " + "1234567890 " * 56 + "0"
+        game.send(f"RUTA {observation}")
+        got = pilot.expect("RUTA ", seconds=1)
+        game.send("HP 12 16")
+        other.expect("HP ")
+        check("seul le pilote abonne recoit une observation Ruta", start == "RUTASTART"
+              and got == f"RUTA {game.pid} {observation}" and not other.take("RUTA "))
+        pilot.send("RUTA 1000001 5 1\nPAD 0 1 0 0 240")
+        game.expect("PAD ")
+        check("les pilotes ne publient pas d'observations Ruta", not game.take("RUTA "))
+        pilot.close()
+        check("arret des observations au depart du dernier abonne", game.expect("RUTASTOP", seconds=1) == "RUTASTOP")
+        pilot = Fake(port)
+        peers.append(pilot)
+        pilot.send(f"PILOT\nRUTASUB {game.pid}")
+        game.expect("RUTASTART", seconds=1)
+        game.close()
+        other.expect(f"BYE {game.pid}")
+        replacement = Fake(port)
+        peers.append(replacement)
+        replacement.send(f"RUTA {observation}\nHP 12 16")
+        other.expect("HP ")
+        replacement.pump(0.1)
+        pilot.pump(0.1)
+        check("un abonnement Ruta ne survit pas a la reutilisation d'un identifiant",
+              replacement.pid == game.pid and not replacement.take("RUTASTART") and not pilot.take("RUTA "))
+    finally:
+        for peer in peers:
+            peer.close()
+        relay.kill()
+        relay.wait()
+
+
+def ruta_release_tests(tmp, check):
+    # La distribution copie relay.py sans les outils de développement.
+    with tempfile.TemporaryDirectory(dir=tmp) as release:
+        with open(os.path.join(HERE, "relay.py"), "rb") as source:
+            path = os.path.join(release, "relay.py")
+            with open(path, "wb") as relay:
+                relay.write(source.read())
+        result = subprocess.run([sys.executable, path, "--ruta-telemetry"],
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=3)
+        check("le relais distribue refuse l'option de telemetrie Ruta",
+              result.returncode == 2 and b"--ruta-telemetry" in result.stderr)
+
+
 def main():
     results = []
 
@@ -1314,6 +1369,8 @@ def main():
     resume_tests(tmp, check)
     life_scene_tests(check)
     endurance_tests(check)
+    ruta_telemetry_tests(check)
+    ruta_release_tests(tmp, check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")

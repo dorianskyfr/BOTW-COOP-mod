@@ -14,6 +14,7 @@ a partir des deplacements observes.
 """
 import argparse
 import cmath
+from collections import deque
 import hashlib
 import math
 import os
@@ -55,6 +56,8 @@ class Pilot:
         # Le pilote n'est pas un joueur : il rend tout de suite son identifiant au relais.
         self.sock.sendall(b"PILOT\n")
         self.lock = threading.Lock()
+        self.ruta_ready = threading.Event()
+        self.ruta_frames = deque(maxlen=32)
         self.pos = None          # (x, y, z)
         self.fwd = None          # vecteur "avant" de l'acteur (x, z)
         self.pos_time = 0.0
@@ -164,6 +167,13 @@ class Pilot:
             buf += chunk
             while b"\n" in buf:
                 raw, buf = buf.split(b"\n", 1)
+                if raw.startswith(b"RUTA "):
+                    sender, sep, _ = raw[5:].partition(b" ")
+                    if sep and sender == str(self.target).encode():
+                        with self.lock:
+                            self.ruta_frames.append((time.monotonic(), raw))
+                            self.ruta_ready.set()
+                    continue
                 parts = raw.decode("ascii", "replace").split()
                 if len(parts) >= 5 and parts[0] == "TIME":
                     self.session_time = parts[2:]  # heure, jours, meteo [, minuteur de lune]
@@ -181,6 +191,17 @@ class Pilot:
                 elif len(parts) >= 2 and parts[0] == "HELLO":
                     self.my_id = int(parts[1])
         self.alive = False
+
+    def subscribe_ruta(self):
+        self.sock.sendall(f"RUTASUB {self.target}\n".encode("ascii"))
+
+    def read_ruta(self, timeout):
+        self.ruta_ready.wait(timeout)
+        with self.lock:
+            batch = tuple(self.ruta_frames)
+            self.ruta_frames.clear()
+            self.ruta_ready.clear()
+        return batch
 
     def pad(self, buttons=0, lx=0, ly=0, ms=200):
         try:

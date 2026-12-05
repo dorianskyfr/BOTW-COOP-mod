@@ -607,6 +607,11 @@ namespace coop::input_inject {
                         }
                     }
                 }
+#if defined(COOP_TEST_RUTA)
+                if ((states[0].m_Attributes & 1) != 0)
+                    coop::ruta_telemetry::CapturePad(command.sequence, command.receivedUs,
+                        (input.buttons & 1) != 0, (states[0].m_Buttons & 1) != 0);
+#endif
             }
 #endif
             /* Teleportation : maintien du clic du stick gauche, retenu du jeu pendant le maintien. */

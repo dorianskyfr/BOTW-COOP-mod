@@ -38,6 +38,25 @@ class RutaAimTest(unittest.TestCase):
         self.assertIsNone(self.sample.project((0, 310, 10))[2])
         self.assertIsNone(Sample.parse(LINE.rsplit(b",", 1)[0]))
 
+    def test_reads_direct_sample_and_game_input_timestamps(self):
+        body = LINE.split(MARKER, 1)[1]
+        sample = Sample.parse(b"RUTA 2 " + body + b" P,6,1020000,1040000,1120000")
+        self.assertIsNotNone(sample)
+        self.assertEqual(sample.actors, self.sample.actors)
+        self.assertEqual(sample.press, (6, 1020000, 1040000, 1120000))
+
+    def test_timing_report_can_be_printed_on_windows(self):
+        reports = []
+        self.pad.log = lambda message: reports.append(message.encode("cp1252"))
+        sample = replace(self.sample, actors=(Actor("B", 255, (0, 310, -10)),))
+        self.route.update(sample, 10.0)
+        aimed = replace(sample, us=1050000)
+        self.route.update(aimed, 10.5, arrived=10.49)
+        release = replace(aimed, us=1350000, press=(6, 1070000, 1080000, 1320000))
+        self.route.update(release, 10.8)
+        self.assertTrue(any(b"20.0 ms" in report and b"10.0 ms" in report for report in reports))
+        self.assertTrue(any(b"240.0 ms" in report for report in reports))
+
     def test_lead_ignores_actor_and_visit_discontinuities(self):
         actor = self.sample.actors[0]
         moved = replace(actor, position=(3, 312, -11))
@@ -65,6 +84,15 @@ class RutaAimTest(unittest.TestCase):
         self.route.update(next_sample, 10.5, sample)
         self.assertEqual(self.pad.commands, [0x40, 0x1])
         self.assertEqual(self.route.ice_actions, 1)
+
+    def test_cryonis_keeps_the_reticle_after_a_when_still_in_combat(self):
+        sample = replace(self.sample, actors=(Actor("B", 255, (0, 310, -10)),))
+        self.route.update(sample, 10.0)
+        aimed = replace(sample, us=1050000)
+        self.route.update(aimed, 10.5)
+        next_target = replace(sample, us=1620000, actors=(Actor("B", 256, (0, 310, -20)),))
+        self.route.update(next_target, 11.07, replace(next_target, us=1587000))
+        self.assertEqual(self.pad.commands, [0x40, 0x1, 0x1])
 
     def test_projectile_covers_more_of_the_reticle_when_close(self):
         for x, depth, expected in ((3.0, 10.0, 1), (7.2, 24.0, 0)):

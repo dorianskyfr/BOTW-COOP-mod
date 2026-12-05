@@ -1192,6 +1192,12 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.85 Flux direct et appuis Cryonis pendant l’approche de Ruta (2026-12-05)
+
+- `COOP_TEST_RUTA` et `COOP_REMOTE_PAD` activent une boîte du dernier relevé. Le fil réseau la consulte par pas de 10 ms sur abonnement au relais local. `RUTASUB` suit la connexion effective du jeu et prend fin à sa déconnexion. Les annonces courantes gardent leur boucle à 10 Hz. Le package de production ne contient pas `relay_ruta.py` et son relais refuse `--ruta-telemetry`.
+- Le relevé donne l’instant de réception et les fronts lus dans l’état de la manette. Les trois premiers A avaient bien été lus, mais l’appareil photo était sélectionné. Une fois Cryonis choisi, le relevé situe le premier A à 36,1 ms de son observation. Le cube s’illumine, l’invite de destruction apparaît, l’éclatement est visible et l’acteur sort du relevé. Le réticule reste ouvert après l’éclatement, d’où le maintien de la visée après A dans le pilote.
+- Le départ, la salve complète et les quatre tirs doivent être enchaînés sur une même tentative. Les images conservées localement permettent de comparer l’affichage et les décisions. [Journal et mesures](docs/evidence/2026-12-05_ruta-flux-direct_eden.log).
+
 ### 6.84 Masquage du Link du partenaire (2026-12-05)
 
 - `evt::Manager::hasActiveEvent` se trouve à main+0x110df98 en 1.9.0 : il teste le pointeur à `mgr+0x1d2b8`. `cutscene::IsEventActive()` lit ce pointeur. Les répliques ambiantes (`Near`) ne l’activent pas.

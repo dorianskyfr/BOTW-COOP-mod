@@ -24,6 +24,7 @@
 #include "game.hpp"
 #include "session.hpp"
 #include "protocol.hpp"
+#include "ruta_telemetry.hpp"
 #include "sha256.hpp"
 
 #include "lib.hpp"
@@ -197,6 +198,9 @@ namespace coop::net_probe {
             s_Api.m_Close(s_Fd);
             s_Fd = -1;
             s_Joined = false;
+#if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
+            coop::ruta_telemetry::g_Enabled.store(false, std::memory_order_relaxed);
+#endif
             s_RxLen = 0;
             s_RxSkip = false;
             coop::session::g_Remote.SetInactive();
@@ -568,8 +572,16 @@ namespace coop::net_probe {
 #ifdef COOP_REMOTE_PAD
             } else if (unsigned long padButtons = 0; std::sscanf(line, "PAD %d %lx %d %d %d", &id, &padButtons, &m_lx, &m_ly, &m_ms) == 5) {
                 /* Outil de test : commande de manette venant du pilote. */
+                const auto received = coop::clock::NowUs();
                 coop::session::g_RemotePad.Write(padButtons, m_lx, m_ly,
-                    coop::clock::NowMs() + static_cast<std::uint64_t>(m_ms > 0 ? m_ms : 0));
+                    received / 1000 + static_cast<std::uint64_t>(m_ms > 0 ? m_ms : 0), received);
+#ifdef COOP_TEST_RUTA
+            } else if (std::strcmp(line, "RUTASTART") == 0) {
+                if (Live() && HostIp[0] == 127)
+                    coop::ruta_telemetry::g_Enabled.store(true, std::memory_order_relaxed);
+            } else if (std::strcmp(line, "RUTASTOP") == 0) {
+                coop::ruta_telemetry::g_Enabled.store(false, std::memory_order_relaxed);
+#endif
 #endif
             } else if (int refusedBy = 0; std::sscanf(line, "REFUSE %d", &refusedBy) == 1) {
                 RefuseVersion(refusedBy);
@@ -1155,6 +1167,26 @@ namespace coop::net_probe {
                 }
 #endif
 
+#if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
+                /* Garder le reste du protocole à 10 Hz. Seul l'observateur local lit et écrit plus souvent. */
+                if (coop::ruta_telemetry::g_Enabled.load(std::memory_order_relaxed)) {
+                    static std::uint64_t lastRutaUs = 0;
+                    for (unsigned step = 0; step < TickMs / 10; ++step) {
+                        SleepMs(10);
+                        Receive();
+                        if (!Live() || !coop::ruta_telemetry::g_Enabled.load(std::memory_order_relaxed))
+                            break;
+                        coop::ruta_telemetry::Packet packet;
+                        if (coop::ruta_telemetry::g_Latest.TryLoad(packet) && packet.m_Us > lastRutaUs
+                                && packet.m_Size > 0 && packet.m_Size <= sizeof(packet.m_Text)) {
+                            lastRutaUs = packet.m_Us;
+                            if (!SendAll(s_Fd, packet.m_Text, packet.m_Size))
+                                Disconnect("echec d'envoi Ruta");
+                        }
+                    }
+                    continue;
+                }
+#endif
                 SleepMs(TickMs);
             }
         }

@@ -78,6 +78,13 @@ import sys
 import threading
 import time
 
+try:
+    from relay_ruta import RutaTelemetry
+except ModuleNotFoundError as exc:
+    if exc.name != "relay_ruta":
+        raise
+    RutaTelemetry = None  # seul relay.py est copié dans la distribution
+
 # Version du protocole : a changer en meme temps que coop::protocol::Version
 # (plugin/overlay/source/program/protocol.hpp) ; tools/test_relay.py compare les deux.
 # 2 : GIFT porte le bonus de l'arme ; 3 : TIME porte le climat ; 4 : defi et mot de passe (AUTH, WELCOME, DENY)
@@ -280,6 +287,8 @@ def main():
     parser.add_argument("--shutdown-stdin", action="store_true", help="accepter SHUTDOWN sur l'entree standard")
     parser.add_argument("--lag", type=float, default=0.0, help="essai : retard de chaque ligne envoyee (ms)")
     parser.add_argument("--jitter", type=float, default=0.0, help="essai : retard supplementaire au hasard (ms)")
+    if RutaTelemetry is not None:
+        parser.add_argument("--ruta-telemetry", action="store_true", help="essai local : observations Ruta sur abonnement")
     parser.add_argument("--pretend-version", type=int, default=None,
                         help="essai : se presenter avec une autre version du protocole (refus du jeu)")
     parser.add_argument("--password", default=None,
@@ -287,6 +296,9 @@ def main():
     parser.add_argument("--handshake-timeout", type=float, default=HANDSHAKE_TIMEOUT,
                         help="delai maximal d'entree dans la session (secondes)")
     args = parser.parse_args()
+    ruta_enabled = getattr(args, "ruta_telemetry", False)
+    if ruta_enabled and args.host != "127.0.0.1":
+        parser.error("--ruta-telemetry requiert l'ecoute sur 127.0.0.1")
     if not 0 < args.handshake_timeout < float("inf"):
         parser.error("--handshake-timeout doit etre positif et fini")
     proto = args.pretend_version if args.pretend_version is not None else PROTOCOL_VERSION
@@ -649,6 +661,8 @@ def main():
                 continue
             lease_decide(key, lease, now, resend=True)
 
+    ruta = RutaTelemetry(clients, entered, send) if ruta_enabled else None
+
     def drop(client, why, announce=True):
         nonlocal clock_owner
         if client.sock not in clients:
@@ -661,6 +675,8 @@ def main():
         client.outbox.clear()
         client.output_bytes = 0
         client.pending.clear()
+        if ruta is not None:
+            ruta.disconnect(client)
         if clock_owner is client:
             clock_owner = None
         # Ennemis qu'il tenait : la main passe tout de suite a un joueur encore en ligne.
@@ -783,7 +799,8 @@ def main():
                 continue
             while b"\n" in client.buf and client.sock in clients and not client.closing:
                 raw, client.buf = client.buf.split(b"\n", 1)
-                if len(raw) > MAX_LINE or not raw.isascii():
+                max_line = ruta.max_line if ruta is not None and raw.startswith(b"RUTA ") else MAX_LINE
+                if len(raw) > max_line or not raw.isascii():
                     client.bad_lines = getattr(client, "bad_lines", 0) + 1
                     if client.bad_lines <= 5:
                         log(f"joueur {client.pid} : ligne ignoree ({len(raw)} octets, trop longue ou non ASCII)")
@@ -835,6 +852,8 @@ def main():
                         client.pilot = True
                         client.pid = next_pilot_id
                         next_pilot_id += 1
+                elif ruta is not None and ruta.handle(client, parts):
+                    continue
                 elif parts == ["STATE"]:
                     # Le joueur vient d'entrer en jeu : on lui donne tout ce que le serveur sait.
                     client.next_state_at = time.monotonic()

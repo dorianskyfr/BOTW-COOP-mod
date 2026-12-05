@@ -1,0 +1,45 @@
+BOTW Switch 1.9.0, Eden 0.2.1, deux profils de test locaux, Vulkan Immediate, limite à 100 %.
+J1 t_life_stage_1 dans l'approche de Ruta, J2 t_arrows_2 dans son intérieur.
+
+Transport et commandes
+- Le module de développement publie les observations vers le relais 127.0.0.1 à la demande du pilote.
+  Les positions, la caméra, la visite, les phases et l'appui A passent sans attendre le journal d'Eden.
+  Le partage ordinaire garde sa cadence de 10 Hz. Le relais distribué ne charge pas le module Ruta.
+- Premier enregistrement direct avant le combat : 3 365 relevés, aucun A de Cryonis.
+- Premier départ, journal ruta-stream-salve2_route.log : A 656, 834 et 1040. Du relevé à la
+  réception : 16,7, 19,4 et 17,4 ms. De la réception à la lecture par le jeu : 13,6, 14,5 et
+  16,6 ms. Durées lues : 236,0, 234,1 et 233,3 ms. Les trois cibles suivies restent actives après
+  leur commande. J1 termine à l'écran Game Over. Au chargement, le HUD et le menu natif montrent
+  l'appareil photo sélectionné. Ce passage confirme la livraison des appuis et le défaut de préparation
+  de ce profil de test. Il ne permet pas de trancher la cause des essais antérieurs avec Cryonis.
+- Un caractère du rapport de latence faisait lever UnicodeEncodeError sur la console Windows
+  CP1252. Réécriture du rapport, reproduite et testée avec cet encodage.
+
+Contre-essai avec Cryonis
+- Sélection de Cryonis au menu natif (flocon visible, ruta-stream-cryonis-j1.png).
+  J1 rejoint la digue par placement assisté, puis accepte le dialogue de Sidon à la manette.
+  Les commandes d'introduction cessent au premier relevé jouable du combat.
+- ruta-stream-correct-rune : 1 245 relevés, dont 513 avec BattleTime=1. Six commandes de Cryonis.
+  Sur la première, acteur 21af6a7f38 à 12,62 m, image prédite (+0,186 ; -0,024).
+  Relevé à 18904934715 us, lecture effective de A n°1464 à 18904970797 us, relâchement à
+  18905247861 us. Le délai jusqu'à la lecture est de 36,1 ms, l'appui est lu pendant 277,1 ms.
+  L'acteur est encore suivi à 10,12 m sur le relevé suivant. Au relevé à +136 ms, il est hors liste,
+  comme sur tous les relevés suivants de ce passage.
+- Montage de captures horodatées build/runs/ruta-stream-correct-rune_first-a.jpg. La capture la plus
+  proche de la décision (horloge du pilote) montre le réticule et le cube encore bleu. À +164 ms,
+  le cube est rose et l'invite « A Shatter » est affichée. Les captures suivantes montrent son
+  éclatement et les fragments. La disparition dans le relevé est corroborée par l'effet natif.
+- Le réticule est toujours affiché après l'éclatement. Le pilote conserve la visée après A pour
+  éviter de la basculer avec L entre deux cibles d'une même salve. Un test du pilote reproduit
+  l'ancienne séquence L, A, L et vérifie L, A, A lorsque la scène reste jouable.
+- Aucun ChanceTime actif, aucun tir d'arc et masque des points faibles 0000 durant ce passage.
+  Les salves complètes, l'accès aux cascades et les quatre cibles restent à valider.
+  Les horodatages du jeu mesurent l'observation et la lecture de manette. Les captures datées
+  indépendamment côté PC renseignent l'affichage, avec une cadence inférieure aux 30 images/s du jeu.
+
+Vérifications automatiques
+- 201 tests du relais, 24 tests des règles de partage et 10 tests du pilote.
+- Deux builds du module compilés. Les sources de la télémétrie correspondent aux sources compilées.
+  Les symboles de CapturePad et OnFrame de Ruta sont visibles dans l'ELF de test et absents en
+  production. Le script de préparation de l'archive ne copie ni pilote ni module relay_ruta.py.
+  Un test lance la copie distribuée du relais et vérifie qu'elle refuse --ruta-telemetry.
