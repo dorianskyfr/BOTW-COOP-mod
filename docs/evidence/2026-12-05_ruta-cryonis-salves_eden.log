@@ -47,7 +47,23 @@ Cause identifiée dans le code : RoutePilot.cancel() envoie GUARD seul ; RemoteP
 alors la visée tenue comme une annulation et envoie ZR+B. Sur Sidon, B fait lâcher prise. Le tir
 (GUARD+FIRE) suppose que l'arc était tendu : à vérifier à l'image en l'air.
 
-Suite : annulation sans B quand Link chevauche Sidon, vérification à l'image de la tension de l'arc en
+Passages suivants (pilote corrigé) :
+- Annulation par relâchement de ZR (GUARD+FIRE) au lieu de GUARD seul : Link ne lâche plus Sidon à
+  l'annulation. Test du pilote mis à jour (aucun B envoyé).
+- Les flèches partent : relevé 20 -> 8 sur la session (une partie au relâchement d'annulation).
+- Captures avant tir (ruta8_arc18, arc24, arc12) : le réticule vise la base du point faible ; l'orbe rose
+  lumineux est nettement plus haut. Décalage vertical de visée ajouté (4 m puis 7 m) : le réticule
+  remonte jusqu'au bas de l'orbe, encore ~90 px trop bas et légèrement à gauche.
+- À la nage (314,6 m contre 316,2-316,3 m sur Sidon), A pour « Hold On » : Link remonte seul.
+- Affinage visuel avant tir (capture GDI, plus grande tache rose, stick droit) : ne converge pas en
+  6-10 pas (écarts finaux (-88, -170), (73, -117), (-231, -101) px). Hypothèses : caméra lente au
+  ralenti, image GDI en retard, détection qui saute entre l'orbe et les lignes roses de Ruta.
+Bilan : salves brisées, ouvertures, remontées et tirs réels avec les commandes du jeu, sous pleine vie
+d'essai ; aucun point faible touché (masque 0000). J1 a 8 flèches : recharger son point (20) avant
+l'essai suivant.
+
+Suite : capture WinRT synchronisée (venv-capture) ou position réelle de l'orbe (os de ModelBind) pour
+viser son centre ; annulation sans B quand Link chevauche Sidon, vérification à l'image de la tension de l'arc en
 l'air, puis compensation de la chute de la flèche et viser le point faible associé à la cascade remontée ;
 attendre le retour de Sidon après une chute. Avant ces correctifs : publier dans la télémétrie l'état du mode rune (Cryonis ouvert ou non) et resserrer
 l'alignement avant A ; à défaut, détecter l'overlay de Cryonis par capture WinRT.

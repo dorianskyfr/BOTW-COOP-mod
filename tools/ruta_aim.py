@@ -11,6 +11,8 @@ from dataclasses import dataclass
 import json
 import math
 from pathlib import Path
+import subprocess
+import sys
 import time
 
 from pilot import Pilot, STICK
@@ -22,6 +24,7 @@ FIRE = 1 << 42
 CAMERA_STICK = 1 << 44
 FALLS = ((3636.5, -171.5), (3671.3, -151.4), (3653.0, -199.9), (3687.6, -179.7))
 MARKER = b"[botw-coop] ruta sample: "
+WEAK_POINT_LIFT = 7.0  # metres au-dessus de la base de RemainsWater_WeakPoint (estimation sur capture, a affiner)
 
 
 def fixed(values):
@@ -142,11 +145,64 @@ class RoutePilot:
         self.last_ice = None
         self.rearms = 0
         self.failed_rearms = 0
+        self.snaps = 0
 
     def cancel(self):
         if self.drawn:
-            self.pilot.pad(GUARD, ms=450)
+            # GUARD seul ferait annuler la visee par ZR+B dans le module, et B fait lacher Sidon (essai ruta8) :
+            # on relache ZR (une fleche peut partir) plutot que de tomber dans le lac.
+            self.pilot.pad(GUARD | FIRE, ms=300)
             self.drawn = False
+            self.snapshot("annulation")
+
+    def refine_on_orb(self, steps=10):
+        """Affinage visuel avant le tir : la telemetrie donne la base du point faible, l'orbe rose est decale
+        (captures ruta8_arc*). Capture GDI de la fenetre, centre de la plus grande tache rose, stick droit
+        jusqu'a ~12 px du reticule. Arc toujours tendu (GUARD|ZR). Sans fenetre ou sans tache : rien."""
+        pid = getattr(self.pilot, "game_pid", 0)
+        if not pid:
+            return
+        try:
+            import ctypes
+            import ctypes.wintypes as wt
+            from PIL import ImageGrab
+            import aim
+            from capture_dd import find_main_window
+            ctypes.windll.user32.SetProcessDPIAware()
+            hwnd = find_main_window(pid)
+            rect = wt.RECT()
+            ctypes.windll.user32.GetWindowRect(hwnd, ctypes.byref(rect))
+        except Exception as exc:  # outil d'essai : l'affinage est facultatif
+            self.pilot.log(f"Ruta : affinage visuel indisponible ({exc})")
+            return
+        w, h = rect.right - rect.left, rect.bottom - rect.top
+        top, bottom = int(h * 0.115), int(h * 0.915)
+        cx, cy = w / 2.0, (bottom - top) / 2.0
+        for step in range(steps):
+            img = ImageGrab.grab(bbox=(rect.left, rect.top + top, rect.right, rect.top + bottom), all_screens=True)
+            blob = max(aim.blobs(aim.mask_for(img, "pink")), key=lambda b: b[2], default=None)
+            if blob is None:
+                self.pilot.log("Ruta : affinage visuel, orbe non vu")
+                return
+            ex, ey = blob[0] - cx, blob[1] - cy
+            if abs(ex) < 12 and abs(ey) < 12:
+                self.pilot.log(f"Ruta : affinage visuel en {step} pas, écart ({ex:.0f}, {ey:.0f}) px")
+                return
+            rx = max(-1.0, min(1.0, ex / 180.0))
+            ry = max(-1.0, min(1.0, -ey / 180.0))
+            self.pilot.pad(GUARD | ZR | CAMERA_STICK, lx=rx * STICK, ly=ry * STICK, ms=200)
+            time.sleep(0.2)
+            self.pilot.pad(GUARD | ZR, ms=900)
+            time.sleep(0.05)
+        self.pilot.log(f"Ruta : affinage visuel incomplet, dernier écart ({ex:.0f}, {ey:.0f}) px")
+
+    def snapshot(self, label):
+        """Capture d'ecran en arriere-plan (verification a l'image de la visee en l'air)."""
+        if getattr(self.pilot, "game_pid", 0):
+            self.snaps += 1
+            out = self.pilot.log_file.name.rsplit("_route.log", 1)[0] + f"_arc{self.snaps:02d}_{label}.png"
+            subprocess.Popen([sys.executable, str(Path(__file__).with_name("capture_dd.py")), str(self.pilot.game_pid), out, "1280"],
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
     def update(self, sample, now, earlier=None, arrived=None):
         previous, self.previous = self.previous, sample
@@ -190,6 +246,15 @@ class RoutePilot:
             return
 
         px, py, pz = sample.player
+        if 313.5 < py < 315.2 and sample.chance != 1:
+            # A la nage (314,6 m) et non sur Sidon (316,2-316,3 m) : « Hold On » des que Sidon est la.
+            self.cancel()
+            self.pilot.pad(0x1, ms=250)
+            self.wait_until = now + 1.2
+            if now - getattr(self, "last_hold_log", -99) > 10:
+                self.last_hold_log = now
+                self.pilot.log("Ruta : à la nage, A pour remonter sur Sidon")
+            return
         if sample.chance == 1 and py < 322.3:
             self.cancel()
             if self.mode != "cascade":
@@ -226,7 +291,12 @@ class RoutePilot:
         for actor in sample.actors:
             if actor.kind != ("W" if arrow else "B") or actor.key in self.hit_targets:
                 continue
-            aim = sample.project(predicted(actor, sample, earlier or previous, lead))
+            point = predicted(actor, sample, earlier or previous, lead)
+            if actor.kind == "W":
+                # La position du point faible est la base de l'acteur ; l'orbe lumineux est plus haut (capture
+                # ruta8_arc18 : reticule sur la pierre, orbe nettement au-dessus).
+                point = (point[0], point[1] + WEAK_POINT_LIFT, point[2])
+            aim = sample.project(point)
             distance = math.dist(sample.player, actor.position)
             if aim and (arrow or distance < 95):
                 candidates.append((actor, aim, distance))
@@ -275,6 +345,7 @@ class RoutePilot:
             self.pilot.pad(GUARD | ZR, ms=190)
             self.drawn = True
             self.wait_until = now + 0.18
+            self.snapshot("tension")
             return
 
         aligned = screen is not None and max(map(abs, screen)) <= 0.045
@@ -298,6 +369,8 @@ class RoutePilot:
             )
         if (arrow and self.aligned >= 2) or ice_ready:
             if arrow:
+                self.refine_on_orb()
+                self.snapshot("avant_tir")
                 self.pilot.pad(GUARD | FIRE, ms=350)
                 self.drawn = False
                 self.shots += 1
@@ -336,7 +409,9 @@ def main():
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))
     suffix = "" if args.player == 1 else str(args.player)
     game_log = runs / f"{args.session}_game{suffix}.txt"
-    pilot = Pilot("127.0.0.1", 47800, str(runs / f"{args.session}_route.log"))
+    pids = state.get("pids", [])
+    pilot = Pilot("127.0.0.1", 47800, str(runs / f"{args.session}_route.log"),
+                  pids[args.player - 1] if len(pids) >= args.player else 0)
     pilot.target = int(state.get("ids", {}).get(str(args.player), args.player))
     route = RoutePilot(pilot, args.shots)
     count = 0

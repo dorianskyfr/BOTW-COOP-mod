@@ -110,14 +110,16 @@ class RutaAimTest(unittest.TestCase):
         self.assertEqual(self.pad.commands, [0x1])
         self.assertEqual(self.route.climb_at, 10.0)
 
-    def test_busy_or_unreadable_state_cancels_bow_without_firing(self):
+    def test_busy_or_unreadable_state_releases_bow_without_b(self):
+        # L'annulation par GUARD seul faisait envoyer ZR+B par le module, et B fait lacher Sidon (essai ruta8) :
+        # le pilote relache ZR une seule fois.
         sample = replace(self.sample, chance=1, player=(0, 323, 0), actors=(Actor("W", 6, (0, 310, -10)),))
         self.route.update(sample, 10.0)
         self.assertEqual(self.pad.commands, [GUARD | ZR])
         self.route.update(replace(sample, busy=True), 10.1)
         self.route.update(replace(sample, chance=-1), 10.5)
-        self.assertEqual(self.pad.commands, [GUARD | ZR, GUARD])
-        self.assertFalse(any(command & FIRE for command in self.pad.commands))
+        self.assertEqual(self.pad.commands, [GUARD | ZR, GUARD | FIRE])
+        self.assertFalse(any(command & 0x2 for command in self.pad.commands))
 
 
 if __name__ == "__main__":
