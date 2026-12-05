@@ -549,12 +549,8 @@ namespace coop::net_probe {
 #ifdef COOP_REMOTE_PAD
             } else if (unsigned long padButtons = 0; std::sscanf(line, "PAD %d %lx %d %d %d", &id, &padButtons, &m_lx, &m_ly, &m_ms) == 5) {
                 /* Outil de test : commande de manette venant du pilote. */
-                auto& pad = coop::session::g_RemotePad;
-                pad.m_Buttons.store(padButtons, std::memory_order_release);
-                pad.m_StickLX.store(m_lx, std::memory_order_release);
-                pad.m_StickLY.store(m_ly, std::memory_order_release);
-                pad.m_UntilMs.store(coop::clock::NowMs() + static_cast<std::uint64_t>(m_ms > 0 ? m_ms : 0), std::memory_order_release);
-                pad.m_Commands.fetch_add(1, std::memory_order_acq_rel);
+                coop::session::g_RemotePad.Write(padButtons, m_lx, m_ly,
+                    coop::clock::NowMs() + static_cast<std::uint64_t>(m_ms > 0 ? m_ms : 0));
 #endif
             } else if (int refusedBy = 0; std::sscanf(line, "REFUSE %d", &refusedBy) == 1) {
                 RefuseVersion(refusedBy);

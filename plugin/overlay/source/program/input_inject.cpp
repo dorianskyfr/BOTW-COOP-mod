@@ -27,6 +27,9 @@
 #include "remote_actor.hpp"
 #include "session.hpp"
 #include "world_sync.hpp"
+#ifdef COOP_REMOTE_PAD
+#include "remote_pad_aim.hpp"
+#endif
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -188,65 +191,79 @@ namespace coop::input_inject {
 
 #ifdef COOP_PERF_DETAIL
                 /* Essai : temps de chaque module, cumule et journalise avec le bilan "perf". */
-                static const char* const s_PartNames[] = { "debut", "anim", "notify", "warp", "status", "armure", "armes",
-                    "distant", "monde", "drapeaux", "ennemis", "objets" };
-                constexpr int PartCount = sizeof(s_PartNames) / sizeof(s_PartNames[0]);
+                enum Part {
+                    Start, Anim, Notify, Warp, Status, Gear, Weapons, Bombs, Fire, Ice, Switches, Vanish,
+                    Torches, Gyro, SwitchAI, Remote, World, Flags, Enemies, Cutscenes, Beast, Objects,
+                    MapMarker, PartCount,
+                };
+                static constexpr const char* s_PartNames[] = { "debut", "anim", "notify", "warp", "status",
+                    "armure", "armes", "bombes", "feu", "glace", "boutons", "destruction", "torches", "gyro",
+                    "ia", "distant", "monde", "drapeaux", "ennemis", "cinematiques", "creatures", "objets", "carte" };
+                static_assert(sizeof(s_PartNames) / sizeof(s_PartNames[0]) == PartCount);
                 static std::uint64_t s_PartUs[PartCount] = {};
                 static std::uint64_t s_PrevQueries = 0;
                 static std::uint64_t s_PartMax[PartCount] = {};
-                int part = 0;
                 std::uint64_t tPart = coop::clock::NowUs();
-                auto mark = [&]() {
+                auto mark = [&](Part part) {
                     const std::uint64_t now2 = coop::clock::NowUs();
                     if (now2 - tPart > s_PartMax[part])
                         s_PartMax[part] = now2 - tPart;
-                    s_PartUs[part++] += now2 - tPart;
+                    s_PartUs[part] += now2 - tPart;
                     tPart = now2;
                 };
-#define COOP_PART() mark()
+#define COOP_PART(part) mark(Part::part)
 #else
-#define COOP_PART() ((void)0)
+#define COOP_PART(part) ((void)0)
 #endif
                 coop::game::OnFrameStart();
 #ifdef COOP_REMOTE_PAD
                 coop::game::DropHoldOnFrame();
 #endif
-                COOP_PART();
+                COOP_PART(Start);
                 coop::anim_state::OnFrame();
-                COOP_PART();
+                COOP_PART(Anim);
                 coop::notify::OnFrame();
-                COOP_PART();
+                COOP_PART(Notify);
                 coop::warp::OnFrame();
-                COOP_PART();
+                COOP_PART(Warp);
                 coop::status::OnFrame();
-                COOP_PART();
+                COOP_PART(Status);
                 coop::gear::OnFrameLocal();
-                COOP_PART();
+                COOP_PART(Gear);
                 coop::weapons::OnFrameLocal();
-                COOP_PART();
-                coop::bombs::OnFrame(); /* compte dans la part suivante (liste des parts inchangee) */
-                coop::fire::OnFrame();  /* NOTES 6.24, meme part */
-                coop::ice::OnFrame();   /* NOTES 6.25, meme part */
-                coop::switches::OnFrame(); /* NOTES 6.27, meme part */
-                coop::vanish::OnFrame();   /* NOTES 6.28, meme part */
-                coop::torches::OnFrame();  /* NOTES 6.29, meme part */
-                coop::gyro::OnFrame();     /* NOTES 6.31, meme part */
-                coop::switch_ai::OnFrame(); /* NOTES 6.35, meme part */
+                COOP_PART(Weapons);
+                coop::bombs::OnFrame();
+                COOP_PART(Bombs);
+                coop::fire::OnFrame();
+                COOP_PART(Fire);
+                coop::ice::OnFrame();
+                COOP_PART(Ice);
+                coop::switches::OnFrame();
+                COOP_PART(Switches);
+                coop::vanish::OnFrame();
+                COOP_PART(Vanish);
+                coop::torches::OnFrame();
+                COOP_PART(Torches);
+                coop::gyro::OnFrame();
+                COOP_PART(Gyro);
+                coop::switch_ai::OnFrame();
+                COOP_PART(SwitchAI);
                 coop::remote_actor::OnFrame();
-                COOP_PART();
+                COOP_PART(Remote);
                 coop::world_sync::OnFrame();
-                COOP_PART();
+                COOP_PART(World);
                 coop::flags::OnFrame();
-                COOP_PART();
+                COOP_PART(Flags);
                 coop::enemy_life::OnFrame();
-                COOP_PART();
+                COOP_PART(Enemies);
                 coop::cutscene::OnFrame();
-                COOP_PART();
+                COOP_PART(Cutscenes);
                 coop::beast_rotate::OnFrame();
-                COOP_PART();
+                COOP_PART(Beast);
                 coop::objects::OnFrame();
-                COOP_PART();
+                COOP_PART(Objects);
                 coop::map_marker::OnFrame();
+                COOP_PART(MapMarker);
 #undef COOP_PART
 
                 const std::uint64_t spent = coop::clock::NowUs() - t0;
@@ -270,19 +287,16 @@ namespace coop::input_inject {
                         s_SumUs / s_N, medSpent, p95Spent, s_MaxUs, coop::game::RefusedReads());
                     s_GapN = 0;
 #ifdef COOP_PERF_DETAIL
-                    Logging.Log("[botw-coop] perf (us/image) : %s %lu, %s %lu, %s %lu, %s %lu, %s %lu, %s %lu, %s %lu, %s %lu, %s %lu, %s %lu, %s %lu, %s %lu | acteurs %d, svcQueryMemory %lu/image",
-                        s_PartNames[0], s_PartUs[0] / s_N, s_PartNames[1], s_PartUs[1] / s_N, s_PartNames[2], s_PartUs[2] / s_N,
-                        s_PartNames[3], s_PartUs[3] / s_N, s_PartNames[4], s_PartUs[4] / s_N, s_PartNames[5], s_PartUs[5] / s_N,
-                        s_PartNames[6], s_PartUs[6] / s_N, s_PartNames[7], s_PartUs[7] / s_N, s_PartNames[8], s_PartUs[8] / s_N,
-                        s_PartNames[9], s_PartUs[9] / s_N, s_PartNames[10], s_PartUs[10] / s_N, s_PartNames[11], s_PartUs[11] / s_N,
+                    for (int i = 0; i < PartCount; ++i) {
+                        if (s_PartUs[i] != 0)
+                            Logging.Log("[botw-coop] perf (module) : %s moyenne %lu us/image, max %lu us",
+                                s_PartNames[i], s_PartUs[i] / s_N, s_PartMax[i]);
+                        s_PartUs[i] = 0;
+                        s_PartMax[i] = 0;
+                    }
+                    Logging.Log("[botw-coop] perf (acteurs) : %d, svcQueryMemory %lu/image",
                         coop::game::ListedActorCount(), (coop::game::MemoryQueries() - s_PrevQueries) / s_N);
                     s_PrevQueries = coop::game::MemoryQueries();
-                    Logging.Log("[botw-coop] perf (max us) : debut %lu, armure %lu, armes %lu, distant %lu, drapeaux %lu, ennemis %lu, objets %lu",
-                        s_PartMax[0], s_PartMax[5], s_PartMax[6], s_PartMax[7], s_PartMax[9], s_PartMax[10], s_PartMax[11]);
-                    for (auto& v : s_PartUs)
-                        v = 0;
-                    for (auto& v : s_PartMax)
-                        v = 0;
 #endif
                     s_SumUs = s_MaxUs = s_SumGapUs = s_MaxGapUs = s_N = 0;
                 }
@@ -295,13 +309,22 @@ namespace coop::input_inject {
 #ifdef COOP_REMOTE_PAD
             /* Outil de test : manette pilotee par le reseau (tools/pilot.py). */
             if (states != nullptr && count > 0) {
-                auto& pad = coop::session::g_RemotePad;
-                if (coop::clock::NowMs() < pad.m_UntilMs.load(std::memory_order_acquire)) {
-                    auto buttons = pad.m_Buttons.load(std::memory_order_acquire);
+                static coop::session::RemotePadCommand s_LastPad;
+                coop::session::g_RemotePad.Read(s_LastPad);
+                const auto command = s_LastPad;
+                static RemotePadAim s_Aim;
+                const auto nowMs = coop::clock::NowMs();
+                const auto input = (states[0].m_Attributes & 1) != 0
+                    ? s_Aim.Apply(nowMs, command.buttons, command.until)
+                    : RemotePadAim::Input{0, false};
+                if (input.buttons != 0 || input.useSticks) {
+                    const auto cmd = command.sequence;
+                    auto buttons = input.buttons;
+                    int x = input.useSticks ? command.x : 0;
+                    int y = input.useSticks ? command.y : 0;
                     /* Bit 63 : demande de liste des acteurs proches (une fois par commande). */
                     if (buttons >> 63) {
                         static std::uint64_t s_LastDump = 0;
-                        const auto cmd = pad.m_Commands.load(std::memory_order_acquire);
                         if (cmd != s_LastDump) {
                             s_LastDump = cmd;
                             coop::game::LogNearbyActors(80.0f, 500.0f);
@@ -313,9 +336,8 @@ namespace coop::input_inject {
                     /* Bit 46 : essai, retire l'arme equipee (weapons.cpp, game::DebugRemoveEquippedWeapon). */
                     if ((buttons >> 46) & 1) {
                         static std::uint64_t s_LastRemove = 0;
-                        const auto cmdR = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdR != s_LastRemove) {
-                            s_LastRemove = cmdR;
+                        if (cmd != s_LastRemove) {
+                            s_LastRemove = cmd;
                             coop::weapons::g_TestRemoveEquipped.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 46);
@@ -324,10 +346,9 @@ namespace coop::input_inject {
 #ifdef COOP_TEST_CHAMPION_FX
                     if ((buttons >> 45) & 1) {
                         static std::uint64_t lastFxCommand = 0;
-                        const auto cmd = pad.m_Commands.load(std::memory_order_acquire);
                         if (cmd != lastFxCommand) {
                             lastFxCommand = cmd;
-                            coop::champion_fx::DebugEmit(pad.m_StickLX.load() < 0 ? coop::champion_fx::Lightning : coop::champion_fx::Wind);
+                            coop::champion_fx::DebugEmit(x < 0 ? coop::champion_fx::Lightning : coop::champion_fx::Wind);
                         }
                         buttons &= ~(1ull << 45);
                     }
@@ -336,9 +357,8 @@ namespace coop::input_inject {
                     /* Bit 47 : essai bombe seule (bombs.cpp) : un appui cree, le suivant fait exploser. */
                     if ((buttons >> 47) & 1) {
                         static std::uint64_t s_LastBomb = 0;
-                        const auto cmdB = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdB != s_LastBomb) {
-                            s_LastBomb = cmdB;
+                        if (cmd != s_LastBomb) {
+                            s_LastBomb = cmd;
                             coop::bombs::g_TestStep.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 47);
@@ -348,9 +368,8 @@ namespace coop::input_inject {
                     /* Bit 47 : essai objet detruit (vanish.cpp, NOTES 6.28). */
                     if ((buttons >> 47) & 1) {
                         static std::uint64_t s_LastVanish = 0;
-                        const auto cmdV = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdV != s_LastVanish) {
-                            s_LastVanish = cmdV;
+                        if (cmd != s_LastVanish) {
+                            s_LastVanish = cmd;
                             coop::vanish::g_TestStep.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 47);
@@ -360,9 +379,8 @@ namespace coop::input_inject {
                     /* Bit 47 : essai interrupteur a IA On/Off (switch_ai.cpp, NOTES 6.35). */
                     if ((buttons >> 47) & 1) {
                         static std::uint64_t s_LastSwai = 0;
-                        const auto cmdA = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdA != s_LastSwai) {
-                            s_LastSwai = cmdA;
+                        if (cmd != s_LastSwai) {
+                            s_LastSwai = cmd;
                             coop::switch_ai::g_TestStep.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 47);
@@ -372,9 +390,8 @@ namespace coop::input_inject {
                     /* Bit 47 : essai plateau gyroscopique (gyro.cpp, NOTES 6.31). */
                     if ((buttons >> 47) & 1) {
                         static std::uint64_t s_LastGyro = 0;
-                        const auto cmdG = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdG != s_LastGyro) {
-                            s_LastGyro = cmdG;
+                        if (cmd != s_LastGyro) {
+                            s_LastGyro = cmd;
                             coop::gyro::g_TestStep.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 47);
@@ -384,23 +401,21 @@ namespace coop::input_inject {
                     /* Bit 47 : allumage d'essai, ou extinction si LX est negatif. */
                     if ((buttons >> 47) & 1) {
                         static std::uint64_t s_LastTorch = 0;
-                        const auto cmdT = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdT != s_LastTorch) {
-                            s_LastTorch = cmdT;
-                            auto& step = pad.m_StickLX.load() < 0 ? coop::torches::g_TestOffStep : coop::torches::g_TestStep;
+                        if (cmd != s_LastTorch) {
+                            s_LastTorch = cmd;
+                            auto& step = x < 0 ? coop::torches::g_TestOffStep : coop::torches::g_TestStep;
                             step.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 47);
-                        pad.m_StickLX.store(0);
+                        x = 0;
                     }
 #endif
 #ifdef COOP_TEST_ICE_LOCAL
                     /* Bit 47 : essai pilier de glace (ice.cpp, NOTES 6.25) : un appui cree, le suivant retire. */
                     if ((buttons >> 47) & 1) {
                         static std::uint64_t s_LastIce = 0;
-                        const auto cmdI = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdI != s_LastIce) {
-                            s_LastIce = cmdI;
+                        if (cmd != s_LastIce) {
+                            s_LastIce = cmd;
                             coop::ice::g_TestStep.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 47);
@@ -410,9 +425,8 @@ namespace coop::input_inject {
                     /* Bit 47 : essai depart de feu annonce, ou boule de feu locale (fire.cpp, NOTES 6.24). */
                     if ((buttons >> 47) & 1) {
                         static std::uint64_t s_LastFire = 0;
-                        const auto cmdF = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmdF != s_LastFire) {
-                            s_LastFire = cmdF;
+                        if (cmd != s_LastFire) {
+                            s_LastFire = cmd;
                             coop::fire::g_TestStep.fetch_add(1, std::memory_order_release);
                         }
                         buttons &= ~(1ull << 47);
@@ -421,9 +435,8 @@ namespace coop::input_inject {
                     /* Bit 62 : essai chute d'un Bokoblin pres du joueur. */
                     if ((buttons >> 62) & 1) {
                         static std::uint64_t s_LastDrop = 0;
-                        const auto cmd2 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd2 != s_LastDrop) {
-                            s_LastDrop = cmd2;
+                        if (cmd != s_LastDrop) {
+                            s_LastDrop = cmd;
                             coop::game::DropNearestEnemy(40.0f, 6.0f);
                         }
                         buttons &= ~(1ull << 62);
@@ -431,9 +444,8 @@ namespace coop::input_inject {
                     /* Bit 61 : points de vie des ennemis proches. */
                     if ((buttons >> 61) & 1) {
                         static std::uint64_t s_LastLife = 0;
-                        const auto cmd3 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd3 != s_LastLife) {
-                            s_LastLife = cmd3;
+                        if (cmd != s_LastLife) {
+                            s_LastLife = cmd;
                             coop::game::LogEnemyLife(200.0f);
                         }
                         buttons &= ~(1ull << 61);
@@ -441,26 +453,24 @@ namespace coop::input_inject {
                     /* Bit 60 : enleve 5 points de vie a l'ennemi de carte le plus proche. */
                     if ((buttons >> 60) & 1) {
                         static std::uint64_t s_LastHurt = 0;
-                        const auto cmd4 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd4 != s_LastHurt) {
-                            s_LastHurt = cmd4;
+                        if (cmd != s_LastHurt) {
+                            s_LastHurt = cmd;
                             /* Champ X du stick > 0 : tous les ennemis a moins de X m mis a 1 point de vie. */
-                            const int radius = pad.m_StickLX.load();
+                            const int radius = x;
                             if (radius > 0)
-                                coop::enemy_life::DebugWeakenAll(static_cast<float>(radius), pad.m_StickLY.load() < 0 ? 0 : 1);
+                                coop::enemy_life::DebugWeakenAll(static_cast<float>(radius), y < 0 ? 0 : 1);
                             else
                                 coop::enemy_life::DebugHurtNearest(5);
                         }
                         buttons &= ~(1ull << 60);
-                        pad.m_StickLX.store(0);
-                        pad.m_StickLY.store(0);
+                        x = 0;
+                        y = 0;
                     }
                     /* Bit 57 : vie locale mise a 1 cœur (essai de l'alerte « en danger »). */
                     if ((buttons >> 57) & 1) {
                         static std::uint64_t s_LastHp = 0;
-                        const auto cmd6 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd6 != s_LastHp) {
-                            s_LastHp = cmd6;
+                        if (cmd != s_LastHp) {
+                            s_LastHp = cmd;
                             coop::status::DebugHurtSelf();
                         }
                         buttons &= ~(1ull << 57);
@@ -468,9 +478,8 @@ namespace coop::input_inject {
                     /* Bit 56 : Link souleve de 50 m (essai de chute mortelle et du sauvetage). */
                     if ((buttons >> 56) & 1) {
                         static std::uint64_t s_LastLift = 0;
-                        const auto cmd7 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd7 != s_LastLift) {
-                            s_LastLift = cmd7;
+                        if (cmd != s_LastLift) {
+                            s_LastLift = cmd;
                             coop::warp::DebugLift(50.0f);
                         }
                         buttons &= ~(1ull << 56);
@@ -478,9 +487,8 @@ namespace coop::input_inject {
                     /* Bit 55 : voyage du jeu vers un sanctuaire ou une tour a plus de 300 m (essai). */
                     if ((buttons >> 55) & 1) {
                         static std::uint64_t s_LastTravel = 0;
-                        const auto cmd8 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd8 != s_LastTravel) {
-                            s_LastTravel = cmd8;
+                        if (cmd != s_LastTravel) {
+                            s_LastTravel = cmd;
                             coop::warp::DebugTravel();
                         }
                         buttons &= ~(1ull << 55);
@@ -489,9 +497,8 @@ namespace coop::input_inject {
                        (essai de combat : l'ennemi attaque au lieu que le pilote doive marcher jusqu'a lui). */
                     if ((buttons >> 54) & 1) {
                         static std::uint64_t s_LastBring = 0;
-                        const auto cmd9 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd9 != s_LastBring) {
-                            s_LastBring = cmd9;
+                        if (cmd != s_LastBring) {
+                            s_LastBring = cmd;
                             coop::game::DropNearestEnemy(1.5f, 8.0f);
                         }
                         buttons &= ~(1ull << 54);
@@ -500,64 +507,60 @@ namespace coop::input_inject {
                        dans les champs du stick (essai : aller voir d'autres ennemis hors du plateau). */
                     if ((buttons >> 50) & 1) {
                         static std::uint64_t s_LastGoTo = 0;
-                        const auto cmd13 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd13 != s_LastGoTo) {
-                            s_LastGoTo = cmd13;
-                            coop::warp::DebugTravelNear(static_cast<float>(pad.m_StickLX.load()), static_cast<float>(pad.m_StickLY.load()));
+                        if (cmd != s_LastGoTo) {
+                            s_LastGoTo = cmd;
+                            coop::warp::DebugTravelNear(static_cast<float>(x), static_cast<float>(y));
                         }
                         buttons &= ~(1ull << 50);
-                        pad.m_StickLX.store(0);
-                        pad.m_StickLY.store(0);
+                        x = 0;
+                        y = 0;
                     }
                     /* Bits 49 puis 48 : Link pose en (x, y, z) a moins de 250 m (essai). Bit 49 : y = champ X
                        du stick, garde ; bit 48 : x, z = champs X, Y du stick, Link est pose. */
                     {
                         static float s_DebugY = 0.0f;
                         static std::uint64_t s_LastY = 0, s_LastPlace = 0;
-                        const auto cmd14 = pad.m_Commands.load(std::memory_order_acquire);
                         if ((buttons >> 49) & 1) {
-                            if (cmd14 != s_LastY) {
-                                s_LastY = cmd14;
-                                s_DebugY = static_cast<float>(pad.m_StickLX.load());
+                            if (cmd != s_LastY) {
+                                s_LastY = cmd;
+                                s_DebugY = static_cast<float>(x);
                             }
                             buttons &= ~(1ull << 49);
-                            pad.m_StickLX.store(0);
-                            pad.m_StickLY.store(0);
+                            x = 0;
+                            y = 0;
                         }
                         if ((buttons >> 48) & 1) {
-                            if (cmd14 != s_LastPlace) {
-                                s_LastPlace = cmd14;
-                                coop::warp::DebugPlaceAt(static_cast<float>(pad.m_StickLX.load()), s_DebugY,
-                                    static_cast<float>(pad.m_StickLY.load()));
+                            if (cmd != s_LastPlace) {
+                                s_LastPlace = cmd;
+                                coop::warp::DebugPlaceAt(static_cast<float>(x), s_DebugY,
+                                    static_cast<float>(y));
                             }
                             buttons &= ~(1ull << 48);
-                            pad.m_StickLX.store(0);
-                            pad.m_StickLY.store(0);
+                            x = 0;
+                            y = 0;
                         }
                     }
                     /* Bit 51 : Link pose devant le premier coffre de la sauvegarde de test (essai). */
                     if ((buttons >> 51) & 1) {
                         static std::uint64_t s_LastChest = 0;
-                        const auto cmd12 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd12 != s_LastChest) {
-                            s_LastChest = cmd12;
+                        if (cmd != s_LastChest) {
+                            s_LastChest = cmd;
                             /* Champ X du stick non nul : coffre le plus proche (champ Y : cote), sinon le premier coffre. */
-                            const float lx = static_cast<float>(pad.m_StickLX.load()), ly = static_cast<float>(pad.m_StickLY.load());
+                            const float lx = static_cast<float>(x), ly = static_cast<float>(y);
                             if (lx > 0.5f)
                                 coop::warp::DebugGoToNearestChest(ly);
                             else
                                 coop::warp::DebugGoToFirstChest();
                         }
                         buttons &= ~(1ull << 51);
-                        pad.m_StickLX.store(0);
-                        pad.m_StickLY.store(0);
+                        x = 0;
+                        y = 0;
                     }
                     /* Bit 52 : cinematique de lune de sang demandee au jeu local, annoncee au partenaire (essai). */
                     if ((buttons >> 52) & 1) {
                         static std::uint64_t s_LastDemo = 0;
-                        const auto cmd11 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd11 != s_LastDemo) {
-                            s_LastDemo = cmd11;
+                        if (cmd != s_LastDemo) {
+                            s_LastDemo = cmd;
                             coop::cutscene::DebugPlayDemo();
                         }
                         buttons &= ~(1ull << 52);
@@ -565,9 +568,8 @@ namespace coop::input_inject {
                     /* Bit 53 : Link pose a 12 m du Bokoblin actif le plus proche (essai de combat). */
                     if ((buttons >> 53) & 1) {
                         static std::uint64_t s_LastApproach = 0;
-                        const auto cmd10 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd10 != s_LastApproach) {
-                            s_LastApproach = cmd10;
+                        if (cmd != s_LastApproach) {
+                            s_LastApproach = cmd;
                             coop::warp::DebugApproachEnemy(12.0f);
                         }
                         buttons &= ~(1ull << 53);
@@ -575,9 +577,8 @@ namespace coop::input_inject {
                     /* Bit 59 : decale de 4 m l'ennemi de carte le plus proche. Bit 58 : releve des positions. */
                     if ((buttons >> 58) & 3) {
                         static std::uint64_t s_LastPos = 0;
-                        const auto cmd5 = pad.m_Commands.load(std::memory_order_acquire);
-                        if (cmd5 != s_LastPos) {
-                            s_LastPos = cmd5;
+                        if (cmd != s_LastPos) {
+                            s_LastPos = cmd;
                             if ((buttons >> 59) & 1)
                                 coop::enemy_life::DebugNudgeNearest();
                             else
@@ -589,8 +590,6 @@ namespace coop::input_inject {
                     constexpr std::uint64_t RightStickCommand = 1ull << 44;
                     const bool rightStick = (buttons & RightStickCommand) != 0;
                     buttons &= ~RightStickCommand;
-                    const int x = pad.m_StickLX.load(std::memory_order_acquire);
-                    const int y = pad.m_StickLY.load(std::memory_order_acquire);
                     for (int j = 0; j < count; j++) {
                         states[j].m_Buttons |= buttons;
                         if (x != 0 || y != 0) {
@@ -674,6 +673,9 @@ namespace coop::input_inject {
         Logging.Log("[botw-coop] input: %d/6 hooks manette poses ; SCRIPT DE TEST ACTIF (frequence tick %lu Hz)", ok, s_TickFreq);
 #else
         Logging.Log("[botw-coop] input: %d/6 hooks manette poses (battement d'image)", ok);
+#endif
+#ifdef COOP_REMOTE_PAD
+        Logging.Log("[botw-coop] input: visee protegee PAD active");
 #endif
     }
 

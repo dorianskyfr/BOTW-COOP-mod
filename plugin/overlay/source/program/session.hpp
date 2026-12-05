@@ -138,20 +138,51 @@ namespace coop::session {
 
     inline RemoteWorld g_RemoteWorld;
 
+#ifdef COOP_REMOTE_PAD
     /*
      * OUTIL DE TEST (-DCOOP_REMOTE_PAD) : manette pilotee par le reseau. Le pilote
      * (tools/pilot.py) envoie des messages PAD ; le fil reseau les range ici et les
-     * hooks manette les appliquent jusqu'a l'instant m_UntilMs.
+     * hooks manette lisent un instantane coherent de la derniere commande.
      */
-    struct RemotePad {
+    struct RemotePadCommand {
+        std::uint64_t buttons = 0;
+        int x = 0;
+        int y = 0;
+        std::uint64_t until = 0;
+        std::uint64_t sequence = 0;
+    };
+
+    class RemotePad {
+    public:
+        void Write(std::uint64_t buttons, int x, int y, std::uint64_t until) {
+            m_Sequence.fetch_add(1);  // impaire : mise à jour en cours (un seul écrivain)
+            m_Buttons.store(buttons);
+            m_StickLX.store(x);
+            m_StickLY.store(y);
+            m_UntilMs.store(until);
+            m_Sequence.fetch_add(1);
+        }
+
+        void Read(RemotePadCommand& last) const {
+            const auto sequence = m_Sequence.load();
+            if (sequence == last.sequence || (sequence & 1) != 0)
+                return;
+            const RemotePadCommand next{m_Buttons.load(), m_StickLX.load(), m_StickLY.load(),
+                m_UntilMs.load(), sequence};
+            if (m_Sequence.load() == sequence)
+                last = next;
+        }
+
+    private:
         std::atomic<std::uint64_t> m_Buttons { 0 };
         std::atomic<int>           m_StickLX { 0 };
         std::atomic<int>           m_StickLY { 0 };
         std::atomic<std::uint64_t> m_UntilMs { 0 };
-        std::atomic<std::uint64_t> m_Commands { 0 };
+        std::atomic<std::uint64_t> m_Sequence { 0 };
     };
 
     inline RemotePad g_RemotePad;
+#endif
 
     /* Identifiant attribue par le relais (0 tant que non connecte). */
     inline int g_LocalId = 0;
