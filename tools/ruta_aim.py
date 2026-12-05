@@ -369,7 +369,9 @@ class RoutePilot:
             )
         if (arrow and self.aligned >= 2) or ice_ready:
             if arrow:
-                self.refine_on_orb()
+                if actor.kind == "W":
+                    # Base seule connue : affinage visuel. Corps « V » : tir immediat (fenetre de ralenti, ruta9).
+                    self.refine_on_orb()
                 self.snapshot("avant_tir")
                 self.pilot.pad(GUARD | FIRE, ms=350)
                 self.drawn = False

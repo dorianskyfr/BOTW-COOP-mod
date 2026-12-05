@@ -75,3 +75,8 @@ l'air, puis compensation de la chute de la flèche et viser le point faible asso
 attendre le retour de Sidon après une chute. Avant ces correctifs : publier dans la télémétrie l'état du mode rune (Cryonis ouvert ou non) et resserrer
 l'alignement avant A ; à défaut, détecter l'overlay de Cryonis par capture WinRT.
 Outil ajouté : tools/eden_keys.py (bascule Turbo par Ctrl+Z dans la fenêtre d'un joueur).
+
+Passage suivant (tir immédiat sur cible V, sans affinage) : 360 s, 26 Cryonis, 2 tirs (flèches 20 -> 18),
+aucun point faible. L'alignement prend ~12 s après le choix de la cible (76,5 s -> 88,3 s), au-delà de la
+fenêtre de ralenti. Réglage suivant : gain de caméra plus fort en l'air et tolérance adaptée au rayon
+apparent de l'orbe.
