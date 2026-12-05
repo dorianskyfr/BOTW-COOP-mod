@@ -1,0 +1,34 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+Module de test : -DCOOP_REMOTE_PAD -DCOOP_TEST_FULLHEALTH (vie remise au maximum à chaque image ;
+les sauvegardes d'essai n'ont que 3 à 4 cœurs et le Lynel du mont attaque). Variante de production
+compilée sans ces outils (build/ruta-production).
+J1 : t_life_stage_1 · J2 : t_arrows_2 · journaux build/runs/ruta2_game*.txt, ruta3_game*.txt.
+
+Seuil de la quête (RomFS 1.9.0, Event/Water_Relic.sbeventpack, EventFlow/Water_Relic.bfevfl,
+lu avec evfl) :
+  Event642  SWITCH EventSystemActor.HasPorchItem {'PorchItemName': 'ElectricArrow', 'Count': 20}
+  Event1031 SWITCH EventSystemActor.HasPorchItem {'PorchItemName': 'ElectricArrow', 'Count': 20}
+
+Avant l'essai (tools/save_flags.py) : les deux points contiennent Water_Relic_Step1=1,
+Water_Relic_Step1_1=1, Water_Relic_Step2=0, RinelMt_Enter=0. J1 n'a aucune flèche, J2 en a 1.
+
+Collecte : chaque joueur, dans son propre monde, ramasse avec A les flèches plantées sur le mont
+de la Foudre. Les déplacements entre les placements sont assistés par l'outil tp. Les placements
+plantés à 4-5 m dans les arbres et les rochers restent hors d'atteinte. Chacun déclenche sa propre
+scène du Lynel (RinelMt_Enter 0 -> 1 dans son journal).
+Journal des quantités (nouveau relevé du module, une lecture par seconde) :
+  J1 ruta2_game.txt  : ElectricArrow 0 -> 1 ... 19 -> 20
+  J2 ruta2_game2.txt : 1 (relevé initial) ... 19 -> 20 -> 21
+
+Sauvegardes manuelles (menu Système > Sauvegarder, commandes du jeu) :
+  J1 coop/3 14:37:41  ElectricArrow : 20, RinelMt_Enter = 1, Water_Relic_Step2 = 0
+  J2 coop/5 14:43:23  ElectricArrow : 20, RinelMt_Enter = 1
+  Une seconde sauvegarde de J2, faite pendant une attaque du Lynel, n'a pas été écrite (heure du
+  fichier inchangée) ; le relevé en mémoire indiquait 21 juste avant.
+
+Rechargement : les deux Eden sont fermés puis relancés sur ces points (session ruta3).
+  ruta3_game.txt  : fleches : ElectricArrow 0 -> 20 (releve initial)
+  ruta3_game2.txt : fleches : ElectricArrow 0 -> 20 (releve initial)
+
+Incident : un premier essai (session ruta1) s'est terminé par un Game Over de J1 après une
+téléportation d'essai au-dessus du vide ; les ramassages non sauvegardés ont été perdus.

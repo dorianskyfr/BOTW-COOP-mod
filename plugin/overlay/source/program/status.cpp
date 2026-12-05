@@ -80,6 +80,18 @@ namespace coop::status {
                 *reinterpret_cast<int*>(godPtr) = 80;
         }
 #endif
+#ifdef COOP_TEST_FULLHEALTH
+        /* OUTIL DE TEST : vie remise a son maximum a chaque image. A pleine vie, le jeu laisse un quart de cœur apres
+           un coup qui aurait ete fatal ; la valeur sauvegardee reste dans le maximum (collecte assistee pres du
+           Lynel du mont de la Foudre). Une chute dans le vide ou la lave reste mortelle. */
+        {
+            int lifeNow = -1, lifeMax = -1;
+            std::uintptr_t lifePtr = 0;
+            if (coop::game::IsWorldReady() && coop::game::GetPlayerLife(lifeNow, lifeMax, lifePtr) && lifePtr != 0
+                && lifeNow > 0 && lifeMax > 0 && lifeNow < lifeMax)
+                *reinterpret_cast<int*>(lifePtr) = lifeMax;
+        }
+#endif
 #ifdef COOP_TEST_LOG_ROTTAG
         /* OUTIL DE TEST : matrice de l'etiquette de rotation de Vah Medoh (DungeonRotateTagRemainsWind, HashId
            3142623564, placee en (0, 0, -4.5) dans RemainsWind_Static), journalisee quand elle change : pour voir

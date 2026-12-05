@@ -103,6 +103,47 @@ namespace coop::weapons {
             }
         }
 
+        /* Journal des quantites de fleches (type 2 de l'inventaire), relues toutes les ~1 s : preuve des collectes
+           individuelles (fleches electriques de Vah Ruta) et de leur conservation apres rechargement. Lecture seule. */
+        constexpr int ArrowKinds = 8;
+        coop::game::PouchEntry s_ArrowRead[ArrowKinds];
+        char s_ArrowNames[ArrowKinds][48] = {};
+        int s_ArrowCounts[ArrowKinds] = {};
+        int s_ArrowKnown = -1; /* -1 : premier releve pas encore fait */
+        int s_ArrowScans = 0;
+        std::uintptr_t s_ArrowPlayer = 0;
+
+        void LogArrowCounts(std::uintptr_t player) {
+            if (s_ArrowScans++ % 10 != 0)
+                return;
+            const int n = coop::game::ReadPouch(s_ArrowRead, ArrowKinds, 1u << 2);
+            if (n < 0)
+                return;
+            const bool first = s_ArrowKnown < 0 || player != s_ArrowPlayer;
+            s_ArrowPlayer = player;
+            for (int i = 0; i < n; i++) {
+                int k = 0;
+                while (k < s_ArrowKnown && std::strcmp(s_ArrowNames[k], s_ArrowRead[i].m_Name) != 0)
+                    k++;
+                const int before = k < s_ArrowKnown ? s_ArrowCounts[k] : 0;
+                if (first || before != s_ArrowRead[i].m_Value)
+                    Logging.Log("[botw-coop] fleches : %s %d -> %d%s", s_ArrowRead[i].m_Name, before, s_ArrowRead[i].m_Value,
+                        first ? " (releve initial)" : "");
+            }
+            for (int k = 0; k < s_ArrowKnown; k++) {
+                bool still = false;
+                for (int i = 0; i < n && !still; i++)
+                    still = std::strcmp(s_ArrowNames[k], s_ArrowRead[i].m_Name) == 0;
+                if (!still && !first)
+                    Logging.Log("[botw-coop] fleches : %s %d -> 0", s_ArrowNames[k], s_ArrowCounts[k]);
+            }
+            s_ArrowKnown = n;
+            for (int i = 0; i < n; i++) {
+                std::memcpy(s_ArrowNames[i], s_ArrowRead[i].m_Name, sizeof(s_ArrowNames[0]));
+                s_ArrowCounts[i] = s_ArrowRead[i].m_Value;
+            }
+        }
+
         bool IsPouchMaterial(const char* name) {
             for (int k = 0; k < s_MatCount; k++)
                 if (std::strcmp(s_MatNames[k], name) == 0)
@@ -922,6 +963,7 @@ namespace coop::weapons {
 
         RefreshPouch(false);
         RefreshMaterialNames();
+        LogArrowCounts(st.m_PlayerActor);
 
         NearCtx near {};
         std::memcpy(near.m_Pos, st.m_Pos, sizeof(near.m_Pos));
