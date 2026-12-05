@@ -147,7 +147,7 @@ def main():
                     aiming = False
                     p.log("visee : cible perdue, visee annulee sans tir")
                 else:
-                    p.pad(buttons=ZR, ms=400)  # garde l'arc tendu
+                    p.pad(buttons=ZR, ms=1500)  # garde l'arc tendu
             locked = 0
             time.sleep(0.05)
             continue
@@ -161,7 +161,7 @@ def main():
         need = 1 if color == "blue" else 2
         if abs(ex) < tol and abs(ey) < tol:
             locked += 1
-            p.pad(buttons=ZR, ms=400)
+            p.pad(buttons=ZR, ms=1500)
             if locked >= need:
                 p.pad(buttons=0, ms=120)  # relache : tir
                 shots += 1
@@ -180,7 +180,7 @@ def main():
         if abs(ry) < 0.12 and ey != 0:
             ry = 0.12 if ey < 0 else -0.12
         # Maintien plus long que l'intervalle d'envoi (capture comprise) : une coupure de ZR tirerait une fleche.
-        p.pad(buttons=ZR | RIGHT_STICK, lx=rx * STICK, ly=ry * STICK, ms=400)
+        p.pad(buttons=ZR | RIGHT_STICK, lx=rx * STICK, ly=ry * STICK, ms=1500)
         time.sleep(0.09)
     if aiming:
         p.pad(buttons=0, ms=100)

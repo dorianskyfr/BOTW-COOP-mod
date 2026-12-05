@@ -26,5 +26,11 @@ Constats :
   n'a tiré qu'une flèche (19 restantes) : les projectiles bleus, rapides à 12 images/s, ne sont
   pas suivis ; détections parasites sur les bords, désormais exclues.
 
+- Rafale de captures en visée (ZR tenu, ruta6_burst*.png) : les projectiles sont des traînées bleues
+  très rapides qui arrivent de derrière Link (Ruta hors champ, minicarte). Pendant cette rafale,
+  6 flèches sont parties (19 -> 13) : capture pleine résolution plus traitement dépassaient le maintien
+  de 400 ms du message PAD, ZR retombait et l'arc tirait. Maintien porté à 1,5 s, relâchements
+  explicites seulement.
+
 État : combat d'approche lancé chez J1, aucune salve détruite, aucun point faible touché.
 J2 reste au mont de la Foudre avec ses 20 flèches, sans arc.
