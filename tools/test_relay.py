@@ -485,6 +485,77 @@ def life_scene_tests(check):
         relay.wait()
 
 
+def endurance_tests(check):
+    """Session longue et coupure brutale : etat coherent, cartes respectees, relais toujours reactif."""
+    import struct
+    port = free_port()
+    relay = start_relay(port, None)
+    peers = []
+    try:
+        a, b = Fake(port), Fake(port)
+        peers.extend((a, b))
+        home = "CDungeon/Dungeon036"
+        b.send(f"{MTX_MATRIX} 0 {home}")
+        maps = ["MainField", home, "CDungeon/Dungeon061", "CDungeon/Dungeon073", home]
+        flags = [f"{0x00100000 + i:08x}" for i in range(20)]
+        received_life = []
+        sent = 0
+        for i in range(3000):
+            here = maps[(i // 100) % len(maps)]
+            lines = [f"{MTX_MATRIX} 0 {here}", f"LIFE {0x52800000 + i % 50:08x} {1 + i % 30}"]
+            if i % 7 == 0:
+                lines.append(f"FLAG {flags[i % len(flags)]} 1")
+            a.send("\n".join(lines))
+            sent += len(lines)
+            if i % 100 == 99:
+                b.pump(0.05)
+                received_life += b.take("LIFE ")
+                b.lines.clear()
+        b.pump(0.5)
+        received_life += b.take("LIFE ")
+        wrong = [l for l in received_life if l.split()[-1] != home]
+        check("session longue : aucune annonce LIFE d'une autre carte livree au joueur reste en place",
+              not wrong and len(received_life) > 0, f"{len(received_life)} recues, {len(wrong)} hors carte")
+        b.lines.clear()
+        t0 = time.time()
+        b.send("STATE")
+        b.expect("STATEEND", seconds=5.0)
+        delay = time.time() - t0
+        got_flags = {l.split()[2] for l in b.take("FLAG ")}
+        lives = b.take("LIFE ")
+        check("session longue : STATE repond vite apres plus de 7000 lignes", delay < 2.0, f"{delay:.2f} s, {sent} lignes")
+        check("session longue : STATE rend exactement les 20 drapeaux globaux",
+              got_flags == set(flags), f"{len(got_flags)} drapeaux")
+        check("session longue : STATE ne rend que les PV de la carte courante, au plus un par ennemi",
+              all(l.split()[-1] == home for l in lives) and len(lives) == len({l.split()[2] for l in lives}) <= 50,
+              f"{len(lives)} PV")
+
+        # Coupure brutale au milieu d'une ligne (RST), puis reconnexion.
+        a.sock.sendall(b"LIFE 52859e")
+        a.sock.setsockopt(socket.SOL_SOCKET, socket.SO_LINGER, struct.pack("ii", 1, 0))
+        old = a.pid
+        a.close()
+        b.expect(f"BYE {old}")
+        b.pump(0.3)
+        check("coupure en pleine ligne : la ligne incomplete n'est pas relayee",
+              not [l for l in b.lines if "52859e" in l.split()[2:3]], str(b.lines[-3:]))
+        a = Fake(port)
+        peers.append(a)
+        a.send(f"{MTX_MATRIX} 0 {home}\nSTATE")
+        a.expect("STATEEND")
+        again = {l.split()[2] for l in a.take("FLAG ")}
+        check("coupure en pleine ligne : la reconnexion retrouve la progression globale", again == set(flags), str(len(again)))
+        check("coupure en pleine ligne : le relais reste en vie", relay.poll() is None)
+    finally:
+        for peer in peers:
+            try:
+                peer.close()
+            except OSError:
+                pass
+        relay.kill()
+        relay.wait()
+
+
 def main():
     results = []
 
@@ -1230,6 +1301,7 @@ def main():
     robustness_tests(tmp, check)
     resume_tests(tmp, check)
     life_scene_tests(check)
+    endurance_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")
