@@ -39,7 +39,16 @@ Second passage, 300 s : trois ouvertures, A au bassin à chaque fois (39,6 -> 28
 faible visé à 62 m, un tir à 50 m (écran -0,013 ; -0,038), aucun point faible touché (0000). Après la
 troisième remontée, Link nage seul près du centre de Ruta sans invite « Hold On ».
 
-Suite : compenser la chute de la flèche et viser le point faible associé à la cascade remontée ;
+Troisième passage, 330 s, point faible le plus proche choisi en l'air : sept ouvertures, A au bassin et
+remontée à chaque fois, cible W à 48 m au départ, cinq commandes de tir (36-48 m, écarts d'écran
+≤ 0,04). Le relevé des flèches reste à 20 : aucune flèche n'est partie. Après chaque remontée, Link
+retombe dans le lac et doit remonter sur Sidon (« Hold On »).
+Cause identifiée dans le code : RoutePilot.cancel() envoie GUARD seul ; RemotePadAim (module) traite
+alors la visée tenue comme une annulation et envoie ZR+B. Sur Sidon, B fait lâcher prise. Le tir
+(GUARD+FIRE) suppose que l'arc était tendu : à vérifier à l'image en l'air.
+
+Suite : annulation sans B quand Link chevauche Sidon, vérification à l'image de la tension de l'arc en
+l'air, puis compensation de la chute de la flèche et viser le point faible associé à la cascade remontée ;
 attendre le retour de Sidon après une chute. Avant ces correctifs : publier dans la télémétrie l'état du mode rune (Cryonis ouvert ou non) et resserrer
 l'alignement avant A ; à défaut, détecter l'overlay de Cryonis par capture WinRT.
 Outil ajouté : tools/eden_keys.py (bascule Turbo par Ctrl+Z dans la fenêtre d'un joueur).

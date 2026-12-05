@@ -234,8 +234,13 @@ class RoutePilot:
             self.cancel()
             self.aligned = 0
             return
-        actor, (yaw, pitch, screen), distance = min(
-            candidates, key=lambda item: item[2] * 0.01 + abs(item[1][0]) * 0.34 - 0.20 * (item[0].key == self.target))
+        if arrow:
+            # En l'air apres la cascade : le point faible de cette cascade est le plus proche (essai ruta8 : la regle
+            # par cap a choisi une cible a 62 m et le tir a manque).
+            actor, (yaw, pitch, screen), distance = min(candidates, key=lambda item: item[2])
+        else:
+            actor, (yaw, pitch, screen), distance = min(
+                candidates, key=lambda item: item[2] * 0.01 + abs(item[1][0]) * 0.34 - 0.20 * (item[0].key == self.target))
         cryo_known = sample.cryonis[1] >= 0
         if mode != self.mode:
             self.mode = mode
