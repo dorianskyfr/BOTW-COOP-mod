@@ -1192,6 +1192,11 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.83 Flèches électriques du mont, ramassages individuels en jeu (2026-12-05)
+
+- J2 part d’une copie antérieure au ramassage, avec l’ancienne liste blanche. La table compilée suffit : son ramassage au deuxième arbre garde `1dd1fbfe` en local, sans envoi. J1 voit toujours les quatre flèches, ramasse la sienne et garde aussi le drapeau en local. Le relais ne reçoit jamais ce drapeau. [Journal](docs/evidence/2026-12-05_fleches-ruta-individuelles_eden.log).
+- Deux Link posés au même point : le partenaire remplit la caméra de J1, pendant et après la fenêtre d’objet. Voir le masquage du partenaire près de la caméra.
+
 ### 6.82 Flèches électriques du mont de la Foudre sans lien de quête (2026-12-04)
 
 - Le deuxième arbre fournit une flèche dont le drapeau `1dd1fbfe` est resté partagé après l’audit d’origine. Un placement peut contribuer à un seuil d’inventaire sans référencer un drapeau nommé de progression. Le groupe de liens du placement et le catalogue ne suffisent alors pas à le reconnaître.

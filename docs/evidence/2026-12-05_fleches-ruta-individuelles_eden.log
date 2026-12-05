@@ -1,0 +1,30 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+Module de test compilé depuis f6ce5cd (-DCOOP_REMOTE_PAD). Relais neuf (état vide).
+
+J1 : t_life_stage_1, point coop/2 du 2026-12-04 18:57 (aucune flèche électrique).
+J2 : t_arrows_2, copie du point coop/3 de t_ruta_lynel_2 (2026-12-04 20:06),
+antérieur au ramassage du 2026-12-04. La liste blanche installée chez J2 est
+l'ancienne (33 374 drapeaux) : seule la table compilée du module protège 1dd1fbfe.
+
+1. J2 voyage vers le mont de la Foudre et rejoint le deuxième arbre.
+   acteurs (Arrow) chez J2 : 4 Obj_ElectricArrow_A_01, dont (3753.86, 547.71, -657.80).
+2. J2 appuie sur A. Il reste 2 flèches à proximité chez J2.
+   build/runs/arrows2_game2.txt:2233
+     [botw-coop] drapeau change : n.4952 hachage=1dd1fbfe 0 -> 1
+   Aucune mention « (envoye) ». 1dd1fbfe : 0 occurrence dans arrows2_relay.log,
+   0 dans arrows2_game.txt à ce stade.
+3. J1 voyage au même arbre. Chez J1, les 4 flèches sont toujours présentes, dont
+   celle ramassée par J2.
+4. J1 appuie sur A : fenêtre « Shock Arrow » du premier ramassage, puis 3 flèches
+   restantes chez J1.
+   build/runs/arrows2_game.txt:2613
+     [botw-coop] drapeau change : n.4952 hachage=1dd1fbfe 0 -> 1
+   Toujours 0 occurrence dans le relais.
+
+Conclusion : le ramassage d'une flèche électrique du mont reste individuel dans les
+deux sens et chaque joueur garde son propre exemplaire dans son monde. L'essai ne
+couvre pas le seuil de flèches demandé par Sidon ni la sauvegarde de ces ramassages.
+
+Constat annexe : J1 et J2 posés au même point, le Link du partenaire occupe tout le
+champ de la caméra de J1 pendant et après la fenêtre d'objet
+(captures locales build/runs/arrows2_j1_ramassage.png, arrows2_j1_apres_fenetre.png).
