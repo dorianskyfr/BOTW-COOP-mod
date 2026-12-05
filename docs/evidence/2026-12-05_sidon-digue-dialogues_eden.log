@@ -1,0 +1,36 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+Session ruta3 (build/runs/ruta3_game*.txt), après rechargement des points à 20 flèches.
+
+Données (RomFS 1.9.0) :
+- Sidon = Npc_ZoraB001. Le placement abb19314 (salle du trône, I-4) est créé par la
+  LinkTagOr bfd77f90 et supprimé par la LinkTagAnd a3eab8a4, qui crée le placement de la
+  digue ; cette LinkTagAnd reçoit le signal de Water_Relic_Step2 (LinkTagAnd 5415ee02,
+  (3591.8, 326.9, -349.8)).
+- Water_Relic.bfevfl : Step1_1_Npc_ZoraB001_Talk, Step1_1_Npc_Zora004_Talk et
+  Step1_Npc_Zora004_Talk atteignent Event642 (HasPorchItem ElectricArrow 20) ;
+  camera_mission_start_end atteint Event1031 (même test).
+- Vah Ruta (RemainsWater_Far) en (3662.4, 256.4, -175.4).
+
+Déroulé chez J1 (commandes du jeu ; déplacements assistés par tp et paravoile) :
+1. Domaine Zora, 9 h 50 (heure de session avancée avec l'outil hour ; le passage de
+   minuit a déclenché une vraie lune de sang chez J1, partenaire masqué pendant la scène).
+   Muzu en (3301.63, 244.36, -475.72), invite « Talk – Muzu » visible avec le Link de J2 à
+   côté. A :
+     evenement demande : Water_Relic / Step2_Npc_Zora004_Talk -> accepte
+     acteur distant : masque (evenement local, dernier demande Water_Relic, personnage retire)
+     armure du partenaire : pieces 0 et 1 retirees ; armes du partenaire : objets 0 et 1 retires
+   Fin du dialogue : « de nouveau affiche apres 749 images ».
+2. Digue du réservoir Est : Sidon présent en (3595.00, 316.50, -342.29). J1 marche jusqu'à
+   lui et appuie sur A :
+     evenement demande : Water_Relic / Step2_Npc_ZoraB001_Talk -> accepte
+     acteur distant : masque (evenement local, dernier demande Water_Relic, personnage retire)
+   Répliques : « Glad to see you're ready to go, Link! », « You never cease to amaze, Link!
+   Now then, let us go and appease that Divine Beast as one! » (test des 20 flèches
+   réussi), « Gaze now upon the Divine Beast's back! », puis le choix « I'm ready. /
+   Are you sure? ».
+   Captures locales : ruta3_j1_muzu_invite.png, ruta3_j1_muzu_dialogue.png,
+   ruta3_j1_sidon_evt1.png, ruta3_j1_sidon_d3.png, ruta3_j1_mission_d3.png.
+
+État : J1 est arrêté devant le choix qui lance le combat d'approche. J2 est resté au
+Domaine avec ses 20 flèches et n'a pas parlé à Sidon. Aucune sauvegarde n'a été faite
+pendant ces dialogues.
