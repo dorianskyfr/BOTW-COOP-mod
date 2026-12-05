@@ -1531,6 +1531,44 @@ namespace coop::game {
         return true;
     }
 
+    int SetEnemyCharacterTransform(std::uintptr_t actor, const float mtx[12]) {
+        /* BOTW 1.9.0. Actor::setMtx choisit le corps actif du controleur
+           (main+0x12a8e64), actualise mMtx et previent le modele. */
+        constexpr std::uintptr_t ActorSetMtx = 0x15337ac;
+        if (s_Offsets == nullptr || !CanRead(actor, 0x580))
+            return -1;
+        const auto physics = Peek<std::uintptr_t>(actor + 0x578);
+        if (!LooksLikeHeapPtr(physics) || !CanRead(physics, 0x98))
+            return -1;
+
+        /* InstanceSet::mRagdollInstance et RagdollInstance::getWorldState
+           (main+0x157d7c4) dans l'image 1.9.0. */
+        const auto ragdoll = Peek<std::uintptr_t>(physics + 0x90);
+        if (ragdoll != 0) {
+            if (!LooksLikeHeapPtr(ragdoll) || !CanRead(ragdoll, 0xc4))
+                return -3;
+            if ((Peek<std::uint32_t>(ragdoll + 0xc0) & 0x10u) != 0)
+                return 0;
+        }
+
+        const auto cc = Peek<std::uintptr_t>(physics + 0x80);
+        if (cc == 0)
+            return -2;
+        if (!LooksLikeHeapPtr(cc) || !CanRead(cc, 0x2a8))
+            return -3;
+        const bool alternateBody = (Peek<std::uint8_t>(cc + 0x122) & 1u) != 0;
+        const auto body = Peek<std::uintptr_t>(cc + (alternateBody ? 0x2a0 : 0x8));
+        if (!LooksLikeHeapPtr(body) || !CanRead(body, 0xc0))
+            return -3;
+        const auto accessor = Peek<std::uintptr_t>(body + 0xb8);
+        if (!CanRead(accessor, 0x10) || BodyAccessor(body, false) == 0)
+            return -3;
+
+        using SetMtxFn = void (*)(std::uintptr_t, const float*, bool, bool);
+        reinterpret_cast<SetMtxFn>(MainBase() + ActorSetMtx)(actor, mtx, true, false);
+        return 2;
+    }
+
     int SetActorCharacterPos(std::uintptr_t actor, const float mtx[12], bool log) {
         const auto physics = Peek<std::uintptr_t>(actor + 0x578);
         if (!LooksLikeHeapPtr(physics))

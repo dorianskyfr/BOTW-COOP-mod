@@ -241,6 +241,9 @@ namespace coop::game {
        (essai k8) ; a utiliser avec l'ecriture du drapeau WM_BloodyMoonTimer. Fil du jeu. */
     bool SetBloodMoonTimerField(float value);
 
+    /* Correction native d'un ennemi suivi. 2 = appel effectue, 0 = ragdoll actif,
+       -2 = pas de controleur, autre valeur negative = donnees invalides. Fil du jeu. */
+    int SetEnemyCharacterTransform(std::uintptr_t actor, const float mtx[12]);
     int SetActorCharacterPos(std::uintptr_t actor, const float mtx[12], bool log);
 
     /* Diagnostic : journalise ou la position courante de l'acteur est stockee (acteur et objets pointes). */

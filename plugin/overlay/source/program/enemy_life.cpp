@@ -185,7 +185,8 @@ namespace coop::enemy_life {
         constexpr float         PosMinMove = 0.05f;      /* ... ou des que l'ennemi a bouge de 5 cm */
         constexpr float         PosHysteresis = 2.0f;    /* l'autre fait foi s'il est plus pres de 2 m */
         constexpr float         PosDeadZone = 0.15f;     /* ecart tolere sans correction */
-        constexpr float         PosSnap = 10.0f;         /* au-dela : saut direct */
+        constexpr float         PosSnap = 10.0f;         /* objets d'enigme : au-dela, saut direct */
+        constexpr float         EnemyPosMaxStep = 0.25f; /* metres par image */
         std::uint64_t s_PosSent = 0, s_PosApplied = 0, s_PosLogs = 0;
         /* Bilan periodique (les changements de role ne sont journalises que 60 fois par session) : changements
            depuis le dernier bilan, ennemis suivis / faisant foi a la derniere image. */
@@ -593,17 +594,25 @@ namespace coop::enemy_life {
                         if (std::fabs(mtxNow[k] - e->m_RemoteMtx[k]) > PuzzleTurnTolerance)
                             turned = true;
                 }
-                if (gap < PosDeadZone && !turned)
+                if (!std::isfinite(gap) || (gap < PosDeadZone && !turned))
                     return false;
                 float mtx[12];
                 std::memcpy(mtx, e->m_RemoteMtx, sizeof(mtx));
-                if (gap < PosSnap) {
-                    /* Rapprochement progressif : 30 % de l'ecart par image. */
-                    mtx[3] = info.m_Pos[0] + ex * 0.3f;
-                    mtx[7] = info.m_Pos[1] + ey * 0.3f;
-                    mtx[11] = info.m_Pos[2] + ez * 0.3f;
+                float fraction = gap < PosSnap ? 0.3f : 1.0f;
+                if (enemy && gap * fraction > EnemyPosMaxStep)
+                    fraction = EnemyPosMaxStep / gap;
+                if (fraction < 1.0f) {
+                    mtx[3] = info.m_Pos[0] + ex * fraction;
+                    mtx[7] = info.m_Pos[1] + ey * fraction;
+                    mtx[11] = info.m_Pos[2] + ez * fraction;
                 }
-                int rc = coop::game::SetActorCharacterPos(info.m_Actor, mtx, false);
+                int rc = enemy ? coop::game::SetEnemyCharacterTransform(info.m_Actor, mtx)
+                               : coop::game::SetActorCharacterPos(info.m_Actor, mtx, false);
+                if (enemy && rc == 0)
+                    return false; /* Ragdoll local actif : reprendre au prochain releve. */
+                /* Donnees inattendues pour la routine native : ancien chemin (corps sondes du controleur). */
+                if (enemy && (rc == -1 || rc == -3))
+                    rc = coop::game::SetActorCharacterPos(info.m_Actor, mtx, false);
                 /* Sans controleur de personnage (rc -2 : Gardiens, essai gd1) : corps principal
                    Actor::mMainBody (+0x190), comme pour le Link du partenaire. rc 100+n = corps. */
                 if (rc == -2) {
