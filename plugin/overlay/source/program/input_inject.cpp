@@ -27,6 +27,7 @@
 #include "remote_actor.hpp"
 #include "session.hpp"
 #include "world_sync.hpp"
+#include "ruta_telemetry.hpp"
 #ifdef COOP_REMOTE_PAD
 #include "remote_pad_aim.hpp"
 #endif
@@ -264,6 +265,9 @@ namespace coop::input_inject {
                 COOP_PART(Objects);
                 coop::map_marker::OnFrame();
                 COOP_PART(MapMarker);
+#if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
+                coop::ruta_telemetry::OnFrame();
+#endif
 #undef COOP_PART
 
                 const std::uint64_t spent = coop::clock::NowUs() - t0;

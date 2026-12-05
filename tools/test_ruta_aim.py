@@ -1,0 +1,85 @@
+import math
+import unittest
+from dataclasses import replace
+
+from ruta_aim import Actor, FIRE, GUARD, MARKER, RoutePilot, Sample, ZR, predicted
+
+
+LINE = (b"emulator " + MARKER
+        + b"1000000 5 1 0 0 0 0 31000000 0 1 157080 200000 "
+        + b"100000 0 0 0 0 100000 0 -31000000 0 0 100000 0 B,ff,200000,31100000,-1000000")
+
+
+class Pad:
+    def __init__(self):
+        self.commands = []
+
+    def pad(self, buttons, **kwargs):
+        self.commands.append(buttons)
+
+    def log(self, message):
+        pass
+
+
+class RutaAimTest(unittest.TestCase):
+    def setUp(self):
+        self.sample = Sample.parse(LINE)
+        self.pad = Pad()
+        self.route = RoutePilot(self.pad, 2)
+
+    def test_parses_camera_and_actor(self):
+        self.assertEqual(self.sample.visit, 5)
+        self.assertEqual(self.sample.actors, (Actor("B", 255, (2, 311, -10)),))
+        yaw, pitch, screen = self.sample.project(self.sample.actors[0].position)
+        self.assertAlmostEqual(yaw, math.atan2(2, 10))
+        self.assertAlmostEqual(pitch, math.atan2(1, math.hypot(2, 10)))
+        self.assertAlmostEqual(screen[0], 0.1, places=5)
+        self.assertAlmostEqual(screen[1], 0.1, places=5)
+        self.assertIsNone(self.sample.project((0, 310, 10))[2])
+        self.assertIsNone(Sample.parse(LINE.rsplit(b",", 1)[0]))
+
+    def test_lead_ignores_actor_and_visit_discontinuities(self):
+        actor = self.sample.actors[0]
+        moved = replace(actor, position=(3, 312, -11))
+        current = replace(self.sample, us=1100000, actors=(moved,))
+        self.assertEqual(predicted(moved, current, self.sample, 0.1), (4, 313, -12))
+        self.assertEqual(predicted(moved, current, replace(self.sample, visit=4), 0.1), moved.position)
+        self.assertEqual(predicted(moved, current, replace(self.sample, us=560000), 0.1), moved.position)
+        self.assertEqual(predicted(moved, current, replace(self.sample, actors=()), 0.1), moved.position)
+
+    def test_cryonis_needs_two_aligned_samples(self):
+        sample = replace(self.sample, actors=(Actor("B", 255, (0, 310, -10)),))
+        self.route.update(sample, 10.0)
+        self.assertEqual(self.pad.commands, [0x40])
+        self.route.update(sample, 10.4)
+        self.assertNotIn(0x1, self.pad.commands)
+        self.route.update(sample, 10.5)
+        self.assertEqual(self.pad.commands[-1], 0x1)
+        self.assertEqual(self.route.ice_actions, 1)
+
+    def test_adjacent_samples_from_one_log_read_can_aim_cryonis(self):
+        sample = replace(self.sample, actors=(Actor("B", 255, (0, 310, -10)),))
+        self.route.update(sample, 10.0)
+        next_sample = replace(sample, us=sample.us + 50000)
+        self.route.update(next_sample, 10.5, sample)
+        self.assertEqual(self.pad.commands, [0x40, 0x1])
+        self.assertEqual(self.route.ice_actions, 1)
+
+    def test_cascade_uses_an_observed_opening(self):
+        sample = replace(self.sample, chance=1, player=(3636.5, 318, -171.5))
+        self.route.update(sample, 10.0)
+        self.assertEqual(self.pad.commands, [0x1])
+        self.assertEqual(self.route.climb_at, 10.0)
+
+    def test_busy_or_unreadable_state_cancels_bow_without_firing(self):
+        sample = replace(self.sample, chance=1, player=(0, 323, 0), actors=(Actor("W", 6, (0, 310, -10)),))
+        self.route.update(sample, 10.0)
+        self.assertEqual(self.pad.commands, [GUARD | ZR])
+        self.route.update(replace(sample, busy=True), 10.1)
+        self.route.update(replace(sample, chance=-1), 10.5)
+        self.assertEqual(self.pad.commands, [GUARD | ZR, GUARD])
+        self.assertFalse(any(command & FIRE for command in self.pad.commands))
+
+
+if __name__ == "__main__":
+    unittest.main()

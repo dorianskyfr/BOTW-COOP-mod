@@ -1,0 +1,64 @@
+BOTW Switch 1.9.0, Eden 0.2.1, deux profils de test locaux.
+
+Instrumentation de développement
+- COOP_TEST_RUTA et COOP_REMOTE_PAD activés ensemble. Le relevé lit les acteurs actifs,
+  la matrice de vue, le champ vertical, le ratio de l'image, les événements et les
+  drapeaux natifs de l'approche. Le pilote ne dispose que de commandes de manette.
+- Sur 1.9.0, le gestionnaire est lu au slot main+0x1e39d10. Ses accesseurs à
+  main+0x10ed800 et main+0xeb2a34 permettent de repérer le viewport et sa matrice de vue.
+  Point de départ du repérage de la projection :
+  https://github.com/ly05010419/MacNativeGames/blob/main/docs/botw-v1.9.0-port.md#key-4-ultrawide-2026-10-21
+- Le pilote estime la vitesse à partir de deux observations du même acteur et extrapole
+  sa position avant de la projeter. Il requiert deux observations centrées avant de tirer.
+  L'arc a un budget de tirs et s'annule quand les relevés deviennent indisponibles.
+- Les données brutes du jeu et les images de l'émulateur restent dans build/runs.
+  Les deux builds compilent et l'ELF de production est dépourvu de symbole de télémétrie Ruta.
+
+Premier essai
+- Session ruta_telemetry_solo, cadence standard. Sur la digue, quatre acteurs de points
+  faibles, une projection verticale de 50 degrés et le ratio 16:9 sont observés.
+- Le dialogue natif est ouvert avec A. Pendant la cinématique, des accès mémoire
+  invalides suivent le dernier relevé à virgule flottante, avant BattleTime.
+  L'instance de test est arrêtée. Le lien causal précis n'est pas isolé.
+- Le relevé suivant utilise un tampon statique borné et des entiers en cent-millièmes.
+
+Essai à deux profils
+- Session ruta_telemetry_duo. J2 reste à (3756,00 ; 640,80 ; -425,28), au mont de la Foudre.
+  J1 rejoint la digue avec un repositionnement de diagnostic avant le départ.
+  Cryonis est sélectionné depuis le menu natif, puis A ouvre le dialogue de Sidon.
+- Le nouveau relevé franchit la cinématique et voit BattleTime passer à 1. Les 642 relevés
+  du premier combat contiennent tous une projection valide et 1 895 observations de
+  projectiles. La vitesse médiane estimée des projectiles suivis est de 17,47 m/s.
+- Premier passage avec la nouvelle télémétrie, à 60 images/s affichées en Turbo chez J1.
+  Le pilote appuie sur L, puis envoie des corrections de stick.
+  Le pilote compte 1 870 relevés sur son intervalle total, aucun A de Cryonis, aucun tir.
+  J1 arrive à l'écran Game Over. Aucun drapeau de point faible ne change.
+- La reprise utilise le bouton Continuer de l'écran Game Over et revient au point de
+  sauvegarde précédent. La visite passe de 1 à 2. Le second passage exploite deux
+  relevés consécutifs même reçus dans la même lecture. Il enregistre 652 relevés en combat
+  et 1 936 observations de projectile, avec une médiane à 17,33 m/s. Le pilote commande
+  L et le stick. Le relevé n'observe aucune ouverture, aucun point faible touché, aucun
+  déclenchement de Cryonis avec A et aucun tir. J1 atteint de nouveau Game Over.
+- Aucune valeur de progression ou de vie n'est imposée au jeu. Les données de visée
+  arrivent par lots dans le journal d'Eden. Les tests de suivi et de projection passent
+  hors jeu. L'affichage du réticule natif et la livraison de commandes pendant une
+  fenêtre de tir restent à corréler.
+
+Contre-essais de cadence sur des copies de sauvegarde
+- Eden 0.2.1, une instance sans mod, limite 100 %, Vulkan FIFO, cadence cible 30.
+  Synchroniser la vitesse du cœur laisse 13 FPS et 75,94 ms affichés au Domaine Zora.
+- Même profil sans mod au même endroit, synchronisation du cœur remise à sa valeur
+  initiale. En passant la présentation Vulkan de FIFO à Immediate (use_vsync=0),
+  le compteur atteint 30 FPS et 33,33 ms dans le jeu, avec la limite à 100 %.
+- Profilage à deux instances. Sur des fenêtres de 900 images pendant l'approche en
+  Turbo, J1 atteint 59,6 images/s, un P95 de 19,25–19,58 ms et 0,585–0,588 ms de
+  plugin par image. Sur les 23 mesures instrumentées, les ennemis et mécanismes mobiles
+  prennent 182–185 µs, les drapeaux 136–139 µs, et les vérifications avant les modules
+  84–86 µs. J2 est resté en mode standard FIFO à 12,8–12,9 images/s et 0,782–0,874 ms
+  par image pour le plugin, avec un P95 à 136,45–136,88 ms. Les ennemis et mécanismes
+  mobiles y prennent 270–303 µs et les drapeaux 143–153 µs. Le total inclut du travail
+  qui n'est pas rapporté par les 23 mesures. Ces profils occupent des lieux différents.
+- Ryujinx 1.3.3, une instance sans mod, Vulkan et VSync. Le réglage Off évite la
+  boîte de mise à jour et l'écran-titre atteint 29,99–30,01 FPS. Les commandes de
+  clavier envoyées à cette fenêtre n'ouvrent pas la liste des sauvegardes.
+  Il reste à comparer les deux émulateurs après chargement du même emplacement.
