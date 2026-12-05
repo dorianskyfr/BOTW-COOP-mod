@@ -1,0 +1,25 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+Session ruta4 (build/runs/ruta4_game*.txt), module de test avec le correctif de position.
+
+Correctif (diagnostic GPT Plus en lecture seule, adresses revérifiées dans main_1.9.0.bin) :
+- Actor::setMtx = main+0x15337ac : écrit mMtx (+0x398) puis, si physics (+0x578) a un contrôleur
+  (+0x80), appelle main+0x12a8e64, qui choisit le corps actif (+0x8 ou +0x2a0 selon le bit 0 de
+  +0x122). L'ancienne correction sondait des corps que le jeu ne relit pas forcément.
+- Ragdoll : physics+0x90 ; RagdollInstance::getWorldState (main+0x157d7c4) = 0 (AddedToWorld)
+  quand le bit 0x10 de +0xc0 est mis (décomp. physRagdollInstance.h). Correction suspendue
+  tant que le ragdoll local est dans le monde.
+- Pas borné à 25 cm par image pour les ennemis (30 % de l'écart sinon) ; ancien chemin gardé
+  si les données ne collent pas (codes -1, -3), corps principal si pas de contrôleur (-2).
+
+Essai : camp de Lézalfos au nord du Domaine Zora (≈ 3204, 528, -931), deux joueurs à moins
+de 15 m, déplacements d'approche assistés.
+- Changements de bail entre J1 et J2 sur e8ccf344 (Lizalfos_Middle) et d8854b5f (Junior),
+  animations BackStep, SideStep, Run, Attack rejouées chez le suiveur.
+- ruta4_game.txt : « position ennemi : Enemy_Lizalfos_Middle e8ccf344 ramene vers la copie de
+  J2, ecart 0.16 m (rc=2), n.300 » ; aucun code de repli ni message d'erreur sur la session.
+- Relevés quasi simultanés de e8ccf344 : J1 (3215.32, 527.77, -928.24), J2 (3215.24, 527.77,
+  -928.34), écart 0,13 m.
+
+Non reproduit : la projection (BlownOff) qui laissait 4,24 m d'écart ; le Lézalfos s'est
+camouflé dans un rocher et les coups à la torche de J2 ne l'ont pas atteint. À refaire avec
+un ennemi projeté.
