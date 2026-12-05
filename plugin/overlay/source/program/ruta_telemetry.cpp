@@ -99,10 +99,27 @@ namespace coop::ruta_telemetry {
             auto& line = *static_cast<Line*>(context);
             if (sizeof(line.m_Text) - line.m_Size < 64)
                 return true;
+            // Point faible : la position de l'acteur est la base ; l'orbe a toucher porte le corps principal
+            // (Actor::mMainBody, +0x190). Publie « V » avec la position du corps quand elle se lit, sinon « W ».
+            float pos[3] = {info.m_Pos[0], info.m_Pos[1], info.m_Pos[2]};
+            char kind = bullet ? 'B' : 'W';
+            if (weakPoint) {
+                std::uintptr_t body = 0;
+                float mtx[12];
+                if (Read(info.m_Actor + 0x190, body) && body != 0 && coop::game::GetBodyTransform(body, mtx)
+                        && std::isfinite(mtx[3]) && std::isfinite(mtx[7]) && std::isfinite(mtx[11])
+                        && std::fabs(mtx[3] - pos[0]) < 30.0f && std::fabs(mtx[7] - pos[1]) < 30.0f
+                        && std::fabs(mtx[11] - pos[2]) < 30.0f) {
+                    pos[0] = mtx[3];
+                    pos[1] = mtx[7];
+                    pos[2] = mtx[11];
+                    kind = 'V';
+                }
+            }
             line.Put(' ');
-            line.Put(bullet ? 'B' : 'W');
+            line.Put(kind);
             line.Write(info.m_Actor, ',', 16);
-            for (float value : info.m_Pos)
+            for (float value : pos)
                 line.Float(value, ',');
             return false;
         }

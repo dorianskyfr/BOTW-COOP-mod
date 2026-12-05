@@ -62,7 +62,14 @@ Bilan : salves brisées, ouvertures, remontées et tirs réels avec les commande
 d'essai ; aucun point faible touché (masque 0000). J1 a 8 flèches : recharger son point (20) avant
 l'essai suivant.
 
-Suite : capture WinRT synchronisée (venv-capture) ou position réelle de l'orbe (os de ModelBind) pour
+Session ruta9 (point de J1 rechargé, 20 flèches) : la télémétrie publie les points faibles par leur corps
+principal (Actor::mMainBody +0x190, type « V »), visés sans décalage. 420 s : 25 Cryonis, 8 commandes
+de tir, aucun point faible touché ; le relevé des flèches reste à 20. Captures : à la tension (02:15 PM
+dans le jeu) Link est dans l'éjection ; au moment du tir (02:35 PM) il plane sous la paravoile, sans
+visée. L'affinage visuel (jusqu'à 10 captures GDI) consomme la fenêtre de ralenti.
+
+Suite : tirer dans la fenêtre de ralenti (tension au sommet de l'éjection, tir dès l'alignement sur le
+corps « V », affinage limité à 1-2 captures rapides ou supprimé), puis capture WinRT synchronisée (venv-capture) ou position réelle de l'orbe (os de ModelBind) pour
 viser son centre ; annulation sans B quand Link chevauche Sidon, vérification à l'image de la tension de l'arc en
 l'air, puis compensation de la chute de la flèche et viser le point faible associé à la cascade remontée ;
 attendre le retour de Sidon après une chute. Avant ces correctifs : publier dans la télémétrie l'état du mode rune (Cryonis ouvert ou non) et resserrer
