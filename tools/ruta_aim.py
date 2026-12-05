@@ -173,7 +173,6 @@ class RoutePilot:
             self.aligned = 0
 
         lead = 0.085 if arrow else 0.065
-        tolerance = 0.045 if arrow else 0.13
         candidates = []
         for actor in sample.actors:
             if actor.kind != ("W" if arrow else "B") or actor.key in self.hit_targets:
@@ -206,16 +205,23 @@ class RoutePilot:
             self.wait_until = now + 0.18
             return
 
-        aligned = screen is not None and max(map(abs, screen)) <= tolerance and (arrow or distance <= 23)
+        aligned = screen is not None and max(map(abs, screen)) <= 0.045
         self.aligned = self.aligned + 1 if aligned else 0
-        if aligned and not arrow and earlier is not None and earlier.visit == sample.visit and (
-            earlier.battle == 1 and earlier.chance == 0 and not earlier.busy and 0 < sample.us - earlier.us <= 150000
-        ):
-            past = next((p for p in earlier.actors if p.key == actor.key and p.kind == "B"), None)
-            past_aim = earlier.project(past.position) if past else None
-            if past_aim and past_aim[2] and max(map(abs, past_aim[2])) <= tolerance:
-                self.aligned = max(2, self.aligned)
-        if self.aligned >= 2:
+        ice_ready = False
+        if not arrow and screen is not None and distance <= 32:
+            # Un projectile proche couvre davantage de pixels. Le jeu valide
+            # le rayon de Cryonis à l'appui sur A.
+            vertical = min(0.38, 0.08 + 1.4 / max(distance, 1.0) / math.tan(sample.fovy / 2))
+            horizontal = 0.05 + vertical / sample.aspect
+            prior = earlier or previous
+            ice_ready = (
+                abs(screen[0]) <= horizontal and abs(screen[1]) <= vertical
+                and prior is not None and prior.visit == sample.visit
+                and prior.battle == 1 and prior.chance == 0 and not prior.busy
+                and 0 < sample.us - prior.us <= 150000
+                and any(p.kind == "B" and p.key == actor.key for p in prior.actors)
+            )
+        if (arrow and self.aligned >= 2) or ice_ready:
             if arrow:
                 self.pilot.pad(GUARD | FIRE, ms=350)
                 self.drawn = False

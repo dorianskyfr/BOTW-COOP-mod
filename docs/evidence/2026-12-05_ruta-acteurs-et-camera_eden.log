@@ -50,6 +50,9 @@ Contre-essais de cadence sur des copies de sauvegarde
 - Même profil sans mod au même endroit, synchronisation du cœur remise à sa valeur
   initiale. En passant la présentation Vulkan de FIFO à Immediate (use_vsync=0),
   le compteur atteint 30 FPS et 33,33 ms dans le jeu, avec la limite à 100 %.
+  La lecture est restée à 30 FPS entre deux relevés au Domaine Zora. Sur 10,10 s,
+  Eden consomme 24,18 % du CPU et occupe 6 533 Mio. Lecture instantanée du GPU à 19 %
+  et VRAM globale à 4 192 Mio sur 8 192 Mio.
 - Profilage à deux instances. Sur des fenêtres de 900 images pendant l'approche en
   Turbo, J1 atteint 59,6 images/s, un P95 de 19,25–19,58 ms et 0,585–0,588 ms de
   plugin par image. Sur les 23 mesures instrumentées, les ennemis et mécanismes mobiles
@@ -62,3 +65,42 @@ Contre-essais de cadence sur des copies de sauvegarde
   boîte de mise à jour et l'écran-titre atteint 29,99–30,01 FPS. Les commandes de
   clavier envoyées à cette fenêtre n'ouvrent pas la liste des sauvegardes.
   Il reste à comparer les deux émulateurs après chargement du même emplacement.
+
+Contre-essai avec deux instances en mode Immediate
+- Session ruta_normal_duo, deux profils de test et le build de développement.
+  Les deux jeux restent à 100 %, BOTW 1.9.0, Vulkan Immediate. Après reprise, J1
+  est sur la rive du réservoir et J2 au mont de la Foudre. Les compteurs de leurs
+  fenêtres affichent 29–30 FPS et environ 33,33 ms.
+- Sur 900 images stabilisées, J1 mesure 29,9 images/s, P95 à 34,85 ms et 0,702 ms
+  pour le plugin. J2 mesure 30,0 images/s, P95 à 35,24 ms et 0,758 ms pour le plugin.
+- Sur 10 s, CPU de J1 à 16,10 % et de J2 à 15,24 % du total machine. RAM de
+  6 678 et 6 490 Mio, RAM disponible 8 429 Mio. Lecture instantanée du GPU à 27 %
+  et VRAM globale à 4 967 Mio sur 8 192. J1 se préparait à parler à Sidon.
+- Pendant la course, la vue Cryonis a affiché l'invite « A Shatter » sur un
+  projectile. Le pilote a ensuite commandé A une fois sur une cible suivie à
+  13,79 m. Cette cible continuait de s'approcher sur les 302 ms suivantes.
+  Elle était encore relevée à 3,13 m, puis son acteur a disparu et aucun
+  ChanceTime n'a été observé. La commande seule ne prouve pas une destruction.
+- Au total, le pilote avait traité 2 681 relevés, envoyé une commande A et
+  zéro tir. Le dernier masque des quatre points faibles est 0000. J1 est
+  retourné à l'écran Game Over.
+- Après rechargement, la tolérance de Cryonis a été ajustée à la taille apparente
+  estimée du projectile. Le pilote a envoyé trois commandes A sur des cibles à
+  11,7 m, 30,6 m et 8,8 m. Le projectile ciblé à 30,6 m était encore suivi à
+  10,5 m, 767 ms après le relevé qui a déclenché la commande. Les deux autres
+  étaient encore actifs à moins de 4 m. Aucune salve détruite n'a été confirmée.
+  Aucun tir d'arc, aucune ouverture ni point faible atteint. J1 est de nouveau
+  arrivé à l'écran Game Over. Le pilote a traité 2 724 relevés. Sept tests du
+  pilote passent hors jeu.
+- Une instance avec le build de production, Vulkan Immediate et la limite à 100 %,
+  affiche 30 FPS et 33,33 ms au point de reprise près du réservoir Est. Le dossier
+  coop du profil jetable se charge. La séquence TAS de l'émulateur sert uniquement
+  à choisir la sauvegarde, puis s'arrête. Le lieu de reprise diffère du relevé
+  sans mod au Domaine Zora.
+- En production, la fenêtre stabilisée de 900 images mesure 30,0 images/s, un
+  P95 de 34,77 ms et 0,424 ms moyen pour le plugin. Sur 10,07 s, Eden consomme
+  15,93 % du CPU machine et occupe 6 279 Mio. Lecture instantanée du GPU à 17 %
+  et VRAM globale à 4 213 Mio. Le module de production est vérifié sans symbole
+  du pilote distant ni de la télémétrie Ruta.
+- Le réglage Immediate reste appliqué aux deux profils coop de test pour la
+  prochaine reprise. La configuration du profil sans mod a été restaurée.

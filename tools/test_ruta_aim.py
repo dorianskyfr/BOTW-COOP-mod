@@ -47,13 +47,14 @@ class RutaAimTest(unittest.TestCase):
         self.assertEqual(predicted(moved, current, replace(self.sample, us=560000), 0.1), moved.position)
         self.assertEqual(predicted(moved, current, replace(self.sample, actors=()), 0.1), moved.position)
 
-    def test_cryonis_needs_two_aligned_samples(self):
+    def test_cryonis_needs_two_observations_of_the_same_projectile(self):
         sample = replace(self.sample, actors=(Actor("B", 255, (0, 310, -10)),))
         self.route.update(sample, 10.0)
         self.assertEqual(self.pad.commands, [0x40])
-        self.route.update(sample, 10.4)
+        next_sample = replace(sample, us=sample.us + 50000, actors=(Actor("B", 256, (0, 310, -10)),))
+        self.route.update(next_sample, 10.4)
         self.assertNotIn(0x1, self.pad.commands)
-        self.route.update(sample, 10.5)
+        self.route.update(replace(next_sample, us=next_sample.us + 50000), 10.5)
         self.assertEqual(self.pad.commands[-1], 0x1)
         self.assertEqual(self.route.ice_actions, 1)
 
@@ -64,6 +65,16 @@ class RutaAimTest(unittest.TestCase):
         self.route.update(next_sample, 10.5, sample)
         self.assertEqual(self.pad.commands, [0x40, 0x1])
         self.assertEqual(self.route.ice_actions, 1)
+
+    def test_projectile_covers_more_of_the_reticle_when_close(self):
+        for x, depth, expected in ((3.0, 10.0, 1), (7.2, 24.0, 0)):
+            with self.subTest(depth=depth):
+                pad = Pad()
+                route = RoutePilot(pad, 0)
+                sample = replace(self.sample, actors=(Actor("B", 255, (x, 310, -depth)),))
+                route.update(sample, 10.0)
+                route.update(replace(sample, us=sample.us + 50000), 10.5)
+                self.assertEqual(route.ice_actions, expected)
 
     def test_cascade_uses_an_observed_opening(self):
         sample = replace(self.sample, chance=1, player=(3636.5, 318, -171.5))
