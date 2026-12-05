@@ -1,0 +1,25 @@
+BOTW Switch 1.9.0, protocole 7. Essais locaux sur Windows 11.
+
+Correction temporelle des ennemis
+- Actor::setMtx conserve le choix du corps actif et la suspension pendant un ragdoll local.
+- Le lissage conserve 30 % de correction à 30 Hz et le pas est plafonné à 7,5 m/s.
+  Le calcul borne le temps d'un pas à 100 ms pour limiter le rattrapage après une pause.
+  Les distances, matrices et baux utilisent des délais de 200 ms, 1 s et 3 s selon leur rôle.
+- Test natif tools/test_position_correction.cpp : d'un écart initial immobile de 4,24 m
+  jusqu'à moins de 15 cm, 0,667 s à 15 Hz, 0,633 s à 30 Hz, 0,617 s à 60 Hz.
+  Tests du pas en 33,333 ms, de l'absence de temps écoulé et de la reprise après une pause.
+  L'écart est simulé. Il reste à reproduire une vraie projection de Lézalfos à deux en jeu.
+- L'interpolation du partenaire utilise déjà l'heure de réception des poses et une fenêtre
+  de rendu de 150 ms. Les scans de PV et les échanges de drapeaux gardent leur cadence existante.
+
+Visites et ennemis
+- Le relais identifie la carte dans EMTX, EDST, EAS et EOWN. Le plugin conserve aussi la révision
+  locale dans les files et efface les matrices, animations, PV en attente et baux au chargement.
+  Les paquets émis par les anciens relais restent lisibles. Leur filtrage dépend du repère
+  suivi par l'ancien relais et de la révision locale au moment de la réception.
+- 196 tests du relais passent. Le même hachage dans deux sanctuaires arbitre deux baux distincts.
+  Les matrices et animations d'une ancienne visite sont écartées lors d'un aller-retour
+  simulé sous retard et gigue. Le changement de sanctuaire du destinataire révoque également
+  les envois en attente. L'état global reste accessible.
+- 24 tests des règles de partage passent. Les catalogues des 694 objets et 181 ennemis de
+  quête ne sont pas modifiés. Les builds Switch de développement et de production compilent.

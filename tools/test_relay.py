@@ -735,7 +735,8 @@ def main():
         b.pump(0.1)
         own_b = b.take(f"EOWN {b.pid} {shared_hash} ")
         check("deux sanctuaires arbitrent independamment le meme placement",
-              bool(own_b) and own_b[0] != own_a and not a.take(f"EOWN {b.pid} {shared_hash} "), str(own_b))
+              bool(own_b) and own_b[0].endswith(f" {shrine_b}") and own_a.endswith(f" {shrine_a}")
+              and not a.take(f"EOWN {b.pid} {shared_hash} "), str(own_b))
 
         b.send(f"{MTX_MATRIX} 0 {shrine_a}")
         a.expect("MTX 2 ")
@@ -744,11 +745,15 @@ def main():
         a.send(f"EDST {shared_hash} 20.0")
         line = b.expect(f"EDST {a.pid} {shared_hash} ")
         check("les distances reprennent lorsque les joueurs partagent leur sanctuaire",
-              line == f"EDST {a.pid} {shared_hash} 20.0", line)
+              line == f"EDST {a.pid} {shared_hash} 20.0 {shrine_a}", line)
+        a.send(f"EMTX {shared_hash} 20.0 {MTX_MATRIX[4:]}")
+        line = b.expect(f"EMTX {a.pid} {shared_hash} ")
+        check("la matrice porte la carte du sanctuaire commun",
+              line == f"EMTX {a.pid} {shared_hash} 20.0 {MTX_MATRIX[4:]} {shrine_a}", line)
         a.send(animation)
         line = b.expect("EAS ")
         check("l'animation retrouve son creneau dans la carte commune",
-              line == f"EAS {a.pid} {shared_hash} QuickTurn 1", line)
+              line == f"EAS {a.pid} {shared_hash} QuickTurn 1 {shrine_a}", line)
         b.pump(1.05)
         check("le bail de l'autre sanctuaire ne suit pas le joueur",
               bool(b.take(f"EOWN {a.pid} {shared_hash} ")) and not b.take(f"EOWN {b.pid} {shared_hash} "), str(b.lines))
@@ -910,10 +915,10 @@ def main():
         check("repas partage retransmis avec l'identifiant", line == "MEAL 1 8", line)
         a.send("EAS 52859ed1 Attack_Swing_01")
         line = b.expect("EAS")
-        check("animation d'ennemi retransmise avec l'identifiant", line == "EAS 1 52859ed1 Attack_Swing_01", line)
+        check("animation d'ennemi retransmise avec le creneau implicite", line == "EAS 1 52859ed1 Attack_Swing_01 0 MainField", line)
         a.send("EAS 52859ed1 QuickTurn 1")
         line = b.expect("EAS")
-        check("animation d'ennemi du creneau 1 retransmise avec son creneau", line == "EAS 1 52859ed1 QuickTurn 1", line)
+        check("animation d'ennemi du creneau 1 retransmise avec son creneau", line == "EAS 1 52859ed1 QuickTurn 1 MainField", line)
         a.send("EAS 52859ed1 QuickTurn x")
         a.pump(0.6)
         check("animation d'ennemi au creneau invalide non retransmise", not b.take("EAS"), str(b.lines))
@@ -950,7 +955,7 @@ def main():
         a.expect("MTX 2 ")
         a.send("EDST e0fd0fdd 11.25")
         line = b.expect("EDST")
-        check("distance du joueur qui suit retransmise avec l'identifiant", line == "EDST 1 e0fd0fdd 11.25", line)
+        check("distance du joueur qui suit retransmise avec l'identifiant", line == "EDST 1 e0fd0fdd 11.25 MainField", line)
         a.send("EDST e0fd0fdd inf")
         a.send("EDST zz 3")
         a.pump(0.6)
@@ -988,11 +993,11 @@ def main():
         b.send("EDST cafe0001 10.0")
         a.send("EDST cafe0001 5.0")
         line = b.expect(f"EOWN 1 cafe0001 {n2 + 1}")
-        check("arbitre : 5 m contre 10 m, la main revient", line == f"EOWN 1 cafe0001 {n2 + 1}", line)
+        check("arbitre : 5 m contre 10 m, la main revient", line == f"EOWN 1 cafe0001 {n2 + 1} MainField", line)
         b.take("EOWN")
         time.sleep(1.2)
         line = b.expect("EOWN 1 cafe0001")
-        check("arbitre : bail rappele chaque seconde", line == f"EOWN 1 cafe0001 {n2 + 1}", line)
+        check("arbitre : bail rappele chaque seconde", line == f"EOWN 1 cafe0001 {n2 + 1} MainField", line)
         a.take("EOWN")
         b.take("EOWN")
         # NOTES 6.11 : distances calculees par le serveur (position des joueurs, position de l'ennemi annoncee par
@@ -1209,7 +1214,7 @@ def main():
         f2.send(MTX)
         e.expect("MTX 2 ")
         effects = ("FIRE 0 10 20 30 MainField", "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1",
-                   "EAS cafe0061 QuickTurn 1", "LIFE cafe0061 12")
+                   "EAS cafe0061 QuickTurn 1", "LIFE cafe0061 12", f"EMTX cafe0061 5.0 {MTX_MATRIX[4:]}")
         effect_prefixes = tuple(line.split(" ", 1)[0] + " " for line in effects)
         for line in (*effects, "EDST cafe0061 5.0", "HP 9 16"):
             e.send(line)
@@ -1235,7 +1240,8 @@ def main():
         f2.expect("HP 1 11 16")
         received = [line for prefix in effect_prefixes for line in f2.take(prefix)]
         expected = ["FIRE 1 0 10 20 30 MainField", "GDRP 1 7 Weapon_Sword_001 10 20 30 1800 0 0 MainField", "KAGO 1 1",
-                    "EAS 1 cafe0061 QuickTurn 1", "LIFE 1 cafe0061 12 MainField"]
+                    "EAS 1 cafe0061 QuickTurn 1 MainField", "LIFE 1 cafe0061 12 MainField",
+                    f"EMTX 1 cafe0061 5.0 {MTX_MATRIX[4:]} MainField"]
         check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))
 
         e.send("FLAG 01234567 1")

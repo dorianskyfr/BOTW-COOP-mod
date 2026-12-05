@@ -37,6 +37,7 @@ namespace coop::enemy_life {
      */
     struct PosMsg {
         std::uint32_t m_Hash = 0;
+        std::uint64_t m_StageRevision = 0;
         int           m_FromId = 0;
         float         m_Dist = 0;
         float         m_Mtx[12] = {};
@@ -88,6 +89,7 @@ namespace coop::enemy_life {
     inline constexpr int SeqSlots = 2;
     struct SeqMsg {
         std::uint32_t m_Hash = 0;
+        std::uint64_t m_StageRevision = 0;
         int           m_FromId = 0;
         int           m_Slot = 0;   /* 0 ou 1 */
         char          m_Name[48] = {};

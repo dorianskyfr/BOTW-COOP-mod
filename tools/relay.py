@@ -578,7 +578,7 @@ def main():
         return {pid: math.dist(players[pid].pos, lease.enemy) for pid in fresh}, True
 
     def lease_broadcast(scene, h, lease, source, now):
-        line = f"EOWN {lease.owner} {h:08x} {lease.epoch}\n"
+        line = f"EOWN {lease.owner} {h:08x} {lease.epoch} {scene}\n"
         for other in list(clients.values()):
             if not other.pilot and in_scene(other, scene, now):
                 send(other, line, scene_source=source)
@@ -1086,7 +1086,9 @@ def main():
                             # Les clients v7 plus anciens lisent les champs précédents.
                             bonus_padding = " 0" * (9 - len(parts))
                             relayed = f"{payload}{bonus_padding} {scene}"
-                        elif parts[0] == "LIFE":
+                        elif parts[0] == "EAS" and len(parts) == 3:
+                            relayed = f"{payload} 0 {scene}"
+                        elif parts[0] in ("LIFE", "EMTX", "EDST", "EAS"):
                             relayed = f"{payload} {scene}"
                         for other in list(clients.values()):
                             if other is not client and (other.pilot or in_scene(other, scene, now)):

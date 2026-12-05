@@ -1,7 +1,9 @@
 #include "enemy_life.hpp"
 
+#include "clock.hpp"
 #include "config.hpp"
 #include "game.hpp"
+#include "position_correction.hpp"
 #include "puzzle_names.hpp"
 #include "session.hpp"
 
@@ -32,19 +34,19 @@ namespace coop::enemy_life {
             float         m_RemoteMtx[12] = {};
             float         m_RemoteDist = 0;
             int           m_RemoteFrom = 0;
-            std::uint64_t m_RemoteFrame = 0;   /* 0 = jamais recu */
+            std::uint64_t m_RemoteAtUs = 0;   /* 0 = jamais recu */
             float         m_SentPos[3] = {};
             float         m_SentRot[9] = {}; /* objets d'enigme : rotation envoyee (relecture Codex, NOTES 6.23) */
-            std::uint64_t m_SentFrame = 0;
+            std::uint64_t m_SentAtUs = 0;
             bool          m_Following = false;
             /* NOTES 5.91 : l'autre suit notre copie (son dernier message est un EDST), et quand. */
             bool          m_RemoteFollowing = false;
-            std::uint64_t m_RemoteDistFrame = 0;
-            std::uint64_t m_DistSentFrame = 0;
-            /* Bail donne par le serveur (EOWN, NOTES 6.00) : joueur qui fait foi, numero, image de reception. */
+            std::uint64_t m_RemoteDistAtUs = 0;
+            std::uint64_t m_DistSentAtUs = 0;
+            /* Bail donne par le serveur (EOWN, NOTES 6.00) : joueur qui fait foi, numero, instant de reception. */
             int           m_LeaseOwner = 0;
             std::uint32_t m_LeaseEpoch = 0;
-            std::uint64_t m_LeaseFrame = 0;
+            std::uint64_t m_LeaseAtUs = 0;
 
             /* Animations, par creneau : derniere sequence annoncee par l'autre joueur, et celle rejouee ici. */
             char          m_RemoteSeq[SeqSlots][48] = {};
@@ -180,13 +182,19 @@ namespace coop::enemy_life {
         constexpr float         PosRadius = 150.0f;      /* on ne s'occupe que des ennemis a moins de 150 m */
         constexpr float         PuzzleRadius = 40.0f;    /* objets d'enigme a moins de 40 m (NOTES 6.23) */
         constexpr float         PuzzleTurnTolerance = 0.03f; /* ecart d'un terme de rotation (~2 degres) */
-        constexpr std::uint64_t PosStaleFrames = 90;     /* ~3 s sans nouvelle : l'autre ne fait plus foi */
-        constexpr std::uint64_t PosKeepAlive = 30;       /* envoi au moins toutes les ~1 s */
+        constexpr std::uint64_t PosLifetimeUs = 3000000;
+        constexpr std::uint64_t PosKeepAliveUs = 1000000;
+        constexpr std::uint64_t PosMoveIntervalUs = 200000;
         constexpr float         PosMinMove = 0.05f;      /* ... ou des que l'ennemi a bouge de 5 cm */
         constexpr float         PosHysteresis = 2.0f;    /* l'autre fait foi s'il est plus pres de 2 m */
         constexpr float         PosDeadZone = 0.15f;     /* ecart tolere sans correction */
         constexpr float         PosSnap = 10.0f;         /* objets d'enigme : au-dela, saut direct */
-        constexpr float         EnemyPosMaxStep = 0.25f; /* metres par image */
+        std::uint64_t s_LastPositionUpdateUs = 0;
+        std::uint64_t s_PositionNowUs = 0;
+        PositionCorrection s_EnemyCorrection{};
+        bool PositionFresh(std::uint64_t at) {
+            return at != 0 && s_PositionNowUs - at < PosLifetimeUs;
+        }
         std::uint64_t s_PosSent = 0, s_PosApplied = 0, s_PosLogs = 0;
         /* Bilan periodique (les changements de role ne sont journalises que 60 fois par session) : changements
            depuis le dernier bilan, ennemis suivis / faisant foi a la derniere image. */
@@ -316,7 +324,7 @@ namespace coop::enemy_life {
         constexpr int Capacity = 256; /* 128 avant les objets d'enigme (NOTES 6.23) */
         Entry s_Entries[Capacity];
         int s_Next = 0;
-        std::uint64_t s_LifeStageRevision = 0;
+        std::uint64_t s_StageRevision = 0;
         std::uint64_t s_Frames = 0, s_Sent = 0, s_Applied = 0;
 
         Entry* Find(std::uint32_t hash, bool create) {
@@ -379,7 +387,7 @@ namespace coop::enemy_life {
                 if (Tracked* t = TrackedByHash(info.m_HashId))
                     t->m_HurtFrame.store(s_Frames, std::memory_order_release);
                 const bool pushed = g_Outgoing.Push({ info.m_HashId, static_cast<std::uint32_t>(life < 0 ? 0 : life),
-                                                      s_LifeStageRevision });
+                                                      s_StageRevision });
                 s_Sent += pushed;
                 if (s_Sent <= 40 || s_Sent % 50 == 0)
                     Logging.Log("[botw-coop] vie ennemi : %s %08x %d -> %d chez nous (max %d)%s, n.%lu",
@@ -467,7 +475,7 @@ namespace coop::enemy_life {
                fraiche, est pres de nous : la notre a pu s'eloigner et doit pouvoir etre recalee (relecture Codex). */
             if (!enemy && dist > PuzzleRadius) {
                 const Entry* r = Find(info.m_HashId, false);
-                if (r == nullptr || r->m_RemoteFrame == 0 || s_Frames - r->m_RemoteFrame >= PosStaleFrames)
+                if (r == nullptr || !PositionFresh(r->m_RemoteAtUs))
                     return false;
                 const float rx = r->m_RemoteMtx[3] - s_PlayerPos[0], ry = r->m_RemoteMtx[7] - s_PlayerPos[1], rz = r->m_RemoteMtx[11] - s_PlayerPos[2];
                 if (rx * rx + ry * ry + rz * rz > PuzzleRadius * PuzzleRadius)
@@ -478,7 +486,7 @@ namespace coop::enemy_life {
                    qui se deplace beaucoup (Gardien mobile, essai gd2) partait d'un cote chez l'un, d'un
                    autre chez l'autre, et n'etait plus jamais recale. On le suit alors aussi. */
                 const Entry* r = Find(info.m_HashId, false);
-                if (r == nullptr || r->m_RemoteFrame == 0 || s_Frames - r->m_RemoteFrame >= PosStaleFrames)
+                if (r == nullptr || !PositionFresh(r->m_RemoteAtUs))
                     return false;
                 const float rx = r->m_RemoteMtx[3] - s_PlayerPos[0], ry = r->m_RemoteMtx[7] - s_PlayerPos[1], rz = r->m_RemoteMtx[11] - s_PlayerPos[2];
                 if (rx * rx + ry * ry + rz * rz > PosRadius * PosRadius)
@@ -490,7 +498,7 @@ namespace coop::enemy_life {
             }
             Entry* e = Find(info.m_HashId, true);
 
-            const bool fresh = e->m_RemoteFrame != 0 && s_Frames - e->m_RemoteFrame < PosStaleFrames;
+            const bool fresh = PositionFresh(e->m_RemoteAtUs);
             const int localId = coop::session::g_LocalId;
             /* L'autre fait foi s'il est nettement plus pres de l'ennemi ; a egalite, le plus petit identifiant.
                Role garde a egalite : celui qui suit continue tant que l'autre n'est pas nettement plus loin.
@@ -506,13 +514,13 @@ namespace coop::enemy_life {
                distance a une distance perimee de l'autre, celui qui suit n'envoyant plus rien ; plus personne
                ne faisait foi pendant ~3 s). Si l'autre annonce qu'il suit (EDST recent), le plus petit
                identifiant fait foi. */
-            const bool remoteFollows = e->m_RemoteFollowing && s_Frames - e->m_RemoteDistFrame < PosStaleFrames;
+            const bool remoteFollows = e->m_RemoteFollowing && PositionFresh(e->m_RemoteDistAtUs);
             if (follow && remoteFollows && localId < e->m_RemoteFrom)
                 follow = false;
             /* Serveur arbitre (NOTES 6.00) : s'il a donne un bail recent pour cet ennemi, c'est lui qui decide.
                Les deux jeux suivent la meme decision ; la regle locale ci-dessus ne sert plus qu'avec un relais
                plus ancien ou sans nouvelles du serveur depuis ~3 s. On ne suit que si la copie de l'autre est fraiche. */
-            const bool leased = e->m_LeaseFrame != 0 && s_Frames - e->m_LeaseFrame < PosStaleFrames;
+            const bool leased = PositionFresh(e->m_LeaseAtUs);
             if (leased)
                 follow = e->m_LeaseOwner != localId && fresh;
             /* L'autre fait foi d'apres le serveur mais sa copie n'est pas encore arrivee (juste apres un changement de
@@ -533,6 +541,7 @@ namespace coop::enemy_life {
                            File pleine ou ecriture en cours : on reessaie a l'image suivante (rien n'est marque
                            annonce tant que l'envoi n'est pas en file ; relecture adversaire Codex). */
                         SeqMsg m;
+                        m.m_StageRevision = s_StageRevision;
                         std::uint32_t count = 0;
                         if (t->m_Seq[s].Count() != t->m_SeqSent[s] && t->m_Seq[s].Read(m.m_Name, count)) {
                             m.m_Hash = info.m_HashId;
@@ -568,17 +577,18 @@ namespace coop::enemy_life {
             NoteGuardian(info, follow);
             (follow ? s_FollowedNow : s_LeadNow)++;
 
-            if ((follow || waitingForOwner) && (s_Frames - e->m_DistSentFrame >= PosKeepAlive || e->m_DistSentFrame == 0)) {
+            if ((follow || waitingForOwner) && (s_PositionNowUs - e->m_DistSentAtUs >= PosKeepAliveUs || e->m_DistSentAtUs == 0)) {
                 /* Celui qui suit annonce sa distance (EDST) : l'autre compare a une valeur a jour. */
                 PosMsg dm;
+                dm.m_StageRevision = s_StageRevision;
                 dm.m_Hash = info.m_HashId;
                 dm.m_Dist = dist;
                 dm.m_DistOnly = true;
                 if (g_PosOutgoing.Push(dm))
-                    e->m_DistSentFrame = s_Frames;
+                    e->m_DistSentAtUs = s_PositionNowUs;
             }
             if (!follow && !waitingForOwner)
-                e->m_DistSentFrame = 0; /* au prochain passage a « suivre », annonce immediate */
+                e->m_DistSentAtUs = 0; /* au prochain passage a « suivre », annonce immediate */
             if (waitingForOwner)
                 return false;
 
@@ -598,9 +608,9 @@ namespace coop::enemy_life {
                     return false;
                 float mtx[12];
                 std::memcpy(mtx, e->m_RemoteMtx, sizeof(mtx));
-                float fraction = gap < PosSnap ? 0.3f : 1.0f;
-                if (enemy && gap * fraction > EnemyPosMaxStep)
-                    fraction = EnemyPosMaxStep / gap;
+                const float fraction = enemy ? s_EnemyCorrection.Fraction(gap) : (gap < PosSnap ? 0.3f : 1.0f);
+                if (fraction <= 0.0f)
+                    return false;
                 if (fraction < 1.0f) {
                     mtx[3] = info.m_Pos[0] + ex * fraction;
                     mtx[7] = info.m_Pos[1] + ey * fraction;
@@ -637,8 +647,10 @@ namespace coop::enemy_life {
                     if (std::fabs(mtxNow[RotIdx[k]] - e->m_SentRot[k]) > PuzzleTurnTolerance)
                         moved = true;
             /* 5 envois par seconde au plus quand l'ennemi bouge, 1 par seconde sinon. */
-            if ((moved && s_Frames - e->m_SentFrame >= 6) || s_Frames - e->m_SentFrame >= PosKeepAlive) {
+            const auto sinceSent = s_PositionNowUs - e->m_SentAtUs;
+            if (e->m_SentAtUs == 0 || (moved && sinceSent >= PosMoveIntervalUs) || sinceSent >= PosKeepAliveUs) {
                 PosMsg msg;
+                msg.m_StageRevision = s_StageRevision;
                 msg.m_Hash = info.m_HashId;
                 msg.m_Dist = dist;
                 std::memcpy(msg.m_Mtx, mtxNow, sizeof(msg.m_Mtx));
@@ -646,7 +658,7 @@ namespace coop::enemy_life {
                     for (int k = 0; k < 9; k++)
                         e->m_SentRot[k] = mtxNow[RotIdx[k]];
                     std::memcpy(e->m_SentPos, info.m_Pos, sizeof(e->m_SentPos));
-                    e->m_SentFrame = s_Frames;
+                    e->m_SentAtUs = s_PositionNowUs;
                     s_PosSent++;
                 }
             }
@@ -658,12 +670,23 @@ namespace coop::enemy_life {
     void OnFrame() {
         s_Frames++;
         s_FrameNow.store(s_Frames, std::memory_order_relaxed);
-        const bool ready = coop::game::IsWorldReady();
+        const auto stage = coop::game::ReadLoadedStage();
+        const bool sameVisit = s_StageRevision == stage.m_Revision;
+        const bool ready = stage.m_Revision != 0;
+        if (!sameVisit) {
+            s_StageRevision = stage.m_Revision;
+            for (auto& entry : s_Entries)
+                entry = {};
+        }
+        s_PositionNowUs = coop::clock::NowUs();
+        s_EnemyCorrection = PositionCorrection::ForElapsed(
+            ready && sameVisit && s_LastPositionUpdateUs != 0 ? s_PositionNowUs - s_LastPositionUpdateUs : 0);
+        s_LastPositionUpdateUs = ready ? s_PositionNowUs : 0;
 
         /* Positions : a chaque image. */
         PosMsg pm;
         for (int n = 0; n < 64 && g_PosIncoming.Pop(pm); n++) {
-            if (!ready || coop::flags::IsQuestLocalEnemy(pm.m_Hash))
+            if (!ready || pm.m_StageRevision != s_StageRevision || coop::flags::IsQuestLocalEnemy(pm.m_Hash))
                 continue;
             /* Un bail ne cree pas d'entree (la table est partagee avec les vies) : l'entree vient de notre releve
                ou d'un EMTX ; le serveur rappelle chaque bail une fois par seconde. */
@@ -673,30 +696,30 @@ namespace coop::enemy_life {
             if (pm.m_Lease) {
                 /* Un bail plus ancien qu'un bail encore valable est ignore (garde-fou). Si le notre est perime, tout bail
                    est accepte : le serveur a pu redemarrer et recompter depuis 1 (relecture Codex). */
-                const bool current = e->m_LeaseFrame != 0 && s_Frames - e->m_LeaseFrame < PosStaleFrames;
+                const bool current = PositionFresh(e->m_LeaseAtUs);
                 if (current && pm.m_Epoch < e->m_LeaseEpoch)
                     continue;
                 static int s_LeaseLogs = 0;
-                if ((e->m_LeaseOwner != pm.m_FromId || e->m_LeaseFrame == 0) && s_LeaseLogs++ < 40)
+                if ((e->m_LeaseOwner != pm.m_FromId || e->m_LeaseAtUs == 0) && s_LeaseLogs++ < 40)
                     Logging.Log("[botw-coop] position ennemi : %08x, le serveur donne la main a J%d (bail n.%u)", pm.m_Hash, pm.m_FromId,
                         pm.m_Epoch);
                 e->m_LeaseOwner = pm.m_FromId;
                 e->m_LeaseEpoch = pm.m_Epoch;
-                e->m_LeaseFrame = s_Frames;
+                e->m_LeaseAtUs = s_PositionNowUs;
                 continue;
             }
             e->m_RemoteDist = pm.m_Dist;
             e->m_RemoteFrom = pm.m_FromId;
-            e->m_RemoteDistFrame = s_Frames;
+            e->m_RemoteDistAtUs = s_PositionNowUs;
             e->m_RemoteFollowing = pm.m_DistOnly;
             if (pm.m_DistOnly)
                 continue; /* EDST : l'autre suit notre copie ; sa matrice n'a pas de sens */
             std::memcpy(e->m_RemoteMtx, pm.m_Mtx, sizeof(e->m_RemoteMtx));
-            e->m_RemoteFrame = s_Frames;
+            e->m_RemoteAtUs = s_PositionNowUs;
         }
         SeqMsg sm;
         for (int n = 0; n < 64 && g_SeqIncoming.Pop(sm); n++) {
-            if (!ready || coop::flags::IsQuestLocalEnemy(sm.m_Hash))
+            if (!ready || sm.m_StageRevision != s_StageRevision || coop::flags::IsQuestLocalEnemy(sm.m_Hash))
                 continue;
             if (sm.m_Slot < 0 || sm.m_Slot >= SeqSlots)
                 continue;
@@ -725,15 +748,7 @@ namespace coop::enemy_life {
 
         if (s_Frames % 6 != 0)
             return;
-        const auto stage = coop::game::ReadLoadedStage();
-        if (s_LifeStageRevision != stage.m_Revision) {
-            s_LifeStageRevision = stage.m_Revision;
-            for (auto& entry : s_Entries) {
-                entry.m_LastLife = -1;
-                entry.m_Pending = -1;
-            }
-        }
-        if (!ready || stage.m_Revision == 0) {
+        if (!ready) {
             LifeMsg dropped;
             while (g_Incoming.Pop(dropped)) { }
             return;

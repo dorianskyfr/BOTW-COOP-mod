@@ -297,10 +297,19 @@ namespace coop::net_probe {
             return coop::session::g_Remote.ScopeInStage(stage);
         }
 
+        std::uint64_t RevisionFromSpatialMessage(const char* receivedStage) {
+            const auto stage = coop::game::ReadLoadedStage();
+            // Les anciens relais v7 n'ajoutent pas la carte aux messages d'ennemi.
+            if (*receivedStage == '\0' || std::strcmp(stage.m_Key, receivedStage) == 0)
+                return stage.m_Revision;
+            return 0;
+        }
+
         void HandleLine(const char* line) {
             int id = 0;
             int m_days = 0, m_weather = 0;
             int dropStageAt = 0;
+            int enemyStageAt = 0;
             [[maybe_unused]] int m_lx = 0, m_ly = 0, m_ms = 0;
             if (std::strncmp(line, "MTX ", 4) == 0) {
                 float m[12];
@@ -492,24 +501,29 @@ namespace coop::net_probe {
                    sa remise a zero chez un autre joueur ne change rien ici (decision D6). */
                 if (flagValue == 1)
                     coop::flags::g_Incoming.Push({ flagHash, coop::flags::Change_Set });
-            } else if (coop::enemy_life::PosMsg pm; std::sscanf(line, "EMTX %d %x %f %f %f %f %f %f %f %f %f %f %f %f %f", &pm.m_FromId, &pm.m_Hash, &pm.m_Dist,
+            } else if (coop::enemy_life::PosMsg pm; std::sscanf(line, "EMTX %d %x %f %f %f %f %f %f %f %f %f %f %f %f %f %n", &pm.m_FromId, &pm.m_Hash, &pm.m_Dist,
                            &pm.m_Mtx[0], &pm.m_Mtx[1], &pm.m_Mtx[2], &pm.m_Mtx[3], &pm.m_Mtx[4], &pm.m_Mtx[5], &pm.m_Mtx[6], &pm.m_Mtx[7],
-                           &pm.m_Mtx[8], &pm.m_Mtx[9], &pm.m_Mtx[10], &pm.m_Mtx[11]) == 15) {
-                if (SaneMtx(pm.m_Mtx, 100000.0f) && std::isfinite(pm.m_Dist) && pm.m_Dist >= 0.0f && pm.m_Dist < 100000.0f)
+                           &pm.m_Mtx[8], &pm.m_Mtx[9], &pm.m_Mtx[10], &pm.m_Mtx[11], &enemyStageAt) == 15) {
+                pm.m_StageRevision = RevisionFromSpatialMessage(line + enemyStageAt);
+                if (pm.m_StageRevision != 0 && SaneMtx(pm.m_Mtx, 100000.0f) && std::isfinite(pm.m_Dist) && pm.m_Dist >= 0.0f && pm.m_Dist < 100000.0f)
                     coop::enemy_life::g_PosIncoming.Push(pm);
-            } else if (coop::enemy_life::PosMsg dm; std::sscanf(line, "EDST %d %x %f", &dm.m_FromId, &dm.m_Hash, &dm.m_Dist) == 3) {
+            } else if (coop::enemy_life::PosMsg dm; std::sscanf(line, "EDST %d %x %f %n", &dm.m_FromId, &dm.m_Hash, &dm.m_Dist, &enemyStageAt) == 3) {
                 /* Distance de celui qui suit la copie de l'autre (NOTES 5.91) : pas de matrice. */
                 dm.m_DistOnly = true;
-                if (std::isfinite(dm.m_Dist) && dm.m_Dist >= 0.0f && dm.m_Dist < 100000.0f)
+                dm.m_StageRevision = RevisionFromSpatialMessage(line + enemyStageAt);
+                if (dm.m_StageRevision != 0 && std::isfinite(dm.m_Dist) && dm.m_Dist >= 0.0f && dm.m_Dist < 100000.0f)
                     coop::enemy_life::g_PosIncoming.Push(dm);
-            } else if (coop::enemy_life::PosMsg lm; std::sscanf(line, "EOWN %d %x %u", &lm.m_FromId, &lm.m_Hash, &lm.m_Epoch) == 3) {
+            } else if (coop::enemy_life::PosMsg lm; std::sscanf(line, "EOWN %d %x %u %n", &lm.m_FromId, &lm.m_Hash, &lm.m_Epoch, &enemyStageAt) == 3) {
                 /* Arbitrage du serveur (NOTES 6.00) : joueur qui fait foi pour cet ennemi. */
                 lm.m_Lease = true;
-                if (lm.m_FromId > 0 && lm.m_FromId < 1000)
+                lm.m_StageRevision = RevisionFromSpatialMessage(line + enemyStageAt);
+                if (lm.m_StageRevision != 0 && lm.m_FromId > 0 && lm.m_FromId < 1000)
                     coop::enemy_life::g_PosIncoming.Push(lm);
-            } else if (coop::enemy_life::SeqMsg sm; std::sscanf(line, "EAS %d %x %47s %d", &sm.m_FromId, &sm.m_Hash, sm.m_Name, &sm.m_Slot) >= 3) {
+            } else if (coop::enemy_life::SeqMsg sm; std::sscanf(line, "EAS %d %x %47s %n%d %n", &sm.m_FromId, &sm.m_Hash, sm.m_Name,
+                           &enemyStageAt, &sm.m_Slot, &enemyStageAt) >= 3) {
                 /* Creneau absent (3 valeurs) : 0. Hors de 0..1 : ignore. */
-                if (sm.m_Slot >= 0 && sm.m_Slot < coop::enemy_life::SeqSlots)
+                sm.m_StageRevision = RevisionFromSpatialMessage(line + enemyStageAt);
+                if (sm.m_StageRevision != 0 && sm.m_Slot >= 0 && sm.m_Slot < coop::enemy_life::SeqSlots)
                     coop::enemy_life::g_SeqIncoming.Push(sm);
             } else if (unsigned actCode = 0; std::sscanf(line, "ACT %d %u", &id, &actCode) == 2) {
                 coop::anim_state::g_RemoteAction.store(static_cast<std::uint8_t>(actCode));
@@ -537,10 +551,8 @@ namespace coop::net_probe {
                 int life = -1, stageAt = 0;
                 if (!Live() || std::sscanf(line, "LIFE %d %x %d %n", &id, &lifeHash, &life, &stageAt) != 3 || life < 0)
                     return;
-                const auto stage = coop::game::ReadLoadedStage();
-                /* Les relais v7 anterieurs n'ajoutent pas la carte. */
-                if (stage.m_Revision != 0 && (line[stageAt] == '\0' || std::strcmp(line + stageAt, stage.m_Key) == 0))
-                    coop::enemy_life::g_Incoming.Push({ lifeHash, static_cast<std::uint32_t>(life), stage.m_Revision });
+                if (const auto revision = RevisionFromSpatialMessage(line + stageAt); revision != 0)
+                    coop::enemy_life::g_Incoming.Push({ lifeHash, static_cast<std::uint32_t>(life), revision });
             } else if (float t = 0, moon = -1.0f; std::sscanf(line, "TIME %d %f %d %d %f", &id, &t, &m_days, &m_weather, &moon) >= 4) {
                 /* 6e valeur facultative : climat du joueur de reference de la meteo (-1 inconnu). */
                 int climate = -1;
@@ -1069,6 +1081,8 @@ namespace coop::net_probe {
                     std::size_t used = 0;
                     coop::enemy_life::PosMsg pm;
                     for (int n = 0; n < 12 && coop::enemy_life::g_PosOutgoing.Pop(pm); n++) {
+                        if (!canSendSpatial || pm.m_StageRevision != spatialStage.m_Revision)
+                            continue;
                         if (pm.m_DistOnly) {
                             used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
                                 "EDST %08x %.2f\n", pm.m_Hash, static_cast<double>(pm.m_Dist)));
@@ -1083,9 +1097,12 @@ namespace coop::net_probe {
                     }
                     /* Animations d'ennemis (EAS) : au plus 8 par passe. */
                     coop::enemy_life::SeqMsg sm;
-                    for (int n = 0; n < 8 && used + 80 < sizeof(posBuf) && coop::enemy_life::g_SeqOutgoing.Pop(sm); n++)
+                    for (int n = 0; n < 8 && used + 80 < sizeof(posBuf) && coop::enemy_life::g_SeqOutgoing.Pop(sm); n++) {
+                        if (!canSendSpatial || sm.m_StageRevision != spatialStage.m_Revision)
+                            continue;
                         used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
                             "EAS %08x %s %d\n", sm.m_Hash, sm.m_Name, sm.m_Slot));
+                    }
                     /* Cinematiques demarrees chez nous (DEMO). */
                     coop::cutscene::Demo dm;
                     for (int n = 0; n < 4 && used + 112 < sizeof(posBuf) && coop::cutscene::g_Outgoing.Pop(dm); n++)
