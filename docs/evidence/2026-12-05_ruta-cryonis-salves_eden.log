@@ -1,0 +1,27 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · protocole 7 · deux profils sur un même PC
+Session ruta7 : -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA -DCOOP_TEST_FULLHEALTH, relais --ruta-telemetry.
+Reprise après l'interruption de l'agent Codex (sessions ruta-stream arrêtées, état inconnu).
+
+Départ : J1 recharge son point du 2026-12-05 18:42 (Weapon_Bow_014, 20 flèches électriques,
+Cryonis sélectionné, 30 images/s affichées). J2 reste dans un sanctuaire (position (48, 6.3, 3)) :
+il est en retard sur la quête. J1 rejoint Sidon sur la digue (assistance tp + paravoile), invite
+« Talk – Sidon », puis tools/ruta_aim.py (télémétrie, sans capture d'écran) pilote la course ; les
+appuis A du dialogue s'arrêtent au premier relevé jouable.
+
+Résultat (build/runs/ruta7_route.log) :
+- 6 937 relevés, 1 activation de Cryonis (L), 96 appuis A Cryonis, 0 tir d'arc, points faibles 0000.
+- Délais de commande : 11 à 19 ms du relevé à la réception, 15 à 22 ms de la réception à la lecture,
+  appui lu 228 à 238 ms.
+- Les projectiles sont recyclés : deux adresses d'acteurs seulement (21b00b6388/21b00b4108,
+  21b00d1f38) pour toutes les salves. Les cibles restent actives après les appuis, plusieurs
+  arrivent à 2,7-3,7 m de Link.
+
+Diagnostic : le pilote n'active Cryonis qu'une fois et considère le réticule toujours ouvert
+(un nouvel appui sur L le refermerait). Un impact referme vraisemblablement le mode rune ; les A
+suivants n'ont alors plus d'effet. La télémétrie ne publie pas l'état du mode rune, le pilote ne
+peut donc pas se réarmer sans risque. L'écart d'écran toléré (jusqu'à ±0,26 en horizontal) est aussi
+plus large que la seule réussite précédente (cible quasi centrée).
+
+Suite : publier dans la télémétrie l'état du mode rune (Cryonis ouvert ou non) et resserrer
+l'alignement avant A ; à défaut, détecter l'overlay de Cryonis par capture WinRT.
+Outil ajouté : tools/eden_keys.py (bascule Turbo par Ctrl+Z dans la fenêtre d'un joueur).
