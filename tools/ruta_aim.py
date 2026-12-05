@@ -49,6 +49,8 @@ class Sample:
     view: tuple
     actors: tuple
     press: tuple = ()
+    # Etat de Cryonis lu dans le jeu : (visee de rune, visee Cryonis, marqueur 0-4, brisable), -1 si inconnu.
+    cryonis: tuple = (-1, -1, -1, -1)
 
     @classmethod
     def parse(cls, line):
@@ -69,17 +71,24 @@ class Sample:
             view = fixed(fields[12:24]) if valid_camera else ()
             actors = []
             press = ()
+            cryonis = (-1, -1, -1, -1)
             for record in fields[24:]:
                 if record.startswith(b"P,"):
                     press = tuple(map(int, record.split(b",")[1:]))
                     if len(press) != 4:
                         return None
                     continue
+                if record.startswith(b"C,"):
+                    cryonis = tuple(map(int, record.split(b",")[1:]))
+                    if len(cryonis) != 4:
+                        return None
+                    continue
                 kind, key, x, y, z = record.decode("ascii").split(",")
                 if kind in ("B", "W"):
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
-            return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press)
+            return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
+                       cryonis)
         except (ValueError, OverflowError):
             return None
 
@@ -131,6 +140,8 @@ class RoutePilot:
         self.shot_target = None
         self.hit_targets = set()
         self.last_ice = None
+        self.rearms = 0
+        self.failed_rearms = 0
 
     def cancel(self):
         if self.drawn:
@@ -184,8 +195,16 @@ class RoutePilot:
             if self.mode != "cascade":
                 self.mode = "cascade"
                 self.pilot.log("Ruta : ouverture détectée")
+            if sample.cryonis[0] == 1:
+                # Visee de rune encore ouverte : A y serait pris par Cryonis, pas par « Swim Upward ».
+                # L la referme (son etat est lu dans le jeu) ; B ferait lacher Sidon (essai ruta8).
+                self.pilot.pad(0x40, ms=200)
+                self.wait_until = now + 0.4
+                self.pilot.log("Ruta : visée de rune refermée avant la cascade")
+                return
+            # Les bassins sont au niveau du lac, jusqu'a ~35 m du point haut de leur cascade (essai ruta8 : 31,8 m).
             near = min(math.hypot(px - x, pz - z) for x, z in FALLS)
-            if py < 319.3 and near < 20.0:
+            if py < 319.3 and near < 40.0:
                 self.pilot.pad(0x1, ms=280)
                 self.climb_at = now
                 self.wait_until = now + 0.65
@@ -217,13 +236,31 @@ class RoutePilot:
             return
         actor, (yaw, pitch, screen), distance = min(
             candidates, key=lambda item: item[2] * 0.01 + abs(item[1][0]) * 0.34 - 0.20 * (item[0].key == self.target))
+        cryo_known = sample.cryonis[1] >= 0
         if mode != self.mode:
             self.mode = mode
-            if not arrow:
+            if not arrow and not (cryo_known and sample.cryonis[1] == 1):
                 self.pilot.pad(0x40, ms=300)
-                self.wait_until = now + 0.22
+                self.wait_until = now + 0.35
                 self.pilot.log("Ruta : activation de Cryonis")
                 return
+        if not arrow and cryo_known and sample.cryonis[1] == 0:
+            # Visee Cryonis refermee (impact, chute...) : L la rouvre, sans risque de la basculer a tort.
+            # Trois L sans effet : Link nage a cote de Sidon (rune indisponible) ; A le fait remonter (« Hold On »).
+            self.failed_rearms += 1
+            if self.failed_rearms > 3:
+                self.failed_rearms = 0
+                self.pilot.pad(0x1, ms=250)
+                self.wait_until = now + 1.2
+                self.pilot.log("Ruta : rune indisponible, A pour remonter sur Sidon")
+                return
+            self.rearms += 1
+            self.pilot.pad(0x40, ms=300)
+            self.wait_until = now + 0.45
+            self.pilot.log(f"Ruta : Cryonis fermé, réarmement n°{self.rearms}")
+            return
+        if not arrow and cryo_known:
+            self.failed_rearms = 0
         if actor.key != self.target:
             self.target = actor.key
             self.aligned = 0
@@ -238,7 +275,10 @@ class RoutePilot:
         aligned = screen is not None and max(map(abs, screen)) <= 0.045
         self.aligned = self.aligned + 1 if aligned else 0
         ice_ready = False
-        if not arrow and screen is not None and distance <= 32:
+        if not arrow and cryo_known:
+            # Le jeu dit lui-meme si une cible brisable est sous le reticule (invite « Shatter »).
+            ice_ready = sample.cryonis[3] == 1
+        elif not arrow and screen is not None and distance <= 32:
             # Un projectile proche couvre davantage de pixels. Le jeu valide
             # le rayon de Cryonis à l'appui sur A.
             vertical = min(0.38, 0.08 + 1.4 / max(distance, 1.0) / math.tan(sample.fovy / 2))
@@ -333,7 +373,7 @@ def main():
                     time.sleep(0.022)
     finally:
         route.cancel()
-        pilot.log(f"Ruta : {count} relevés, {route.ice_actions} Cryonis, {route.shots} tirs, points faibles {route.weak_mask:04b}")
+        pilot.log(f"Ruta : {count} relevés, {route.ice_actions} Cryonis, {route.rearms} réarmements, {route.shots} tirs, points faibles {route.weak_mask:04b}")
         pilot.sock.close()
 
 

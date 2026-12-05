@@ -122,6 +122,47 @@ namespace coop::ruta_telemetry {
             return result >= 0 ? (result & 1) : -1;
         }
 
+        /*
+         * Etat de Cryonis, 1.9.0 (analyse GPT Plus en lecture seule, accesseurs revérifiés dans le dump) :
+         * RuneMgr = *(main+0x1e0cd40) ; visee = u8(+0x90) bit 0x10 (isRuneAiming, main+0xcc10d0) ;
+         * rune choisie = s32(+0x248), 4 = Cryonis. IceMakerMgr = *(main+0x1e0cd10) ; marqueur de visee
+         * u32(+0xfc) : 0 rien, 1 Freeze, 2 refuse, 3 sans cible, 4 cible brisable (tag IsRemainsWaterBullet) ;
+         * recharge f32(+0x140) > 0 bloque Freeze et Shatter (main+0xb2d594). -1 : lecture impossible.
+         */
+        struct CryonisState {
+            int m_RuneAiming = -1;
+            int m_CryonisAiming = -1;
+            int m_Marker = -1;
+            int m_CanShatter = -1;
+        };
+
+        CryonisState ReadCryonis(const coop::game::PlayerState& player) {
+            CryonisState out;
+            if (player.m_PlayerActor == 0)
+                return out;
+            const auto base = exl::util::GetMainModuleInfo().m_Total.m_Start;
+            std::uintptr_t rune = 0;
+            std::uint8_t flags = 0;
+            std::int32_t selected = -1;
+            if (!Read(base + 0x1e0cd40, rune) || rune == 0 || !Read(rune + 0x90, flags) || !Read(rune + 0x248, selected))
+                return out;
+            out.m_RuneAiming = (flags & 0x10) != 0;
+            out.m_CryonisAiming = out.m_RuneAiming && selected == 4;
+            if (!out.m_CryonisAiming) {
+                out.m_CanShatter = 0;
+                return out;
+            }
+            std::uintptr_t ice = 0;
+            std::uint32_t marker = 0;
+            float cooldown = 0.0f;
+            if (!Read(base + 0x1e0cd10, ice) || ice == 0 || !Read(ice + 0xfc, marker) || marker > 4)
+                return out;
+            out.m_Marker = static_cast<int>(marker);
+            if (Read(ice + 0x140, cooldown) && std::isfinite(cooldown))
+                out.m_CanShatter = marker == 4 && cooldown <= 0.0f;
+            return out;
+        }
+
         struct Press {
             std::uint64_t m_Sequence = 0;
             std::uint64_t m_Received = 0;
@@ -190,6 +231,12 @@ namespace coop::ruta_telemetry {
             line.Write(s_Press.m_Down, ',');
             line.Write(s_Press.m_Up, ',');
         }
+        const auto cryonis = ReadCryonis(player);
+        line.Append(" C");
+        line.Write(cryonis.m_RuneAiming, ',');
+        line.Write(cryonis.m_CryonisAiming, ',');
+        line.Write(cryonis.m_Marker, ',');
+        line.Write(cryonis.m_CanShatter, ',');
         coop::game::ForEachListedActor(Collect, &line);
         line.Put('\n');
         g_Latest.Store(line);
