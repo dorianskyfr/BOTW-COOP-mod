@@ -740,7 +740,9 @@ namespace coop::weapons {
             Gift g;
             while (g_GiftIn.Pop(g)) {
                 if (g.m_Kind == Gift::Kind::Drop) {
-                    ReceiveDrop(g);
+                    const auto stage = coop::game::ReadLoadedStage();
+                    if (g.m_DropScope.Matches(coop::session::g_Remote.ScopeInStage(stage)))
+                        ReceiveDrop(g);
                     continue;
                 }
                 if (g.m_Kind == Gift::Kind::Pick) {
@@ -821,6 +823,9 @@ namespace coop::weapons {
                     continue;
                 Gift g;
                 g.m_Kind = Gift::Kind::Drop;
+                g.m_DropScope = coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage());
+                if (g.m_DropScope.m_StageRevision == 0)
+                    continue;
                 std::strncpy(g.m_Name, lg.m_Name, sizeof(g.m_Name) - 1);
                 /* Arme : sa durabilite ; materiau : un exemplaire (un acteur = un objet). */
                 if (std::strncmp(lg.m_Name, "Weapon_", 7) != 0 || !coop::game::GetActorLifeValue(lg.m_Actor, g.m_Value) || g.m_Value <= 0)

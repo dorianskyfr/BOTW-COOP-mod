@@ -1080,7 +1080,14 @@ def main():
                         now = time.monotonic()
                         if not in_scene(client, scene, now):
                             continue
-                        relayed = f"{payload} {scene}" if parts[0] == "LIFE" else payload
+                        relayed = payload
+                        if parts[0] == "GDRP":
+                            # Bonus absents remplacés par des zéros, puis carte reconnue par le relais.
+                            # Les clients v7 plus anciens lisent les champs précédents.
+                            bonus_padding = " 0" * (9 - len(parts))
+                            relayed = f"{payload}{bonus_padding} {scene}"
+                        elif parts[0] == "LIFE":
+                            relayed = f"{payload} {scene}"
                         for other in list(clients.values()):
                             if other is not client and (other.pilot or in_scene(other, scene, now)):
                                 send(other, f"{parts[0]} {client.pid} {relayed}\n", scene_source=None if other.pilot else client)

@@ -776,7 +776,7 @@ def main():
         b.send(f"{MTX_MATRIX} 0 {shrine_a}")
         a.expect("MTX 2 ")
         a.send(drop)
-        check("objet lache dans la carte commune transmis", b.expect("GDRP 1 ") == "GDRP 1 " + drop[5:])
+        check("objet lache transmis avec le sanctuaire de la source", b.expect("GDRP 1 ") == "GDRP 1 " + drop[5:] + f" 0 0 {shrine_a}")
         a.send("KAGO 1")
         check("effet du Prodige dans la carte commune transmis", b.expect("KAGO 1 ") == "KAGO 1 1")
         for effect in effects:
@@ -881,7 +881,8 @@ def main():
         check("don d'arme avec son bonus retransmis tel quel", line == "GIFT 1 Weapon_Sword_001 1800 80000001 44", line)
         a.send("GDRP 3 Weapon_Sword_001 -2899.50 314.10 -560.20 1800")
         line = b.expect("GDRP")
-        check("objet lache au sol retransmis avec l'identifiant", line == "GDRP 1 3 Weapon_Sword_001 -2899.50 314.10 -560.20 1800", line)
+        check("objet lache au sol retransmis avec l'identifiant et la carte",
+              line == "GDRP 1 3 Weapon_Sword_001 -2899.50 314.10 -560.20 1800 0 0 MainField", line)
         a.send("GDRP 4 Weapon_Sword_001 nan 314.10 -560.20 1800")
         a.send("GDRP 4 ../x 1.0 2.0 3.0 1")
         a.send("GPCK 3 1")
@@ -890,7 +891,12 @@ def main():
         check("objet ramasse retransmis avec l'identifiant", line == "GPCK 1 3 1", line)
         a.send("GDRP 5 Weapon_Sword_001 1.00 2.00 3.00 1800 80000001 44")
         line = b.expect("GDRP")
-        check("objet au sol avec le bonus de l'arme retransmis tel quel", line == "GDRP 1 5 Weapon_Sword_001 1.00 2.00 3.00 1800 80000001 44", line)
+        check("le bonus de l'objet precede la carte",
+              line == "GDRP 1 5 Weapon_Sword_001 1.00 2.00 3.00 1800 80000001 44 MainField", line)
+        a.send("GDRP 8 Weapon_Sword_001 1.00 2.00 3.00 1800 80000001")
+        line = b.expect("GDRP")
+        check("un bonus partiel de la version 7 garde sa place avant la carte",
+              line == "GDRP 1 8 Weapon_Sword_001 1.00 2.00 3.00 1800 80000001 0 MainField", line)
         a.send("GPCK 5 1 1")
         line = b.expect("GPCK")
         check("objet detruit (raison 1) retransmis", line == "GPCK 1 5 1 1", line)
@@ -1228,7 +1234,7 @@ def main():
         e.send("HP 11 16")
         f2.expect("HP 1 11 16")
         received = [line for prefix in effect_prefixes for line in f2.take(prefix)]
-        expected = ["FIRE 1 0 10 20 30 MainField", "GDRP 1 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1 1",
+        expected = ["FIRE 1 0 10 20 30 MainField", "GDRP 1 7 Weapon_Sword_001 10 20 30 1800 0 0 MainField", "KAGO 1 1",
                     "EAS 1 cafe0061 QuickTurn 1", "LIFE 1 cafe0061 12 MainField"]
         check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))
 

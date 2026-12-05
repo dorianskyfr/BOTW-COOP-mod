@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "seqvalue.hpp"
+#include "session.hpp"
 
 /*
  * Armes, bouclier, arc, carquois et fourreaux portes, montres sur le personnage du partenaire.
@@ -82,6 +83,7 @@ namespace coop::weapons {
         int m_Owner = 0;             /* joueur qui a lache l'objet (Pick) */
         int m_Reason = 0;            /* Pick : 0 ramasse, 1 detruit (disparu pres de son joueur sans entrer dans l'inventaire) */
         float m_Pos[3] = {};
+        coop::session::SpatialScope m_DropScope; /* uniquement la creation d'une copie au sol */
     };
 
     /* File a un ecrivain et un lecteur (fils differents). */
