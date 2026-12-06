@@ -1,0 +1,25 @@
+Pile pleine sous Eden 0.2.1, BOTW 1.9.0. Deux copies locales jetables
+démarrées par le lanceur de la RC2 reconstruite. Les inventaires de
+leurs points d’essai ont été préparés à un Champi silencio chez J1 et
+999 chez J2 à la révision 2. Les points sources et les fichiers solo
+restent en dehors du scénario. Aucun drapeau de progression modifié.
+
+- Les deux profils chargent leurs points coop à la révision 2. J1
+  propose un champignon avec les commandes du jeu (transfert c160177a).
+  Sa sauvegarde à la révision 3 confirme le débit et place le don en
+  dépôt dans SQLite.
+- J2 accepte le don. Le relais l’enregistre en ASSIGNED, quantité 1,
+  débit à la révision 3 et révision de crédit vide. Eden consigne
+  « en attente (Item_Mushroom_J x1, present 999) ». La capture
+  2026-12-06_rc2-pile-pleine_eden.png montre la pile de J2 à 999.
+- J2 mange un champignon depuis l’inventaire. Le module crédite le
+  don dès que la place se libère. Sa sauvegarde engage le crédit à
+  la révision 3. SQLite renvoie DELIVERED, quantité 1, révisions 3/3,
+  et le contrôle d’intégrité renvoie ok. Les inventaires sauvegardés
+  comptent zéro Champi silencio chez J1 et 999 chez J2.
+- J2 recharge le point depuis le menu Système. Le journal d’Eden
+  retrouve la révision 3 et le marqueur C déjà soldé. Le journal
+  local compte une seule application du crédit dans cet essai,
+  et le relais garde la même livraison en quantité 1.
+- Le test couvre la limite de la pile de matériaux. Les emplacements
+  d’équipement pleins restent à tester.
