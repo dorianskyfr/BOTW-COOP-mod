@@ -1,0 +1,20 @@
+Vah Ruta, petite roue. Deux profils locaux de test sous Eden 0.2.1,
+BOTW 1.9.0. Points coop 2 à la révision 7. Les commandes de manette sont
+assistées et la télémétrie de développement observe la caméra et Cryonis.
+
+- Le module d’essai publie maintenant les mêmes données de caméra et de
+  visée dans MainFieldDungeon/RemainsWater, sur abonnement local. Le pilote
+  extérieur garde ses conditions de combat. Cette instrumentation est gardée
+  derrière COOP_TEST_RUTA et COOP_REMOTE_PAD.
+- J1 franchit le passage bas et contourne la Malice. Cryonis ne pose aucun
+  pilier pendant sa tentative. Le Gardien l’engage. Le journal de J1 confirme
+  une réanimation par J2 à 59 m lors de l’essai, puis un Game Over séparé.
+- J2 charge à nouveau sa révision 7 après redémarrage de sa fenêtre, passe
+  par le couloir bas et le bord gauche de la rampe et atteint le seuil à
+  (-33,97 ; 29,95 ; -30,78). Le pilote aligne la caméra sur la pompe et attend
+  que Cryonis affiche le marqueur Freeze avant l’appui A.
+- Le relais observe le pilier n.1 de J2 à (0,214 ; 38,679 ; -38,952).
+  La capture 2026-12-06_ruta-jet-gele_eden.png montre le bloc sur la buse.
+- J2 traverse jusqu’à (-10,12 ; 30,01 ; -35,18). Il quitte le bord vers
+  la roue, le Gardien l’engage et le jeu revient au Game Over avant
+  l’activation du terminal. Ce trajet ne valide pas le deuxième terminal.

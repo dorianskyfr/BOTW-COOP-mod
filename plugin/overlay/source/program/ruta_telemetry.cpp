@@ -212,16 +212,23 @@ namespace coop::ruta_telemetry {
         last = now;
         const auto stage = coop::game::ReadLoadedStage();
         coop::game::PlayerState player;
-        if (stage.m_Revision == 0 || std::strcmp(stage.m_Key, "MainField") != 0 || !coop::game::ReadPlayer(player)
-                || player.m_Pos[0] < 3450.0f || player.m_Pos[0] > 3890.0f || player.m_Pos[2] < -390.0f || player.m_Pos[2] > 10.0f)
+        if (stage.m_Revision == 0 || !coop::game::ReadPlayer(player))
+            return;
+        const bool approach = std::strcmp(stage.m_Key, "MainField") == 0
+            && player.m_Pos[0] >= 3450.0f && player.m_Pos[0] <= 3890.0f
+            && player.m_Pos[2] >= -390.0f && player.m_Pos[2] <= 10.0f;
+        const bool interior = std::strcmp(stage.m_Key, "MainFieldDungeon/RemainsWater") == 0;
+        if (!approach && !interior)
             return;
 
         constexpr std::uint32_t WeakFlags[] = {Crc32("Water_Relic_BreakWeakPoint1"), Crc32("Water_Relic_BreakWeakPoint2"),
             Crc32("Water_Relic_BreakWeakPoint3"), Crc32("Water_Relic_BreakWeakPoint4")};
         unsigned broken = 0;
-        for (unsigned i = 0; i < 4; ++i)
-            if (Flag(WeakFlags[i]) == 1)
-                broken |= 1u << i;
+        if (approach) {
+            for (unsigned i = 0; i < 4; ++i)
+                if (Flag(WeakFlags[i]) == 1)
+                    broken |= 1u << i;
+        }
         Camera camera;
         const bool validCamera = ReadCamera(camera);
         static Line line;
@@ -230,8 +237,8 @@ namespace coop::ruta_telemetry {
         line.Append("RUTA");
         line.Write(now);
         line.Write(stage.m_Revision);
-        line.Write(Flag(Crc32("Water_Relic_BattleTime")));
-        line.Write(Flag(Crc32("Water_Relic_ChanceTime")));
+        line.Write(approach ? Flag(Crc32("Water_Relic_BattleTime")) : -1);
+        line.Write(approach ? Flag(Crc32("Water_Relic_ChanceTime")) : -1);
         line.Write(broken);
         line.Write(static_cast<int>(coop::cutscene::IsEventActive()));
         for (float value : player.m_Pos)
@@ -254,7 +261,8 @@ namespace coop::ruta_telemetry {
         line.Write(cryonis.m_CryonisAiming, ',');
         line.Write(cryonis.m_Marker, ',');
         line.Write(cryonis.m_CanShatter, ',');
-        coop::game::ForEachListedActor(Collect, &line);
+        if (approach)
+            coop::game::ForEachListedActor(Collect, &line);
         line.Put('\n');
         g_Latest.Store(line);
     }

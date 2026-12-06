@@ -7,6 +7,8 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-06 (Ruta, buse de la petite roue gelée sous Eden).** J2 a posé un bloc de Cryonis sur la buse depuis le seuil, en utilisant le marqueur de visée du jeu. L’essai part du point coop au premier terminal. Le contrôle de l’orientation de la roue et l’activation du terminal restent à valider. [Journal](docs/evidence/2026-12-06_ruta-jet-gele_eden.log) · [Capture](docs/evidence/2026-12-06_ruta-jet-gele_eden.png)
+
 **2026-12-06 (candidate RC2 reconstruite).** Le paquet intègre la correction de réception. Son launcher a installé le module sur deux profils jetables sous Eden. Les deux parties chargent Ruta et retrouvent leurs identités après redémarrage. Une intention interrompue avant sauvegarde est annulée. Le don suivant est livré après les deux sauvegardes. Les trois SHA-256 correspondent aux nouveaux fichiers. La RC1 et la première archive RC2 sont conservées. [Paquet et vérifications](docs/evidence/2026-12-06_rc2-reception-archive_eden.log)
 
 **2026-12-06 (reprise chargée des échanges, vérifiée sous Eden).** Un ancien point a déclenché 512 réponses de divergence. Le module précédent en perdait 320 côté jeu, alors que SQLite conservait les 512. Le tampon réseau garde maintenant la ligne jusqu’à ce que le jeu libère une place. Les 512 réponses du second essai sont traitées, avec 512 identifiants distincts et aucune perte observée. [Preuves](docs/evidence/2026-12-06_reprise-512-reponses_eden.log)
