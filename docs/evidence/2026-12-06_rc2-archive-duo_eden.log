@@ -1,0 +1,57 @@
+Candidate locale 1.0.0-rc.2, 2026-12-06. Code du module et du lanceur à cb00ac5.
+BOTW 1.9.0, Eden 0.2.1, deux profils locaux jetables avec Vulkan Immediate.
+
+Paquet
+- botw-coop-mod.zip SHA-256 8c618058e8859065a52f6b6ea1a25e1d9173b95c641e9f9ad80e43f9c3dcbd51.
+- BotwCoopLauncher.exe SHA-256 265fa46803e3a1214e29fc319b679f66c338f76dbce1c68b33f466bc9619a6a4.
+- subsdk9 SHA-256 30a0b5850b1b4b90adf33014d159a36bb94b86925656f2be40c98916fa1f817b.
+- Archive contrôlée avec 12 entrées attendues et version interne v1.0.0-rc.2.
+  Aucun outil de pleine vie, de télémétrie Ruta ou de pilotage et aucun fichier du jeu
+  ne figure dans le paquet. Les SHA-256 du paquet et du launcher RC1 sont conservés.
+- Builds de développement et de production compilés. Vérifications 246/246 relais,
+  43/43 journal, 26/26 partage, 17/17 pilotes et trois vérifications C++.
+  Le premier passage du relais a échoué sur un contrôle du minuteur de lune de sang.
+  Le passage suivant de la suite complète, avec le même code, passe 246/246.
+
+Installation et jeu sur deux profils
+- BotwCoopLauncher.exe de l’archive installe la candidate par --install-now
+  dans t_rc2_archive_duo. Son mode --duo-test installe la copie du mod dans
+  joueur2-eden et démarre les deux jeux et le relais v7 sur 127.0.0.1:47800.
+- Les modules des deux installations ont exactement le SHA-256 du paquet. J1
+  et J2 prennent des identifiants de profil distincts (9ed2e563 et d92390ff)
+  à partir du même point solo de test. La création du point coop copie trois
+  fichiers de sauvegarde et ne copie pas une identité transactionnelle existante.
+- Les joueurs chargent Ruta et chacun envoie et reçoit des positions valides.
+  Les premiers points coop, de provenance inconnue avant sauvegarde, sont
+  engagés en révision 1. J1 propose un Champi silencio avec L+R+Y et sauvegarde.
+  J2 accepte avec L+R+A et sauvegarde. SQLite marque 3c56f2f4 comme livré lors
+  des engagements de révision 2 des deux joueurs.
+- Après fermeture du relais et des deux jeux, nouvelle ouverture via le même
+  launcher. Les mêmes identifiants sont annoncés. Les deux points de révision 2
+  se rechargent et J2 voit J1 se déplacer (capture 2026-12-06_rc2-reconnexion_eden.png).
+  L’inventaire sauvegardé indique zéro champignon chez J1 et deux chez J2.
+  SQLite conserve une livraison, zéro divergence, zéro transfert ouvert.
+  Chaque profil n’avait qu’un seul point enregistré pendant l’essai. Les deux
+  côtés de la livraison sont soldés à partir de ces points.
+- Les trois fichiers de sauvegarde solo de chacun des deux profils ont gardé
+  leur SHA-256. Les journaux du jeu contiennent des fenêtres à 30 images/s pendant
+  ce contrôle fonctionnel. Mesure d’endurance et comparaison Ryujinx restent ouvertes.
+
+Mise à jour, retour arrière et désinstallation (profil séparé)
+- Le même launcher installe d’abord l’archive RC1 exacte dans t_rc2_archive_upgrade.
+  Le module RC1 installé a pour SHA-256 410fd64a84913e02fdeed05371524b8732dda97540aa918964350f9b819afe95.
+- La mise à jour locale vers l’archive RC2 est interrompue au début de la génération
+  à 30 %, après confirmation de la version cible dans un nouveau journal. Le plugin
+  installé et la version déclarée sont encore RC1. La réinstallation reprend ensuite
+  et pose exactement le plugin de l’archive RC2. Un arrêt pendant la copie finale
+  des fichiers du mod dans l’émulateur reste à éprouver.
+- Le retour arrière du launcher réinstalle depuis son archive conservée. Le SHA-256
+  du module redevient celui de la RC1, version maintenue après restauration. Les
+  fichiers de sauvegarde et la configuration Eden conservent leurs SHA-256.
+- Sur ces profils jetables, un contrôle d’intégration appelle PreparePlayer2 puis
+  Setup.Uninstall, les mêmes méthodes que l’interface. Les deux dossiers du mod
+  sont retirés. Les huit fichiers de sauvegarde et de configuration contrôlés sont
+  identiques, et le launcher enregistre une version installée vide.
+
+Candidate locale. L’histoire principale, le HUD indépendant et les combats de boss
+ne sont pas couverts par cette vérification du paquet.
