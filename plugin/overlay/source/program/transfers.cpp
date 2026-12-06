@@ -554,7 +554,7 @@ namespace coop::transfers {
         }
     }
 
-    bool OnLine(const char* line) {
+    LineResult OnLine(const char* line) {
         if (std::strncmp(line, "TXZ ", 4) == 0) {
             // Le relais confirme un solde déjà durable. Ce traitement ne touche pas à l'inventaire.
             char id[33] = {}, kind = 0;
@@ -562,15 +562,13 @@ namespace coop::transfers {
             if (std::sscanf(line, "TXZ %32s %c%n", id, &kind, &end) == 2 && line[end] == '\0'
                     && (kind == 'D' || kind == 'C') && ValidId(id) && coop::saves::ConfirmSettlement(kind, id))
                 Logging.Log("[botw-coop] transferts : marqueur %c %.8s solde, retire des prochaines sauvegardes", kind, id);
-            return true;
+            return LineResult::Consumed;
         }
         if (std::strncmp(line, "TXV ", 4) != 0 && std::strncmp(line, "TXA ", 4) != 0 && std::strncmp(line, "TXF ", 4) != 0
                 && std::strncmp(line, "TXR ", 4) != 0 && std::strncmp(line, "TXP ", 4) != 0
                 && std::strncmp(line, "TXT ", 4) != 0 && std::strncmp(line, "TXN ", 4) != 0)
-            return false;
-        if (!s_In.Push(line))
-            Logging.Log("[botw-coop] transferts : file de reception pleine, ligne perdue");
-        return true;
+            return LineResult::Ignored;
+        return s_In.Push(line) ? LineResult::Consumed : LineResult::Retry;
     }
 
     bool PopOutgoing(char* out, std::size_t cap) {

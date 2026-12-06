@@ -1,0 +1,27 @@
+BOTW 1.9.0, Eden 0.2.1, profil jetable issu du point coop 2 de J2 à Ruta.
+Le relais utilise un journal SQLite d’essai neuf à chaque passage, avec 512
+livraisons synthétiques non soldées. Le jeu charge normalement le même ancien
+point (révision 7, trois marqueurs existants hors de ce journal). Ce point ne
+contient aucun des marqueurs de débit synthétiques. Le chargement déclenche
+les divergences et ne produit aucun crédit.
+
+Avant le correctif, module de développement de cb00ac5
+- Rapport du point : 512 transferts réconciliés par le relais.
+- SQLite : 512 transferts DISPUTED et 512 événements DISPUTED.
+- Plugin : 192 réponses TXR « divergence » traitées et 320 lignes perdues
+  dans la file de réception pleine. Les divergences étaient conservées dans
+  SQLite malgré les réponses perdues côté jeu.
+
+Après le correctif, variante de développement compilée avec COOP_REMOTE_PAD
+- Même point, même scénario et même nombre de livraisons. Les identifiants
+  du second journal ont des préfixes distincts pour contrôler les doublons.
+- Rapport du point : 512 transferts réconciliés par le relais.
+- SQLite : 512 transferts DISPUTED, 512 événements, aucun transfert en dépôt.
+- Plugin : 512 réponses de divergence et 512 préfixes distincts, aucune
+  ligne perdue. Le jeu reste connecté et continue à publier ses poses.
+- Le tampon TCP garde la première ligne transactionnelle en attente quand
+  la file du jeu est pleine. Le fil réseau reprend cette ligne au passage
+  suivant avant de lire d’autres octets. Les tailles des files restent fixes.
+
+Le test porte sur les réponses de réconciliation pendant la reprise. Le
+traitement du solde TXZ des marqueurs a été vérifié séparément le même jour.

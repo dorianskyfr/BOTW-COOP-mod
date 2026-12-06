@@ -31,8 +31,10 @@ namespace coop::transfers {
     /* Fil du jeu, chaque image. */
     void OnFrame();
 
-    /* Fil reseau : ligne du relais commencant par TX (TXA, TXF, TXV, TXP, TXR). Vrai si elle est prise. */
-    bool OnLine(const char* line);
+    enum class LineResult { Ignored, Consumed, Retry };
+
+    /* Fil réseau : en cas de file pleine, garder la ligne en attente jusqu'au prochain passage. */
+    LineResult OnLine(const char* line);
 
     /* Fil reseau : prochaine ligne a envoyer (terminee par \n), faux s'il n'y en a pas. */
     bool PopOutgoing(char* out, std::size_t cap);

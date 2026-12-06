@@ -320,9 +320,6 @@ namespace coop::net_probe {
         }
 
         void HandleLine(const char* line) {
-            /* Journal des transferts (TXV, TXA, TXF, TXR, TXP) : traite sur le fil du jeu (transfers.cpp). */
-            if (coop::transfers::OnLine(line))
-                return;
             /* Rencontres communes (ENCON, ENCOFF, ENCD) : traitees sur le fil du jeu (encounters.cpp). */
             if (coop::encounters::OnLine(line))
                 return;
@@ -669,8 +666,45 @@ namespace coop::net_probe {
             }
         }
 
+        bool ConsumeReceivedLines() {
+            using coop::transfers::LineResult;
+            std::size_t start = 0;
+            bool waiting = false;
+            for (std::size_t i = 0; i < s_RxLen; i++) {
+                if (s_Rx[i] != '\n')
+                    continue;
+                if (s_RxSkip) {
+                    s_RxSkip = false;
+                } else {
+                    s_Rx[i] = '\0';
+                    const auto transfer = coop::transfers::OnLine(s_Rx + start);
+                    if (transfer == LineResult::Retry) {
+                        /* Reprendre par cette ligne, avant tout nouvel octet lu sur la socket. */
+                        s_Rx[i] = '\n';
+                        waiting = true;
+                        break;
+                    }
+                    if (transfer == LineResult::Ignored)
+                        HandleLine(s_Rx + start);
+                    if (s_Fd < 0)
+                        return false; /* Disconnect a déjà vidé le tampon. */
+                }
+                start = i + 1;
+            }
+            s_RxLen -= start;
+            if (start != 0)
+                std::memmove(s_Rx, s_Rx + start, s_RxLen);
+            if (!waiting && s_RxLen >= sizeof(s_Rx) - 1) {
+                s_RxLen = 0; /* Ligne trop longue : ignorer aussi sa suite. */
+                s_RxSkip = true;
+            }
+            return !waiting;
+        }
+
         /* Lit sans bloquer tout ce que le relais a envoye. */
         void Receive() {
+            if (s_Fd < 0 || !ConsumeReceivedLines())
+                return;
             for (int guard = 0; guard < 16 && s_Fd >= 0; guard++) {
                 PollFd pfd { s_Fd, PollIn, 0 };
                 const int ready = s_Api.m_Poll(&pfd, 1, 0);
@@ -684,27 +718,8 @@ namespace coop::net_probe {
                 }
                 s_RxLen += static_cast<std::size_t>(got);
 
-                /* Traite chaque ligne complete. On ne se fie qu'aux longueurs. */
-                std::size_t start = 0;
-                for (std::size_t i = 0; i < s_RxLen; i++) {
-                    if (s_Rx[i] != '\n')
-                        continue;
-                    s_Rx[i] = '\0';
-                    if (s_RxSkip) {
-                        s_RxSkip = false; /* fin de la ligne trop longue : jetee */
-                    } else {
-                        HandleLine(s_Rx + start);
-                        if (s_Fd < 0)
-                            return; /* liaison coupee par la ligne (version refusee) : tampon deja vide */
-                    }
-                    start = i + 1;
-                }
-                s_RxLen -= start;
-                std::memmove(s_Rx, s_Rx + start, s_RxLen);
-                if (s_RxLen >= sizeof(s_Rx) - 1) {
-                    s_RxLen = 0; /* ligne trop longue : on jette, jusqu'a sa fin de ligne */
-                    s_RxSkip = true;
-                }
+                if (!ConsumeReceivedLines())
+                    return;
             }
         }
 
