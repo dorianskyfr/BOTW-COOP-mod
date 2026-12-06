@@ -85,6 +85,26 @@ class Lifecycle(LedgerCase):
         t = self.restart().get(T1)
         self.assertEqual((t.state, t.giver_rev, t.receiver_rev), (L.DELIVERED, 10, 7))
 
+    def test_equipment_variants_keep_durability_and_bonus_across_restarts(self):
+        variants = {
+            T1: dict(ITEM, durability=1800, modifier=0x80000002, modifier_value=7),
+            T2: dict(ITEM, durability=2200, modifier=0x01, modifier_value=10),
+        }
+        for tid, variant in variants.items():
+            self.assertTrue(self.led.open_intent(tid, A, **variant).ok)
+            self.assertEqual(self.led.confirm_debit(tid, A, 10).state, L.ESCROW)
+            self.assertEqual(self.led.claim(tid, B).state, L.ASSIGNED)
+
+        self.restart()
+        for tid in variants:
+            self.assertEqual(self.led.confirm_credit(tid, B, 7).state, L.DELIVERED)
+
+        self.restart()
+        for tid, variant in variants.items():
+            transfer = self.led.get(tid)
+            self.assertEqual((transfer.state, transfer.receiver_rev), (L.DELIVERED, 7))
+            self.assertEqual({key: getattr(transfer, key) for key in variant}, variant)
+
     def test_network_ack_is_not_a_debit(self):
         # Une intention seule ne met rien en dépôt : personne ne peut la réclamer.
         self.led.open_intent(T1, A, **ITEM)
