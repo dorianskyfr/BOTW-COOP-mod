@@ -3,6 +3,7 @@ Prepare les fichiers d'une release pour le launcher (rien n'est publie) :
   build\release\botw-coop-mod.zip    : subsdk9 (plugin, notre code), scripts de generation, relais, VERSION
   build\release\BotwCoopLauncher.exe : le launcher (un seul fichier)
   build\release\launcher.json        : {"version": "a.b.c"}, version de cet executable
+  build\release\SHA256SUMS           : empreintes des trois fichiers ci-dessus
 
   powershell -ExecutionPolicy Bypass -File tools\make-release.ps1 -Version 0.96.0
   powershell -ExecutionPolicy Bypass -File tools\make-release.ps1 -Version 1.0.0-rc.1
@@ -68,6 +69,8 @@ foreach ($s in 'gamedata_names.py', 'audit_quest_objects.py', 'build_sync_flags.
 }
 [IO.File]::WriteAllText((Join-Path $stage 'VERSION'), "v$Version", $utf8)
 
+$checksums = Join-Path $out 'SHA256SUMS'
+if (Test-Path -LiteralPath $checksums) { Remove-Item -LiteralPath $checksums -Confirm:$false }
 $zip = Join-Path $out 'botw-coop-mod.zip'
 if (Test-Path $zip) { Remove-Item $zip -Confirm:$false }
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -105,4 +108,10 @@ if ($LASTEXITCODE -ne 0) { throw 'Compilation du launcher en echec' }
 Copy-Item (Join-Path $launcherOut 'BotwCoopLauncher.exe') (Join-Path $out 'BotwCoopLauncher.exe') -Force
 [IO.File]::WriteAllText((Join-Path $out 'launcher.json'), "{`"version`": `"$launcherVersion`"}`n", $utf8)
 
-Get-ChildItem $out -File | ForEach-Object { '{0,-24} {1,12:N0} octets  SHA256 {2}' -f $_.Name, $_.Length, (Get-FileHash $_.FullName -Algorithm SHA256).Hash }
+$sums = foreach ($name in 'botw-coop-mod.zip', 'BotwCoopLauncher.exe', 'launcher.json') {
+    $file = Get-Item -LiteralPath (Join-Path $out $name)
+    $hash = (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash
+    Write-Host ('{0,-24} {1,12:N0} octets  SHA256 {2}' -f $file.Name, $file.Length, $hash)
+    '{0} *{1}' -f $hash.ToLowerInvariant(), $file.Name
+}
+[IO.File]::WriteAllLines($checksums, [string[]]$sums, $utf8)
