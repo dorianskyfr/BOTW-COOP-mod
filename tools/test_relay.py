@@ -787,6 +787,21 @@ def ledger_tests(tmp, check):
         y.send(f"TXC {tid3}")  # repris par son donneur : il sort du dépôt pour la suite de l'essai
         y.expect(f"TXA {tid3}")
         y.close()
+        refused = "e" * 32
+        g.send(f"TXO {refused} Item_Fruit_A 1 0 0 0\nTXD {refused} 12")
+        g.expect(f"TXA {refused} INTENT")
+        g.expect(f"TXA {refused} ESCROW")
+        expected = f"TXV {refused} {g.pid} Item_Fruit_A 1 0 0 0 {pa}"
+        check("journal : le donneur et le receveur voient le dépôt",
+              g.expect(f"TXV {refused} ") == expected and h.expect(f"TXV {refused} ") == expected)
+        h.send(f"TXN {refused}")
+        check("journal : le refus est signalé au donneur", g.expect(f"TXN {refused}") == f"TXN {refused} {h.pid}")
+        g.send(f"TXC {refused}")
+        check("journal : le donneur peut reprendre le dépôt refusé", g.expect(f"TXA {refused} ").endswith("ASSIGNED"))
+        h.send(f"TXC {refused}")
+        check("journal : une reprise ne crée pas de deuxième attribution", h.expect(f"TXF {refused}").endswith("deja_attribue"))
+        g.send(f"TXK {refused} 13")
+        check("journal : une reprise attend le crédit sauvegardé", g.expect(f"TXA {refused}").endswith("DELIVERED"))
         g.close()
         h.close()
     finally:
@@ -804,10 +819,13 @@ def ledger_tests(tmp, check):
         w.pump(0.4)
         catch_offers = sorted(l.split()[1] for l in w.take("TXV"))
         catch_pending = w.take("TXP")
+        role = "R" if h_won else "G"
         check("journal : PROF renvoie dépôts et attribution en cours (reprise sans rapport périmé)",
-              catch_offers == sorted([tid, tid2]) and f"TXP {tid} ASSIGNED R" in catch_pending, f"{catch_offers} {catch_pending}")
+              catch_offers == sorted([tid, tid2]) and f"TXP {tid} ASSIGNED {role}" in catch_pending, f"{catch_offers} {catch_pending}")
         # Le gagnant s'est déconnecté sans sauvegarder le crédit : son point n'a pas le marqueur.
         w.send("TXL 2")
+        if not h_won:
+            w.send(f"TXM D {tid}")  # reprise par le donneur : le point contient son débit
         w.send(f"TXM D {tid2}")  # débit de tid2 présent si w en est le donneur, sinon marqueur sans effet
         w.send("TXE")
         rec = w.expect("TXR")
@@ -839,7 +857,17 @@ def ledger_tests(tmp, check):
         sans = Fake(port)
         sans.send(f"TXC {tid2}")
         check("journal : sans profil, aucune opération", sans.expect("TXF") == f"TXF {tid2} sans_profil")
-        for c in (w, x, sans):
+        donor = Fake(port) if h_won else w
+        if h_won:
+            donor.send(f"PROF {pa}")
+            donor.expect("CAP")
+        donor.send("TXL 1\nTXE")  # avant le débit d'un objet livré à x
+        divergence = f"TXR {tid} divergence"
+        check("journal : rechargement antérieur signalé au donneur et au receveur",
+              donor.expect(divergence) == divergence and x.expect(divergence) == divergence)
+        x.send(f"TXL 2\nTXM C {tid}\nTXE")
+        check("journal : le point chargé retrouve la divergence ouverte", x.expect(divergence) == divergence)
+        for c in {w, x, sans, donor}:
             c.close()
     finally:
         relay.kill()

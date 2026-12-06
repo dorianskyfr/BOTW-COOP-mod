@@ -13,6 +13,7 @@
 | Relais réseau et ses tests | `tools\relay.py`, `tools\test_relay.py` |
 | Essais à deux instances d'Eden | `tools\run-live.ps1`, `tools\drive.py` |
 | Fabrication d'une release | `tools\make-release.ps1 -Version X` → `build\release\` |
+| Fabrication locale d'une candidate | `tools\make-release.ps1 -Version 1.0.0-rc.1` → `build\release-candidates\1.0.0-rc.1\` |
 | Preuves des essais (journaux, captures) | `docs\evidence\` |
 | Image du programme du jeu 1.9.0 (désassemblage) | `build\dumps\main_1.9.0.bin` |
 | Données extraites du jeu (cartes, acteurs) | `build\romfs-1.9.0\`, `build\romfs-aoc\` (lecture par `build\venv` + `tools\*.py`) |
@@ -24,6 +25,14 @@
 | Règles globales (Codex, Gemini, sous-agents) | `C:\Users\gcdor\.claude\CLAUDE.md`, `C:\Users\gcdor\.claude\agents\` |
 
 Le dépôt de publication est `public` (`dorianskyfr/BOTW-COOP-mod`). Le dépôt `origin` (`dorianskyfr/BOTW-COOP`) est privé. Les pushes se font sur `public/main` et les releases se font sur demande. La dernière release consignée est la v0.99.23 du 24 novembre.
+
+## Essai d’une candidate
+
+Le script compile le plugin en production et imprime les empreintes SHA-256 des trois fichiers. L’archive contient le plugin, les scripts de génération et le relais. Les ressources du jeu sont générées à l’installation depuis la copie du joueur.
+
+Pour un essai local, lancer `BotwCoopLauncher.exe --mod-zip <botw-coop-mod.zip> --work-dir <dossier-de-travail-candidat> --data-dir <profil-de-test>` avec des chemins absolus. Utiliser un profil d’émulateur distinct pour chaque joueur. Conserver la sauvegarde coop et le journal SQLite ensemble pour toute reprise. Le lanceur permet de rétablir l’archive précédente depuis les paramètres. Sur une installation avec des transferts en cours, terminer ou récupérer les dépôts avant de revenir à une version dépourvue du journal.
+
+Les mises à jour automatiques consultent la dernière release stable. Une archive de candidate peut être installée explicitement depuis un fichier local. La validation de la candidate exige le parcours principal complet à deux et les essais LAN et VPN du mainteneur.
 
 Jamais dans le dépôt ni envoyé à Codex ou Gemini : `prod.keys`, `title.keys`, sauvegardes, dossiers d'émulateur (`build\eden`, `build\ryu`, `build\launcher-test`, `build\lt-work`).
 

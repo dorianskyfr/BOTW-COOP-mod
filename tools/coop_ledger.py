@@ -387,6 +387,7 @@ SCHEMA = (
 #   TXO <transfert> <objet> <nombre> <durabilité> <bonus hex> <valeur>   intention de don
 #   TXD <transfert> <révision>                  débit écrit dans un point de sauvegarde du donneur
 #   TXC <transfert>                             réclamation d'un objet en dépôt
+#   TXN <transfert>                             refus signalé au donneur, le dépôt reste récupérable
 #   TXK <transfert> <révision>                  crédit écrit dans un point de sauvegarde du receveur
 #   TXX <transfert>                             abandon d'une intention non débitée
 #   TXL <révision> / TXM <D|C> <transfert> ... / TXE   point chargé et marqueurs qu'il contient
@@ -397,11 +398,12 @@ SCHEMA = (
 #   TXF <transfert> <motif>                     demande refusée (état inchangé)
 #   TXV <transfert> <id donneur> <objet> <nombre> <durabilité> <bonus hex> <valeur> <profil donneur>   objet en dépôt
 #   TXT <transfert> <id réseau>                 objet attribué : retirer sa copie guide
+#   TXN <transfert> <id réseau>                 un partenaire a refusé le dépôt
 #   TXR <transfert> <action> / TXRE <n>         résultat d'une réconciliation
 #   TXP <transfert> <état> <rôle G|R>           transferts encore ouverts du profil
 #   TXU <révision>                              point chargé de provenance inconnue : rien n'est réconcilié,
 #                                               dons et réclamations bloqués jusqu'au prochain TXL / TXE
-TX_COMMANDS = {"PROF", "TXO", "TXD", "TXC", "TXK", "TXX", "TXL", "TXM", "TXE", "TXU"}
+TX_COMMANDS = {"PROF", "TXO", "TXD", "TXC", "TXN", "TXK", "TXX", "TXL", "TXM", "TXE", "TXU"}
 MAX_MARKERS = 4096
 
 
@@ -492,6 +494,7 @@ class LedgerProtocol:
                 r = self._reply(client, tid, self.ledger.confirm_debit(tid, profile, int(parts[2])))
                 if r.ok and r.state == ESCROW:
                     self.log(f"joueur {client.pid} : débit sauvegardé {tid[:8]} (rev {parts[2]}), objet en dépôt")
+                    self.send(client, f"TXV {tid} {client.pid} {self._offer(r.transfer)}\n")
                     for other in self.peers(client):
                         self.send(other, f"TXV {tid} {client.pid} {self._offer(r.transfer)}\n")
             elif kind == "TXC" and len(parts) == 2:
@@ -503,6 +506,13 @@ class LedgerProtocol:
                         self.send(other, f"TXT {tid} {client.pid}\n")
                 elif r.reason == "deja_attribue":
                     self.log(f"joueur {client.pid} : réclamation {tid[:8]} refusée, déjà attribué")
+            elif kind == "TXN" and len(parts) == 2:
+                tid = parts[1]
+                t = self.ledger.get(tid) if valid_id(tid) else None
+                if t is not None and t.state == ESCROW and profile != t.giver:
+                    for other in self.peers(client):
+                        if self._profile(other) == t.giver:
+                            self.send(other, f"TXN {tid} {client.pid}\n")
             elif kind == "TXK" and len(parts) == 3:
                 tid = parts[1]
                 r = self._reply(client, tid, self.ledger.confirm_credit(tid, profile, int(parts[2])))
@@ -554,12 +564,19 @@ class LedgerProtocol:
             elif action in ("rendu_au_donneur", "annule"):
                 for other in self.peers(client):
                     self.send(other, f"TXT {tid} {client.pid}\n")
+            elif action == "divergence":
+                for other in self.peers(client):
+                    if self._profile(other) == t.receiver:
+                        self.send(other, f"TXR {tid} divergence\n")
         self.send(client, f"TXRE {len(report)}\n")
         for t in self.ledger.pending(profile):
             self.send(client, f"TXP {t.transfer_id} {t.state} {'G' if t.giver == profile else 'R'}\n")
         for t in self.ledger.escrow():
             self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
         disputes = [t for t in self.ledger.disputes() if profile in (t.giver, t.receiver)]
+        for t in disputes:
+            if t.transfer_id not in report:
+                self.send(client, f"TXR {t.transfer_id} divergence\n")
         if report or disputes:
             self.log(f"joueur {client.pid} : point rev {revision} chargé, {len(report)} transfert(s) réconcilié(s)"
                      f" {report}, {len(disputes)} divergence(s) en attente")

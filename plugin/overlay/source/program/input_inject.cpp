@@ -632,9 +632,12 @@ namespace coop::input_inject {
                IsConnected de libnx) : les styles inutilises ont le bouton relache et casseraient le maintien. */
             if (states != nullptr && count > 0 && (states[0].m_Attributes & 1) != 0) {
                 constexpr std::uint64_t StickL = 0x10;
-                const std::uint64_t ls = coop::warp::FilterPad(states[0].m_Buttons) & StickL;
+                const std::uint64_t buttons = states[0].m_Buttons;
+                const std::uint64_t filtered = coop::transfers::FilterPad(buttons);
+                const std::uint64_t withheld = buttons & ~filtered;
+                const std::uint64_t ls = coop::warp::FilterPad(filtered) & StickL;
                 for (int j = 0; j < count; j++)
-                    states[j].m_Buttons = (states[j].m_Buttons & ~StickL) | ls;
+                    states[j].m_Buttons = (states[j].m_Buttons & ~(withheld | StickL)) | ls;
             }
             (void)states;
             (void)count;

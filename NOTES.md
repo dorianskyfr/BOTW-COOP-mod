@@ -3,6 +3,11 @@
 Dernière mise à jour : 2026-11-10 (session 1, Phase 0 en cours).
 Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, **[?]** inconnu.
 
+## Reprise RC1 du 2026-12-06
+
+- [V] Les commandes de manette parcourent les matériaux, distinguent le refus et la reprise, et attendent une sauvegarde engagée pour chaque débit et crédit. `AddInventoryItem` peut rendre vrai sans ajouter l’objet. Le transfert relit donc la quantité réelle avant et après l’appel natif. Il garde l’attribution en attente si le stock n’augmente pas. Les essais de refus, reprise et livraison ont été effectués à deux sous Eden. [Relevé des quantités et des révisions](docs/evidence/2026-12-06_transferts-commandes_eden.log)
+- [V] Ruta reprend sans pleine vie d’essai depuis deux copies du premier terminal. J1 tombe dans le bassin à l’approche du couloir vers l’étage, pendant que J2 reste à l’entrée. La petite roue et le Gardien sont repérés et le terminal reste à activer. [Journal](docs/evidence/2026-12-06_ruta-petite-roue_eden.log)
+
 ## 1. Environnement de l'utilisateur
 
 | Élément | Valeur | Statut | Preuve |

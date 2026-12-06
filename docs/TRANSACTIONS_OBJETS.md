@@ -53,4 +53,20 @@ Condition avant de raccorder un objet : figer la liste des marqueurs à la deman
 
 Module `plugin/.../transfers.cpp` : un exemplaire de matériau quitte l’inventaire avec le marqueur `D <id> <nom>` et l’intention `TXO` ; le dépôt s’ouvre à la sauvegarde engagée du donneur ; le partenaire réclame (`TXC`), reçoit l’objet avec le marqueur `C`, livré à sa sauvegarde. Rien ne change pendant `SaveBusy()`. Après un chargement, les intentions des débits du point sont renvoyées ; une offre sans marqueur C relance la réclamation ; une attribution antérieure au chargement est abandonnée. Le relais renvoie à `PROF` dépôts et attributions en cours, et livre un objet en dépôt dont un point engagé porte le crédit. Récupération explicite : `tools/ledger_admin.py` (état, historique, résolution).
 
-Vérifié avec deux instances : transfert complet, redémarrage, arrêt du relais, du receveur et du donneur. [Journal](evidence/2026-12-06_transferts-objets_eden.log). Reste : déclencheur en jeu, armes, divergence en jeu.
+Vérifié avec deux instances lors de l’intégration : transfert complet, redémarrage, arrêt du relais, du receveur et du donneur. [Journal](evidence/2026-12-06_transferts-objets_eden.log).
+
+## Échanger depuis la manette
+
+Il faut un relais avec journal et un point de sauvegarde coop connu chez chaque joueur. Le lanceur active le journal lorsqu’il installe le module SQLite. Les commandes se font en jeu, hors des menus et des cinématiques.
+
+| Commande | Effet |
+|---|---|
+| `L + R + ←` ou `L + R + →` | Parcourir les matériaux de son inventaire. Le bandeau affiche le nom et le stock. |
+| `L + R + Y` | Proposer un exemplaire du matériau sélectionné. Sauvegarder pour le rendre disponible au partenaire. |
+| `L + R + A` | Accepter la plus ancienne offre affichée. Sauvegarder pour confirmer sa livraison. |
+| `L + R + B` | Refuser l’offre affichée. Le donneur reçoit un message et le dépôt reste récupérable. |
+| `L + R + X` | Reprendre son plus ancien dépôt disponible. Sauvegarder pour confirmer la reprise. |
+
+Un refus retire l’offre de la liste de ce joueur pour sa session. Le dépôt peut reparaître après reconnexion tant qu’il reste disponible. Si l’inventaire ne peut pas recevoir l’objet, l’attribution reste en attente et la livraison attend une sauvegarde portant le crédit. Plusieurs matériaux peuvent être proposés successivement. Les lots en une seule transaction ainsi que les armes, arcs et boucliers restent à prendre en charge.
+
+Un rechargement antérieur au débit peut faire réapparaître un exemplaire chez le donneur après livraison. Le relais enregistre alors une divergence et prévient les joueurs. Il ne modifie aucun inventaire pour la résoudre. L’hôte peut examiner le journal avec `tools/ledger_admin.py <journal.sqlite3> etat` et `historique <identifiant>` avant de confirmer la décision avec `resoudre`. L’option `objet_rendu` enregistre une restitution déjà effectuée dans le jeu. `garder_les_deux` enregistre une décision explicite de conserver les deux exemplaires. Sauvegarder les deux parties et conserver une copie du journal avant toute intervention.

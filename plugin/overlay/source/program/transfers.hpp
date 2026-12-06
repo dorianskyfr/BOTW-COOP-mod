@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstddef>
+#include <cstdint>
 
 /*
  * Echanges d'objets transactionnels (docs/TRANSACTIONS_OBJETS.md, tools/coop_ledger.py).
@@ -10,7 +11,7 @@
  * leur nom d'acteur. Cycle :
  *  - donneur : un exemplaire quitte l'inventaire avec le marqueur D, intention TXO au relais ; le depot n'est
  *    ouvert qu'apres sa prochaine sauvegarde engagee (rapport TXL du point) ;
- *  - receveur : reclame les objets en depot d'un autre profil (TXC) ; sur l'attribution (TXA ASSIGNED), ajoute
+ *  - receveur : choisit de réclamer un dépôt (TXC) ; sur l'attribution (TXA ASSIGNED), ajoute
  *    l'objet et pose le marqueur C, sauf si ce marqueur existe deja ; livre a sa sauvegarde suivante.
  * L'inventaire et les marqueurs ne changent jamais pendant une sauvegarde (saves::SaveBusy).
  */
@@ -19,8 +20,13 @@ namespace coop::transfers {
     /* Relais avec journal (CAP TXN), fil reseau -> fil du jeu. */
     inline std::atomic<bool> g_Ledger { false };
 
-    /* Essai (bit 41 de la manette pilotee) : donner un exemplaire du premier materiau de l'inventaire. */
+#ifdef COOP_REMOTE_PAD
+    /* Essai (bit 41 de la manette pilotee) : donner un exemplaire du premier matériau. */
     inline std::atomic<int> g_TestGive { 0 };
+#endif
+
+    /* Fil de lecture HID : mémorise le raccourci et retire les boutons consommés. */
+    std::uint64_t FilterPad(std::uint64_t buttons);
 
     /* Fil du jeu, chaque image. */
     void OnFrame();

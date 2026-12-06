@@ -1,0 +1,16 @@
+BOTW 1.9.0, Eden v0.2.1, deux instances locales. Session rc1_trade sur copies de test des points coop/2 de Ruta, tous deux révision 7. Le relais utilise un journal SQLite d'essai. Le pilote transmet les mêmes appuis de manette que le jeu reçoit d'une manette physique. Le bouton de don d'essai est inutilisé.
+
+Inventaire durable de départ, lecture de game_data.sav : J1 = 1 Item_Mushroom_J, J2 = 1 Item_Mushroom_J.
+
+15:18:24 J1 L+R+Y par la manette : offre 738a4170, intention enregistrée.
+15:18:59 J1 sauvegarde par le menu du jeu : révision 8 engagée, marqueur D, journal en ESCROW. J2 affiche l'offre et n'ajoute pas le matériau.
+15:19:05 J2 L+R+B : refus. J1 reçoit « 1 × Champi silencio refusé · L+R+X pour reprendre le dépôt ».
+15:19:07 J1 L+R+X : attribution unique au donneur, réception d'un exemplaire. L'inventaire natif affiche de nouveau un champignon. La sauvegarde en révision 9 contient D et C et confirme la reprise dans le journal.
+
+15:19:36 J1 L+R+Y : nouvelle offre fd5e11ec.
+15:19:48 J1 sauvegarde, révision 10 : marqueur D et journal en ESCROW.
+15:20:17 J2 L+R+A : journal en ASSIGNED, un objet reçu.
+15:20:26 J2 sauvegarde, révision 8 : marqueur C et journal en DELIVERED.
+Contrôle sur disque après arrêt des deux jeux : J1 = 0 Item_Mushroom_J, J2 = 2 Item_Mushroom_J. Les deux marqueurs de la reprise précédente sont encore présents chez J1. Le journal de fd5e11ec contient INTENT, ESCROW (rev 10), ASSIGNED et DELIVERED (rev 8).
+
+Les mesures du build d'essai pendant cette session indiquent environ 30 images/s. La première mesure de J2 sur 900 images donne une médiane à 33,31 ms et un P95 à 34,94 ms. Cette mesure couvre le début de l'essai, avec les deux instances dans la salle d'entrée.

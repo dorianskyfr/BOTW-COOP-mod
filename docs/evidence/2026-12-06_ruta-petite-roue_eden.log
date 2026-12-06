@@ -1,0 +1,9 @@
+BOTW 1.9.0, Eden v0.2.1, deux instances locales. Session ruta_rc1 sur des copies des deux points coop de Ruta (révision 7). Mode Vulkan Immediate, limite à 100 %. Build avec commandes de manette à distance et profilage, sans pleine vie d'essai.
+
+J1 part avec le premier terminal acquis et quatre restants. J2 demeure à l'entrée en (48.00, 6.28, 3.00). L'état de J1 et J2 est relayé sur MainFieldDungeon/RemainsWater. Les commandes de déplacement du pilote font passer J1 par (24.34, 9.48, 3.15), (9.30, 12.05, 3.05) et (−19.29, 12.05, 24.99). À l'approche du couloir à x=−34, J1 tombe dans le bassin à (−7.64, 10.13, 27.74). Capture de la fenêtre d'Eden à cet emplacement : Link nage avec un cœur et l'émulateur affiche 30 FPS, 33,33 ms. J1 regagne la zone basse et s'arrête en (3.00, 11.77, 1.91).
+
+Acteurs relevés par le pilote dans la même carte : petite roue DgnObj_IbutsuWaterWheel_A_02 en (0.00, 33.50, −22.50), Gardien Junior Dark en (−12.00, 30.00, −24.00). Aucun nouveau terminal activé pendant l'essai. Le gel du jet, l'activation du terminal de cette roue et le combat de l'Ombre d'eau restent à valider.
+
+Les deux points de reprise initiaux coop/2 ont les mêmes empreintes SHA-256 avant et après l'essai :
+J1 3036C2799E53DB8527E775E9DE5CE0AB421675EFBAAF521FFBBE0A13395DBD0E
+J2 6EE0A55159323EA0554B88DA105E777D0222A0A1D571FF3B26DB0ADB93D6C783
