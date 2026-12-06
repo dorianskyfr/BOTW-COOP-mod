@@ -66,6 +66,7 @@ namespace coop::ice {
         std::uint32_t  s_OwnSerial[Slots] = {};
         std::uint32_t  s_NextSerial = 1;
         std::uint32_t  s_ShatteredSerial[Slots] = {};
+        std::uint64_t  s_OwnBreakAt[Slots] = {};
 
         /* Copies des piliers du partenaire. Poignees en memoire statique (le jeu y ecrit jusqu'a ce que l'acteur soit
            pret, game.hpp). */
@@ -108,9 +109,16 @@ namespace coop::ice {
             Shatter request;
             if (!g_ShatterIncoming[s].TryLoad(request) || !request.m_Scope.Matches(scope)
                 || now - request.m_TimeMs > ShatterLifetimeMs || request.m_Serial == 0
-                || request.m_Serial != s_OwnSerial[s] || request.m_Serial == s_ShatteredSerial[s]
+                || request.m_Serial != s_OwnSerial[s]
                 || s_Own[s] == 0 || !coop::game::IsActorListed(s_Own[s]))
                 return;
+            if (request.m_Serial == s_ShatteredSerial[s]) {
+                // Le message natif peut libérer l'emplacement sans retirer l'acteur.
+                // Attendre que le jeu ait eu le temps de le retirer avant de demander sa suppression.
+                if (s_OwnBreakAt[s] != 0 && now - s_OwnBreakAt[s] >= 250 && coop::game::DeleteActor(s_Own[s]))
+                    s_OwnBreakAt[s] = 0;
+                return;
+            }
             std::uint32_t id[2];
             if (!ReadProcId(s_Own[s], id))
                 return;
@@ -119,10 +127,11 @@ namespace coop::ice {
             if (!coop::game::CanReadMemory(manager, 0x98))
                 return;
             s_ShatteredSerial[s] = request.m_Serial;
+            s_OwnBreakAt[s] = now;
             // Le chemin natif libère également l'emplacement dans IceMakerMgr.
             BreakBlockHook::Orig(manager, id, true);
             if (Log())
-                Logging.Log("[botw-coop] glace : notre pilier n.%u brise par le partenaire", request.m_Serial);
+                Logging.Log("[botw-coop] glace : demande de casse recue pour notre pilier n.%u", request.m_Serial);
         }
 
         float Dist2(const float a[3], const float b[3]) {

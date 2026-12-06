@@ -29,3 +29,23 @@ J1 dépasse le Gardien en courant. La descente vers le terminal finit dans le
 bassin près de (-4.571, 25.713, -24.443). J2 atteint le rebord vers
 (-8.400, 30.073, -29.337) et tente un saut. Il retombe également dans l'eau.
 Le deuxième terminal demeure sans preuve d'activation.
+
+Reconnexion avec un pilier en place, 21:00
+Le relais local est arrêté six secondes puis relancé, les deux fenêtres restent ouvertes.
+La copie est retirée à la fin de la visite réseau. Les deux profils reprennent dans Ruta,
+avec échange de leurs numéros de session. Le pilier d'origine est annoncé par le nouveau
+joueur 1 et une seule copie est créée chez l'autre. Le terminal est ensuite mesuré
+à (0.00, 38.22, -18.79) dans les deux fenêtres.
+
+Destruction de la copie par J1 et disparition de l'original chez J2
+21:03:30.947 relais : joueur 2, pilier n.1 présent (0.285, 38.740, -38.952)
+J1 : une demande et une création de la copie.
+J1 obtient le marqueur Shatter et appuie sur A depuis (-33.979, 29.950, -30.870).
+J1 : casse native 2ecffffffff, identifiant égal à celui de la copie.
+J1 : demande de briser le pilier n.1 du partenaire.
+J2 : demande de casse reçue pour notre pilier n.1. Notre pilier n.1 a disparu.
+21:03:42.467 relais : joueur 2, pilier n.1 absent.
+J1 : pilier n.1 retiré, aucune nouvelle création de cette série.
+Les relevés suivants changent dans les deux fenêtres.
+J1 : (0.00, 34.11, -28.47), (0.00, 31.88, -28.28), (0.00, 29.75, -27.18).
+J2 : (0.00, 34.37, -28.44), (0.00, 32.05, -28.32), (0.00, 29.93, -27.32).
