@@ -847,6 +847,14 @@ def ledger_tests(tmp, check):
         x.send(f"TXK {tid} 1")
         check("journal : confirmation de crédit idempotente",
               x.expect("TXA") == f"TXA {tid} DELIVERED" and x.expect("TXA") == f"TXA {tid} DELIVERED")
+        # Solde : marqueur de crédit présent dans tous les points de x -> TXZ, puis renvoyé si un point le reporte.
+        x.send(f"TXS C {tid}")
+        check("journal : marqueur soldé (TXS -> TXZ)", x.expect("TXZ") == f"TXZ {tid} C")
+        x.send("TXL 30")
+        x.send(f"TXM C {tid}")
+        x.send("TXE")
+        x.expect("TXRE")
+        check("journal : marqueur soldé revenu avec un point -> TXZ renvoyé", x.expect("TXZ") == f"TXZ {tid} C")
         x.send("TXO zz Weapon 1 1 0 0")
         check("journal : ligne mal formée refusée sans effet", x.expect("TXF").startswith("TXF zz"))
         x.send("TXU 4")

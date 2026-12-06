@@ -388,6 +388,44 @@ class Reconcile(LedgerCase):
         self.assertEqual(self.led.disputes(), [])
 
 
+class Settlement(LedgerCase):
+    """Marqueur présent dans tous les points d'un profil : son côté du transfert est soldé, le marqueur peut partir."""
+
+    def delivered(self):
+        self.debited(rev=10)
+        self.led.claim(T1, B)
+        self.led.confirm_credit(T1, B, 3)
+
+    def test_only_delivered_transfers_settle_and_by_the_right_side(self):
+        self.debited()
+        self.assertFalse(self.led.settle(A, "D", T1).ok)          # encore en dépôt
+        self.led.claim(T1, B)
+        self.led.confirm_credit(T1, B, 3)
+        self.assertFalse(self.led.settle(B, "D", T1).ok)          # B n'est pas le donneur
+        self.assertFalse(self.led.settle(A, "C", T1).ok)
+        self.assertTrue(self.led.settle(A, "D", T1).ok)
+        self.assertTrue(self.led.settle(A, "D", T1).ok)           # idempotent
+        self.assertTrue(self.led.settle(B, "C", T1).ok)
+        self.assertEqual(self.restart().get(T1).state, L.DELIVERED)
+
+    def test_settled_giver_without_marker_is_not_a_divergence(self):
+        self.delivered()
+        self.led.settle(A, "D", T1)
+        self.assertEqual(self.led.reconcile(A, 20, debits=set(), credits=set()), {})
+        self.assertEqual(self.led.get(T1).state, L.DELIVERED)
+
+    def test_settled_receiver_without_marker_keeps_delivery(self):
+        self.delivered()
+        self.led.settle(B, "C", T1)
+        self.assertEqual(self.led.reconcile(B, 9, debits=set(), credits=set()), {})
+        self.assertEqual(self.led.get(T1).state, L.DELIVERED)
+
+    def test_unsettled_side_still_reconciled(self):
+        self.delivered()
+        self.led.settle(A, "D", T1)
+        self.assertEqual(self.led.reconcile(B, 9, debits=set(), credits=set())[T1], "remis_en_depot")
+
+
 class Admin(LedgerCase):
     def test_admin_tool_lists_and_resolves_disputes(self):
         import contextlib

@@ -46,6 +46,11 @@ namespace coop::saves {
         char m_Id[33];
         char m_Kind;
         char m_Name[48];  /* objet concerne (nom d'acteur), pour renvoyer l'intention apres un chargement */
+        int m_Count;                /* quantite (0 : annexe ancienne, 1 exemplaire) */
+        int m_Value;                /* durabilite d'un equipement, 0 pour un materiau */
+        std::uint32_t m_ModFlags;   /* bonus d'un equipement (bits WeaponModifier) */
+        std::int32_t m_ModValue;
+        char m_Party[9];            /* partie coop (8 premiers chiffres du journal) ; vide : annexe ancienne */
     };
 
     /* Point charge (lecture de game_data.sav) ou engage (commit reussi), pour la reconciliation du relais
@@ -59,7 +64,14 @@ namespace coop::saves {
 
     /* Ajoute un marqueur au prochain point (module des transferts, a venir). Faux si la liste est pleine.
        Le module ne doit modifier ni l'inventaire ni les marqueurs tant que SaveBusy() est vrai. */
-    bool AddMarker(char kind, const char* id, const char* name);
+    bool AddMarker(char kind, const char* id, const char* name, int count = 1, int value = 0, std::uint32_t modFlags = 0,
+                   std::int32_t modValue = 0);
+
+    /* Partie coop du relais connecte (CAP TXN 1 <partie>) : les nouveaux marqueurs la portent, et seuls les marqueurs
+       de cette partie lui sont rapportes. Un marqueur d'une autre partie (autre journal, autre groupe) n'a aucun sens
+       pour elle : le rejouer remettrait en depot un objet deja livre (essai eq1). */
+    void SetParty(const char* sessionId);
+    bool SameParty(const Marker& marker);
 
     /* Retire un marqueur (don refuse par le relais avant tout depot). */
     void RemoveMarker(char kind, const char* id);
@@ -73,6 +85,10 @@ namespace coop::saves {
     /* Vrai de la demande de sauvegarde (main+0x1152054 / +0x11520d4) jusqu'au commit ou a l'echec : les
        marqueurs de l'annexe sont figes a la demande. */
     bool SaveBusy();
+
+    /* Marqueurs de la partie courante presents dans tous les points existants du profil (proposes au solde, TXS) :
+       copie au plus max nouveaux candidats depuis le dernier appel (fil reseau). */
+    int TakeSettleCandidates(Marker* out, int max);
 
     /* Copie le dernier rapport s'il n'a pas encore ete envoye (fil reseau). */
     bool TakeLoadReport(LoadReport& out);

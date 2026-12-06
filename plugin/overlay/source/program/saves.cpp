@@ -125,6 +125,11 @@ namespace coop::saves {
         std::uint64_t s_RevisionMax = 0;            /* plus grande revision attribuee (save:/coop/revision.max) */
         std::uint64_t s_PendingRevision = 0;        /* revision ecrite dans l'annexe du point en attente du commit */
         LoadReport s_Report {};                     /* dernier point charge ou engage, a envoyer au relais */
+        char s_Party[9] = {};                       /* partie coop du relais connecte (saves::SetParty) */
+        constexpr int MaxSettle = 64;
+        Marker s_Settle[MaxSettle];                 /* candidats au solde a envoyer (TXS) */
+        int s_SettleCount = 0;
+        void FindUniversalMarkers();
         std::atomic<bool> s_ReportDirty { false };
 
         /* Marqueurs figes a la demande de sauvegarde : ce sont eux que l'annexe porte, pas ceux ajoutes ensuite. */
@@ -151,6 +156,8 @@ namespace coop::saves {
                     s_Report.m_Markers[i] = s_Markers[i];
             }
             s_ReportDirty.store(true, std::memory_order_release);
+            if (known)
+                FindUniversalMarkers();
             Logging.Log("[botw-coop] transferts : %s, revision %lu, %d marqueur(s)%s", why, static_cast<unsigned long>(revision),
                         known ? s_Report.m_Count : 0, known ? "" : " (provenance inconnue)");
         }
@@ -510,7 +517,7 @@ namespace coop::saves {
                 s_RevisionMax = std::strtoull(buf, nullptr, 10);
         }
 
-        char s_AnnexBuf[64 + MaxMarkers * 84];
+        char s_AnnexBuf[64 + MaxMarkers * 128];
 
         void WriteAnnex(int slot) {
             s_PendingRevision = 0;
@@ -526,9 +533,10 @@ namespace coop::saves {
                 const bool snap = s_SnapValid.load(std::memory_order_acquire);
                 const Marker* list = snap ? s_SnapMarkers : s_Markers;
                 const int count = snap ? s_SnapCount : s_MarkerCount;
-                for (int i = 0; i < count && len > 0 && len < static_cast<int>(sizeof(s_AnnexBuf)) - 90; i++)
-                    len += std::snprintf(s_AnnexBuf + len, sizeof(s_AnnexBuf) - len, "%c %.32s %.47s\n", list[i].m_Kind, list[i].m_Id,
-                                         list[i].m_Name[0] ? list[i].m_Name : "-");
+                for (int i = 0; i < count && len > 0 && len < static_cast<int>(sizeof(s_AnnexBuf)) - 130; i++)
+                    len += std::snprintf(s_AnnexBuf + len, sizeof(s_AnnexBuf) - len, "%c %.32s %.47s %d %d %x %d %.8s\n", list[i].m_Kind,
+                                         list[i].m_Id, list[i].m_Name[0] ? list[i].m_Name : "-", list[i].m_Count > 0 ? list[i].m_Count : 1,
+                                         list[i].m_Value, list[i].m_ModFlags, list[i].m_ModValue, list[i].m_Party[0] ? list[i].m_Party : "-");
             }
             char path[64], max[32];
             std::snprintf(path, sizeof(path), "save:/coop/%d/coop_tx.txt", slot);
@@ -570,18 +578,38 @@ namespace coop::saves {
                 else if (index == 2)
                     ok = std::sscanf(line, "rev %lu", &revision) == 1 && revision > 0;
                 else if (*line != '\0') {
-                    /* « D|C <transfert> [<objet>] » (sans objet : annexe de la premiere version). */
+                    /* « D|C <transfert> [<objet> [<quantite> <durabilite> <bonus hex> <valeur>]] » (formes plus courtes :
+                       annexes des versions precedentes, un exemplaire sans durabilite ni bonus). */
                     const std::size_t rest = std::strlen(line + 2);
                     ok = count < MaxMarkers && (line[0] == 'D' || line[0] == 'C') && line[1] == ' ' && rest >= 32
-                         && IsHex32(line + 2) && (rest == 32 || (line[34] == ' ' && rest - 33 < 48));
+                         && IsHex32(line + 2) && (rest == 32 || line[34] == ' ');
                     if (ok) {
-                        parsed[count].m_Kind = line[0];
-                        std::memcpy(parsed[count].m_Id, line + 2, 32);
-                        parsed[count].m_Id[32] = '\0';
-                        parsed[count].m_Name[0] = '\0';
-                        if (rest > 33 && std::strcmp(line + 35, "-") != 0)
-                            std::snprintf(parsed[count].m_Name, sizeof(parsed[count].m_Name), "%s", line + 35);
-                        count++;
+                        Marker& m = parsed[count];
+                        m = Marker {};
+                        m.m_Kind = line[0];
+                        std::memcpy(m.m_Id, line + 2, 32);
+                        m.m_Id[32] = '\0';
+                        m.m_Count = 1;
+                        if (rest > 33) {
+                            char name[64] = {}, party[16] = {};
+                            int qty = 1, value = 0, modValue = 0;
+                            unsigned flags = 0;
+                            const int fields = std::sscanf(line + 35, "%63s %d %d %x %d %15s", name, &qty, &value, &flags, &modValue, party);
+                            ok = fields >= 1 && std::strlen(name) < sizeof(m.m_Name) && (fields == 1 || fields == 5 || fields == 6)
+                                 && qty > 0 && qty < 1000 && value >= 0;
+                            if (ok && fields == 6 && std::strlen(party) == 8)
+                                std::memcpy(m.m_Party, party, 9);
+                            if (ok && std::strcmp(name, "-") != 0)
+                                std::snprintf(m.m_Name, sizeof(m.m_Name), "%s", name);
+                            if (ok && fields == 5) {
+                                m.m_Count = qty;
+                                m.m_Value = value;
+                                m.m_ModFlags = flags;
+                                m.m_ModValue = modValue;
+                            }
+                        }
+                        if (ok)
+                            count++;
                     }
                 }
                 index++;
@@ -598,6 +626,55 @@ namespace coop::saves {
                     s_Markers[i] = parsed[i];
             }
             PublishReport(true, revision, "point charge");
+        }
+
+        /* Solde des marqueurs (docs/TRANSACTIONS_OBJETS.md) : un marqueur present dans l'annexe de tous les points existants
+           ne peut plus etre contredit par un chargement ; le relais solde alors ce cote (TXS) et le marqueur peut quitter les
+           sauvegardes suivantes (TXZ). Un point sans annexe lisible bloque tout solde. Fil SaveMgrThread. */
+        char s_ScanBuf[64 + MaxMarkers * 128];
+
+        void FindUniversalMarkers() {
+            static Marker current[MaxMarkers];
+            static bool universal[MaxMarkers];
+            int count = 0;
+            {
+                MarkerLock lock;
+                if (s_Party[0] == '\0')
+                    return;
+                for (int i = 0; i < s_MarkerCount; i++)
+                    if (std::memcmp(s_Markers[i].m_Party, s_Party, 8) == 0)
+                        current[count++] = s_Markers[i];
+            }
+            if (count == 0)
+                return;
+            for (int i = 0; i < count; i++)
+                universal[i] = true;
+            int slots = 0;
+            for (int slot = 0; slot < 8; slot++) {
+                char path[64];
+                int type = -1;
+                std::snprintf(path, sizeof(path), "save:/coop/%d/game_data.sav", slot);
+                if (GetEntryTypeHook::Orig(&type, path) != 0 || type != 1)
+                    continue;
+                slots++;
+                std::snprintf(path, sizeof(path), "save:/coop/%d/coop_tx.txt", slot);
+                std::size_t got = 0;
+                if (!ReadSmallFile(path, s_ScanBuf, sizeof(s_ScanBuf), got) || got == 0)
+                    return;  /* point sans annexe : il pourrait etre recharge sans aucun marqueur */
+                for (int i = 0; i < count; i++) {
+                    if (!universal[i])
+                        continue;
+                    char needle[40];
+                    std::snprintf(needle, sizeof(needle), "\n%c %.32s", current[i].m_Kind, current[i].m_Id);
+                    universal[i] = std::strstr(s_ScanBuf, needle) != nullptr;
+                }
+            }
+            if (slots == 0)
+                return;
+            MarkerLock lock;
+            for (int i = 0; i < count && s_SettleCount < MaxSettle; i++)
+                if (universal[i])
+                    s_Settle[s_SettleCount++] = current[i];
         }
 
         bool Seed() {
@@ -706,8 +783,20 @@ namespace coop::saves {
         return s_ProfileReady.load(std::memory_order_acquire) ? s_Profile : nullptr;
     }
 
-    bool AddMarker(char kind, const char* id, const char* name) {
-        if ((kind != 'D' && kind != 'C') || id == nullptr || std::strlen(id) != 32 || !IsHex32(id))
+    void SetParty(const char* sessionId) {
+        MarkerLock lock;
+        std::memset(s_Party, 0, sizeof(s_Party));
+        if (sessionId != nullptr && std::strlen(sessionId) >= 8)
+            std::memcpy(s_Party, sessionId, 8);
+    }
+
+    bool SameParty(const Marker& marker) {
+        MarkerLock lock;
+        return s_Party[0] != '\0' && std::memcmp(marker.m_Party, s_Party, 8) == 0;
+    }
+
+    bool AddMarker(char kind, const char* id, const char* name, int count, int value, std::uint32_t modFlags, std::int32_t modValue) {
+        if ((kind != 'D' && kind != 'C') || id == nullptr || std::strlen(id) != 32 || !IsHex32(id) || s_Party[0] == '\0')
             return false;
         if (name != nullptr && (std::strlen(name) > 47 || std::strchr(name, ' ') || std::strchr(name, '\n')))
             return false;
@@ -721,6 +810,11 @@ namespace coop::saves {
         std::memcpy(s_Markers[s_MarkerCount].m_Id, id, 32);
         s_Markers[s_MarkerCount].m_Id[32] = '\0';
         std::snprintf(s_Markers[s_MarkerCount].m_Name, sizeof(s_Markers[0].m_Name), "%s", name ? name : "");
+        s_Markers[s_MarkerCount].m_Count = count > 0 ? count : 1;
+        s_Markers[s_MarkerCount].m_Value = value;
+        s_Markers[s_MarkerCount].m_ModFlags = modFlags;
+        s_Markers[s_MarkerCount].m_ModValue = modValue;
+        std::memcpy(s_Markers[s_MarkerCount].m_Party, s_Party, sizeof(s_Party));
         s_MarkerCount++;
         return true;
     }
@@ -764,6 +858,17 @@ namespace coop::saves {
             return false;
         }
         return true;
+    }
+
+    int TakeSettleCandidates(Marker* out, int max) {
+        MarkerLock lock;
+        const int n = s_SettleCount < max ? s_SettleCount : max;
+        for (int i = 0; i < n; i++)
+            out[i] = s_Settle[i];
+        for (int i = n; i < s_SettleCount; i++)
+            s_Settle[i - n] = s_Settle[i];
+        s_SettleCount -= n;
+        return n;
     }
 
     bool TakeLoadReport(LoadReport& out) {

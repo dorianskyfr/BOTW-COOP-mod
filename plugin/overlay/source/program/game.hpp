@@ -303,6 +303,9 @@ namespace coop::game {
     /* Adresses des armes, arcs et boucliers de l'inventaire portant ce nom (au plus max), -1 si illisible. Fil du jeu. */
     int ListPouchWeapons(const char* name, std::uintptr_t* out, int max);
 
+    /* Une arme, un arc ou un bouclier non equipe de ce nom, de cette durabilite et de ce bonus ; 0 si aucun. Fil du jeu. */
+    std::uintptr_t FindPouchWeapon(const char* name, int value, const WeaponBonus& bonus);
+
     /* La seule arme de ce nom absente de `before` (relevee avant un ramassage), 0 si aucune ou plusieurs. */
     std::uintptr_t FindNewPouchWeapon(const char* name, const std::uintptr_t* before, int beforeN);
 

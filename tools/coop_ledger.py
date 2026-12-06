@@ -94,6 +94,10 @@ class Ledger:
             columns = {row[1] for row in self.conn.execute("PRAGMA table_info(members)")}
             if "unknown" not in columns:  # journal créé avant le marquage des points indéterminés
                 self.conn.execute("ALTER TABLE members ADD COLUMN unknown INTEGER NOT NULL DEFAULT 0")
+            columns = {row[1] for row in self.conn.execute("PRAGMA table_info(transfers)")}
+            for side in ("giver_settled", "receiver_settled"):  # journal créé avant le solde des marqueurs
+                if side not in columns:
+                    self.conn.execute(f"ALTER TABLE transfers ADD COLUMN {side} INTEGER NOT NULL DEFAULT 0")
             row = self.conn.execute("SELECT value FROM meta WHERE key='session_id'").fetchone()
             if row is None:
                 self.conn.execute("INSERT INTO meta VALUES ('session_id', ?)", (new_id(),))
@@ -317,7 +321,9 @@ class Ledger:
                     report[tid] = "credit_confirme"
             for t in rows:
                 detail = f"point rev {revision}"
-                if t.giver == profile:
+                giver_done, receiver_done = conn.execute(
+                    "SELECT giver_settled, receiver_settled FROM transfers WHERE transfer_id=?", (t.transfer_id,)).fetchone()
+                if t.giver == profile and not giver_done:
                     has_debit = t.transfer_id in debits
                     if t.state == INTENT:
                         if has_debit:
@@ -338,7 +344,7 @@ class Ledger:
                             self._move(conn, t, DISPUTED, profile, detail)
                             report[t.transfer_id] = "divergence"
                             continue
-                if t.receiver == profile:
+                if t.receiver == profile and not receiver_done:
                     has_credit = t.transfer_id in credits
                     if t.state == ASSIGNED and has_credit:
                         self._move(conn, t, DELIVERED, profile, detail, receiver_rev=revision)
@@ -347,6 +353,32 @@ class Ledger:
                         self._move(conn, t, ESCROW, profile, detail, receiver=None, receiver_rev=None)
                         report[t.transfer_id] = "remis_en_depot"
         return report
+
+    def settle(self, profile, kind, tid):
+        """Le marqueur `kind` (D donneur, C receveur) de ce transfert livré figure dans tous les points du profil :
+        aucun point accessible ne peut plus le contredire. Ce côté n'est plus réconcilié et le jeu peut retirer le
+        marqueur de ses prochaines sauvegardes (plafond de marqueurs)."""
+        if kind not in ("D", "C") or not valid_id(profile):
+            return self._no("format")
+        side = "giver_settled" if kind == "D" else "receiver_settled"
+        with self._tx() as conn:
+            t = self._row(conn, tid)
+            if t is None:
+                return self._no("inconnu")
+            owner = t.giver if kind == "D" else t.receiver
+            if t.state != DELIVERED or owner != profile:
+                return self._no("non_soldable", t)
+            done = conn.execute(f"SELECT {side} FROM transfers WHERE transfer_id=?", (tid,)).fetchone()[0]
+            if not done:
+                conn.execute(f"UPDATE transfers SET {side}=1 WHERE transfer_id=?", (tid,))
+                conn.execute("INSERT INTO events (transfer_id, state, actor, detail, at) VALUES (?, ?, ?, ?, ?)",
+                             (tid, DELIVERED, profile, f"solde {kind}", time.time()))
+            return self._ok(t)
+
+    def settled(self, tid, kind):
+        side = "giver_settled" if kind == "D" else "receiver_settled"
+        row = self.conn.execute(f"SELECT {side} FROM transfers WHERE transfer_id=?", (tid,)).fetchone()
+        return bool(row and row[0])
 
     def resolve(self, tid, choice, actor="relais"):
         if choice not in RESOLUTIONS:
@@ -403,7 +435,9 @@ SCHEMA = (
 #   TXP <transfert> <état> <rôle G|R>           transferts encore ouverts du profil
 #   TXU <révision>                              point chargé de provenance inconnue : rien n'est réconcilié,
 #                                               dons et réclamations bloqués jusqu'au prochain TXL / TXE
-TX_COMMANDS = {"PROF", "TXO", "TXD", "TXC", "TXN", "TXK", "TXX", "TXL", "TXM", "TXE", "TXU"}
+#   TXS <D|C> <transfert>                       marqueur présent dans tous les points du profil : solder ce côté
+#   (relais -> jeu) TXZ <transfert> <D|C>       côté soldé : le marqueur peut quitter les prochaines sauvegardes
+TX_COMMANDS = {"PROF", "TXO", "TXD", "TXC", "TXN", "TXK", "TXX", "TXL", "TXM", "TXE", "TXU", "TXS"}
 MAX_MARKERS = 4096
 
 
@@ -506,6 +540,10 @@ class LedgerProtocol:
                         self.send(other, f"TXT {tid} {client.pid}\n")
                 elif r.reason == "deja_attribue":
                     self.log(f"joueur {client.pid} : réclamation {tid[:8]} refusée, déjà attribué")
+            elif kind == "TXS" and len(parts) == 3 and parts[1] in ("D", "C"):
+                r = self.ledger.settle(profile, parts[1], parts[2])
+                if r.ok:
+                    self.send(client, f"TXZ {parts[2]} {parts[1]}\n")
             elif kind == "TXN" and len(parts) == 2:
                 tid = parts[1]
                 t = self.ledger.get(tid) if valid_id(tid) else None
@@ -569,6 +607,11 @@ class LedgerProtocol:
                     if self._profile(other) == t.receiver:
                         self.send(other, f"TXR {tid} divergence\n")
         self.send(client, f"TXRE {len(report)}\n")
+        # Marqueurs déjà soldés revenus avec un ancien point : le jeu peut les retirer de nouveau.
+        for kind, ids in (("D", debits), ("C", credits)):
+            for tid in sorted(ids):
+                if self.ledger.settled(tid, kind):
+                    self.send(client, f"TXZ {tid} {kind}\n")
         for t in self.ledger.pending(profile):
             self.send(client, f"TXP {t.transfer_id} {t.state} {'G' if t.giver == profile else 'R'}\n")
         for t in self.ledger.escrow():

@@ -1,0 +1,23 @@
+BOTW 1.9.0 · Eden 0.2.1 · sessions eq1 et eq2 (2026-12-06), deux instances locales, profils de test t_life_stage_1 (J1) et
+t_arrows_2 (J2) dans Vah Ruta. Build -DCOOP_REMOTE_PAD ; commandes envoyées comme une manette (L+R+touche).
+
+1. Journal neuf et anciens marqueurs (eq1)
+  Relais lancé sur un journal neuf alors que les points portaient les marqueurs des essais tx1-tx6 (autre journal). Le plugin a
+  rejoué les anciennes intentions : « reconciliation 21b12dee -> debit_confirme », objets remis en dépôt et proposés alors qu'ils
+  étaient déjà livrés. J1 a refusé de réclamer (marqueur C présent), mais le donneur aurait pu reprendre son dépôt : duplication
+  possible. Correctif : chaque marqueur porte les 8 premiers chiffres de sa partie (CAP TXN 1 <partie>) ; seuls les marqueurs de
+  la partie courante sont rapportés (TXO renvoyés, TXM). Les marqueurs sans partie (annexes antérieures) ne sont plus rapportés.
+  Vérification (eq2, journal neuf) : « point charge, revision 8, 3 marqueur(s) » chez J1, révision 5 chez J2 ; 0 dépôt, 0 ouvert.
+
+2. Échange d'une arme (eq2)
+  Disque avant : J1 Weapon_Sword_043 : 800 (torche) et Weapon_Bow_014 : 2500 ; J2 Weapon_Sword_043 : 800.
+  J1 déséquipe sa torche par le menu du jeu (Remove), L+R+droite (choix), L+R+Y : « intention de don 4aeaa722 Weapon_Sword_043 x1 ».
+  Journal : item Weapon_Sword_043, count 1, durability 800, modifier 0/0, INTENT. J1 sauvegarde (révision 9) : debit_confirme.
+  J2 L+R+A : « offre acceptee », « Weapon_Sword_043 recu » ; le jeu affiche son aide native « Change Weapon » (deuxième arme).
+  J2 sauvegarde (révision 6) : credit_confirme ; journal : 0 transfert ouvert.
+  Disque après : J1 Weapon_Bow_014 : 2500 seulement ; J2 Weapon_Sword_043 : 800 ; Weapon_Sword_043 : 800.
+  Bonus d'arme non exercé (aucune arme bonifiée dans ces profils).
+
+3. Défaut d'ergonomie du raccourci
+  L+R pressés avant la touche d'action passaient au jeu : J2 a ouvert sa rune appareil photo. Correctif : L+R tenus ensemble ne
+  vont plus au jeu quand le journal est actif. Reste possible : une ou deux images du premier bouton pressé seul.

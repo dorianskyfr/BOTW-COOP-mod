@@ -49,10 +49,14 @@ namespace coop::transfers {
         constexpr int MaxEntries = 32;
         constexpr std::uint64_t TradeChord = (1ull << 6) | (1ull << 7); /* L + R */
         constexpr std::uint64_t Accept = 1ull << 0, Decline = 1ull << 1, Reclaim = 1ull << 2, Offer = 1ull << 3;
-        constexpr std::uint64_t Previous = 1ull << 12, Next = 1ull << 14;
-        constexpr std::uint64_t ActionButtons = Accept | Decline | Reclaim | Offer | Previous | Next;
+        constexpr std::uint64_t Previous = 1ull << 12, Next = 1ull << 14, More = 1ull << 13, Less = 1ull << 15;
+        constexpr std::uint64_t ActionButtons = Accept | Decline | Reclaim | Offer | Previous | Next | More | Less;
         std::atomic<std::uint64_t> s_Pressed {0}, s_Actions {0};
-        char s_Selected[48] = {};
+        /* Types d'objets echangeables : 0 arme, 1 arc, 3 bouclier (un exemplaire, durabilite et bonus gardes), 7 materiau. */
+        constexpr std::uint32_t TradeTypes = (1u << 0) | (1u << 1) | (1u << 3) | (1u << MaterialType);
+        constexpr int MaxBatch = 99;
+        coop::game::PouchEntry s_Sel {};  /* objet choisi (nom, type, durabilite, bonus) */
+        int s_Quantity = 1;              /* quantite proposee pour un materiau */
 
         enum class Role : std::uint8_t { None, Giver, Receiver };
         enum class Step : std::uint8_t {
@@ -76,8 +80,14 @@ namespace coop::transfers {
             std::uint64_t m_RetryAt = 0;
             bool m_OwnDeposit = false;
             bool m_BlockedShown = false;
+            int m_Count = 1;                 /* materiau : quantite ; equipement : 1 */
+            int m_Value = 0;                 /* equipement : durabilite (0 : materiau) */
+            std::uint32_t m_ModFlags = 0;    /* equipement : bonus */
+            std::int32_t m_ModValue = 0;
         };
         Entry s_Entries[MaxEntries];
+        struct Settled { char m_Kind = 0; char m_Id[33] = {}; };
+        Settled s_Settled[16];  /* marqueurs soldes a retirer (TXZ) */
         std::uint32_t s_Counter = 0;
 
         std::uint32_t Crc32(const char* s) {
@@ -171,39 +181,85 @@ namespace coop::transfers {
         constexpr int PouchLimit = 420;
         coop::game::PouchEntry s_Pouch[PouchLimit];
 
-        int Quantity(const char* name) {
-            const int n = coop::game::ReadPouch(s_Pouch, PouchLimit);
+        /* Exemplaires de l'objet dans l'inventaire : pile d'un materiau, ou equipements de meme nom, durabilite et bonus. */
+        int CountOf(const char* name, int value, std::uint32_t modFlags, std::int32_t modValue) {
+            const int n = coop::game::ReadPouch(s_Pouch, PouchLimit, TradeTypes);
             if (n < 0)
                 return -1;
             int count = 0;
-            for (int i = 0; i < n; i++)
-                if (std::strcmp(s_Pouch[i].m_Name, name) == 0)
-                    count += s_Pouch[i].m_Type == MaterialType ? s_Pouch[i].m_Value : 1;
+            for (int i = 0; i < n; i++) {
+                const auto& p = s_Pouch[i];
+                if (std::strcmp(p.m_Name, name) != 0)
+                    continue;
+                if (p.m_Type == MaterialType && value == 0)
+                    count += p.m_Value;
+                else if (p.m_Type != MaterialType && value > 0 && p.m_Value == value && p.m_Bonus.m_Flags == modFlags
+                         && p.m_Bonus.m_Value == modValue)
+                    count++;
+            }
             return count;
         }
 
-        const char* SelectMaterial(int direction) {
-            const int n = coop::game::ReadPouch(s_Pouch, PouchLimit, 1u << MaterialType);
+        int CountOf(const Entry& e) {
+            return CountOf(e.m_Name, e.m_Value, e.m_ModFlags, e.m_ModValue);
+        }
+
+        bool SameItem(const coop::game::PouchEntry& a, const coop::game::PouchEntry& b) {
+            return std::strcmp(a.m_Name, b.m_Name) == 0 && a.m_Type == b.m_Type
+                   && (a.m_Type == MaterialType || (a.m_Value == b.m_Value && a.m_Bonus.m_Flags == b.m_Bonus.m_Flags
+                                                    && a.m_Bonus.m_Value == b.m_Bonus.m_Value));
+        }
+
+        void Describe(char* out, std::size_t cap, const char* name, int count, int value, std::uint32_t modFlags) {
+            if (value > 0)
+                std::snprintf(out, cap, "%s (%d%s)", Label(name), value, modFlags != 0 ? ", bonus" : "");
+            else
+                std::snprintf(out, cap, "%d × %s", count, Label(name));
+        }
+
+        /* Choix de l'objet a proposer : materiaux et equipements non equipes, dans l'ordre de l'inventaire. */
+        const coop::game::PouchEntry* SelectItem(int direction) {
+            const int n = coop::game::ReadPouch(s_Pouch, PouchLimit, TradeTypes);
             int selected = -1, available = 0;
             for (int i = 0; i < n; i++) {
-                if (s_Pouch[i].m_Value < 1 || !ValidName(s_Pouch[i].m_Name))
+                const auto& p = s_Pouch[i];
+                if (p.m_Value < 1 || p.m_Equipped || !ValidName(p.m_Name))
                     continue;
-                s_Pouch[available] = s_Pouch[i];
-                if (std::strcmp(s_Selected, s_Pouch[i].m_Name) == 0)
+                s_Pouch[available] = p;
+                if (SameItem(s_Sel, p))
                     selected = available;
                 available++;
             }
             if (available == 0)
                 return nullptr;
             selected = selected < 0 ? 0 : (selected + direction + available) % available;
-            std::snprintf(s_Selected, sizeof(s_Selected), "%.47s", s_Pouch[selected].m_Name);
+            if (!SameItem(s_Sel, s_Pouch[selected]))
+                s_Quantity = 1;
+            s_Sel = s_Pouch[selected];
+            if (s_Sel.m_Type == MaterialType && s_Quantity > s_Sel.m_Value)
+                s_Quantity = s_Sel.m_Value;
             if (direction != 0) {
-                char msg[108];
-                std::snprintf(msg, sizeof(msg), "Choisi : %s (%d) · L+R+Y pour proposer", Label(s_Selected),
-                    s_Pouch[selected].m_Value);
+                char what[80], msg[160];
+                Describe(what, sizeof(what), s_Sel.m_Name, s_Sel.m_Type == MaterialType ? s_Quantity : 1,
+                         s_Sel.m_Type == MaterialType ? 0 : s_Sel.m_Value, s_Sel.m_Bonus.m_Flags);
+                std::snprintf(msg, sizeof(msg), "Choisi : %s · L+R+Y pour proposer", what);
                 coop::notify::Post(msg);
             }
-            return s_Selected;
+            return &s_Sel;
+        }
+
+        void ChangeQuantity(int delta) {
+            const auto* sel = SelectItem(0);
+            if (sel == nullptr || sel->m_Type != MaterialType) {
+                coop::notify::Post("Quantité réglable pour les matériaux seulement");
+                return;
+            }
+            const int limit = sel->m_Value < MaxBatch ? sel->m_Value : MaxBatch;
+            s_Quantity = s_Quantity + delta < 1 ? 1 : (s_Quantity + delta > limit ? limit : s_Quantity + delta);
+            char what[80], msg[160];
+            Describe(what, sizeof(what), sel->m_Name, s_Quantity, 0, 0);
+            std::snprintf(msg, sizeof(msg), "Quantité : %s · L+R+Y pour proposer", what);
+            coop::notify::Post(msg);
         }
 
         bool CanExchange() {
@@ -218,16 +274,29 @@ namespace coop::transfers {
             return true;
         }
 
+        void SendIntent(const Entry& e) {
+            char line[176];
+            std::snprintf(line, sizeof(line), "TXO %.32s %.47s %d %d %x %d\n", e.m_Id, e.m_Name, e.m_Count, e.m_Value, e.m_ModFlags,
+                          e.m_ModValue);
+            s_Out.Push(line);
+        }
+
         void Give() {
             if (!CanExchange())
                 return;
-            const char* name = SelectMaterial(0);
-            if (name == nullptr) {
-                coop::notify::Post("Aucun matériau à donner");
+            const auto* sel = SelectItem(0);
+            if (sel == nullptr) {
+                coop::notify::Post("Aucun objet à proposer");
                 return;
             }
-            const int quantity = Quantity(name);
-            if (quantity <= 0)
+            const coop::game::PouchEntry item = *sel;
+            const bool equipment = item.m_Type != MaterialType;
+            const int count = equipment ? 1 : (s_Quantity < item.m_Value ? s_Quantity : item.m_Value);
+            const int value = equipment ? item.m_Value : 0;
+            const auto flags = equipment ? item.m_Bonus.m_Flags : 0u;
+            const auto modValue = equipment ? item.m_Bonus.m_Value : 0;
+            const int before = CountOf(item.m_Name, value, flags, modValue);
+            if (before < count)
                 return;
             char id[33];
             NewId(id);
@@ -236,48 +305,77 @@ namespace coop::transfers {
                 coop::notify::Post("Trop d'échanges en cours");
                 return;
             }
-            if (!coop::saves::AddMarker('D', id, name)) {
+            if (!coop::saves::AddMarker('D', id, item.m_Name, count, value, flags, modValue)) {
+                *e = Entry {};
                 coop::notify::Post("Échange impossible : trop de transferts gardés");
                 return;
             }
-            int before = -1, after = -1;
-            if (!coop::game::RemoveInventoryItem(name, 0, before, after) || Quantity(name) != quantity - 1) {
+            /* Debit : l'exemplaire exact pour un equipement (non equipe, meme durabilite et bonus), sinon la pile. */
+            int removed = 0, b = -1, a = -1;
+            for (; removed < count; removed++) {
+                std::uintptr_t target = 0;
+                if (equipment && (target = coop::game::FindPouchWeapon(item.m_Name, value, item.m_Bonus)) == 0)
+                    break;
+                if (!coop::game::RemoveInventoryItem(item.m_Name, target, b, a))
+                    break;
+            }
+            if (removed != count || CountOf(item.m_Name, value, flags, modValue) != before - count) {
+                /* Debit incomplet : on rend ce qui est parti (rien n'a ete annonce au relais). */
+                for (int i = 0; i < removed; i++)
+                    coop::game::AddInventoryItem(item.m_Name, equipment ? value : 1, b, a, equipment ? &item.m_Bonus : nullptr);
+                coop::game::SavePouchToGameData();
                 coop::saves::RemoveMarker('D', id);
+                *e = Entry {};
                 coop::notify::Post("Débit non confirmé : vérifiez votre inventaire");
-                Logging.Log("[botw-coop] transferts : retrait de %s non confirme", name);
+                Logging.Log("[botw-coop] transferts : retrait de %s x%d non confirme (%d retire(s))", item.m_Name, count, removed);
                 return;
             }
             coop::game::SavePouchToGameData();
-            std::snprintf(e->m_Name, sizeof(e->m_Name), "%s", name);
+            std::snprintf(e->m_Name, sizeof(e->m_Name), "%s", item.m_Name);
+            e->m_Count = count;
+            e->m_Value = value;
+            e->m_ModFlags = flags;
+            e->m_ModValue = modValue;
             e->m_Role = Role::Giver;
             e->m_Step = Step::AwaitIntent;
             e->m_SinceMs = coop::clock::NowMs();
             e->m_LoadEpoch = coop::saves::ReadEvents().m_Loaded;
-            Send("TXO %.32s %.47s 1 0 0 0\n", id, name);
+            SendIntent(*e);
             e->m_RetryAt = e->m_SinceMs + 1500;
-            Logging.Log("[botw-coop] transferts : don %.8s de %s (inventaire %d -> %d), envoye a la prochaine sauvegarde", id, name, before, after);
-            char msg[96];
-            std::snprintf(msg, sizeof(msg), "1 × %s · proposé à la prochaine sauvegarde", Label(name));
+            if (!equipment)
+                s_Quantity = 1;
+            Logging.Log("[botw-coop] transferts : don %.8s de %s x%d (durabilite %d, bonus %x/%d), envoye a la prochaine sauvegarde",
+                        id, item.m_Name, count, value, flags, modValue);
+            char what[80], msg[160];
+            Describe(what, sizeof(what), item.m_Name, count, value, flags);
+            std::snprintf(msg, sizeof(msg), "%s · proposé à la prochaine sauvegarde", what);
             coop::notify::Post(msg);
         }
 
-        bool AddOne(Entry& e) {
+        /* Ajoute l'objet du transfert (pile ou equipement avec durabilite et bonus), verifie par relecture. */
+        bool AddItems(Entry& e) {
             const auto now = coop::clock::NowMs();
             if (now < e.m_RetryAt)
                 return false;
             e.m_RetryAt = now + 2000;
-            const int quantity = Quantity(e.m_Name);
-            if (quantity >= 0 && quantity < 999) {
-                int before = -1, after = -1;
-                if (coop::game::AddInventoryItem(e.m_Name, 1, before, after) && Quantity(e.m_Name) == quantity + 1) {
+            const int before = CountOf(e);
+            const bool equipment = e.m_Value > 0;
+            if (before >= 0 && (equipment || before + e.m_Count <= 999)) {
+                int b = -1, a = -1;
+                const coop::game::WeaponBonus bonus { e.m_ModFlags, e.m_ModValue };
+                const bool called = coop::game::AddInventoryItem(e.m_Name, equipment ? e.m_Value : e.m_Count, b, a,
+                                                                 equipment ? &bonus : nullptr);
+                if (called && CountOf(e) == before + e.m_Count) {
                     coop::game::SavePouchToGameData();
                     return true;
                 }
+                if (called && CountOf(e) != before)
+                    Logging.Log("[botw-coop] transferts : ajout partiel de %s (%d -> %d, attendu +%d)", e.m_Name, before, CountOf(e), e.m_Count);
             }
             if (!e.m_BlockedShown) {
                 e.m_BlockedShown = true;
                 coop::notify::Post("Objet en attente · libérez de la place dans l'inventaire");
-                Logging.Log("[botw-coop] transferts : %.8s en attente (%s, quantite %d)", e.m_Id, e.m_Name, quantity);
+                Logging.Log("[botw-coop] transferts : %.8s en attente (%s x%d, present %d)", e.m_Id, e.m_Name, e.m_Count, before);
             }
             return false;
         }
@@ -287,7 +385,7 @@ namespace coop::transfers {
                 e.m_Step = Step::Done;
                 return;
             }
-            if (!AddOne(e))
+            if (!AddItems(e))
                 return;
             coop::saves::RemoveMarker('D', e.m_Id);
             Logging.Log("[botw-coop] transferts : don %.8s refuse, %s rendu", e.m_Id, e.m_Name);
@@ -311,7 +409,7 @@ namespace coop::transfers {
                 e = Entry {};
                 return;
             }
-            if (!coop::saves::AddMarker('C', e.m_Id, e.m_Name)) {
+            if (!coop::saves::AddMarker('C', e.m_Id, e.m_Name, e.m_Count, e.m_Value, e.m_ModFlags, e.m_ModValue)) {
                 if (!e.m_BlockedShown) {
                     e.m_BlockedShown = true;
                     coop::notify::Post("Échange gardé au relais · journal local des objets plein");
@@ -319,13 +417,15 @@ namespace coop::transfers {
                 e.m_RetryAt = coop::clock::NowMs() + 2000;
                 return;
             }
-            if (!AddOne(e)) {
+            if (!AddItems(e)) {
                 coop::saves::RemoveMarker('C', e.m_Id);
                 return;
             }
             Logging.Log("[botw-coop] transferts : %s recu (transfert %.8s), livre a la prochaine sauvegarde", e.m_Name, e.m_Id);
-            char msg[96];
-            std::snprintf(msg, sizeof(msg), e.m_OwnDeposit ? "Dépôt repris : 1 × %s" : "Reçu : 1 × %s", Label(e.m_Name));
+            char msg[160];
+            char what[80];
+            Describe(what, sizeof(what), e.m_Name, e.m_Count, e.m_Value, e.m_ModFlags);
+            std::snprintf(msg, sizeof(msg), e.m_OwnDeposit ? "Dépôt repris : %s" : "Reçu : %s", what);
             coop::notify::Post(msg);
             e.m_Step = Step::Done;
         }
@@ -375,7 +475,10 @@ namespace coop::transfers {
             unsigned modifier = 0;
             const char* profile = coop::saves::ProfileId();
             if (std::sscanf(line, "TXV %39s %d %47s %d %d %x %d %39s", id, &giverPid, name, &count, &durability, &modifier, &value, giver) == 8) {
-                if (!ValidId(id) || !ValidId(giver) || !ValidName(name) || count != 1 || durability != 0 || modifier != 0 || value != 0)
+                /* Materiau : 1 a 99 exemplaires sans durabilite ; equipement : un exemplaire avec durabilite et bonus. */
+                const bool equipment = durability > 0;
+                if (!ValidId(id) || !ValidId(giver) || !ValidName(name) || count < 1 || count > MaxBatch || durability < 0
+                        || (equipment && count != 1) || (!equipment && (modifier != 0 || value != 0)))
                     return;
                 if (coop::saves::HasMarker('C', id))
                     return;
@@ -385,6 +488,10 @@ namespace coop::transfers {
                 if (e->m_Role == Role::Receiver && e->m_Step != Step::Done)
                     return;
                 std::snprintf(e->m_Name, sizeof(e->m_Name), "%s", name);
+                e->m_Count = count;
+                e->m_Value = durability;
+                e->m_ModFlags = modifier;
+                e->m_ModValue = value;
                 e->m_Role = Role::Receiver;
                 e->m_Step = Step::Offered;
                 e->m_OwnDeposit = profile != nullptr && std::strcmp(giver, profile) == 0;
@@ -440,13 +547,23 @@ namespace coop::transfers {
                         Claim(*e);
                     }
                 }
+            } else if (std::sscanf(line, "TXZ %39s %1s", id, word) == 2 && (word[0] == 'D' || word[0] == 'C') && ValidId(id)) {
+                /* Cote solde : le marqueur quittera les prochaines sauvegardes (retire hors sauvegarde en cours). */
+                for (auto& z : s_Settled)
+                    if (z.m_Kind == 0) {
+                        z.m_Kind = word[0];
+                        std::memcpy(z.m_Id, id, 33);
+                        break;
+                    }
             } else if (std::sscanf(line, "TXT %39s %d", id, &giverPid) == 2) {
                 if (Entry* e = Find(id); e != nullptr && giverPid != coop::session::g_LocalId)
                     e->m_Step = Step::Done;
             } else if (std::sscanf(line, "TXN %39s %d", id, &giverPid) == 2) {
                 if (Entry* e = Find(id); e != nullptr && e->m_OwnDeposit && e->m_Step == Step::Offered) {
-                    char msg[108];
-                    std::snprintf(msg, sizeof(msg), "1 × %s refusé · L+R+X pour reprendre le dépôt", Label(e->m_Name));
+                    char msg[160];
+                    char what[80];
+                    Describe(what, sizeof(what), e->m_Name, e->m_Count, e->m_Value, e->m_ModFlags);
+                    std::snprintf(msg, sizeof(msg), "%s refusé · L+R+X pour reprendre le dépôt", what);
                     coop::notify::Post(msg);
                 }
             }
@@ -456,7 +573,7 @@ namespace coop::transfers {
     bool OnLine(const char* line) {
         if (std::strncmp(line, "TXV ", 4) != 0 && std::strncmp(line, "TXA ", 4) != 0 && std::strncmp(line, "TXF ", 4) != 0
                 && std::strncmp(line, "TXR ", 4) != 0 && std::strncmp(line, "TXP ", 4) != 0
-                && std::strncmp(line, "TXT ", 4) != 0 && std::strncmp(line, "TXN ", 4) != 0)
+                && std::strncmp(line, "TXT ", 4) != 0 && std::strncmp(line, "TXN ", 4) != 0 && std::strncmp(line, "TXZ ", 4) != 0)
             return false;
         if (!s_In.Push(line))
             Logging.Log("[botw-coop] transferts : file de reception pleine, ligne perdue");
@@ -476,7 +593,12 @@ namespace coop::transfers {
             ? buttons & ActionButtons : 0;
         if (s_Pressed.exchange(actions, std::memory_order_relaxed) != actions && actions != 0 && (actions & (actions - 1)) == 0)
             s_Actions.fetch_or(actions, std::memory_order_release);
-        return actions != 0 ? buttons & ~(TradeChord | actions) : buttons;
+        /* L+R tenus ensemble ne vont jamais au jeu tant que le journal est actif : sinon, pendant que le joueur cherche la
+           troisieme touche, L activait la rune (essai eq2 : appareil photo ouvert chez J2). Le tout premier appui seul
+           peut encore passer une ou deux images avant que le second bouton soit enfonce. */
+        if ((buttons & TradeChord) == TradeChord && g_Ledger.load(std::memory_order_relaxed))
+            return buttons & ~(TradeChord | actions);
+        return buttons;
     }
 
     void OnFrame() {
@@ -495,8 +617,10 @@ namespace coop::transfers {
         }
 #endif
         if (action == Previous || action == Next) {
-            if (SelectMaterial(action == Previous ? -1 : 1) == nullptr)
-                coop::notify::Post("Aucun matériau à proposer");
+            if (SelectItem(action == Previous ? -1 : 1) == nullptr)
+                coop::notify::Post("Aucun objet à proposer");
+        } else if (action == More || action == Less) {
+            ChangeQuantity(action == More ? 1 : -1);
         } else if (action == Offer) {
             Give();
         } else if (action == Accept || action == Decline || action == Reclaim) {
@@ -507,13 +631,21 @@ namespace coop::transfers {
         if (Entry* offer = ledger ? FirstOffer(false) : nullptr) {
             if (std::strcmp(presented, offer->m_Id) != 0) {
                 std::memcpy(presented, offer->m_Id, sizeof(presented));
-                char msg[108];
-                std::snprintf(msg, sizeof(msg), "Offre : 1 × %s · L+R+A accepter, L+R+B refuser", Label(offer->m_Name));
+                char msg[160];
+                char what[80];
+                Describe(what, sizeof(what), offer->m_Name, offer->m_Count, offer->m_Value, offer->m_ModFlags);
+                std::snprintf(msg, sizeof(msg), "Offre : %s · L+R+A accepter, L+R+B refuser", what);
                 coop::notify::Post(msg);
             }
         } else {
             presented[0] = '\0';
         }
+        for (auto& z : s_Settled)
+            if (z.m_Kind != 0) {
+                coop::saves::RemoveMarker(z.m_Kind, z.m_Id);
+                Logging.Log("[botw-coop] transferts : marqueur %c %.8s solde, retire des prochaines sauvegardes", z.m_Kind, z.m_Id);
+                z.m_Kind = 0;
+            }
         const auto now = coop::clock::NowMs();
         const auto loaded = coop::saves::ReadEvents().m_Loaded;
         for (Entry& e : s_Entries) {
@@ -523,7 +655,7 @@ namespace coop::transfers {
                 Credit(e);
             else if (ledger && now >= e.m_RetryAt && e.m_LoadEpoch == loaded) {
                 if (e.m_Step == Step::AwaitIntent && coop::saves::HasMarker('D', e.m_Id)) {
-                    Send("TXO %.32s %.47s 1 0 0 0\n", e.m_Id, e.m_Name);
+                    SendIntent(e);
                     e.m_RetryAt = now + 1500;
                 } else if (e.m_Step == Step::Claiming) {
                     Send("TXC %.32s\n", e.m_Id);

@@ -600,6 +600,9 @@ namespace coop::net_probe {
             } else if (int refusedBy = 0; std::sscanf(line, "REFUSE %d", &refusedBy) == 1) {
                 RefuseVersion(refusedBy);
             } else if (std::strncmp(line, "CAP TXN ", 8) == 0) {
+                char party[40] = {};
+                if (std::sscanf(line, "CAP TXN %*d %39s", party) == 1)
+                    coop::saves::SetParty(party);
                 s_LedgerCap = true;
                 /* Pas de renvoi du dernier rapport : apres une simple coupure reseau il serait perime (credit non encore
                    sauvegarde absent) et remettrait l'objet en depot. Un rapport non envoye reste en attente. */
@@ -885,14 +888,18 @@ namespace coop::net_probe {
                                pour qu'un debit sauvegarde dont l'intention n'a jamais atteint le relais ne se perde pas. */
                             char tx[128];
                             for (int i = 0; sent && i < report.m_Count; i++)
-                                if (report.m_Markers[i].m_Kind == 'D' && report.m_Markers[i].m_Name[0] != '\0') {
-                                    const int n = std::snprintf(tx, sizeof(tx), "TXO %.32s %.47s 1 0 0 0\n", report.m_Markers[i].m_Id,
-                                                                report.m_Markers[i].m_Name);
+                                if (report.m_Markers[i].m_Kind == 'D' && report.m_Markers[i].m_Name[0] != '\0'
+                                        && coop::saves::SameParty(report.m_Markers[i])) {
+                                    const auto& m = report.m_Markers[i];
+                                    const int n = std::snprintf(tx, sizeof(tx), "TXO %.32s %.47s %d %d %x %d\n", m.m_Id, m.m_Name,
+                                                                m.m_Count > 0 ? m.m_Count : 1, m.m_Value, m.m_ModFlags, m.m_ModValue);
                                     sent = SendAll(s_Fd, tx, static_cast<std::size_t>(n));
                                 }
                             int len = std::snprintf(msg, sizeof(msg), "TXL %lu\n", static_cast<unsigned long>(report.m_Revision));
                             sent = SendAll(s_Fd, msg, static_cast<std::size_t>(len));
                             for (int i = 0; sent && i < report.m_Count; i++) {
+                                if (!coop::saves::SameParty(report.m_Markers[i]))
+                                    continue;  /* marqueur d'une autre partie coop : sans objet pour ce journal */
                                 len = std::snprintf(msg, sizeof(msg), "TXM %c %.32s\n", report.m_Markers[i].m_Kind, report.m_Markers[i].m_Id);
                                 sent = SendAll(s_Fd, msg, static_cast<std::size_t>(len));
                             }
@@ -912,6 +919,20 @@ namespace coop::net_probe {
                             Disconnect("echec d'envoi");
                             break;
                         }
+                }
+
+                /* Marqueurs presents dans tous les points : proposes au solde (TXS, docs/TRANSACTIONS_OBJETS.md). */
+                if (Live() && s_LedgerCap) {
+                    static coop::saves::Marker settle[16];
+                    const int count = coop::saves::TakeSettleCandidates(settle, 16);
+                    for (int i = 0; i < count; i++) {
+                        char tx[64];
+                        const int len = std::snprintf(tx, sizeof(tx), "TXS %c %.32s\n", settle[i].m_Kind, settle[i].m_Id);
+                        if (!SendAll(s_Fd, tx, static_cast<std::size_t>(len))) {
+                            Disconnect("echec d'envoi");
+                            break;
+                        }
+                    }
                 }
 
                 /* Lignes du module des transferts (TXO, TXC). */

@@ -1826,6 +1826,19 @@ namespace coop::game {
         return n;
     }
 
+    std::uintptr_t FindPouchWeapon(const char* name, int value, const WeaponBonus& bonus) {
+        /* Meme parcours que ListPouchWeapons ; champs de ReadPouch (valeur +0x20, equipe +0x24, bonus +0x80/+0x88). */
+        std::uintptr_t items[64];
+        const int n = ListPouchWeapons(name, items, 64);
+        for (int i = 0; i < n; i++) {
+            const auto item = items[i];
+            if (Peek<std::int32_t>(item + 0x20) == value && Peek<std::uint8_t>(item + 0x24) == 0
+                    && Peek<std::int32_t>(item + 0x80) == bonus.m_Value && Peek<std::uint32_t>(item + 0x88) == bonus.m_Flags)
+                return item;
+        }
+        return 0;
+    }
+
     std::uintptr_t FindNewPouchWeapon(const char* name, const std::uintptr_t* before, int beforeN) {
         std::uintptr_t now[32];
         const int n = ListPouchWeapons(name, now, 32);
