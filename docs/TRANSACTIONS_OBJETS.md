@@ -67,13 +67,13 @@ Il faut un relais avec journal et un point de sauvegarde coop connu chez chaque 
 | `L + R + B` | Refuser l’offre affichée. Le donneur reçoit un message et le dépôt reste récupérable. |
 | `L + R + X` | Reprendre son plus ancien dépôt disponible. Sauvegarder pour confirmer la reprise. |
 
-Un refus retire l’offre de la liste de ce joueur pour sa session. Le dépôt peut reparaître après reconnexion tant qu’il reste disponible. Si l’inventaire ne peut pas recevoir l’objet, l’attribution reste en attente et la livraison attend une sauvegarde portant le crédit. Plusieurs matériaux peuvent être proposés successivement. Les lots en une seule transaction ainsi que les armes, arcs et boucliers restent à prendre en charge.
+Un refus retire l’offre de la liste de ce joueur pour sa session. Le dépôt peut reparaître après reconnexion tant qu’il reste disponible. Si l’inventaire ne peut pas recevoir l’objet, l’attribution reste en attente et la livraison attend une sauvegarde portant le crédit. Les matériaux peuvent être proposés par lots. Les armes, arcs et boucliers non équipés se transfèrent à l’unité.
 
 Un rechargement antérieur au débit peut faire réapparaître un exemplaire chez le donneur après livraison. Le relais enregistre alors une divergence et prévient les joueurs. Il ne modifie aucun inventaire pour la résoudre. L’hôte peut examiner le journal avec `tools/ledger_admin.py <journal.sqlite3> etat` et `historique <identifiant>` avant de confirmer la décision avec `resoudre`. L’option `objet_rendu` enregistre une restitution déjà effectuée dans le jeu. `garder_les_deux` enregistre une décision explicite de conserver les deux exemplaires. Sauvegarder les deux parties et conserver une copie du journal avant toute intervention.
 
 ## Équipements, lots, parties et solde des marqueurs (2026-12-06)
 
 - **Équipements** : armes, arcs et boucliers non équipés, un exemplaire par transfert ; le débit retire l’exemplaire exact (nom, durabilité, bonus) et le crédit le recrée avec les mêmes caractéristiques. Vérifié sous Eden avec une torche (durabilité 800). [Journal](evidence/2026-12-06_echanges-equipements_eden.log)
-- **Lots de matériaux** : L+R+haut/bas règle la quantité (1 à 99, au plus la pile) ; compilé, non exercé en jeu.
+- **Lots de matériaux** : L+R+haut/bas règle la quantité (1 à 99, au plus la pile). Un lot de deux Champis silencio a été débité chez J2 puis crédité chez J1, avec un seul transfert confirmé après les deux sauvegardes. [Preuves](evidence/2026-12-06_credit-513-et-lot_eden.log)
 - **Parties** : chaque marqueur porte sa partie ; un point utilisé avec un autre journal ne rejoue pas ses anciens transferts.
 - **Solde** — Un marqueur présent dans tous les points existants du profil est proposé au relais (`TXS`). La confirmation durable `TXZ` libère la place pour les sauvegardes suivantes. Le jeu doit encore pouvoir vérifier tous ses points après un chargement ancien. Sous Eden, une table remplie de 512 marqueurs synthétiques a été libérée et suivie d’un nouveau débit réel sauvegardé. [Journal et limites](evidence/2026-12-06_solde-512-marqueurs_eden.log)

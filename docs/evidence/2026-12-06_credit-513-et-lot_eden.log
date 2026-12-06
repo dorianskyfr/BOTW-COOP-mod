@@ -1,0 +1,28 @@
+BOTW 1.9.0, Eden 0.2.1, deux fenêtres locales. Module de production du code courant (7d0ddc3).
+Reprise du journal de la partie 9e9b45a3, avec 512 transferts historiques synthétiques livrés.
+Les commandes ont été transmises aux fenêtres Eden comme des appuis manette. Les profils sont
+des copies jetables. L’archive RC1 n’a pas été utilisée pour cet essai.
+
+513e transfert après redémarrage du relais
+- Le journal relit le dépôt fd0f6b1c (Item_Mushroom_J x1, J1 4f9910bc, révision 701).
+  J2 50fd894e charge sa révision 1, avec un exemplaire dans l’inventaire sauvegardé.
+- J2 accepte par L+R+A. Le menu Matériaux affiche deux Silent Shrooms (capture
+  2026-12-06_credit-513-j2_eden.png). J2 sauvegarde normalement. Le point 2 engage
+  1 027 248 octets, révision 2, avec le marqueur C fd0f6b1c. SQLite passe à DELIVERED.
+- J2 recharge le point 2 dans le menu. Le journal de jeu indique « point charge, revision 2,
+  1 marqueur(s) ». Pas de deuxième réception du même transfert. L’inventaire engagé contient
+  deux exemplaires. Le lot retour des deux exemplaires confirme la quantité disponible en jeu.
+
+Lot en retour (514e transfert)
+- J2 utilise L+R+haut et le jeu journalise « Quantité : 2 × Champi silencio ». L+R+Y propose
+  le lot. La sauvegarde du point 2, révision 3, porte D 973ddb19, quantité 2, et zéro champignon.
+- J1 accepte avec L+R+A et sauvegarde le point 2, révision 702. L’annexe porte C 973ddb19,
+  quantité 2, et le fichier de sauvegarde contient deux champignons. L’inventaire les montre
+  également à l’écran (capture 2026-12-06_lot-materiaux-j1_eden.png).
+- Historique SQLite de 973ddb19 : INTENT, ESCROW (J2 révision 3), ASSIGNED, DELIVERED
+  (J1 révision 702). Le journal termine avec 514 livrés, aucun transfert ouvert et aucune divergence.
+- Les 18 fichiers solo de chaque profil ont des SHA-256 identiques avant et après l’essai.
+  Les SHA-256 de l’archive et du launcher RC1 concordent toujours avec le relevé RC1.
+
+La reprise de J2 a été vérifiée via le menu Charger. Le point du lot chez J1 a été vérifié sur
+disque et dans l’inventaire courant. Les transferts historiques de capacité restent synthétiques.
