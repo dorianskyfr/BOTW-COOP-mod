@@ -190,6 +190,8 @@ namespace coop::net_probe {
 
         /* Entre dans la session (WELCOME du relais, protocole v4) : avant, on n'envoie que VER et AUTH. */
         bool s_Joined = false;
+        /* Le relais tient un journal des transferts (CAP TXN apres PROF) : rapports de points envoyes. */
+        bool s_LedgerCap = false;
 
         bool Live() { return s_Fd >= 0 && s_Joined; }
 
@@ -199,6 +201,7 @@ namespace coop::net_probe {
             s_Api.m_Close(s_Fd);
             s_Fd = -1;
             s_Joined = false;
+            s_LedgerCap = false;
 #if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
             coop::ruta_telemetry::g_Enabled.store(false, std::memory_order_relaxed);
 #endif
@@ -586,6 +589,10 @@ namespace coop::net_probe {
 #endif
             } else if (int refusedBy = 0; std::sscanf(line, "REFUSE %d", &refusedBy) == 1) {
                 RefuseVersion(refusedBy);
+            } else if (std::strncmp(line, "CAP TXN ", 8) == 0) {
+                s_LedgerCap = true;
+                coop::saves::ResendLoadReport();  /* reconciliation idempotente a chaque entree */
+                Logging.Log("[botw-coop] net: journal des transferts disponible au relais");
             } else if (std::strcmp(line, "WELCOME") == 0) {
                 /* Mot de passe accepte (ou relais sans mot de passe) : on entre dans la session. */
                 s_Joined = true;
@@ -850,6 +857,29 @@ namespace coop::net_probe {
                             static_cast<unsigned>(gift.m_BonusFlags), static_cast<int>(gift.m_BonusValue));
                     if (len > 0 && !SendAll(s_Fd, msg, static_cast<std::size_t>(len)))
                         Disconnect("echec d'envoi");
+                }
+
+                /* Point charge ou engage : reconciliation par le journal des transferts (saves.hpp, coop_ledger.py). */
+                if (Live() && s_LedgerCap && coop::saves::ProfileId() != nullptr) {
+                    static coop::saves::LoadReport report;
+                    if (coop::saves::TakeLoadReport(report)) {
+                        char msg[48];
+                        bool sent = true;
+                        if (!report.m_Known) {
+                            const int len = std::snprintf(msg, sizeof(msg), "TXU %lu\n", static_cast<unsigned long>(report.m_Revision));
+                            sent = SendAll(s_Fd, msg, static_cast<std::size_t>(len));
+                        } else {
+                            int len = std::snprintf(msg, sizeof(msg), "TXL %lu\n", static_cast<unsigned long>(report.m_Revision));
+                            sent = SendAll(s_Fd, msg, static_cast<std::size_t>(len));
+                            for (int i = 0; sent && i < report.m_Count; i++) {
+                                len = std::snprintf(msg, sizeof(msg), "TXM %c %.32s\n", report.m_Markers[i].m_Kind, report.m_Markers[i].m_Id);
+                                sent = SendAll(s_Fd, msg, static_cast<std::size_t>(len));
+                            }
+                            sent = sent && SendAll(s_Fd, "TXE\n", 4);
+                        }
+                        if (!sent)
+                            Disconnect("echec d'envoi");
+                    }
                 }
 
                 /* Repas partages (status.hpp). */

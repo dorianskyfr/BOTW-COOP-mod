@@ -42,3 +42,9 @@ Offsets depuis le début de `main` (dump SHA-256 `a0bbb2ce…6295`).
 Liaison des marqueurs, de la plus sûre à la moins sûre : dans le même `game_data.sav` que l’inventaire (format à valider) ; annexe dans `save:/coop/<N>/` écrite et fermée avant le commit natif (même montage, atomicité côté Eden à mesurer) ; annexe engagée après le commit (diagnostic seulement). Un point sans annexe lisible est de provenance inconnue : le plugin envoie `TXU`, le relais ne réconcilie rien et suspend les dons et réclamations de ce profil jusqu’au prochain point identifié.
 
 Étape suivante : traces de développement sur ces fonctions (travail, chemins, écritures, commit), puis arrêt brutal à quatre frontières sous Eden.
+
+## Annexe de transfert (implémentée, vérifiée sous Eden sans objet)
+
+`saves.cpp` écrit `save:/coop/<N>/coop_tx.txt` à la fermeture de `game_data.sav`, avant le commit natif : `COOPTX 1`, profil, révision (compteur `save:/coop/revision.max`, jamais décroissant), puis `D|C <transfert>`. Après un commit réussi et au chargement d’un point, le plugin envoie `TXL`/`TXM`/`TXE` (ou `TXU`) ; la réconciliation du relais confirme ainsi débits et crédits sans message séparé. Les marqueurs ne sont jamais évincés (512 au plus) : un marqueur retiré ferait croire à un crédit perdu.
+
+Condition avant de raccorder un objet : figer la liste des marqueurs à la demande de sauvegarde (`main+0x1152054`), pas à la fermeture du fichier.

@@ -10,6 +10,7 @@
 #include <atomic>
 #include <cstdint>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 
 namespace coop::saves {
@@ -111,6 +112,43 @@ namespace coop::saves {
         std::atomic<std::uint32_t> s_Loaded { 0 };
         std::atomic<int> s_LoadedSlot { -1 };
 
+        /* ---- Annexe de transfert : save:/coop/<N>/coop_tx.txt, ecrite a la fermeture de game_data.sav, avant le
+           commit natif qui engage les deux (docs/TRANSACTIONS_OBJETS.md). Contenu : « COOPTX 1 », profil, revision,
+           puis une ligne « D|C <transfert> » par marqueur. Limite connue : le jeu fige ses donnees a la demande de
+           sauvegarde (main+0x1152054), plus tot ; un marqueur ajoute entre les deux serait dans l'annexe sans que
+           l'inventaire du point en tienne compte. A lever avant de raccorder un objet (crochet sur la demande). */
+        constexpr int MaxMarkers = 512;  /* jamais d'eviction : un marqueur retire ferait croire a un credit perdu */
+        static_assert(MaxMarkers == sizeof(LoadReport::m_Markers) / sizeof(Marker));
+        Marker s_Markers[MaxMarkers];
+        int s_MarkerCount = 0;
+        std::atomic_flag s_MarkerLock = ATOMIC_FLAG_INIT;
+        std::uint64_t s_RevisionMax = 0;            /* plus grande revision attribuee (save:/coop/revision.max) */
+        std::uint64_t s_PendingRevision = 0;        /* revision ecrite dans l'annexe du point en attente du commit */
+        LoadReport s_Report {};                     /* dernier point charge ou engage, a envoyer au relais */
+        std::atomic<bool> s_ReportDirty { false };
+
+        void WriteAnnex(int slot);   /* definies apres les crochets dont elles appellent les fonctions d'origine */
+        void ReadAnnex(int slot);
+
+        struct MarkerLock {
+            MarkerLock() { while (s_MarkerLock.test_and_set(std::memory_order_acquire)) { } }
+            ~MarkerLock() { s_MarkerLock.clear(std::memory_order_release); }
+        };
+
+        void PublishReport(bool known, std::uint64_t revision, const char* why) {
+            {
+                MarkerLock lock;
+                s_Report.m_Known = known;
+                s_Report.m_Revision = revision;
+                s_Report.m_Count = known ? s_MarkerCount : 0;
+                for (int i = 0; i < s_Report.m_Count; i++)
+                    s_Report.m_Markers[i] = s_Markers[i];
+            }
+            s_ReportDirty.store(true, std::memory_order_release);
+            Logging.Log("[botw-coop] transferts : %s, revision %lu, %d marqueur(s)%s", why, static_cast<unsigned long>(revision),
+                        known ? s_Report.m_Count : 0, known ? "" : " (provenance inconnue)");
+        }
+
         /* « save:/coop/<N>/game_data.sav » -> N, sinon -1. */
         int GameDataSlot(const char* path) {
             constexpr char prefix[] = "save:/coop/";
@@ -141,6 +179,7 @@ namespace coop::saves {
                     s_LoadedSlot.store(slot);
                     const auto n = s_Loaded.fetch_add(1) + 1;
                     Logging.Log("[botw-coop] sauvegardes : lecture du point %d (lecture n.%u)", slot, n);
+                    ReadAnnex(slot);
                 }
                 return result;
             }
@@ -162,9 +201,10 @@ namespace coop::saves {
                 void* expected = file.m_Handle;
                 const bool tracked = expected != nullptr && s_SaveHandle.compare_exchange_strong(expected, nullptr);
                 Orig(file);
-                if (tracked && !s_SaveFailed.load() && s_SaveBytes.load() > 0)
+                if (tracked && !s_SaveFailed.load() && s_SaveBytes.load() > 0) {
+                    WriteAnnex(s_SaveSlot.load());  /* avant le commit natif, qui l'engage avec le point */
                     s_ClosedSlot.store(s_SaveSlot.load());
-                else if (tracked)
+                } else if (tracked)
                     Logging.Log("[botw-coop] sauvegardes : ecriture du point %d INCOMPLETE (%ld octets)", s_SaveSlot.load(),
                                 static_cast<long>(s_SaveBytes.load()));
             }
@@ -179,6 +219,9 @@ namespace coop::saves {
                         const auto n = s_Committed.fetch_add(1) + 1;
                         Logging.Log("[botw-coop] sauvegardes : point %d engage (%ld octets, engagement n.%u)", slot,
                                     static_cast<long>(s_SaveBytes.load()), n);
+                        /* Le point engage devient l'etat de reference : debits et credits qu'il porte sont confirmes. */
+                        if (s_PendingRevision != 0)
+                            PublishReport(true, s_PendingRevision, "point engage");
                     } else {
                         Logging.Log("[botw-coop] sauvegardes : engagement du point %d en ECHEC (0x%x)", slot, result);
                     }
@@ -374,6 +417,120 @@ namespace coop::saves {
             Logging.Log("[botw-coop] sauvegardes : profil coop cree %.8s...", s_Profile);
         }
 
+
+        /* ---- Annexe de transfert (voir plus haut) ---- */
+        bool ReadSmallFile(const char* path, char* buf, std::size_t cap, std::size_t& got) {
+            FileHandle in {};
+            got = 0;
+            if (OpenFileHook::Orig(&in, path, OpenMode_Read) != 0)
+                return false;
+            const bool ok = s_Read(&got, in, 0, buf, cap - 1) == 0;
+            s_Close(in);
+            buf[ok ? got : 0] = '\0';
+            return ok;
+        }
+
+        bool WriteSmallFile(const char* path, const char* data, std::size_t size) {
+            DeleteFileHook::Orig(path);  /* absent la premiere fois */
+            FileHandle out {};
+            if (CreateFileHook::Orig(path, static_cast<std::int64_t>(size)) != 0 || OpenFileHook::Orig(&out, path, OpenMode_Write) != 0)
+                return false;
+            const bool ok = s_Write(out, 0, data, size, WriteOption { 0 }) == 0 && s_Flush(out) == 0;
+            s_Close(out);
+            return ok;
+        }
+
+        void LoadRevisionMax() {
+            static bool loaded = false;
+            if (loaded)
+                return;
+            loaded = true;
+            char buf[32];
+            std::size_t got = 0;
+            if (ReadSmallFile("save:/coop/revision.max", buf, sizeof(buf), got) && got > 0)
+                s_RevisionMax = std::strtoull(buf, nullptr, 10);
+        }
+
+        char s_AnnexBuf[64 + MaxMarkers * 36];
+
+        void WriteAnnex(int slot) {
+            s_PendingRevision = 0;
+            if (!s_ProfileReady.load(std::memory_order_acquire) || slot < 0)
+                return;
+            LoadRevisionMax();
+            const std::uint64_t revision = s_RevisionMax + 1;
+            int len = std::snprintf(s_AnnexBuf, sizeof(s_AnnexBuf), "COOPTX 1\nprofile %.32s\nrev %lu\n", s_Profile,
+                                    static_cast<unsigned long>(revision));
+            {
+                MarkerLock lock;
+                for (int i = 0; i < s_MarkerCount && len > 0 && len < static_cast<int>(sizeof(s_AnnexBuf)) - 40; i++)
+                    len += std::snprintf(s_AnnexBuf + len, sizeof(s_AnnexBuf) - len, "%c %.32s\n", s_Markers[i].m_Kind, s_Markers[i].m_Id);
+            }
+            char path[64], max[32];
+            std::snprintf(path, sizeof(path), "save:/coop/%d/coop_tx.txt", slot);
+            const int maxLen = std::snprintf(max, sizeof(max), "%lu\n", static_cast<unsigned long>(revision));
+            if (len <= 0 || !WriteSmallFile(path, s_AnnexBuf, static_cast<std::size_t>(len))
+                    || !WriteSmallFile("save:/coop/revision.max", max, static_cast<std::size_t>(maxLen))) {
+                Logging.Log("[botw-coop] transferts : annexe du point %d non ecrite, ce point sera de provenance inconnue", slot);
+                return;
+            }
+            s_RevisionMax = revision;
+            s_PendingRevision = revision;
+        }
+
+        void ReadAnnex(int slot) {
+            LoadRevisionMax();
+            char path[64];
+            std::snprintf(path, sizeof(path), "save:/coop/%d/coop_tx.txt", slot);
+            std::size_t got = 0;
+            const char* profile = s_ProfileReady.load(std::memory_order_acquire) ? s_Profile : nullptr;
+            if (profile == nullptr || !ReadSmallFile(path, s_AnnexBuf, sizeof(s_AnnexBuf), got) || got == 0) {
+                PublishReport(false, 0, "point charge sans annexe");
+                return;
+            }
+            /* Analyse : en-tete, profil identique, revision, puis marqueurs ; tout ecart rend le point inconnu. */
+            char* line = s_AnnexBuf;
+            int index = 0;
+            unsigned long revision = 0;
+            static Marker parsed[MaxMarkers];
+            int count = 0;
+            bool ok = true;
+            while (ok && line && *line) {
+                char* next = std::strchr(line, '\n');
+                if (next)
+                    *next++ = '\0';
+                if (index == 0)
+                    ok = std::strcmp(line, "COOPTX 1") == 0;
+                else if (index == 1)
+                    ok = std::strncmp(line, "profile ", 8) == 0 && std::strlen(line + 8) == 32 && std::memcmp(line + 8, profile, 32) == 0;
+                else if (index == 2)
+                    ok = std::sscanf(line, "rev %lu", &revision) == 1 && revision > 0;
+                else if (*line != '\0') {
+                    ok = count < MaxMarkers && (line[0] == 'D' || line[0] == 'C') && line[1] == ' ' && std::strlen(line + 2) == 32
+                         && IsHex32(line + 2);
+                    if (ok) {
+                        parsed[count].m_Kind = line[0];
+                        std::memcpy(parsed[count].m_Id, line + 2, 32);
+                        parsed[count].m_Id[32] = '\0';
+                        count++;
+                    }
+                }
+                index++;
+                line = next;
+            }
+            if (!ok || index < 3) {
+                PublishReport(false, 0, "annexe illisible");
+                return;
+            }
+            {
+                MarkerLock lock;  /* l'etat du jeu est maintenant celui du point charge */
+                s_MarkerCount = count;
+                for (int i = 0; i < count; i++)
+                    s_Markers[i] = parsed[i];
+            }
+            PublishReport(true, revision, "point charge");
+        }
+
         bool Seed() {
             int type = -1;
             const auto marker = GetEntryTypeHook::Orig(&type, "save:/coop/seeded");
@@ -475,6 +632,36 @@ namespace coop::saves {
 
     const char* ProfileId() {
         return s_ProfileReady.load(std::memory_order_acquire) ? s_Profile : nullptr;
+    }
+
+    bool AddMarker(char kind, const char* id) {
+        if ((kind != 'D' && kind != 'C') || id == nullptr || std::strlen(id) != 32 || !IsHex32(id))
+            return false;
+        MarkerLock lock;
+        for (int i = 0; i < s_MarkerCount; i++)
+            if (s_Markers[i].m_Kind == kind && std::memcmp(s_Markers[i].m_Id, id, 32) == 0)
+                return true;
+        if (s_MarkerCount >= MaxMarkers)
+            return false;
+        s_Markers[s_MarkerCount].m_Kind = kind;
+        std::memcpy(s_Markers[s_MarkerCount].m_Id, id, 32);
+        s_Markers[s_MarkerCount].m_Id[32] = '\0';
+        s_MarkerCount++;
+        return true;
+    }
+
+    bool TakeLoadReport(LoadReport& out) {
+        if (!s_ReportDirty.exchange(false, std::memory_order_acq_rel))
+            return false;
+        MarkerLock lock;
+        out = s_Report;
+        return true;
+    }
+
+    void ResendLoadReport() {
+        MarkerLock lock;
+        if (s_Report.m_Known || s_Report.m_Revision != 0 || s_Loaded.load() != 0)
+            s_ReportDirty.store(true, std::memory_order_release);
     }
 
     SaveEvents ReadEvents() {

@@ -21,3 +21,15 @@ Relais lancé avec --ledger (fichier SQLite hors dépôt). Premier démarrage (s
 Redémarrage complet des deux jeux et du relais (save3) : J1 relit 4f9910bc..., J2 relit b28bdec9..., même partie au relais.
 Le fichier save:/coop/profile.id est créé une fois, dans le fil qui fait la première copie, et n'est jamais écrasé.
 Le plugin ignore CAP et TXPEER : aucun transfert ne passe encore par le journal.
+
+--- Sessions save4 et save5 : annexe de transfert et réconciliation ---
+Relais --ledger (nouveau fichier). Le plugin n'envoie ses rapports qu'après CAP TXN.
+1. Chargement d'un point d'avant l'annexe : « transferts : point charge sans annexe ... (provenance inconnue) » ;
+   relais : « joueur 1/2 : point chargé de provenance inconnue, échanges suspendus » (TXU).
+2. Sauvegarde manuelle de J2 : « point 2 engage (1027248 octets) », « transferts : point engage, revision 1, 0 marqueur(s) ».
+   Sur disque : coop/2/coop_tx.txt = « COOPTX 1 / profile b28bdec9… / rev 1 », coop/revision.max = 1.
+   Base du relais : J2 loaded_rev=1, unknown=0 ; J1 (pas de sauvegarde) reste unknown=1.
+3. Arrêt des deux jeux et du relais, relance sur le même journal : « lecture du point 2 », « transferts : point charge,
+   revision 1, 0 marqueur(s) » ; J2 reste identifié.
+Non couvert : marqueurs réels (aucun objet ne passe encore par le journal), arrêt brutal entre l'annexe et le commit,
+fenêtre entre la demande de sauvegarde et la fermeture du fichier (crochet sur la demande à poser avant les objets).

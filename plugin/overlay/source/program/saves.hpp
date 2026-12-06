@@ -41,4 +41,28 @@ namespace coop::saves {
        par PROF ; nullptr tant qu'elle n'est pas lue ou si elle est illisible. */
     const char* ProfileId();
 
+    /* Marqueur de transfert garde dans l'annexe de chaque point (coop_tx.txt) : 'D' debit, 'C' credit. */
+    struct Marker {
+        char m_Id[33];
+        char m_Kind;
+    };
+
+    /* Point charge (lecture de game_data.sav) ou engage (commit reussi), pour la reconciliation du relais
+       (TXL / TXM / TXE, ou TXU si m_Known est faux : annexe absente ou illisible). */
+    struct LoadReport {
+        bool m_Known;
+        std::uint64_t m_Revision;
+        int m_Count;
+        Marker m_Markers[512];  /* MaxMarkers de saves.cpp */
+    };
+
+    /* Ajoute un marqueur au prochain point (module des transferts, a venir). Faux si la liste est pleine. */
+    bool AddMarker(char kind, const char* id);
+
+    /* Copie le dernier rapport s'il n'a pas encore ete envoye (fil reseau). */
+    bool TakeLoadReport(LoadReport& out);
+
+    /* Demande de renvoyer le dernier rapport connu (nouvelle entree dans une session). */
+    void ResendLoadReport();
+
 }
