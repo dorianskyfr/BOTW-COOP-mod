@@ -1,0 +1,31 @@
+BOTW 1.9.0, Eden 0.2.1, deux fenêtres locales. Trois espaces de test indépendants.
+
+Archive 1.0.0-rc.1
+- botw-coop-mod.zip SHA-256 9568D1935327AC1FC10EFB9A4635BF12A07D36CDF74E7F9D329C763C2B82FF94.
+- BotwCoopLauncher.exe SHA-256 68F8E3FC3004521476489A8C0B8F7ACDA7399ECD91048CD061ED0B036EB1EDA4.
+- Installation locale dans t_rc1_duo_archive depuis le launcher de l'archive, succès. Le même
+  launcher prépare J2 et lance le relais et les deux fenêtres avec --duo-test. Les deux jeux
+  chargent le point d'essai de Ruta et le relais reçoit les poses MainFieldDungeon/RemainsWater
+  des deux joueurs. Chaque journal de jeu voit l'autre actif à l'entrée de Ruta.
+- En préparant J2, la RC1 copie save:/coop avec son profile.id. Le relais annonce le même profil
+  pour J1 et J2, puis « profil … repris par le joueur 2 (ancien 1) ». La présence fonctionne,
+  mais ce scénario ne permet pas de confirmer un échange transactionnel entre deux profils.
+- Le relais RC1 utilise l'adresse privée de la machine même en duo local. Windows affiche sa
+  demande de pare-feu. Aucune autorisation réseau supplémentaire n'a été accordée.
+
+Launcher corrigé et module de l'archive
+- t_rc2_duo_fixed : J1 a une copie coop et des points solo de test. Le launcher compilé démarre
+  le relais sur 127.0.0.1 même si l'option VPN est cochée. La préparation de J2 copie 18 fichiers
+  de sauvegarde solo dans son espace séparé, puis Eden crée un nouveau profile.id chez J2.
+- Le module de l'archive annonce le profil seulement à WELCOME. Chez J2, WELCOME précède
+  « profil coop créé » et aucune ligne PROF n'arrive ensuite sur cette connexion.
+
+Launcher et module corrigés, relais du code courant
+- t_rc2_journal_capacity : test distinct avec un autre J2. Le module envoie PROF une fois, dès
+  que le profil existe et que WELCOME a été reçu. Les deux identifiants sont différents, le
+  relais active le journal chez chacun sans reprendre l'identité de l'autre. Pas de changement
+  de version du protocole. Cet essai ne porte pas sur le plugin livré dans l'archive RC1.
+
+Limites : désinstallation, retour à une ancienne version depuis la RC1, mise à jour interrompue,
+reconnexion dynamique et échange complet avec l'archive à reprendre dans deux profils distincts.
+Toutes les manipulations de points sont dans les copies jetables. Les archives restent locales.

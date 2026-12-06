@@ -442,14 +442,20 @@ public sealed class Setup
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(sb.ToString())));
     }
 
-    internal static void CopyTree(string src, string dst)
+    internal static void CopyTree(string src, string dst, Func<string, bool> skipDirectory = null)
     {
-        foreach (var dir in Directory.GetDirectories(src, "*", SearchOption.AllDirectories))
-            Directory.CreateDirectory(Path.Combine(dst, Path.GetRelativePath(src, dir)));
         Directory.CreateDirectory(dst);
-        foreach (var file in Directory.GetFiles(src, "*", SearchOption.AllDirectories))
-            File.Copy(file, Path.Combine(dst, Path.GetRelativePath(src, file)), true);
+        foreach (var file in Directory.EnumerateFiles(src))
+            File.Copy(file, Path.Combine(dst, Path.GetFileName(file)), true);
+        foreach (var dir in Directory.EnumerateDirectories(src))
+            if (skipDirectory?.Invoke(dir) != true)
+                CopyTree(dir, Path.Combine(dst, Path.GetFileName(dir)), skipDirectory);
     }
+
+    internal static void CopyInitialPlayer2Saves(string src, string dst) => CopyTree(src, dst, dir =>
+        string.Equals(Path.GetFileName(dir), "coop", StringComparison.OrdinalIgnoreCase) &&
+        (File.Exists(Path.Combine(dir, "seeded")) || File.Exists(Path.Combine(dir, "profile.id")) ||
+            string.Equals(Path.GetFileName(Path.GetDirectoryName(dir)), "01007EF00011E000", StringComparison.OrdinalIgnoreCase)));
 
     void WriteModConfig(string target, Settings s)
     {
@@ -468,6 +474,8 @@ public sealed class Setup
     /// <summary>Hote : son propre relais sur son adresse de reseau local ; invite : l'adresse saisie.</summary>
     public static string RelayFor(Settings s)
     {
+        if (s.LocalDuo)
+            return "127.0.0.1:47800";
         if (s.Host)
         {
             var ip = LanAddress();
@@ -902,10 +910,10 @@ public sealed class Setup
         var relay = Path.Combine(modDirOverride ?? Path.Combine(Work, "mod"), "scripts", "relay.py");
         if (!File.Exists(python) || !File.Exists(relay))
             throw new InvalidOperationException("Installez d'abord le mod (Python et le relais manquent).");
-        var ip = LanAddress() ?? "127.0.0.1";
+        var ip = s.LocalDuo ? "127.0.0.1" : LanAddress() ?? "127.0.0.1";
         // Par internet (choix de l'utilisateur) : ecoute aussi sur l'adresse du VPN prive, jamais sur
         // toutes les interfaces ni sur une adresse publique.
-        var vpn = s.UseVpn ? VpnAddress() : null;
+        var vpn = s.UseVpn && !s.LocalDuo ? VpnAddress() : null;
         var hosts = vpn == null ? ip : $"{ip},{vpn}";
         Directory.CreateDirectory(Path.GetDirectoryName(CoopSavePath)!);
         var args = $"-I \"{relay}\" --host {hosts} --state \"{CoopSavePath}\" --log \"{Path.Combine(Work, "relais.log")}\"";
@@ -915,10 +923,12 @@ public sealed class Setup
         if (!string.IsNullOrEmpty(s.Password))
             args += $" --password \"{s.Password}\"";
         var save = ReadCoopSave();
-        _log($"Relais lancé sur {ip}:47800 (réseau local). Donnez cette adresse à l'autre joueur s'il est chez vous.");
+        _log(s.LocalDuo
+            ? $"Relais lancé sur {ip}:47800 pour les deux fenêtres de ce PC."
+            : $"Relais lancé sur {ip}:47800 (réseau local). Donnez cette adresse à l'autre joueur s'il est chez vous.");
         if (vpn != null)
             _log($"Par internet : relais aussi sur {vpn}:47800 (VPN). Donnez cette adresse à l'autre joueur s'il joue de chez lui.");
-        else if (s.UseVpn)
+        else if (s.UseVpn && !s.LocalDuo)
             _log("Par internet : aucun VPN (Tailscale, ZeroTier) actif sur ce PC, seul le réseau local est ouvert.");
         _log(save.Exists
             ? $"Partie coop reprise : {save.Progress} éléments de progression partagés ({CoopSavePath})."
@@ -1143,8 +1153,8 @@ public sealed class Setup
             var userSave = Path.Combine(p1, "bis", "user", "save");
             if (s.Player2CopiesSave && Directory.Exists(userSave))
             {
-                CopyTree(userSave, Path.Combine(p2, "bis", "user", "save"));
-                _log("Joueur 2 : copie des sauvegardes du joueur 1 (les originales ne sont que lues).");
+                CopyInitialPlayer2Saves(userSave, Path.Combine(p2, "bis", "user", "save"));
+                _log("Joueur 2 : copie des sauvegardes solo du joueur 1 pour initialiser son profil coop.");
             }
             else
             {

@@ -192,6 +192,7 @@ namespace coop::net_probe {
 
         /* Entre dans la session (WELCOME du relais, protocole v4) : avant, on n'envoie que VER et AUTH. */
         bool s_Joined = false;
+        bool s_ProfileSent = false;
         /* Le relais tient un journal des transferts (CAP TXN apres PROF) : rapports de points envoyes. */
         bool s_LedgerCap = false;
 
@@ -203,6 +204,7 @@ namespace coop::net_probe {
             s_Api.m_Close(s_Fd);
             s_Fd = -1;
             s_Joined = false;
+            s_ProfileSent = false;
             s_LedgerCap = false;
             coop::transfers::OnDisconnect();
             coop::encounters::OnDisconnect();
@@ -614,14 +616,6 @@ namespace coop::net_probe {
                 s_RefusedShown = false;
                 s_DeniedShown = false;
                 Logging.Log("[botw-coop] net: entree dans la session acceptee (J%d)", coop::session::g_LocalId);
-                /* Profil durable pour le journal des transferts (tools/coop_ledger.py). Un relais sans --ledger
-                   ignore la ligne ; un relais avec journal repond CAP TXN, puis recoit les rapports de points. */
-                if (const char* profile = coop::saves::ProfileId()) {
-                    char prof[6 + 32 + 2];
-                    std::snprintf(prof, sizeof(prof), "PROF %.32s\n", profile);
-                    if (!SendAll(s_Fd, prof, 38))
-                        Disconnect("echec d'envoi");
-                }
                 char msg[48];
                 std::snprintf(msg, sizeof(msg), "Coop : connecté (joueur %d)", coop::session::g_LocalId);
                 coop::notify::Post(msg);
@@ -770,6 +764,18 @@ namespace coop::net_probe {
 #ifdef COOP_DUMP_MAIN
                 DumpMainOnce();
 #else
+                /* Le premier démarrage peut recevoir WELCOME avant que le jeu ait créé save:/coop/profile.id. */
+                if (Live() && !s_ProfileSent) {
+                    if (const char* profile = coop::saves::ProfileId()) {
+                        char line[39];
+                        const int len = std::snprintf(line, sizeof(line), "PROF %.32s\n", profile);
+                        if (SendAll(s_Fd, line, static_cast<std::size_t>(len)))
+                            s_ProfileSent = true;
+                        else
+                            Disconnect("echec d'envoi du profil");
+                    }
+                }
+
                 coop::game::PlayerState st {};
                 const bool inGame = coop::game::ReadPlayer(st)
                     && (st.m_Pos[0] != 0.0f || st.m_Pos[1] != 0.0f || st.m_Pos[2] != 0.0f);

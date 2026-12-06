@@ -282,8 +282,8 @@ static class Eden
         var userSave = Path.Combine(nand1, "user", "save");
         if (copySave && Directory.Exists(userSave))
         {
-            Setup.CopyTree(userSave, Path.Combine(nand2, "user", "save"));
-            log("Joueur 2 : copie des sauvegardes du joueur 1 (les originales ne sont que lues).");
+            Setup.CopyInitialPlayer2Saves(userSave, Path.Combine(nand2, "user", "save"));
+            log("Joueur 2 : copie des sauvegardes solo du joueur 1 pour initialiser son profil coop.");
         }
         else
         {

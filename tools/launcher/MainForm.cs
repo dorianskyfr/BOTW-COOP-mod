@@ -56,7 +56,7 @@ public sealed class MainForm : Form
     };
     readonly CheckBox _p2Save = new()
     {
-        Text = "À deux sur ce PC : le joueur 2 part d'une copie des sauvegardes du joueur 1 (première fois)",
+        Text = "À deux sur ce PC : le joueur 2 part d'une copie des sauvegardes solo du joueur 1 (première fois)",
         ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, AutoSize = true,
     };
     readonly CheckBox _vpn = new()
