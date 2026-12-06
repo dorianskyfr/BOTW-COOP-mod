@@ -1,0 +1,19 @@
+Installation réelle de la candidate 1.0.0-rc.1 dans un profil Eden jetable (2026-12-06)
+
+Profil : build/eden/t_rc1_install (tools/new-eden-dir.ps1, liens durs vers le modèle, clés et micrologiciel copiés).
+Dossier de travail du launcher : %TEMP%/rc1work (neuf). Aucune sauvegarde solo ni réglage personnel concerné.
+
+BotwCoopLauncher.exe de la candidate, mode automatique : --work-dir, --data-dir, --mod-zip botw-coop-mod.zip (RC1), --ryujinx eden.exe,
+--base et --update (copies du jeu de l'utilisateur), --install-now. Code de sortie 0 en 68 s, génération comprise :
+  992 noms (EUfr) -> botw-coop/item-names.bin ; 61 cinématiques -> cutscenes.txt ; « Mod installé dans .../load/01007EF00011E000/botw-coop » ;
+  « Eden : mise à jour 1.9.0 déjà installée » ; OK.
+Contrôles : SHA-256 du subsdk9 installé identique à celui de l'archive ; romfs/botw-coop : cutscenes.txt, gear-map.bin, item-names.bin,
+sync-flags.bin (162 823 octets, sans le drapeau fa6890ab de placement de l'arc de lumière), travel-points.txt, weapon-map.bin.
+
+Démarrage du jeu dans ce profil (eden -g, 50 s) :
+  [botw-coop] plugin charge (build Dec  6 2026 15:35:03)
+  [botw-coop] build id main : cd57b23fa4bbad65803d9788c01821ee (16 octets) -> 1.9.0
+  [botw-coop] sauvegardes : 13 crochets poses ...
+  [botw-coop] input: 6/6 hooks manette poses ; crochets animation, messages, sauvetage, cinématiques, rotation des Créatures
+  [botw-coop] sauvegardes : profil coop cree 304b8cce... ; premiere copie faite (0 fichiers), redirection vers save:/coop/
+Non couvert : partie à deux avec cette installation (relais du launcher), mise à jour interrompue, retour arrière depuis la RC1.
