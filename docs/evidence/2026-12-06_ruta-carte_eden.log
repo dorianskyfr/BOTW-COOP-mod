@@ -1,0 +1,39 @@
+2026-12-06 — Vah Ruta, Eden 0.2.1, BOTW 1.9.0, présentation Immediate, deux profils de test locaux.
+
+Session ruta_interieur_resume, build de pilotage sans pleine vie.
+J1 charge le point manuel 2 à l'intérieur de Ruta. J2 charge un ancien point de test dans Ruta où la carte
+a déjà été obtenue. La copie de référence de J1 est conservée à part.
+
+J1 détruit les deux yeux de malice à l'arc avec ZL+ZR, franchit le passage et longe l'eau vers la grille.
+14:15:52.588 relais : joueur 1 relevé par son partenaire (57 m).
+J1 : Link relevé par le partenaire (J2 à 57 m), vie 0 -> 12 quarts (n.1).
+14:17:16.799 relais : joueur 1, pilier de glace 0 présent en (-0.164, 11.200, 40.233).
+J2 : pilier n.1 du partenaire demandé en (-0.2, 11.2, 40.2), créé après 1 image.
+Le bloc créé avec L, bas puis A soulève la grille chez J1. Link descend du bloc par le côté
+et franchit le passage par (2.87, 11.11, 43.22), jusqu'au terminal de carte en (0, 11.65, 51.70).
+La levée de la grille a été observée chez J1. Chez J2, le journal confirme le pilier seulement.
+
+Le socle est bleu chez J1. A face au socle ne lance pas Demo039_0/DownloadApp. MINUS ouvre la carte d'Hyrule.
+Lecture de la sauvegarde de référence par tools/save_flags.py, sans aucune écriture :
+  MainFieldDungeon_FldObj_DownloadTerminal_A_01_3732591143 (e14b2e39) = 1 (valeur initiale du jeu : 0)
+  IsGet_App_WaterRelic (75253bb4) = 0
+  IsGet_Obj_RemainInsideMap (676fbac5) = 0
+  Counter_TerminalWater (ce303243) = 5
+Chez J2, socle, application Ruta et carte intérieure sont tous à 1 dans le point chargé.
+L'ancienne liste autorise e14b2e39 au groupe 2. Le relais enregistre ce drapeau venu de J1 au démarrage.
+Le journal antérieur ruta-stream_eden_game.txt confirme la provenance : « drapeau recu : n.37039
+hachage=e14b2e39 mis a 1 (octet 1 : categorie 0 gardee) ».
+La carte, elle, est délivrée localement par Demo039_0/DownloadApp. La copie du seul drapeau de socle
+peut rendre celui-ci inutilisable avant que le joueur ait téléchargé la carte.
+
+Session ruta_map_recovery, deux instances, module corrigé et ancienne liste installée (les six socles au groupe 2).
+J1 : « carte de Creature : socle e14b2e39 reactive (MainFieldDungeon/RemainsWater, application absente) ».
+J2, qui a déjà sa carte, ne reçoit aucune réparation. Le relais ne reçoit pas le drapeau e14b2e39 dans cette session.
+J1 refait la traversée aux commandes de jeu. Le socle déjà chargé garde son ancien état visuel et son interaction.
+Sauvegarde manuelle de J1 au terminal : point 2 engagé, révision 4. La lecture du fichier donne socle=0,
+application=0, carte intérieure=0, cinq terminaux restants. J1 recharge par le menu du jeu et revient
+à l'entrée de Ruta. Pour isoler le diagnostic du socle, le pilote rapproche ensuite Link du terminal.
+Un vrai A lance « Demo039_0 / DownloadApp -> accepte ». Le jeu affiche la tablette authentifiée et commence
+le téléchargement devant le socle orange. Aucun drapeau d'obtention ou de progression n'est posé par le pilote.
+Le téléchargement se termine sur la carte 3D de Ruta, avec la commande de la trompe et les cinq terminaux.
+Les builds de développement et de production compilent. Les 25 essais des règles de partage passent.

@@ -1,6 +1,9 @@
 #include "flags.hpp"
+#include "clock.hpp"
 #include "config.hpp"
+#include "cutscene.hpp"
 #include "objects.hpp"
+#include "saves.hpp"
 #ifdef COOP_TEST_SETLOCAL
 #include "session.hpp"
 #endif
@@ -88,6 +91,24 @@ namespace coop::flags {
             return ~crc;
         }
 
+        /* Le téléchargement natif donne l'application sur la tablette de chaque joueur. */
+        struct BeastMap {
+            const char* m_Scene;
+            std::uint32_t m_DownloadTerminal;
+            std::uint32_t m_App;
+            std::uint32_t m_Cleared;
+        };
+        constexpr BeastMap BeastMaps[] = {
+            { "MainFieldDungeon/RemainsWind", Crc32("MainFieldDungeon_FldObj_DownloadTerminal_A_01_2498109624"),
+                Crc32("IsGet_App_WindRelic"), Crc32("Clear_RemainsWind") },
+            { "MainFieldDungeon/RemainsWater", Crc32("MainFieldDungeon_FldObj_DownloadTerminal_A_01_3732591143"),
+                Crc32("IsGet_App_WaterRelic"), Crc32("Clear_RemainsWater") },
+            { "MainFieldDungeon/RemainsFire", Crc32("MainFieldDungeon_FldObj_DownloadTerminal_A_01_3698093779"),
+                Crc32("IsGet_App_FireRelic"), Crc32("Clear_RemainsFire") },
+            { "MainFieldDungeon/RemainsElectric", Crc32("MainFieldDungeon_FldObj_DownloadTerminal_A_01_951123958"),
+                Crc32("IsGet_App_ElectricRelic"), Crc32("Clear_RemainsElectric") },
+        };
+
         /* Drapeaux propres a chaque joueur ou a chaque machine (noms presents dans l'executable). */
         constexpr std::uint32_t s_Private[] = {
             Crc32("IsSaveByAuto"), Crc32("FirstTips"), Crc32("DoSnatchDisplay"),
@@ -99,6 +120,9 @@ namespace coop::flags {
             Crc32("MainField_Weapon_Sword_070_2427157272"), Crc32("AocField_Weapon_Sword_070_753456110"),
             Crc32("AocField_Weapon_Sword_070_1103301631"), Crc32("AocField_Weapon_Sword_070_1177494317"),
             Crc32("AocField_Weapon_Sword_070_3293659694"),
+            /* Terminaux de téléchargement supplémentaires du catalogue 1.9.0. */
+            Crc32("MainFieldDungeon_FldObj_DownloadTerminal_A_01_853644093"),
+            Crc32("MainFieldDungeon_FldObj_DownloadTerminal_A_01_3154640188"),
         };
         /* Objets de carte lies a une quete non partagee (torche et fourneau d'Elimith, articles de
            boutique, ennemis de quete...) : chacun garde son exemplaire. Liste triee generee par
@@ -152,6 +176,9 @@ namespace coop::flags {
                 return false;
             if (std::binary_search(std::begin(QuestLocalFlags), std::end(QuestLocalFlags), hash))
                 return false;
+            for (const auto& map : BeastMaps)
+                if (map.m_DownloadTerminal == hash)
+                    return false;
             std::uint8_t props = 0;
             const std::uint8_t need = group == 1 ? Prop_Save : (Prop_Save | Prop_Writable);
             if (!Read(flag + 0x9, props) || (props & need) != need)
@@ -304,7 +331,7 @@ namespace coop::flags {
             *reinterpret_cast<std::uint8_t*>(flag + s_ValueOffset) |= 1;
         }
 
-        bool SetSavedBoolValue(int index, std::uintptr_t flag) {
+        bool SetSavedBoolValue(int index, std::uintptr_t flag, bool value = true) {
             PtrArray proxies {};
             std::uintptr_t proxy = 0, target = 0;
             if (s_ParamOther == 0 || !Read(s_ParamOther + Param_BoolFlags, proxies)
@@ -318,8 +345,8 @@ namespace coop::flags {
             using Setter = bool (*)(std::uintptr_t, bool, int, bool, bool);
             const auto base = exl::util::GetMainModuleInfo().m_Total.m_Start;
             const auto setBool = reinterpret_cast<Setter>(base + TriggerParamSetBool);
-            return setBool(s_ParamOther, true, index, false, false)
-                && setBool(s_Param, true, index, false, false);
+            return setBool(s_ParamOther, value, index, false, false)
+                && setBool(s_Param, value, index, false, false);
         }
 
         constexpr std::uint32_t FirstTowerActivation = Crc32("MapTower_07");
@@ -778,6 +805,51 @@ namespace coop::flags {
     }
 
     namespace {
+        /* Une ancienne liste de partage a pu marquer le socle utilisé sans télécharger la carte.
+           Dans la visite chargée, rendre le socle utilisable et laisser Demo039_0 donner la carte. */
+        void RecoverBeastMap(const PtrArray& bools) {
+            static std::uint64_t revision = 0;
+            static std::uint64_t stableSince = 0;
+            static bool checked = false;
+            const auto stage = coop::game::ReadLoadedStage();
+            const auto now = coop::clock::NowMs();
+            if (stage.m_Revision != revision) {
+                revision = stage.m_Revision;
+                stableSince = now;
+                checked = false;
+            }
+            if (checked || revision == 0)
+                return;
+            const BeastMap* map = nullptr;
+            for (const auto& candidate : BeastMaps)
+                if (std::strcmp(candidate.m_Scene, stage.m_Key) == 0)
+                    map = &candidate;
+            if (map == nullptr) {
+                checked = true;
+                return;
+            }
+            if (coop::cutscene::IsEventActive() || coop::saves::SaveBusy() || !BoolIs(bools, Crc32("IsDownloadDemo"), 0)) {
+                stableSince = now;
+                return;
+            }
+            if (now - stableSince < 3000)
+                return;
+
+            std::uintptr_t flag = 0;
+            std::uint8_t used = 0;
+            const int index = FindByHash(bools, map->m_DownloadTerminal, flag);
+            if (index < 0 || !ReadBoolValue(flag, used))
+                return;
+            if (used == 1 && BoolIs(bools, map->m_App, 0) && BoolIs(bools, map->m_Cleared, 0)) {
+                if (!SetSavedBoolValue(index, flag, false))
+                    return;
+                s_LastBool[index] = 0;
+                Logging.Log("[botw-coop] carte de Creature : socle %08x reactive (%s, application absente)",
+                    map->m_DownloadTerminal, map->m_Scene);
+            }
+            checked = true;
+        }
+
         /*
          * NOTES 6.17 : compteurs de terminaux restants des Creatures divines (drapeaux entiers sauvegardes, 5 au
          * depart, minimum 0, lus dans GameData). Le jeu les fait descendre de 1 a chaque terminal active (Demo044_0,
@@ -1276,8 +1348,10 @@ namespace coop::flags {
                         s_Sent, s_Applied, s_Dropped);
                 }
             }
-            if (s_HaveSnapshot && inGame)
+            if (s_HaveSnapshot && inGame) {
+                RecoverBeastMap(bools);
                 SyncTerminalCounters();
+            }
         }
 
         /* Relecture complete en 30 images (1 s a 30 img/s) : ~0,18 ms par image au lieu de ~0,36 en 15 images

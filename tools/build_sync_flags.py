@@ -62,10 +62,10 @@ RULES = [
 # Chacun la retire dans son monde (comme les receptacles, un chacun). Socle : MainField F-2, HashId
 # 2427157272 (431,7 ; 250,5 ; -2111,0).
 # Chaque joueur utilise son terminal d'entree, y compris ceux de fin d'epreuve,
-# et obtient sa rune sur son propre terminal.
+# obtient sa rune et telecharge la carte de la Creature sur son propre terminal.
 EXCLUDE = re.compile(
     r"^(?:" + MAPS + r"_Weapon_Sword_070|MainField_DgnObj_EntranceTerminal(?:_A_01|SP)"
-    r"|CDungeon_DgnObj_DownloadTerminal_A_01)_\d+$"
+    r"|CDungeon_DgnObj_DownloadTerminal_A_01|MainFieldDungeon_FldObj_DownloadTerminal_A_01)_\d+$"
 )
 
 # Objets lies aux quetes non partagees : lus dans quest-local.tsv (tools/audit_quest_objects.py, regles

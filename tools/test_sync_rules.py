@@ -251,6 +251,28 @@ class RealData(unittest.TestCase):
                   "MainField_FldObj_DownloadTerminal_A_01_2750385337"):
             self.assertIn(n, self.local)
 
+    def test_beast_map_downloads_stay_local_with_old_and_new_whitelists(self):
+        tsv = os.path.join(GAMEDATA, "flags.tsv")
+        if not os.path.isfile(tsv):
+            self.skipTest("catalogue absent")
+        with open(tsv, encoding="utf-8") as source:
+            rows = list(csv.DictReader(source, delimiter="\t"))
+        downloads = {r["name"] for r in rows
+                     if r["name"].startswith("MainFieldDungeon_FldObj_DownloadTerminal_A_01_")}
+        self.assertEqual(len(downloads), 6)
+        plugin = os.path.join(os.path.dirname(INC), "flags.cpp")
+        with open(plugin, encoding="utf-8") as source:
+            protected = set(re.findall(r'Crc32\("(MainFieldDungeon_FldObj_DownloadTerminal_A_01_\d+)"\)',
+                                       source.read()))
+        self.assertEqual(downloads, protected)
+
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "new.bin")
+            bsf.main(tsv, out)
+            shared = WhitelistGeneration._read(None, out)
+        self.assertFalse(shared & {zlib.crc32(n.encode()) for n in downloads})
+        self.assertIn(zlib.crc32(b"MainFieldDungeon_FldObj_Terminal_A_01_2418182701"), shared)
+
     def test_unlinked_ruta_arrows_found_in_audit_and_include(self):
         for flag, crc in (("MainField_Obj_ElectricArrow_A_01_1804270533", 0x1dd1fbfe),
                           ("MainField_Obj_ElectricArrow_A_01_3442737001", 0xe3f81cd9),
