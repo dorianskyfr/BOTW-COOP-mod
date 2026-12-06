@@ -1,0 +1,34 @@
+BOTW 1.9.0, Eden v0.2.1, deux profils locaux coop, module de développement
+Points de départ au premier terminal activé. Actions via les commandes du jeu.
+
+Après la disparition du pilier n.1 commandée par J1, J2 crée le pilier n.2.
+J1 traverse le bassin par z -11.9, remonte la rampe est de (10.05, 26.88, -17.63)
+à (15.27, 30.00, -19.39) puis prend son élan près de (10.60, 29.99, -26.48).
+Le saut l'amène dans la roue près de (1.47, 29.00, -26.44). À cette phase inclinée,
+le terminal reste orange malgré les essais d'approche.
+
+J2 brise ensuite ses piliers n.2 et n.3. Pour le pilier n.4, il attend que le
+terminal descende à (0.00, 28.45, -25.74) avant d'appuyer sur A sur le marqueur Freeze.
+21:10:31.902 relais : J2, pilier n.4 présent (-0.694, 38.386, -38.952).
+Après l'arrêt, J1 relève le terminal à (0.00, 27.51, -22.18).
+J1 descend de (1.70, 29.14, -17.70) à (0.51, 27.55, -21.14) dans la roue.
+
+J1 appuie sur A. Le jeu accepte Demo044_0 / Access00. Le terminal devient bleu.
+Le dialogue annonce trois terminaux restants (capture jointe).
+J1 : drapeau 15da6f8c 0 -> 1 envoyé.
+J2 : drapeau 15da6f8c reçu et posé à 1.
+J2 : terminaux restants ce303243 4 -> 3 (2 terminaux activés), sauvegardable.
+Le relais conserve le drapeau 15da6f8c.
+
+Écriture native par le menu Save, puis lecture seule du point 2
+J1 21:12:13 : Counter_TerminalWater=3, terminal 15da6f8c=1
+SHA-256 d22e60e9f97c59932075cbf9ea8ab58963d76a69cbf8e0359ffa496f887d5ff8
+J2 21:12:14 : Counter_TerminalWater=3, terminal 15da6f8c=1
+SHA-256 6a4e7c76d22ab822cb96e55d3947e5df1ca28ebb31abc4fe6f496bf3419265e0
+Les deux points sont conservés dans build/runs/ruta_second_terminal_checkpoints/.
+
+Relance complète des deux instances et d'un relais avec un état vide
+Le point 2 de chaque profil porte les mêmes sommes SHA-256 avant la relance.
+J2 charge le point coop à la révision 8 et entre dans MainFieldDungeon/RemainsWater à 21:14:01.998.
+21:14:05.752 : J2 annonce le drapeau 15da6f8c au relais avant l'entrée de J1 dans Ruta.
+J1 charge le point coop à la révision 9 et entre dans MainFieldDungeon/RemainsWater à 21:14:23.254.
