@@ -187,7 +187,7 @@ def auth_digest(challenge, password):
 #          l'emetteur, matrice 3x4 monde, 1 si la bombe explose, cle de la scene), retransmise dans la meme scene.
 STATE_FIELDS = {"MTX": 14, "POS": 3, "TIME": 3, "FLAG": 2, "FLAGR": 2, "LIFE": 2, "EMTX": 14, "HP": 2, "GEAR": 3,
                 "WPN": 14, "SAVED": 1, "GIFT": 2, "MEAL": 1, "EAS": 2, "DEMO": 2, "ACT": 1, "DROT": 2, "EDST": 2,
-                "GDRP": 6, "GPCK": 2, "BOMB": 17, "FIRE": 5, "ICE": 16, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1}
+                "GDRP": 6, "GPCK": 2, "BOMB": 17, "FIRE": 5, "ICE": 16, "ICEX": 4, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1, "HROT": 4}
 #   KAGO : Revali (1), Urbosa (2), bouclier de Daruk (3 = éteint, 4..6 = 1..3 charges).
 #   SWAI : interrupteur a IA On/Off (cristal, cible, minuterie ; HashId hexadecimal, 1 actif / 0 inactif, version
 #          entiere > 0 = numero de changement x 256 + joueur auteur ; plugin switch_ai.hpp, NOTES 6.35), retransmis tel
@@ -206,7 +206,8 @@ ICE_SLOTS = 3
 #   FIRE : depart de feu chez un joueur (type de projectile 0..3, position monde, cle de la scene),
 #          retransmis dans la meme scene.
 FIRE_KINDS = 4
-SCENE_EFFECTS = {"BOMB", "ICE", "FIRE"}
+# HROT : phase de roue hydraulique (HashId, angle, vitesse angulaire, scene).
+SCENE_EFFECTS = {"BOMB", "ICE", "ICEX", "FIRE", "HROT"}
 POSE_SCOPED = {"LIFE", "EMTX", "EDST", "EAS", "GDRP", "KAGO"}
 SCENE_POSE_LIFETIME = 3.0
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
@@ -224,7 +225,7 @@ FIELD_KINDS = {"MTX": "f" * 12 + "ds", "POS": "fff", "TIME": "fiifi", "FLAG": "x
                "EMTX": "x" + "f" * 13, "HP": "ii", "GEAR": "xxx", "WPN": "ix" + "f" * 12, "SAVED": "i",
                "GIFT": "nixi", "MEAL": "i", "EAS": "xni", "DEMO": "nn", "ACT": "i", "DROT": "xfx", "EDST": "xf",
                "GDRP": "xnfffixi", "GPCK": "xii", "BOMB": "iii" + "f" * 12 + "is", "FIRE": "ifffs",
-               "ICE": "iii" + "f" * 12 + "s", "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i"}
+               "ICE": "iii" + "f" * 12 + "s", "ICEX": "iiis", "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i", "HROT": "xffs"}
 
 DECIMAL_INTEGER = re.compile(r"[+-]?[0-9]+")
 SCENE_KEY = re.compile(r"MainField|[A-Za-z0-9_-]+/[A-Za-z0-9_-]+")
@@ -1193,6 +1194,15 @@ def main():
                         client.swst = getattr(client, "swst", 0) + 1
                         if client.swst <= 40 or client.swst % 200 == 0:
                             log(f"joueur {client.pid} : interrupteur n.{client.swst} = {payload}")
+                    elif parts[0] == "HROT":
+                        if not (0 < int(parts[1], 16) <= 0xffffffff and abs(float(parts[2])) <= math.pi + 0.00001
+                                and abs(float(parts[3])) <= 8.0):
+                            continue
+                    elif parts[0] == "ICEX":
+                        owner, slot, serial = map(int, parts[1:4])
+                        if (not 0 < owner <= 0x7fffffff or owner == client.pid or not 0 <= slot < ICE_SLOTS
+                                or not 0 < serial <= 0xffffffff):
+                            continue
                     elif parts[0] == "ICE":
                         if not 0 <= int(parts[1]) < ICE_SLOTS or parts[3] not in ("0", "1"):
                             continue
@@ -1243,7 +1253,7 @@ def main():
                         if client.count == 1 or client.count % 100 == 0:
                             log(f"joueur {client.pid} : etat n.{client.count} = {parts[0]} {payload}")
                     if parts[0] in SCENE_EFFECTS or parts[0] in POSE_SCOPED:
-                        # BOMB, ICE et FIRE portent leur carte. Les autres messages
+                        # Les effets portent leur carte. Les autres messages
                         # spatiaux utilisent la derniere pose dans le protocole actuel.
                         scene = parts[-1] if parts[0] in SCENE_EFFECTS else client.scene
                         now = time.monotonic()
@@ -1260,6 +1270,8 @@ def main():
                         elif parts[0] in ("LIFE", "EMTX", "EDST", "EAS"):
                             relayed = f"{payload} {scene}"
                         for other in list(clients.values()):
+                            if parts[0] == "ICEX" and not other.pilot and other.pid != owner:
+                                continue
                             if other is not client and (other.pilot or in_scene(other, scene, now)):
                                 send(other, f"{parts[0]} {client.pid} {relayed}\n", scene_source=None if other.pilot else client)
                     else:

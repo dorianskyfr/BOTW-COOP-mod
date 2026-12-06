@@ -466,6 +466,33 @@ namespace coop::net_probe {
                 coop::switches::Msg m;
                 if (std::sscanf(line, "SWST %d %x %u", &id, &m.m_Hash, &m.m_Pressed) == 3 && m.m_Hash != 0 && m.m_Pressed <= 1)
                     coop::switches::g_Incoming.Push(m);
+            } else if (std::strncmp(line, "HROT ", 5) == 0) {
+                coop::beast_rotate::WheelPhase phase;
+                char sourceStage[64];
+                int end = 0;
+                if (std::sscanf(line, "HROT %d %x %f %f %63s %n", &id, &phase.m_Hash, &phase.m_Angle,
+                        &phase.m_Velocity, sourceStage, &end) == 5 && line[end] == '\0'
+                    && Live() && id > 0 && id < coop::session::g_LocalId && phase.m_Hash != 0
+                    && std::fabs(phase.m_Angle) <= coop::beast_rotate::HalfTurn + 0.00001f
+                    && std::fabs(phase.m_Velocity) <= coop::beast_rotate::MaxWheelSpeed
+                    && (phase.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
+                    phase.m_TimeMs = coop::clock::NowMs();
+                    phase.m_From = id;
+                    coop::beast_rotate::g_WheelIncoming.Push(phase);
+                }
+            } else if (std::strncmp(line, "ICEX ", 5) == 0) {
+                int slot = -1;
+                coop::ice::Shatter request;
+                char sourceStage[64];
+                int end = 0;
+                if (std::sscanf(line, "ICEX %d %d %d %u %63s %n", &id, &request.m_Owner, &slot, &request.m_Serial,
+                        sourceStage, &end) == 5 && line[end] == '\0'
+                    && Live() && request.m_Owner == coop::session::g_LocalId && request.m_Serial != 0
+                    && slot >= 0 && slot < coop::ice::Slots
+                    && (request.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
+                    request.m_TimeMs = coop::clock::NowMs();
+                    coop::ice::g_ShatterIncoming[slot].Store(request);
+                }
             } else if (std::strncmp(line, "ICE ", 4) == 0) {
                 /* Pilier de glace du partenaire (ice.hpp, NOTES 6.25) : emplacement 0..2, numero, present, matrice monde. */
                 int slot = -1;
@@ -1035,11 +1062,40 @@ namespace coop::net_probe {
                     }
                 }
 
+                {
+                    coop::beast_rotate::WheelPhase phase;
+                    const auto scope = canSendSpatial ? coop::session::g_Remote.ScopeInStage(spatialStage)
+                                                      : coop::session::SpatialScope{};
+                    while (coop::beast_rotate::g_WheelOutgoing.Pop(phase)) {
+                        if (!Live() || !phase.m_Scope.Matches(scope) || phase.m_From != coop::session::g_LocalId
+                            || coop::clock::NowMs() - phase.m_TimeMs > coop::beast_rotate::WheelLifetimeMs)
+                            continue;
+                        char line[128];
+                        const int len = std::snprintf(line, sizeof(line), "HROT %08x %.6f %.6f %s\n", phase.m_Hash,
+                            static_cast<double>(phase.m_Angle), static_cast<double>(phase.m_Velocity), spatialStage.m_Key);
+                        if (len > 0 && len < static_cast<int>(sizeof(line)) && !SendAll(s_Fd, line, static_cast<std::size_t>(len)))
+                            Disconnect("echec d'envoi");
+                    }
+                }
+
                 /* Piliers de glace (ice.hpp, NOTES 6.25) : comme les bombes, a chaque envoi tant qu'un pilier existe et 2 s
                    apres sa disparition, puis une fois par seconde. */
                 if (canSendSpatial && Live()) {
                     static int s_IceQuiet[coop::ice::Slots] = {};
+                    const auto scope = coop::session::g_Remote.ScopeInStage(spatialStage);
                     for (int k = 0; k < coop::ice::Slots && Live(); k++) {
+                        coop::ice::Shatter request;
+                        if (coop::ice::g_ShatterOutgoing[k].TryLoad(request) && request.m_Scope.Matches(scope)
+                            && request.m_Owner == coop::session::g_Remote.Id()
+                            && coop::clock::NowMs() - request.m_TimeMs <= coop::ice::ShatterLifetimeMs) {
+                            char line[128];
+                            const int len = std::snprintf(line, sizeof(line), "ICEX %d %d %u %s\n", request.m_Owner,
+                                k, request.m_Serial, spatialStage.m_Key);
+                            if (len > 0 && len < static_cast<int>(sizeof(line)) && !SendAll(s_Fd, line, static_cast<std::size_t>(len)))
+                                Disconnect("echec d'envoi");
+                        }
+                        if (!Live())
+                            break;
                         coop::ice::State st;
                         if (!coop::ice::g_Local[k].TryLoad(st) || st.m_Scope.m_StageRevision != spatialStage.m_Revision)
                             continue;

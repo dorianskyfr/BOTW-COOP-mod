@@ -7,6 +7,7 @@
 #include "cutscene.hpp"
 #include "dynsym.hpp"
 #include "game.hpp"
+#include "ice.hpp"
 #include "input_inject.hpp"
 #include "net_probe.hpp"
 #include "notify.hpp"
@@ -49,6 +50,7 @@ extern "C" void exl_main(void* x0, void* x1) {
         coop::cutscene::Install();
         /* Inclinaison des Creatures divines partagee. */
         coop::beast_rotate::Install();
+        coop::ice::Install();
         coop::champion_fx::Install();
     }
 

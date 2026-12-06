@@ -3,6 +3,8 @@
 #include <atomic>
 #include <cstdint>
 
+#include "session.hpp"
+
 /*
  * Inclinaison des Creatures divines partagee (NOTES 5.84).
  * Le jeu fait pivoter une Creature (Vah Medoh : appli de la tablette, « Divine Beast Controls ») par une
@@ -31,9 +33,10 @@ namespace coop::beast_rotate {
     };
 
     /* File a un producteur et un consommateur, sans verrou. */
+    template <typename Message>
     class MsgQueue {
     public:
-        bool Push(const Msg& m) {
+        bool Push(const Message& m) {
             const auto head = m_Head.load(std::memory_order_relaxed);
             const auto next = (head + 1) % Capacity;
             if (next == m_Tail.load(std::memory_order_acquire))
@@ -42,7 +45,7 @@ namespace coop::beast_rotate {
             m_Head.store(next, std::memory_order_release);
             return true;
         }
-        bool Pop(Msg& out) {
+        bool Pop(Message& out) {
             const auto tail = m_Tail.load(std::memory_order_relaxed);
             if (tail == m_Head.load(std::memory_order_acquire))
                 return false;
@@ -53,13 +56,30 @@ namespace coop::beast_rotate {
 
     private:
         static constexpr std::uint32_t Capacity = 32;
-        Msg m_Items[Capacity];
+        Message m_Items[Capacity];
         std::atomic<std::uint32_t> m_Head { 0 };
         std::atomic<std::uint32_t> m_Tail { 0 };
     };
 
     /* Fil du jeu -> fil reseau (angles a envoyer) ; fil reseau -> fil du jeu (angles recus). */
-    inline MsgQueue g_Outgoing;
-    inline MsgQueue g_Incoming;
+    inline MsgQueue<Msg> g_Outgoing;
+    inline MsgQueue<Msg> g_Incoming;
+
+    // Phase d'une roue hydraulique dans la visite courante de la carte.
+    constexpr float HalfTurn = 3.14159265f;
+    constexpr float MaxWheelSpeed = 8.0f;
+    constexpr std::uint64_t WheelLifetimeMs = 600;
+
+    struct WheelPhase {
+        coop::session::SpatialScope m_Scope;
+        std::uint64_t m_TimeMs = 0;
+        std::uint32_t m_Hash = 0;
+        float m_Angle = 0;
+        float m_Velocity = 0;
+        int m_From = 0;
+    };
+
+    inline MsgQueue<WheelPhase> g_WheelOutgoing;
+    inline MsgQueue<WheelPhase> g_WheelIncoming;
 
 }

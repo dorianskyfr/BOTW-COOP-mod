@@ -1040,18 +1040,39 @@ def main():
         check("ICE hors des emplacements 0..2, present different de 0/1, non fini ou trop court non retransmis",
               not b.take("ICE"), str(b.lines))
 
+        wheel = "HROT 3993a07b -0.5 -0.2 MainField"
+        a.send(wheel)
+        check("phase hydraulique transmise dans la carte commune", b.expect("HROT 1 ") == "HROT 1 " + wheel[5:])
+        for bad in ("HROT 0 0 0 MainField", "HROT 100000000 0 0 MainField", "HROT 7 nan 0 MainField",
+                    "HROT 7 3.2 0 MainField", "HROT 7 0 8.1 MainField", "HROT 7 0 0"):
+            a.send(bad)
+        a.send("SAVED 14")
+        b.expect("SAVED")
+        check("phase hydraulique invalide rejetee", not b.take("HROT "), str(b.lines))
+
+        shatter = f"ICEX {b.pid} 2 5 MainField"
+        a.send(shatter)
+        check("destruction de glace transmise a son proprietaire", b.expect("ICEX 1 ") == "ICEX 1 " + shatter[5:])
+        for bad in (f"ICEX {a.pid} 0 5 MainField", f"ICEX {b.pid} 3 5 MainField",
+                    f"ICEX {b.pid} 0 0 MainField", f"ICEX {b.pid} 0 4294967296 MainField"):
+            a.send(bad)
+        a.send("SAVED 14")
+        b.expect("SAVED")
+        check("destruction de glace invalide rejetee", not b.take("ICEX "), str(b.lines))
+
         shrine_a, shrine_b = "CDungeon/Dungeon036", "CDungeon/Dungeon061"
         a.send(f"{MTX_MATRIX} 0 {shrine_a}")
         b.expect("MTX 1 ")
         b.send(f"{MTX_MATRIX} 0 {shrine_b}")
         a.expect("MTX 2 ")
-        effects = (exploded, ice, "FIRE 0 10 20 30 MainField")
+        effects = (exploded, ice, "FIRE 0 10 20 30 MainField", wheel, shatter)
+        effect_verbs = tuple(line.split()[0] + " " for line in effects)
         for effect in effects:
             a.send(effect.replace("MainField", shrine_a))
         a.send("HP 9 16")
         check("le canal global reste utilisable entre deux sanctuaires", b.expect("HP 1 ") == "HP 1 9 16")
-        check("ni explosion, ni glace, ni feu entre deux sanctuaires aux memes coordonnees",
-              not any(b.take(kind) for kind in ("BOMB ", "ICE ", "FIRE ")), str(b.lines))
+        check("effets et phase hydraulique confines au sanctuaire",
+              not any(b.take(kind) for kind in effect_verbs), str(b.lines))
 
         # Le meme placement peut exister dans deux cartes, aux memes coordonnees.
         shared_hash = "cafe0036"
@@ -1128,14 +1149,14 @@ def main():
         a.send("HP 10 16")
         b.expect("HP 1 ")
         check("les effets mis en file sur la carte precedente restent ignores apres deplacement",
-              not any(b.take(kind) for kind in ("BOMB ", "ICE ", "FIRE ")), str(b.lines))
+              not any(b.take(kind) for kind in effect_verbs), str(b.lines))
         restored = []
         for effect in effects:
             packet = effect.replace("MainField", shrine_a)
             a.send(packet)
             verb, payload = packet.split(" ", 1)
             restored.append(b.expect(verb + " ") == f"{verb} {a.pid} {payload}")
-        check("explosion, glace et feu repartent avec les deux joueurs dans le meme sanctuaire", all(restored))
+        check("effets et phase hydraulique repartent dans le meme sanctuaire", all(restored))
         a.send(MTX)
         b.expect("MTX 1 ")
         b.send(MTX)
@@ -1392,6 +1413,18 @@ def main():
         a.pump(0.6)
         check("depart du pilote non annonce", not a.take("BYE"), str(a.lines))
 
+        a.send(MTX)
+        c.expect("MTX 1 ")
+        b.send(MTX)
+        c.expect("MTX 2 ")
+        c.send(MTX)
+        a.expect("MTX 3 ")
+        a.send(shatter)
+        a.send("HP 9 16")
+        c.expect("HP 1 ")
+        check("destruction de glace reservee au proprietaire dans la carte commune",
+              b.expect("ICEX 1 ") == "ICEX 1 " + shatter[5:] and not c.take("ICEX "), str(c.lines))
+
         # Etat complet pour un joueur qui entre en jeu.
         c.send("STATE")
         flag = c.expect("FLAG")
@@ -1553,7 +1586,8 @@ def main():
         elsewhere = f"{MTX_MATRIX} 0 CDungeon/Dungeon061"
         f2.send(MTX)
         e.expect("MTX 2 ")
-        effects = ("FIRE 0 10 20 30 MainField", "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1",
+        effects = ("FIRE 0 10 20 30 MainField", "HROT 3993a07b -0.5 -0.2 MainField", "ICEX 2 2 5 MainField",
+                   "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1",
                    "EAS cafe0061 QuickTurn 1", "LIFE cafe0061 12", f"EMTX cafe0061 5.0 {MTX_MATRIX[4:]}")
         effect_prefixes = tuple(line.split(" ", 1)[0] + " " for line in effects)
         for line in (*effects, "EDST cafe0061 5.0", "HP 9 16"):
@@ -1579,7 +1613,8 @@ def main():
         e.send("HP 11 16")
         f2.expect("HP 1 11 16")
         received = [line for prefix in effect_prefixes for line in f2.take(prefix)]
-        expected = ["FIRE 1 0 10 20 30 MainField", "GDRP 1 7 Weapon_Sword_001 10 20 30 1800 0 0 MainField", "KAGO 1 1",
+        expected = ["FIRE 1 0 10 20 30 MainField", "HROT 1 3993a07b -0.5 -0.2 MainField", "ICEX 1 2 2 5 MainField",
+                    "GDRP 1 7 Weapon_Sword_001 10 20 30 1800 0 0 MainField", "KAGO 1 1",
                     "EAS 1 cafe0061 QuickTurn 1 MainField", "LIFE 1 cafe0061 12 MainField",
                     f"EMTX 1 cafe0061 5.0 {MTX_MATRIX[4:]} MainField"]
         check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))

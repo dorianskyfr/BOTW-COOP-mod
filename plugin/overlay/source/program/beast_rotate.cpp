@@ -12,6 +12,7 @@
 #include <lib/log/logger_mgr.hpp>
 #include <lib/util/sys/modules.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstring>
 
@@ -184,6 +185,7 @@ namespace coop::beast_rotate {
             std::uint32_t m_Hash = 0;  /* adresse reutilisee par un autre acteur (changement de carte) : on reclasse */
             bool m_Ok = false;
             int m_Beast = -1;
+            bool m_Hydraulic = false;
         };
         constexpr int MaxOwners = 16;
         Owner s_Owners[MaxOwners];
@@ -193,6 +195,98 @@ namespace coop::beast_rotate {
         std::uint32_t s_Logs = 0;
 
         std::uintptr_t Base() { return exl::util::GetMainModuleInfo().m_Total.m_Start; }
+
+        struct Wheel {
+            std::uint32_t m_Hash = 0;
+            std::uintptr_t m_Action = 0;
+            coop::session::SpatialScope m_Scope;
+            std::uint64_t m_LastCalc = 0;
+            std::uint64_t m_LastSent = 0;
+            float m_LastAngle = 0;
+            WheelPhase m_Remote;
+        };
+        Wheel s_Wheels[8];
+
+        void ReadWheelPhases() {
+            WheelPhase phase;
+            while (g_WheelIncoming.Pop(phase)) {
+                for (auto& wheel : s_Wheels) {
+                    if (wheel.m_Hash == phase.m_Hash && phase.m_Scope.Matches(wheel.m_Scope))
+                        wheel.m_Remote = phase;
+                }
+            }
+        }
+
+        void FollowHydraulicWheel(std::uintptr_t action, std::uint32_t hash, float* anglePtr) {
+            if (!coop::game::IsWorldReady())
+                return;
+            const auto scope = coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage());
+            const int peer = coop::session::g_Remote.Id();
+            if (scope.m_PeerTrack == 0 || peer <= 0)
+                return;
+            const int local = coop::session::g_LocalId;
+            if (local <= 0 || local == peer)
+                return;
+
+            const auto now = coop::clock::NowMs();
+            Wheel* wheel = &s_Wheels[0];
+            for (auto& entry : s_Wheels) {
+                if (entry.m_Hash == hash) {
+                    wheel = &entry;
+                    break;
+                }
+                if (entry.m_LastCalc < wheel->m_LastCalc)
+                    wheel = &entry;
+            }
+            if (wheel->m_Hash != hash || !wheel->m_Scope.Matches(scope)) {
+                *wheel = {};
+                wheel->m_Hash = hash;
+                wheel->m_Scope = scope;
+            }
+            if (wheel->m_Action != action) {
+                wheel->m_Action = action;
+                wheel->m_LastSent = 0;
+            }
+            const auto elapsed = now - wheel->m_LastCalc;
+            wheel->m_LastCalc = now;
+            const float angle = *anglePtr;
+
+            // Une source par roue. Les deux moteurs continuent de calculer le débit,
+            // la vitesse et l'arrêt. Le message transmet seulement la phase mesurée.
+            if (local < peer) {
+                const auto sinceSent = now - wheel->m_LastSent;
+                if (sinceSent >= 100) {
+                    const float rate = wheel->m_LastSent != 0 && sinceSent <= WheelLifetimeMs
+                        ? AngleDiff(angle, wheel->m_LastAngle) * 1000.0f / sinceSent : 0.0f;
+                    if (g_WheelOutgoing.Push({scope, now, hash, AngleDiff(angle, 0.0f),
+                            std::clamp(rate, -MaxWheelSpeed, MaxWheelSpeed), local})) {
+                        wheel->m_LastAngle = angle;
+                        wheel->m_LastSent = now;
+                    }
+                }
+                return;
+            }
+
+            const auto& phase = wheel->m_Remote;
+            if (phase.m_From != peer || !phase.m_Scope.Matches(scope) || now - phase.m_TimeMs > WheelLifetimeMs)
+                return;
+            const float flight = std::min<std::uint64_t>(now - phase.m_TimeMs, 100) * 0.001f;
+            const float diff = AngleDiff(phase.m_Angle + phase.m_Velocity * flight, angle);
+            if (std::fabs(diff) <= Epsilon)
+                return;
+            const float maxStep = std::min<std::uint64_t>(elapsed, 50) * 0.0009f;
+            if (maxStep == 0.0f)
+                return;
+            const float step = std::clamp(diff, -maxStep, maxStep);
+            const float next = angle + step;
+            const float* axis = reinterpret_cast<const float*>(action + Action_Axis);
+            const float rotation[3] = {axis[0] * next, axis[1] * next, axis[2] * next};
+            if (!std::isfinite(rotation[0]) || !std::isfinite(rotation[1]) || !std::isfinite(rotation[2]))
+                return;
+            *anglePtr = next;
+            using Apply = void (*)(std::uintptr_t, const float*, bool);
+            reinterpret_cast<Apply>(Base() + ApplyRotation)(action, rotation, step < 0.0f);
+        }
 
         Local* FindLocal(std::uint32_t hash, bool create) {
             Local* oldest = &s_Locals[0];
@@ -311,9 +405,10 @@ namespace coop::beast_rotate {
                 Owner o;
                 o.m_Actor = owner;
                 o.m_Hash = ownerHash;
-                /* Seules les parties commandees par l'appli de la tablette (DungeonRotateTagRemainsWind, ...Water,
-                   ...Fire, ...Elec). Les mecanismes des enigmes (DungeonRotateTagContinue, Shuttle, WaterChemical,
-                   DungeonRotateTag) tournent seuls chez chaque joueur : non suivis. */
+                constexpr char HydraulicPrefix[] = "DungeonRotateTagWaterChemical";
+                o.m_Hydraulic = std::strncmp(name, HydraulicPrefix, sizeof(HydraulicPrefix) - 1) == 0;
+                /* Parties commandees par l'appli de la tablette. Les roues hydrauliques
+                   utilisent leur propre suivi de phase. */
                 o.m_Ok = std::strncmp(name, "DungeonRotateTagRemains", 23) == 0;
                 /* Creatures verifiees seulement : Vah Medoh (rt6 a rt9), Vah Ruta (rw1), Vah Rudania (rf5, avec la
                    repose apres chute, Beast::m_Safe ; NOTES 5.86).
@@ -331,17 +426,21 @@ namespace coop::beast_rotate {
                 static int s_OwnerLogs = 0;
                 if (s_OwnerLogs++ < 40)
                     Logging.Log("[botw-coop] rotation : action %lx de %s (HashId %08x) %s", action, name,
-                        *reinterpret_cast<const std::uint32_t*>(owner + Actor_HashId), o.m_Ok ? "suivie" : "ignoree");
+                        ownerHash, o.m_Hydraulic ? "hydraulique" : o.m_Ok ? "suivie" : "ignoree");
             }
             s_LastOwnerOk = known->m_Ok;
             s_LastBeast = known->m_Beast;
-            if (!s_LastOwnerOk)
+            if (!s_LastOwnerOk && !known->m_Hydraulic)
                 return;
-            const std::uint32_t hash = *reinterpret_cast<const std::uint32_t*>(owner + Actor_HashId);
+            const std::uint32_t hash = ownerHash;
             float* anglePtr = reinterpret_cast<float*>(action + Action_Angle);
             const float angle = *anglePtr;
             if (hash == 0 || !std::isfinite(angle))
                 return;
+            if (known->m_Hydraulic) {
+                FollowHydraulicWheel(action, hash, anglePtr);
+                return;
+            }
 
             DrainIncoming();
             Local* e = FindLocal(hash, true);
@@ -602,6 +701,7 @@ namespace coop::beast_rotate {
             return;
         /* La file recue est videe meme hors de la Creature (sinon elle se remplit et perd l'angle final). */
         DrainIncoming();
+        ReadWheelPhases();
 #ifdef COOP_TEST_LOG_ROTTAG
         /* OUTIL DE TEST : moments ou le jeu pose / retire RemainsFire_RotateTo0 et RotateTo90 (chaque image). */
         {

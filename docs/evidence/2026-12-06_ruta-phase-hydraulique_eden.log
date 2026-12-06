@@ -1,0 +1,31 @@
+BOTW 1.9.0, Eden 0.2.1, deux profils locaux repris au premier terminal
+Commandes de jeu relayées par le pilote. Aucun changement de vie ni de drapeau.
+
+Les deux modules reconnaissent DungeonRotateTagWaterChemicalB (3993a07b)
+et DungeonRotateTagWaterChemical (ed9dd95f). J1 publie la phase et J2
+la rejoint via la rotation native du groupe physique.
+
+20:47:18.219 relais : joueur 2, pilier n.1 présent (0.463, 38.806, -38.952)
+J2 obtient le marqueur Freeze et appuie sur A depuis (-33.976, 29.950, -30.703).
+Position du terminal de la petite roue après l'arrêt (arrondie au centimètre)
+Relevé 1 J2 (-0.00, 27.65, -21.15)
+Relevé 2 J1 (-0.00, 27.65, -21.15)
+Relevé 3 J2 (-0.00, 27.65, -21.15)
+
+J2 rejoint ensuite le plancher à (-18.64, 30.00, -27.97) par la porte du seuil.
+Le Gardien est repéré à (-12.00, 30.00, -24.00). L'essai se termine par un
+Game Over de J2 avant toute interaction avec le deuxième terminal.
+
+Essai suivant, destruction native du pilier d'origine par J2
+20:51:00.276 relais : joueur 2, pilier n.1 présent (0.561, 38.792, -38.952)
+20:51:41.486 relais : joueur 2, pilier n.1 absent après la commande Shatter.
+Relevé de reprise J1 : (0.00, 27.56, -21.66) puis (0.00, 28.31, -19.49).
+Relevé de reprise J2 : (0.00, 27.53, -21.91), (0.00, 28.19, -19.70),
+puis (0.00, 29.64, -17.91). Mesures asynchrones par les deux relevés d'acteurs.
+Les deux roues reprennent leur mouvement.
+
+Approche du terminal, essais suivants sur les mêmes copies
+J1 dépasse le Gardien en courant. La descente vers le terminal finit dans le
+bassin près de (-4.571, 25.713, -24.443). J2 atteint le rebord vers
+(-8.400, 30.073, -29.337) et tente un saut. Il retombe également dans l'eau.
+Le deuxième terminal demeure sans preuve d'activation.

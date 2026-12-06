@@ -21,21 +21,64 @@ namespace coop::ice {
         constexpr std::uint64_t PlaceEvery = 30;       /* copie remise a sa place toutes les 30 images */
         constexpr std::uint64_t WakeGraceFrames = 6;  /* laisse le relevé d'acteurs voir le réveil */
 
+        // BOTW 1.9.0. IceMakerMgr reçoit les deux mots de l'identité de processus.
+        constexpr std::uintptr_t IceMakerMgr = 0x1e0cd10;
+        constexpr std::uintptr_t BreakBlock = 0xb2e03c;
+        constexpr std::uintptr_t ActorProcId = 0x5f0;
+        std::atomic<std::uint64_t> s_WatchedIds[Slots] {};
+        std::atomic<std::uint64_t> s_BrokenIds[Slots] {};
+
+        HOOK_DEFINE_TRAMPOLINE(BreakBlockHook) {
+            static void Callback(std::uintptr_t manager, const std::uint32_t* id, bool isIceBlock) {
+                if (id != nullptr) {
+                    std::uint64_t key;
+                    std::memcpy(&key, id, sizeof(key));
+#ifdef COOP_TEST_RUTA
+                    static std::atomic<unsigned> samples {0};
+                    if (samples.fetch_add(1, std::memory_order_relaxed) < 12)
+                        Logging.Log("[botw-coop] glace : casse native %lx type=%d copies=%lx,%lx,%lx",
+                            key, static_cast<int>(isIceBlock), s_WatchedIds[0].load(), s_WatchedIds[1].load(),
+                            s_WatchedIds[2].load());
+#endif
+                    for (int s = 0; s < Slots; s++) {
+                        if (key != 0 && key == s_WatchedIds[s].load(std::memory_order_acquire))
+                            s_BrokenIds[s].store(key, std::memory_order_release);
+                    }
+                }
+                Orig(manager, id, isIceBlock);
+            }
+        };
+
+        bool ReadProcId(std::uintptr_t actor, std::uint32_t (&id)[2]) {
+            if (actor == 0 || !coop::game::CanReadMemory(actor + ActorProcId, sizeof(std::uintptr_t)))
+                return false;
+            const auto ptr = *reinterpret_cast<const std::uintptr_t*>(actor + ActorProcId);
+            if (!coop::game::CanReadMemory(ptr, sizeof(id)))
+                return false;
+            std::memcpy(id, reinterpret_cast<const void*>(ptr), sizeof(id));
+            // Un acteur dynamique peut avoir un premier mot à -1. Le second
+            // distingue ses instances (vu lors de Shatter sur une copie de Ruta).
+            return id[1] != 0 && (id[0] != UINT32_MAX || id[1] != UINT32_MAX);
+        }
+
         /* Nos piliers, par emplacement. */
         std::uintptr_t s_Own[Slots] = {};
         std::uint32_t  s_OwnSerial[Slots] = {};
         std::uint32_t  s_NextSerial = 1;
+        std::uint32_t  s_ShatteredSerial[Slots] = {};
 
         /* Copies des piliers du partenaire. Poignees en memoire statique (le jeu y ecrit jusqu'a ce que l'acteur soit
            pret, game.hpp). */
         enum class CopyState { None, Requested, Alive, Dead };
         struct Copy {
+            coop::session::SpatialScope m_Scope;
             std::uint32_t  m_Serial = 0;
             CopyState      m_State = CopyState::None;
             std::uintptr_t m_Actor = 0;
             std::uint64_t  m_Since = 0;
             std::uint64_t  m_AwakeAt = 0;
             std::uint64_t  m_Placed = 0;
+            std::uint64_t  m_BreakAt = 0;
         };
         Copy s_Copies[Slots];
         coop::game::ActorHandle s_Handles[Slots];
@@ -60,6 +103,27 @@ namespace coop::ice {
         int s_Logs = 0;
 
         bool Log() { return s_Logs++ < 60; }
+
+        void BreakOwned(int s, const coop::session::SpatialScope& scope, std::uint64_t now) {
+            Shatter request;
+            if (!g_ShatterIncoming[s].TryLoad(request) || !request.m_Scope.Matches(scope)
+                || now - request.m_TimeMs > ShatterLifetimeMs || request.m_Serial == 0
+                || request.m_Serial != s_OwnSerial[s] || request.m_Serial == s_ShatteredSerial[s]
+                || s_Own[s] == 0 || !coop::game::IsActorListed(s_Own[s]))
+                return;
+            std::uint32_t id[2];
+            if (!ReadProcId(s_Own[s], id))
+                return;
+            const auto base = exl::util::GetMainModuleInfo().m_Total.m_Start;
+            const auto manager = *reinterpret_cast<const std::uintptr_t*>(base + IceMakerMgr);
+            if (!coop::game::CanReadMemory(manager, 0x98))
+                return;
+            s_ShatteredSerial[s] = request.m_Serial;
+            // Le chemin natif libère également l'emplacement dans IceMakerMgr.
+            BreakBlockHook::Orig(manager, id, true);
+            if (Log())
+                Logging.Log("[botw-coop] glace : notre pilier n.%u brise par le partenaire", request.m_Serial);
+        }
 
         float Dist2(const float a[3], const float b[3]) {
             const float dx = a[0] - b[0], dy = a[1] - b[1], dz = a[2] - b[2];
@@ -152,6 +216,9 @@ namespace coop::ice {
 
         void RemoveCopy(int s, const char* why) {
             Copy& c = s_Copies[s];
+            s_WatchedIds[s].store(0, std::memory_order_release);
+            if (c.m_BreakAt != 0)
+                g_ShatterOutgoing[s].Store({});
             if (c.m_Actor != 0 && coop::game::IsActorListed(c.m_Actor)) {
                 coop::game::DeleteActor(c.m_Actor);
                 s_Dying[s_NextDying] = c.m_Actor;
@@ -159,11 +226,8 @@ namespace coop::ice {
             }
             if (c.m_State != CopyState::None && Log())
                 Logging.Log("[botw-coop] glace : pilier n.%u du partenaire retire (%s)", c.m_Serial, why);
-            /* Une creation en cours reste attendue (sa poignee) : elle sera retiree des qu'elle sera prete. */
-            if (c.m_State == CopyState::Requested) {
-                c.m_Serial = 0;
-                return;
-            }
+            if (c.m_State == CopyState::Requested)
+                coop::game::CancelActorRequest(s_Handles[s]);
             c = Copy {};
         }
 
@@ -179,17 +243,15 @@ namespace coop::ice {
             }
             const bool wrongStage = !want.m_Scope.Matches(peerStage);
             const bool stale = wrongStage || s_RemoteChanged[s] == 0 || s_Frames - s_RemoteChanged[s] > StaleFrames;
-            if (wrongStage && c.m_State == CopyState::Requested) {
-                coop::game::CancelActorRequest(s_Handles[s]);
-                c = Copy {};
-            }
+            if ((c.m_State == CopyState::Requested || c.m_State == CopyState::Alive) && !c.m_Scope.Matches(peerStage))
+                RemoveCopy(s, "visite terminee");
             const float at[3] = { want.m_Mtx[3], want.m_Mtx[7], want.m_Mtx[11] };
             const bool wanted = !stale && want.m_Alive != 0 && want.m_Serial != 0 && Dist2(at, s_PlayerPos) <= ShowRadius * ShowRadius;
 
             if (c.m_State == CopyState::Requested) {
                 const int status = coop::game::GetHandleStatus(s_Handles[s]);
                 if (status == 2) {
-                    if (c.m_Serial == 0 || !wanted || c.m_Serial != want.m_Serial) {
+                    if (!wanted || c.m_Serial != want.m_Serial) {
                         coop::game::CancelActorRequest(s_Handles[s]);
                         c = Copy {};
                         return;
@@ -222,6 +284,22 @@ namespace coop::ice {
             }
             if (c.m_State == CopyState::Alive && c.m_Serial != want.m_Serial)
                 RemoveCopy(s, "nouveau pilier");
+            if (c.m_State == CopyState::Alive) {
+                const auto now = coop::clock::NowMs();
+                const auto shatter = s_BrokenIds[s].exchange(0, std::memory_order_acq_rel);
+                if (shatter != 0 && shatter == s_WatchedIds[s].load(std::memory_order_acquire) && c.m_BreakAt == 0) {
+                    c.m_BreakAt = now;
+                    g_ShatterOutgoing[s].Store({peerStage, now, c.m_Serial, coop::session::g_Remote.Id()});
+                    if (Log())
+                        Logging.Log("[botw-coop] glace : demande de briser le pilier n.%u du partenaire", c.m_Serial);
+                }
+                if (c.m_BreakAt != 0 && now - c.m_BreakAt <= ShatterLifetimeMs)
+                    return;
+                if (c.m_BreakAt != 0) {
+                    c.m_BreakAt = 0;
+                    g_ShatterOutgoing[s].Store({});
+                }
+            }
             if (c.m_State == CopyState::Alive && !coop::game::IsActorListed(c.m_Actor)) {
                 if (s_Frames - c.m_AwakeAt <= WakeGraceFrames)
                     return;
@@ -229,12 +307,14 @@ namespace coop::ice {
                 if (Log())
                     Logging.Log("[botw-coop] glace : pilier n.%u absent apres %lu images", c.m_Serial, s_Frames - c.m_AwakeAt);
 #endif
-                c = Copy {}; /* detruit dans notre monde (casse) : recree au prochain passage */
+                s_WatchedIds[s].store(0, std::memory_order_release);
+                c = Copy {}; /* acteur sorti du relevé : le partenaire peut encore avoir son pilier */
                 return;
             }
             if (c.m_State == CopyState::None) {
                 s_Handles[s] = coop::game::ActorHandle {};
                 if (coop::game::RequestCreateActor(BlockActor, at, s_Handles[s])) {
+                    c.m_Scope = peerStage;
                     c.m_State = CopyState::Requested;
                     c.m_Serial = want.m_Serial;
                     c.m_Since = s_Frames;
@@ -243,6 +323,11 @@ namespace coop::ice {
                             static_cast<double>(at[0]), static_cast<double>(at[1]), static_cast<double>(at[2]));
                 }
                 return;
+            }
+            if (c.m_State == CopyState::Alive && s_WatchedIds[s].load(std::memory_order_relaxed) == 0) {
+                std::uint32_t id[2];
+                if (ReadProcId(c.m_Actor, id))
+                    s_WatchedIds[s].store(static_cast<std::uint64_t>(id[1]) << 32 | id[0], std::memory_order_release);
             }
             /* Copie en place : posee a la matrice du partenaire, a la creation puis de temps en temps. */
             if (c.m_State == CopyState::Alive && (c.m_Placed == 0 || s_Frames - c.m_Placed >= PlaceEvery)) {
@@ -253,6 +338,10 @@ namespace coop::ice {
         }
     }
 
+    void Install() {
+        BreakBlockHook::InstallAtOffset(BreakBlock);
+    }
+
     void OnFrame() {
         s_Frames++;
         const auto stage = coop::game::ReadLoadedStage();
@@ -260,6 +349,9 @@ namespace coop::ice {
             /* Chargement : les acteurs disparaissent avec le monde ; une creation en cours finit apres. */
             for (int s = 0; s < Slots; s++) {
                 s_Own[s] = 0;
+                s_WatchedIds[s].store(0, std::memory_order_release);
+                s_BrokenIds[s].store(0, std::memory_order_release);
+                g_ShatterOutgoing[s].Store({});
                 if (s_Copies[s].m_State == CopyState::Alive)
                     s_Copies[s] = Copy {};
                 State st;
@@ -304,8 +396,11 @@ namespace coop::ice {
         }
 #endif
         const auto peerStage = coop::session::g_Remote.ScopeInStage(stage);
-        for (int s = 0; s < Slots; s++)
+        const auto now = coop::clock::NowMs();
+        for (int s = 0; s < Slots; s++) {
+            BreakOwned(s, peerStage, now);
             ApplyRemote(s, peerStage);
+        }
     }
 
 }

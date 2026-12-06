@@ -32,6 +32,19 @@ namespace coop::ice {
     /* Ecrit par le fil reseau (messages ICE du partenaire), lu par le fil du jeu. */
     inline SeqValue<State> g_Remote[Slots];
 
+    // Demande de briser le pilier d'origine après une commande native sur sa copie.
+    constexpr std::uint64_t ShatterLifetimeMs = 3000;
+    struct Shatter {
+        coop::session::SpatialScope m_Scope;
+        std::uint64_t m_TimeMs = 0;
+        std::uint32_t m_Serial = 0;
+        int m_Owner = 0;
+    };
+    inline SeqValue<Shatter> g_ShatterOutgoing[Slots];
+    inline SeqValue<Shatter> g_ShatterIncoming[Slots];
+
+    void Install();
+
     /* Fil du jeu, chaque image. */
     void OnFrame();
 
