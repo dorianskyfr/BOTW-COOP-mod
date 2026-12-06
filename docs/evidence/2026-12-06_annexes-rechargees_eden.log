@@ -1,0 +1,30 @@
+BOTW 1.9.0, Eden 0.2.1, deux profils locaux jetables, module de production.
+
+Défaut reproduit
+- Une ligne de marqueur COOPTX 1 avec la partie coop a six champs après son identifiant.
+  Le lecteur ne copiait la quantité, la durabilité et le bonus que pour l’ancienne forme
+  à cinq champs. Un chargement puis une sauvegarde réécrivaient les valeurs par défaut.
+  Exemple observé après rechargement d’un lot de deux. Le marqueur du lot 973ddb19
+  passait de quantité 2 à quantité 1. Le fichier d’inventaire et SQLite restaient exacts.
+- Le lecteur conserve maintenant les valeurs dans les deux formes. Les annexes courtes
+  gardent leurs valeurs par défaut. Les annexes déjà réécrites avant le correctif
+  conservent leurs données disponibles.
+
+Rechargement et sauvegarde avec le module corrigé
+- J1 charge la révision 706. La sélection de l’épée affiche dans l’interface native son
+  nom, Attaque +10 et sa durabilité 2000 (capture 2026-12-06_bandeau-epee-bonus_eden.png).
+- Les commandes L+R permettent de proposer un lot de deux champignons c53a172a.
+  J1 sauvegarde à la révision 707 et J2 accepte et sauvegarde à la révision 9.
+  SQLite enregistre une seule livraison de quantité 2.
+- J1 recharge la révision 707 et enregistre la révision 708. Les sept lignes D/C
+  sont identiques, y compris le débit de deux champignons, l’épée avec 2000, 1, 10,
+  et le bouclier à 2000. Le relais relit l’intention du lot avec x2 et la garde livrée.
+- J2 recharge la révision 9 et enregistre la révision 10. Les sept lignes D/C
+  sont identiques, dont le crédit de deux champignons et celui du bouclier à 2000.
+  Le fichier d’inventaire de J2 contient exactement deux champignons.
+- SQLite termine avec 519 livrés (512 historiques synthétiques), aucun ouvert
+  et aucune divergence. Les 18 fichiers solo de chaque profil gardent leur SHA-256.
+
+Builds de développement et de production compilés. Contrôles du relais 246/246,
+du journal 43/43, des règles de partage 26/26, des pilotes 17/17 et des trois
+vérifications C++ (libellés, cadence de correction, contrôle manette).

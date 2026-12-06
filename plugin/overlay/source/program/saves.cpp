@@ -602,7 +602,7 @@ namespace coop::saves {
                                 std::memcpy(m.m_Party, party, 9);
                             if (ok && std::strcmp(name, "-") != 0)
                                 std::snprintf(m.m_Name, sizeof(m.m_Name), "%s", name);
-                            if (ok && fields == 5) {
+                            if (ok && fields >= 5) {
                                 m.m_Count = qty;
                                 m.m_Value = value;
                                 m.m_ModFlags = flags;

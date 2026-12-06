@@ -1,0 +1,31 @@
+BOTW 1.9.0, Eden 0.2.1, deux profils jetables dans Ruta. Inventaires témoins préparés
+par le build de développement avec COOP_TEST_GIVE et COOP_TEST_BONUS. L’arc, l’épée
+et le bouclier ont été sélectionnés, offerts et réclamés par les commandes du jeu.
+Aucune modification de la vie ni des drapeaux du jeu.
+
+- Arc de voyageur Weapon_Bow_001, transfert 7d7aef4d, durabilité 2000, sans bonus.
+  J1 sauvegarde à la révision 703 et J2 à la révision 4. SQLite indique DELIVERED.
+- Épée de voyageur Weapon_Sword_001, transfert 96b59690, durabilité 2000, bonus Attaque +10.
+  La sélection native affiche « Attaque +10 · Dur. 2000 ». J1 sauvegarde à la révision 704
+  et J2 à la révision 5. SQLite indique DELIVERED. Dans l’inventaire natif de J2, deux épées
+  témoins sont visibles et l’exemplaire reçu affiche « Attack Up +10 ».
+  Capture 2026-12-06_credit-epee-bonus-j2_eden.png.
+- Deux dépôts coexistent dans SQLite lors du lot suivant. J1 dépose un bouclier en bois
+  Weapon_Shield_001 (da399eca, durabilité 2000, révision 705). J2 dépose l’une de ses deux
+  épées identiques (5a2b97c4, durabilité 2000, Attaque +10, révision 6).
+  Les deux joueurs acceptent. L’épée est livrée chez J1 à la révision 706.
+- J2 reçoit le bouclier en mémoire, mais l’aide native « Change Shield » empêche la
+  sauvegarde avant l’arrêt des jeux et du relais. SQLite garde ASSIGNED.
+  Après relance des deux profils et du relais, J2 recharge le point à la révision 6.
+  Le journal passe à ESCROW, J2 accepte à nouveau, ferme l’aide et sauvegarde. SQLite note
+  ASSIGNED puis DELIVERED à la révision 7. Le bouclier est crédité une seule fois.
+- Lecture des fichiers coop finalement engagés. J1 possède une épée de voyageur (2000,
+  flags 1, bonus 10), aucun arc de voyageur et aucun bouclier en bois. J2 possède une
+  épée de voyageur (2000, flags 1, bonus 10), deux arcs de voyageur (2000) et deux boucliers
+  en bois (2000), chaque fois avec un exemplaire témoin et un exemplaire crédité.
+  Les 18 fichiers solo de chaque profil gardent leur SHA-256. Le journal termine avec
+  518 transferts livrés (512 historiques synthétiques), aucun ouvert.
+
+Il s’agit d’équipements préparés pour l’essai. Les deux épées de J2 étaient identiques.
+Les bonus de durabilité et les échanges entre équipements de même nom aux valeurs
+différentes restent à vérifier en jeu.

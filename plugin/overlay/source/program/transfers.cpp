@@ -1,4 +1,5 @@
 #include "transfers.hpp"
+#include "trade_description.hpp"
 
 #include "clock.hpp"
 #include "config.hpp"
@@ -208,13 +209,6 @@ namespace coop::transfers {
                                                     && a.m_Bonus.m_Value == b.m_Bonus.m_Value));
         }
 
-        void Describe(char* out, std::size_t cap, const char* name, int count, int value, std::uint32_t modFlags) {
-            if (value > 0)
-                std::snprintf(out, cap, "%s (%d%s)", Label(name), value, modFlags != 0 ? ", bonus" : "");
-            else
-                std::snprintf(out, cap, "%d × %s", count, Label(name));
-        }
-
         /* Choix de l'objet a proposer : materiaux et equipements non equipes, dans l'ordre de l'inventaire. */
         const coop::game::PouchEntry* SelectItem(int direction) {
             const int n = coop::game::ReadPouch(s_Pouch, PouchLimit, TradeTypes);
@@ -237,10 +231,10 @@ namespace coop::transfers {
             if (s_Sel.m_Type == MaterialType && s_Quantity > s_Sel.m_Value)
                 s_Quantity = s_Sel.m_Value;
             if (direction != 0) {
-                char what[80], msg[160];
-                Describe(what, sizeof(what), s_Sel.m_Name, s_Sel.m_Type == MaterialType ? s_Quantity : 1,
-                         s_Sel.m_Type == MaterialType ? 0 : s_Sel.m_Value, s_Sel.m_Bonus.m_Flags);
-                std::snprintf(msg, sizeof(msg), "Choisi : %s · L+R+Y pour proposer", what);
+                char what[128], msg[192];
+                DescribeItem(what, sizeof(what), Label(s_Sel.m_Name), s_Sel.m_Type == MaterialType ? s_Quantity : 1,
+                             s_Sel.m_Type == MaterialType ? 0 : s_Sel.m_Value, s_Sel.m_Bonus.m_Flags, s_Sel.m_Bonus.m_Value);
+                std::snprintf(msg, sizeof(msg), "%s · L+R+Y proposer", what);
                 coop::notify::Post(msg);
             }
             return &s_Sel;
@@ -254,8 +248,8 @@ namespace coop::transfers {
             }
             const int limit = sel->m_Value < MaxBatch ? sel->m_Value : MaxBatch;
             s_Quantity = s_Quantity + delta < 1 ? 1 : (s_Quantity + delta > limit ? limit : s_Quantity + delta);
-            char what[80], msg[160];
-            Describe(what, sizeof(what), sel->m_Name, s_Quantity, 0, 0);
+            char what[128], msg[192];
+            DescribeItem(what, sizeof(what), Label(sel->m_Name), s_Quantity, 0, 0, 0);
             std::snprintf(msg, sizeof(msg), "Quantité : %s · L+R+Y pour proposer", what);
             coop::notify::Post(msg);
         }
@@ -344,8 +338,8 @@ namespace coop::transfers {
                 s_Quantity = 1;
             Logging.Log("[botw-coop] transferts : don %.8s de %s x%d (durabilite %d, bonus %x/%d), envoye a la prochaine sauvegarde",
                         id, item.m_Name, count, value, flags, modValue);
-            char what[80], msg[160];
-            Describe(what, sizeof(what), item.m_Name, count, value, flags);
+            char what[128], msg[192];
+            DescribeItem(what, sizeof(what), Label(item.m_Name), count, value, flags, modValue);
             std::snprintf(msg, sizeof(msg), "%s · proposé à la prochaine sauvegarde", what);
             coop::notify::Post(msg);
         }
@@ -420,9 +414,9 @@ namespace coop::transfers {
                 return;
             }
             Logging.Log("[botw-coop] transferts : %s recu (transfert %.8s), livre a la prochaine sauvegarde", e.m_Name, e.m_Id);
-            char msg[160];
-            char what[80];
-            Describe(what, sizeof(what), e.m_Name, e.m_Count, e.m_Value, e.m_ModFlags);
+            char msg[192];
+            char what[128];
+            DescribeItem(what, sizeof(what), Label(e.m_Name), e.m_Count, e.m_Value, e.m_ModFlags, e.m_ModValue);
             std::snprintf(msg, sizeof(msg), e.m_OwnDeposit ? "Dépôt repris : %s" : "Reçu : %s", what);
             coop::notify::Post(msg);
             e.m_Step = Step::Done;
@@ -550,9 +544,9 @@ namespace coop::transfers {
                     e->m_Step = Step::Done;
             } else if (std::sscanf(line, "TXN %39s %d", id, &giverPid) == 2) {
                 if (Entry* e = Find(id); e != nullptr && e->m_OwnDeposit && e->m_Step == Step::Offered) {
-                    char msg[160];
-                    char what[80];
-                    Describe(what, sizeof(what), e->m_Name, e->m_Count, e->m_Value, e->m_ModFlags);
+                    char msg[192];
+                    char what[128];
+                    DescribeItem(what, sizeof(what), Label(e->m_Name), e->m_Count, e->m_Value, e->m_ModFlags, e->m_ModValue);
                     std::snprintf(msg, sizeof(msg), "%s refusé · L+R+X pour reprendre le dépôt", what);
                     coop::notify::Post(msg);
                 }
@@ -630,9 +624,9 @@ namespace coop::transfers {
         if (Entry* offer = ledger ? FirstOffer(false) : nullptr) {
             if (std::strcmp(presented, offer->m_Id) != 0) {
                 std::memcpy(presented, offer->m_Id, sizeof(presented));
-                char msg[160];
-                char what[80];
-                Describe(what, sizeof(what), offer->m_Name, offer->m_Count, offer->m_Value, offer->m_ModFlags);
+                char msg[192];
+                char what[128];
+                DescribeItem(what, sizeof(what), Label(offer->m_Name), offer->m_Count, offer->m_Value, offer->m_ModFlags, offer->m_ModValue);
                 std::snprintf(msg, sizeof(msg), "Offre : %s · L+R+A accepter, L+R+B refuser", what);
                 coop::notify::Post(msg);
             }
