@@ -159,6 +159,12 @@ public sealed class Setup
             _log($"Mod à jour ({o.Settings.InstalledVersion}).");
             return false;
         }
+        if (o.Settings.HoldVersion)
+        {
+            _log($"Version {o.Settings.InstalledVersion} gardée après un retour en arrière : la version {rel.Tag} "
+                 + "s'installera avec le bouton d'installation.");
+            return false;
+        }
         _log($"Mise à jour du mod : {o.Settings.InstalledVersion} → {rel.Tag}");
         o.Release = rel;
         await InstallAsync(o);
@@ -267,12 +273,21 @@ public sealed class Setup
             version = rel.Tag;
         }
         var modDir = Path.Combine(Work, "mod");
+        // Extraction a cote puis echange : une archive abimee laisse la version installee intacte.
+        var fresh = modDir + ".new";
+        if (Directory.Exists(fresh))
+            Directory.Delete(fresh, true);
+        ZipFile.ExtractToDirectory(zip, fresh);
+        if (!File.Exists(Path.Combine(fresh, "subsdk9")))
+        {
+            Directory.Delete(fresh, true);
+            throw new InvalidOperationException("Archive du mod incomplète (subsdk9 absent).");
+        }
         if (Directory.Exists(modDir))
             Directory.Delete(modDir, true);
-        ZipFile.ExtractToDirectory(zip, modDir);
-        if (!File.Exists(Path.Combine(modDir, "subsdk9")))
-            throw new InvalidOperationException("Archive du mod incomplète (subsdk9 absent).");
+        Directory.Move(fresh, modDir);
         var modVersion = File.Exists(Path.Combine(modDir, "VERSION")) ? File.ReadAllText(Path.Combine(modDir, "VERSION")).Trim() : version;
+        RememberInstalledZip(s, zip, modVersion);
         _log($"Mod : version {modVersion}");
         _progress(10);
 
@@ -338,8 +353,57 @@ public sealed class Setup
             EnsureUpdateSelected(dataDir, s.UpdateNsp);
         }
         s.InstalledVersion = modVersion;
+        if (string.IsNullOrEmpty(o.LocalModZip))
+            s.HoldVersion = false;  // installation d'une release : les mises a jour automatiques reprennent
         s.Save();
         _progress(100);
+    }
+
+    /// <summary>
+    /// Garde l'archive de chaque version installee dans Work/versions (deux au plus : l'actuelle et la
+    /// precedente). Les archives locales d'essai y sont copiees aussi, le fichier d'origine pouvant disparaitre.
+    /// </summary>
+    static void RememberInstalledZip(Settings s, string zip, string modVersion)
+    {
+        var dir = Path.Combine(Work, "versions");
+        Directory.CreateDirectory(dir);
+        var safe = string.Concat(modVersion.Select(c => char.IsLetterOrDigit(c) || c == '.' || c == '-' ? c : '_'));
+        var kept = Path.Combine(dir, $"botw-coop-mod-{safe}.zip");
+        if (!string.Equals(Path.GetFullPath(zip), Path.GetFullPath(kept), StringComparison.OrdinalIgnoreCase))
+            File.Copy(zip, kept, true);
+        if (!string.IsNullOrEmpty(s.InstalledVersion) && s.InstalledVersion != modVersion
+            && !string.IsNullOrEmpty(s.InstalledModZip) && File.Exists(s.InstalledModZip))
+        {
+            s.PreviousVersion = s.InstalledVersion;
+            s.PreviousModZip = s.InstalledModZip;
+        }
+        s.InstalledModZip = kept;
+        foreach (var old in Directory.GetFiles(dir, "botw-coop-mod-*.zip"))
+            if (!PathEquals(old, kept) && !PathEquals(old, s.PreviousModZip))
+                File.Delete(old);
+    }
+
+    static bool PathEquals(string a, string b) => !string.IsNullOrEmpty(a) && !string.IsNullOrEmpty(b)
+        && string.Equals(Path.GetFullPath(a), Path.GetFullPath(b), StringComparison.OrdinalIgnoreCase);
+
+    public static bool CanRollback(Settings s) => !string.IsNullOrEmpty(s.PreviousModZip) && File.Exists(s.PreviousModZip);
+
+    /// <summary>
+    /// Reinstalle la version precedente depuis son archive gardee. Les sauvegardes ne sont pas touchees ; les deux
+    /// joueurs doivent avoir la meme version (le relais refuse un protocole different).
+    /// </summary>
+    public async Task<string> RollbackAsync(Options o)
+    {
+        var s = o.Settings;
+        if (!CanRollback(s))
+            throw new InvalidOperationException("Aucune version précédente n'est gardée sur ce PC.");
+        var target = s.PreviousVersion;
+        _log($"Retour à la version {target} (actuelle : {s.InstalledVersion}).");
+        o.LocalModZip = s.PreviousModZip;
+        await InstallAsync(o);
+        s.HoldVersion = true;
+        s.Save();
+        return $"Version {s.InstalledVersion} réinstallée. L'autre joueur doit utiliser la même version.";
     }
 
     static void CheckInputs(Settings s)

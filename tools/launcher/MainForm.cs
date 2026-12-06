@@ -41,6 +41,7 @@ public sealed class MainForm : Form
     readonly FlatButton _settingsBtn = new() { Kind = FlatButton.Kinds.Ghost, Text = "⚙  Paramètres" };
     readonly FlatButton _logBtn = new() { Kind = FlatButton.Kinds.Ghost, Text = "☰  Journal" };
     readonly FlatButton _uninstall = new() { Kind = FlatButton.Kinds.DangerGhost, Text = "Désinstaller" };
+    readonly FlatButton _rollback = new() { Kind = FlatButton.Kinds.DangerGhost, Text = "Version précédente" };
     readonly FlatButton _packLogs = new() { Kind = FlatButton.Kinds.Ghost, Text = "⇪  Journaux à envoyer" };
     readonly Label _versionLabel = new() { AutoSize = false, ForeColor = Theme.Muted, TextAlign = ContentAlignment.MiddleRight };
 
@@ -100,7 +101,7 @@ public sealed class MainForm : Form
         BuildSettingsPage();
         BuildLogPage();
         BuildFooter();
-        _busyButtons.AddRange(new[] { _play, _install, _uninstall, _back });
+        _busyButtons.AddRange(new[] { _play, _install, _uninstall, _rollback, _back });
 
         LoadForm();
         _hostBtn.Click += (_, _) => SetRole(Role.Host);
@@ -111,6 +112,7 @@ public sealed class MainForm : Form
         _install.Click += async (_, _) => await Busy(InstallAsync);
         _play.Click += async (_, _) => await Busy(PlayAsync);
         _uninstall.Click += (_, _) => Uninstall();
+        _rollback.Click += async (_, _) => { await Busy(RollbackAsync); RefreshStatus(); };
         _settingsBtn.Click += (_, _) => ShowPage(_settingsPage.Visible ? _mainPage : _settingsPage);
         _logBtn.Click += (_, _) => ShowPage(_logPage.Visible ? _mainPage : _logPage);
         _back.Click += (_, _) => { ReadForm(); _s.Save(); RefreshStatus(); LoadGameIconAsync(); ShowPage(_mainPage); };
@@ -298,10 +300,11 @@ public sealed class MainForm : Form
         _logBtn.SetBounds(S(164), y, S(120), S(34));
         _packLogs.SetBounds(S(288), y, S(190), S(34));
         _uninstall.SetBounds(S(482), y, S(120), S(34));
-        _versionLabel.SetBounds(S(606), y, S(310), S(34));
+        _rollback.SetBounds(S(606), y, S(170), S(34));
+        _versionLabel.SetBounds(S(780), y, S(136), S(34));
         _versionLabel.Font = Theme.Font(9f);
         _versionLabel.BackColor = Theme.Bg;
-        Controls.AddRange(new Control[] { _settingsBtn, _logBtn, _packLogs, _uninstall, _versionLabel });
+        Controls.AddRange(new Control[] { _settingsBtn, _logBtn, _packLogs, _uninstall, _rollback, _versionLabel });
     }
 
     // ---- Etat ----
@@ -427,6 +430,11 @@ public sealed class MainForm : Form
             _status.Dot = Theme.Muted;
             _status.Text = IsConfigured() ? "Mod non installé" : "À configurer : indiquez vos fichiers dans les paramètres";
         }
+        else if (_latest != null && _latest.Tag != installed && _s.HoldVersion)
+        {
+            _status.Dot = Theme.Warn;
+            _status.Text = $"Mod {installed} gardé · version {_latest.Tag} disponible par « Réinstaller / Mettre à jour »";
+        }
         else if (_latest != null && _latest.Tag != installed)
         {
             _status.Dot = Theme.Warn;
@@ -439,6 +447,9 @@ public sealed class MainForm : Form
         }
         _status.Invalidate();
         _install.Text = string.IsNullOrEmpty(installed) ? "Installer le mod" : "Réinstaller / Mettre à jour";
+        _rollback.Visible = Setup.CanRollback(_s);
+        if (_rollback.Visible)
+            _rollback.Text = $"Revenir à {_s.PreviousVersion}";
         _versionLabel.Text = CoopSaveText();
     }
 
@@ -721,6 +732,23 @@ public sealed class MainForm : Form
             Log("ERREUR : " + e.Message);
         }
         RefreshStatus();
+    }
+
+    async Task RollbackAsync()
+    {
+        ReadForm();
+        if (!Setup.CanRollback(_s))
+            throw new InvalidOperationException("Aucune version précédente n'est gardée sur ce PC.");
+        if (MessageBox.Show(this, $"Revenir à la version {_s.PreviousVersion} du mod (actuelle : {_s.InstalledVersion}) ?\n\n"
+                + "Vos sauvegardes ne sont pas touchées. L'autre joueur doit utiliser la même version.\n"
+                + "Les mises à jour automatiques reprendront avec le bouton d'installation.",
+                "BOTW Coop", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+            return;
+        var message = await Task.Run(() => NewSetup().RollbackAsync(new Setup.Options
+        {
+            Settings = _s, DataDirOverride = _dataDirOverride,
+        }));
+        Log(message);
     }
 
     void StopRelay()

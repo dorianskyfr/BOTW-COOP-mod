@@ -16,7 +16,7 @@ static class Program
     static int Main(string[] args)
     {
         string dataDir = null, zip = null, ryujinx = null, baseNsp = null, update = null, guest = null, password = null;
-        bool headless = false, updateOnly = false;
+        bool headless = false, updateOnly = false, rollback = false;
         string screenshot = null, page = "main";
         int relayTest = 0, duoTest = 0;
         for (int i = 0; i < args.Length; i++)
@@ -29,6 +29,7 @@ static class Program
                 case "--work-dir": Settings.WorkDirOverride = Path.GetFullPath(Next()); break;
                 case "--install-now": headless = true; break;
                 case "--update-if-needed": headless = true; updateOnly = true; break;
+                case "--rollback": headless = true; updateOnly = true; rollback = true; break;
                 case "--screenshot": screenshot = Next(); break;
                 case "--page": page = Next(); break;
                 case "--relay-test": relayTest = int.Parse(Next()); break;
@@ -61,7 +62,7 @@ static class Program
         if (duoTest > 0)
             return DuoTest(duoTest, dataDir);
         if (headless)
-            return InstallHeadless(dataDir, zip, ryujinx, baseNsp, update, guest, password, updateOnly);
+            return InstallHeadless(dataDir, zip, ryujinx, baseNsp, update, guest, password, updateOnly, rollback);
         ApplicationConfiguration.Initialize();
         var form = new MainForm(dataDir, zip);
         if (screenshot != null)
@@ -146,7 +147,8 @@ static class Program
         }
     }
 
-    static int InstallHeadless(string dataDir, string zip, string ryujinx, string baseNsp, string update, string guest, string password, bool updateOnly)
+    static int InstallHeadless(string dataDir, string zip, string ryujinx, string baseNsp, string update, string guest, string password, bool updateOnly,
+        bool rollback = false)
     {
         Directory.CreateDirectory(Settings.WorkDir);
         var logPath = Path.Combine(Settings.WorkDir, "install.log");
@@ -162,7 +164,10 @@ static class Program
         {
             var setup = new Setup(line => log.WriteLine(line), p => log.WriteLine($"[{p} %]"));
             var options = new Setup.Options { Settings = s, DataDirOverride = dataDir, LocalModZip = zip };
-            if (updateOnly)
+            if (rollback)
+                // Reglages gardes (updateOnly), version precedente reinstallee depuis son archive.
+                log.WriteLine(setup.RollbackAsync(options).GetAwaiter().GetResult());
+            else if (updateOnly)
                 // Meme etape que le bouton « Jouer », sans lancer le jeu.
                 log.WriteLine(setup.UpdateIfNeededAsync(options).GetAwaiter().GetResult() ? "MIS A JOUR" : "DEJA A JOUR");
             else

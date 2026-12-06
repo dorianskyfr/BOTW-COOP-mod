@@ -26,6 +26,16 @@ public sealed class Settings
     public bool FirewallTipShown { get; set; }
     /// <summary>Version du mod installee (etiquette de la release GitHub).</summary>
     public string InstalledVersion { get; set; } = "";
+    /// <summary>Version installee avant la derniere mise a jour, et son archive (retour en arriere).</summary>
+    public string PreviousVersion { get; set; } = "";
+    public string PreviousModZip { get; set; } = "";
+    /// <summary>Archive de la version installee (gardee pour un retour en arriere ulterieur).</summary>
+    public string InstalledModZip { get; set; } = "";
+    /// <summary>
+    /// Vrai apres un retour en arriere : la mise a jour automatique attend une demande explicite, sinon elle
+    /// reinstallerait aussitot la version ecartee.
+    /// </summary>
+    public bool HoldVersion { get; set; }
     /// <summary>Empreinte des fichiers du jeu et de la version des scripts ayant servi a la generation.</summary>
     public string GeneratedKey { get; set; } = "";
 
