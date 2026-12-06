@@ -1,0 +1,23 @@
+BOTW 1.9.0, Eden 0.2.1, deux copies locales des points coop à un terminal.
+Les fichiers game_data.sav du point 2 correspondent aux deux sources
+(3036c2799e53… pour J1, 6ee0a5515932… pour J2). Copie du module de
+développement avec entrées natives assistées par le pilote.
+
+- La présentation Vulkan de la configuration de test affiche 12 à 14 FPS
+  dans les premières captures à deux. Avec Immediate, l’affichage revient
+  autour de 30 FPS sur les captures suivantes. Relevés ponctuels sans
+  campagne comparative avec Ryujinx.
+- J1 s’engage dans le passage bas, heurte le mur du coude et finit dans le
+  bassin. J2 le franchit en avançant d’abord vers x=-18 à z=10 environ puis
+  en longeant x=-18 jusqu’à z=26. Il sort sur la rampe près de (-34,12,27).
+- À hauteur de la Malice, J2 revient du parapet vers (-35.4,22,-0.4) et
+  continue jusqu’à (-35.4,23.1,-7.5). Il rejoint le seuil de la petite roue
+  en (-34.14,29.95,-32.35). J1 est arrêté ensuite pour l’essai séparé du
+  journal des transferts.
+- J2 sélectionne Cryonis avec la sélection rapide native et vise le jet du
+  seuil. Il avance en gardant la visée jusqu’à (-24.54,30.06,-34.54). Le
+  Gardien l’engage. Le dernier appui A intervient pendant le Game Over et
+  le jeu recharge le point. Aucun pilier créé et aucun terminal acquis.
+- Après les essais, les deux points 2 gardent leur SHA-256 et la valeur 4
+  de Counter_TerminalWater. Les dossiers test isolaient leurs NAND et
+  contenaient les points coop. Les deux points sources restent identiques.

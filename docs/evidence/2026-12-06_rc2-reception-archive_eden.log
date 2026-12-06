@@ -1,0 +1,37 @@
+Candidate locale v1.0.0-rc.2, 2026-12-06. Correctif de réception da3ffed.
+BOTW 1.9.0, Eden 0.2.1, deux profils locaux jetables.
+
+Fabrication et contrôle des archives
+- botw-coop-mod.zip SHA-256 887905d25c9499d75143458cb7ea04635bf93024ba1ccb524cf70a64cfac68a3.
+- BotwCoopLauncher.exe SHA-256 d6eb8228917f9c75f8bf20f2f18c31703b085c2b683b9dd1398394ba8972ed87.
+- launcher.json SHA-256 144f33b2195391634c87921d72ac481d3a4c4feaf4dc3c6e4a7d0a7be30e6c53.
+- subsdk9 SHA-256 1a782d3fb1ebe431eaa898a9357a2dc2b3a8cecd6dabd63d61a4668381462fdf.
+- Archive contrôlée avec 12 entrées, dont le module de production, la version
+  et 10 scripts. Aucun fichier du jeu et aucun pilote n’ont été empaquetés.
+  La fabrication compile le module avec COOP_DEFINES vide.
+- La fabrication précédente avait laissé les anciennes sommes dans
+  SHA256SUMS après reconstruction. Le script régénère désormais le document
+  à partir des trois fichiers produits. Les trois empreintes sont relues et
+  vérifiées indépendamment sur le paquet d’essai.
+- Les archives RC1 et la première version de la RC2 gardent leurs SHA-256.
+  La première RC2 reste disponible localement dans build/rc2-archive-cb00ac5.
+
+Contrôles
+- Builds de développement et de production compilés. Vérifications 246/246
+  relais, 43/43 journal, 26/26 partage, 17/17 pilotes et trois contrôles C++.
+- Installation par le BotwCoopLauncher.exe de l’archive, avec --install-now.
+  Le même lanceur démarre le relais sur 127.0.0.1:47800 et les deux profils
+  via --duo-test. Les modules installés correspondent octet pour octet au zip.
+- Profils transactionnels 19b330db et d0da9017. Chargement du point Ruta
+  dans les deux fenêtres (MainFieldDungeon/RemainsWater). Les mêmes profils
+  et les poses en jeu sont retrouvés après fermeture et relance du duo.
+- Les deux joueurs engagent une première sauvegarde coop à la révision 1.
+- J1 propose un Champi silencio (a9a81675), puis le duo ferme avant
+  sauvegarde. Au redémarrage, les deux fenêtres reprennent la révision 1.
+  Le journal passe l’intention en CANCELLED sans révision de débit ni
+  de crédit.
+- J1 propose un nouveau champignon (441af279). La sauvegarde de J1 à la
+  révision 2 confirme le débit. J2 accepte le dépôt et sauvegarde à la
+  révision 2. Le journal enregistre une ligne DELIVERED à quantité 1
+  et le journal Eden de J2 confirme le crédit. SQLite renvoie « ok »
+  au contrôle d’intégrité après arrêt des deux instances.

@@ -43,5 +43,18 @@ indépendant du texte de l’horloge se poursuit à partir de la mini-carte nati
   d’un contrôle explicite de la visibilité. Aucun appel de dessin vérifié en jeu
   n’est disponible pour l’instant.
 
+### Vérification statique sur le module 1.9.0
+
+À `main+0xdef350`, le jeu charge la chaîne `N_MiniMap_00` à
+`main+0x15cce84`, appelle le chercheur virtuel du layout (entrée `+0x60`),
+puis range le pointeur retourné dans l’écran principal à `+0x3650`.
+Cette routine donne un point d’observation du conteneur pendant sa création.
+Le cycle de vie d’un panneau ajouté reste à vérifier sous Eden.
+
+La table de symboles dynamiques de `main` ne contient ni `TextWriter`,
+ni `PrimitiveDrawer`, ni `DrawContext`, ni `TextBox`. La piste du dessin
+direct exige encore de localiser ces appels dans le code ou d’examiner
+les exports du SDK chargé avec le jeu.
+
 Le premier essai visuel du panneau indépendant doit conserver visibles l’horloge et
 la mini-carte. Les deux options conservent les repères natifs déjà utilisés par le mod.

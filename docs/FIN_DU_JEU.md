@@ -7,6 +7,11 @@
 - Essais Eden `bc4` et `bf1` (novembre) : les deux jeux sont allés jusqu’au scellement de Ganon. Les quatre Fléaux du château, Ganon Fléau et la Bête sont morts chez les deux joueurs, **après une mise à zéro de leur vie par l’outil d’essai**. La transition vers la plaine, l’arc de lumière et la cinématique du scellement sont documentés. [bc4](evidence/2026-11-19_boss-chateau_bc4.log) · [bf1](evidence/2026-11-21_ganon-bete-du-fleau_bf1.log) · NOTES §1895.
 - Non vérifié : combat aux points faibles avec les commandes du jeu, générique complet, sauvegarde étoilée, reprise de l’aventure après la fin, interruptions (mort, déconnexion, rechargement, un seul joueur au Sanctum).
 
+## Points de reprise contrôlés le 2026-12-06
+
+- Lecture en place de 3 271 fichiers `caption.sav` sous `build/eden` et `build/ryu`. Chaque fichier contient `GameClear` (`10b14096`) à 0. Le contrôle utilise les paires de mots u32 little-endian à partir de l’offset `0x0C`. Il couvre les points présents dans ces deux dossiers.
+- Les points coop 2 de `t_beast_guard_resume1/2` et de `t_ruta_interieur_resume` / `t_ruta_interieur_j2` sont des points de Ruta à un terminal. Leurs SHA-256 commencent par `3036c2799e53` (J1) et `6ee0a5515932` (J2). Les points inspectés de `t_sw1/t_sw1b` n’établissent pas de reprise au combat final.
+
 ## Données de la RomFS (vérifiées dans les fichiers)
 
 - Ganon Fléau : `Enemy_Ganon`, placement `067c1183` en E-4. Le flux active `LastBossIncompleteGanonGenerateFlag` (`f32b647f`), joue `Demo142_0`, lit les quatre `Clear_Remains*` pour l’intervention des Créatures (`Demo143_*`). `GanonDead` appelle `Demo145_0`.
@@ -15,7 +20,7 @@
 
 ## Points d’attention dans le code actuel (vérifiés)
 
-1. **Ganon Fléau est un ennemi de quête local.** `067c1183` figure dans les 181 ennemis protégés (`quest_local_flags.inc`, `QuestLocalEnemyIds`), apparition liée à `IsPlayed_Demo145_0`. Vie, position et animation de cet ennemi ne sont donc plus partagées (`enemy_life.cpp`). Les essais de novembre précèdent cette protection. Conséquence : chaque joueur combat son propre Ganon. La protection est voulue (ne jamais tuer le boss du partenaire en son absence) et doit être conservée.
+1. **Ganon Fléau passe par les rencontres communes.** Son placement `067c1183` figure parmi les ennemis de quête protégés (`quest_local_flags.inc`). Le suivi générique de la vie, des positions et des animations délègue cet acteur à `encounters.cpp`. Le jeu de chaque joueur garde son acteur et sa transition de mort. Le partage de dégâts exige une tentative commune valide. Les essais de novembre précèdent ce chemin.
 2. `cutscenes.txt` déployé autorise `Demo145_0`, `Demo146_*`, `Demo148_0`, `Demo149_1` ; `Demo147_0` et `Demo139_0` en sont absents.
 3. Le `sync-flags.bin` du dossier de déploiement inspecté contient encore `fa6890ab` (placement de l’arc de lumière) au groupe 2, alors que le catalogue actuel le classe local : régénérer avant tout essai de fin.
 4. `GameClear`, `IsGanonLiving`, `LastBoss*`, `Die_PGanon*` ne sont pas partagés : chaque monde garde sa fin. C’est cohérent avec la décision « progression partagée, fin propre à chaque sauvegarde ».
