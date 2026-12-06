@@ -13,6 +13,8 @@
  * Desactivation : build avec -DCOOP_NO_SEPARATE_SAVE (le fichier de reglages est lu trop tard :
  * le jeu ouvre ses sauvegardes avant).
  */
+#include <cstdint>
+
 namespace coop::saves {
 
     /* Pose les crochets (au demarrage, avant le code du jeu). */
@@ -20,5 +22,19 @@ namespace coop::saves {
 
     /* true si les chemins save:/ sont rediriges vers save:/coop/. */
     bool Active();
+
+    /*
+     * Evenements de sauvegarde pour le journal des transferts (docs/TRANSACTIONS_OBJETS.md). Un point est
+     * « engage » quand game_data.sav d'un dossier coop a ete ouvert en ecriture, ecrit sans erreur et ferme,
+     * puis que nn::fs::CommitSaveData("save") a rendu 0 (appel du jeu a main+0xe906f8, analyse 1.9.0).
+     * Le retour seul de SavePouchToGameData ou un accuse reseau ne prouvent rien.
+     */
+    struct SaveEvents {
+        std::uint32_t m_Committed;   /* points engages depuis le demarrage */
+        int m_CommittedSlot;         /* dossier du dernier point engage, -1 si aucun */
+        std::uint32_t m_Loaded;      /* points lus depuis le demarrage */
+        int m_LoadedSlot;            /* dossier du dernier game_data.sav lu, -1 si aucun */
+    };
+    SaveEvents ReadEvents();
 
 }

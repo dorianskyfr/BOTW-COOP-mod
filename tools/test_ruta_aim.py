@@ -2,7 +2,7 @@ import math
 import unittest
 from dataclasses import replace
 
-from ruta_aim import Actor, FIRE, GUARD, MARKER, RoutePilot, Sample, ZR, predicted
+from ruta_aim import Actor, BODY_LIFT, FIRE, GUARD, MARKER, RoutePilot, Sample, ZR, predicted
 
 
 LINE = (b"emulator " + MARKER
@@ -120,6 +120,65 @@ class RutaAimTest(unittest.TestCase):
         self.route.update(replace(sample, chance=-1), 10.5)
         self.assertEqual(self.pad.commands, [GUARD | ZR, GUARD | FIRE])
         self.assertFalse(any(command & 0x2 for command in self.pad.commands))
+
+
+class Sticks(Pad):
+    def __init__(self):
+        super().__init__()
+        self.sticks = []
+
+    def pad(self, buttons, **kwargs):
+        super().pad(buttons)
+        self.sticks.append(kwargs)
+
+
+class ArrowAimTest(unittest.TestCase):
+    def setUp(self):
+        self.sample = Sample.parse(LINE)
+
+    def run_arrow(self, heights, target):
+        pad = Sticks()
+        route = RoutePilot(pad, 4)
+        for i, y in enumerate(heights):
+            sample = replace(self.sample, chance=1, us=1000000 + i * 50000, player=(0, y, 0),
+                             actors=(Actor("V", 6, target),))
+            route.update(sample, 10.0 + i * 0.3)
+        return pad, route
+
+    def test_rising_preaims_from_the_apex(self):
+        # Cible au-dessus du réticule : en descente le pilote lève la caméra, en montée il la baisse déjà.
+        rising, _ = self.run_arrow((330, 340), (0, 340, -40))
+        falling, _ = self.run_arrow((345, 340), (0, 340, -40))
+        self.assertLess(rising.sticks[-1]["ly"], 0)
+        self.assertGreater(falling.sticks[-1]["ly"], 0)
+
+    def test_fires_on_first_aligned_sample_after_apex(self):
+        pad, route = self.run_arrow((330, 323), (0.5, 310 - BODY_LIFT, -60))
+        self.assertEqual(pad.commands[-1], GUARD | FIRE)
+        self.assertEqual(route.shots, 1)
+
+    def test_destroyed_weak_points_persist_between_runs(self):
+        import os
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "hits.json")
+            first = RoutePilot(Sticks(), 4)
+            first.load_hits(path)
+            first.weak_mask, first.shot_target = 0, 6
+            first.update(replace(self.sample, chance=1, broken=0b0100, player=(0, 323, 0), actors=()), 10.0)
+            second = RoutePilot(Sticks(), 4)
+            second.load_hits(path)
+            self.assertEqual(second.hit_targets, {6})
+            pad, route = Sticks(), second
+            route.pilot = pad
+            sample = replace(self.sample, chance=1, player=(0, 323, 0), actors=(Actor("V", 6, (0.5, 310 - BODY_LIFT, -60)),))
+            route.update(sample, 11.0)
+            self.assertEqual(pad.commands, [])  # seul point visible déjà détruit : aucune visée
+
+    def test_does_not_fire_outside_orb_tolerance(self):
+        pad, route = self.run_arrow((330, 323), (4.0, 310 - BODY_LIFT, -60))
+        self.assertEqual(route.shots, 0)
+        self.assertGreater(pad.sticks[-1]["lx"], 0)
 
 
 if __name__ == "__main__":

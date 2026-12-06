@@ -25,6 +25,12 @@ CAMERA_STICK = 1 << 44
 FALLS = ((3636.5, -171.5), (3671.3, -151.4), (3653.0, -199.9), (3687.6, -179.7))
 MARKER = b"[botw-coop] ruta sample: "
 WEAK_POINT_LIFT = 7.0  # metres au-dessus de la base de RemainsWater_WeakPoint (estimation sur capture, a affiner)
+# Ejection de Sidon (relevés ruta9, cinq remontées) : sommet a y ~416, cible 45-52 degres sous l'horizon,
+# 60-63 m. Pendant la montée, le pilote vise depuis ce sommet (cible abaissée de la hauteur restante).
+APEX_Y = 416.0
+BODY_LIFT = 6.4       # m, orbe au-dessus du corps principal « V » (capture ruta10_arc14)
+ORB_RADIUS = 2.0      # m, rayon apparent de l'orbe pour la tolérance de tir (capture ruta8_arc18)
+STICK_FLOOR = 0.22    # sous ce débattement, la caméra ne tourne presque pas (zone morte du jeu)
 
 
 def fixed(values):
@@ -109,6 +115,14 @@ class Sample:
         factor = math.tan(self.fovy / 2)
         screen = (x / (depth * factor * self.aspect), y / (depth * factor)) if depth > 0.1 else None
         return yaw, pitch, screen
+
+
+def shaped(error, gain):
+    """Commande de stick proportionnelle, bornée à ±1, relevée au plancher STICK_FLOOR au-delà de 0,5 degré."""
+    value = max(-1.0, min(1.0, error * gain))
+    if abs(error) > math.radians(0.5) and abs(value) < STICK_FLOOR:
+        value = math.copysign(STICK_FLOOR, value)
+    return value
 
 
 def predicted(actor, current, previous, lead):
@@ -204,12 +218,29 @@ class RoutePilot:
             subprocess.Popen([sys.executable, str(Path(__file__).with_name("capture_dd.py")), str(self.pilot.game_pid), out, "1280"],
                              stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
+    def load_hits(self, path):
+        """Points faibles détruits lors d'une course précédente de la même session : la télémétrie publie encore
+        leur acteur (ruta10_arc16 : tirs sur un sceau déjà brisé après redémarrage du pilote)."""
+        self.hits_file = path
+        try:
+            self.hit_targets.update(int(key, 16) for key in json.loads(Path(path).read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+        if self.hit_targets:
+            self.pilot.log("Ruta : points faibles déjà détruits " + ", ".join(f"{k:x}" for k in sorted(self.hit_targets)))
+
+    def save_hits(self):
+        path = getattr(self, "hits_file", None)
+        if path:
+            Path(path).write_text(json.dumps(sorted(f"{k:x}" for k in self.hit_targets)), encoding="utf-8")
+
     def update(self, sample, now, earlier=None, arrived=None):
         previous, self.previous = self.previous, sample
         changed_visit = previous is not None and previous.visit != sample.visit
         if changed_visit:
             self.last_ice = None
             self.hit_targets.clear()
+            self.save_hits()
             self.shot_target = None
             self.climb_at = -10.0
             self.wait_until = now
@@ -236,6 +267,8 @@ class RoutePilot:
         if sample.broken != self.weak_mask:
             if self.shot_target is not None and sample.broken & ~self.weak_mask:
                 self.hit_targets.add(self.shot_target)
+                self.pilot.log(f"Ruta : point faible {self.shot_target:x} détruit")
+                self.save_hits()
             self.weak_mask = sample.broken
             self.pilot.log(f"Ruta : points faibles {self.weak_mask:04b}")
         if not sample.view:
@@ -287,15 +320,24 @@ class RoutePilot:
             self.aligned = 0
 
         lead = 0.085 if arrow else 0.065
+        prior = earlier or previous
+        rising = prior is not None and prior.visit == sample.visit and py > prior.player[1] + 0.05
+        # Pré-visée : pendant la remontée et l'éjection, la caméra suivait la cible au-dessus d'elle (+20 degrés),
+        # puis devait descendre de ~65 degrés en l'air à ~18 degrés/s : la fenêtre de ralenti passait (ruta9).
+        preaim = arrow and rising and py < APEX_Y - 6.0
+        drop = APEX_Y - py if preaim else 0.0
         candidates = []
         for actor in sample.actors:
             if (actor.kind not in ("W", "V") if arrow else actor.kind != "B") or actor.key in self.hit_targets:
                 continue
             point = predicted(actor, sample, earlier or previous, lead)
-            if actor.kind == "W":
+            if actor.kind in ("W", "V"):
                 # La position du point faible est la base de l'acteur ; l'orbe lumineux est plus haut (capture
-                # ruta8_arc18 : reticule sur la pierre, orbe nettement au-dessus).
-                point = (point[0], point[1] + WEAK_POINT_LIFT, point[2])
+                # ruta8_arc18 : reticule sur la pierre, orbe nettement au-dessus). Le corps principal « V » est lui
+                # aussi sur le socle : ruta10_arc14, point V centre, orbe 0,25 ecran plus haut a ~55 m (~6,4 m).
+                point = (point[0], point[1] + (WEAK_POINT_LIFT if actor.kind == "W" else BODY_LIFT), point[2])
+            if drop:
+                point = (point[0], point[1] - drop, point[2])
             aim = sample.project(point)
             distance = math.dist(sample.player, actor.position)
             if aim and (arrow or distance < 95):
@@ -339,7 +381,7 @@ class RoutePilot:
         if actor.key != self.target:
             self.target = actor.key
             self.aligned = 0
-            self.pilot.log(f"Ruta : cible {actor.kind}, {distance:.1f} m, cap {math.degrees(yaw):+.0f}°")
+            self.pilot.log(f"Ruta : cible {actor.kind} {actor.key:x}, {distance:.1f} m, cap {math.degrees(yaw):+.0f}°")
 
         if arrow and not self.drawn:
             self.pilot.pad(GUARD | ZR, ms=190)
@@ -348,7 +390,14 @@ class RoutePilot:
             self.snapshot("tension")
             return
 
-        aligned = screen is not None and max(map(abs, screen)) <= 0.045
+        if arrow:
+            # Tolérance selon le rayon apparent de l'orbe (0,045 fixe auparavant) ; jamais pendant la pré-visée.
+            radius = math.atan2(ORB_RADIUS, max(distance, 1.0)) / math.tan(sample.fovy / 2)
+            tolerance = max(0.03, min(0.08, 0.55 * radius))
+            aligned = (not preaim and screen is not None
+                       and abs(screen[0]) * sample.aspect <= tolerance and abs(screen[1]) <= tolerance)
+        else:
+            aligned = screen is not None and max(map(abs, screen)) <= 0.045
         self.aligned = self.aligned + 1 if aligned else 0
         ice_ready = False
         if not arrow and cryo_known:
@@ -367,7 +416,7 @@ class RoutePilot:
                 and 0 < sample.us - prior.us <= 150000
                 and any(p.kind == "B" and p.key == actor.key for p in prior.actors)
             )
-        if (arrow and self.aligned >= 2) or ice_ready:
+        if (arrow and self.aligned >= 1) or ice_ready:
             if arrow:
                 if actor.kind == "W":
                     # Base seule connue : affinage visuel. Corps « V » : tir immediat (fenetre de ralenti, ruta9).
@@ -391,8 +440,12 @@ class RoutePilot:
             self.pilot.log(f"Ruta : commande {mode}, à {distance:.1f} m, écran ({screen[0]:+.3f}, {screen[1]:+.3f})")
             return
 
-        rx = max(-1.0, min(1.0, yaw * 1.65))
-        ry = max(-0.75, min(0.75, pitch * 1.4))
+        if arrow:
+            # Débattement plein en vertical (0,75 limitait la descente à ~18 degrés/s) et plancher hors zone morte.
+            rx, ry = shaped(yaw, 2.2), shaped(pitch, 2.2)
+        else:
+            rx = max(-1.0, min(1.0, yaw * 1.65))
+            ry = max(-0.75, min(0.75, pitch * 1.4))
         buttons = GUARD | ZR if arrow else 0
         self.pilot.pad(buttons | CAMERA_STICK, lx=rx * STICK, ly=ry * STICK, ms=100)
 
@@ -416,6 +469,7 @@ def main():
                   pids[args.player - 1] if len(pids) >= args.player else 0)
     pilot.target = int(state.get("ids", {}).get(str(args.player), args.player))
     route = RoutePilot(pilot, args.shots)
+    route.load_hits(runs / f"{args.session}_ruta_hits.json")
     count = 0
     last_sample_at = time.monotonic()
     try:

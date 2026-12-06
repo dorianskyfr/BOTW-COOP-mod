@@ -80,3 +80,20 @@ Passage suivant (tir immédiat sur cible V, sans affinage) : 360 s, 26 Cryonis, 
 aucun point faible. L'alignement prend ~12 s après le choix de la cible (76,5 s -> 88,3 s), au-delà de la
 fenêtre de ralenti. Réglage suivant : gain de caméra plus fort en l'air et tolérance adaptée au rayon
 apparent de l'orbe.
+
+--- Session ruta10 (2026-12-06) : trois points faibles détruits par le pilote ---
+Point de J1 rechargé (20 flèches), build -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA -DCOOP_TEST_FULLHEALTH, Eden à 30 images/s.
+Diagnostic sur les relevés de ruta9 (cinq remontées) : au sommet de l’éjection (y ≈ 416), le point faible est 45-52° sous
+l’horizon à 60-63 m. Pendant la remontée le pilote suivait la cible au-dessus (+20°), puis la commande verticale bornée à
+0,75 ne faisait descendre la caméra qu’à ~18°/s : la fenêtre de ralenti passait avant l’alignement.
+Réglages : pré-visée depuis le sommet pendant la montée (cible abaissée de la hauteur restante), débattement vertical plein,
+plancher de stick hors zone morte (0,22), gain 2,2, tolérance selon le rayon apparent de l’orbe (2 m), tir au premier relevé aligné.
+Course 1 (360 s) : 8 tirs, flèches 20 -> 16, aucun point faible. Capture ruta10_arc14 : point « V » centré, orbe rose 0,25 écran
+plus haut (~6,4 m à ~55 m) : le corps principal publié est sur le socle. Décalage vertical de 6,4 m appliqué aux cibles V.
+Course 2 (300 s) : 8 tirs, points faibles 0100 (29,4 s), 0110 (149,1 s), 0111 (193,1 s). Journal du jeu : drapeaux 7c6afb72,
+0b6dcbe4 puis 92649a5e de 0 à 1.
+Course 3 (300 s) : 9 tirs, aucun nouveau point faible. Capture ruta10_arc16 : le pilote relancé vise un sceau déjà brisé (sans orbe
+rose) ; la télémétrie publie encore l’acteur détruit et la liste des cibles touchées était perdue au redémarrage du pilote.
+Correctif : clé de l’acteur journalisée à chaque destruction et gardée dans <session>_ruta_hits.json, relue au démarrage.
+État : 3 points faibles sur 4 détruits avec les commandes du jeu, sous pleine vie d’essai ; J1 a 5 flèches. Le quatrième
+(drapeau e20e6ed1) reste à faire : nouvelle session avec le fichier des cibles détruites, ou combat manuel.

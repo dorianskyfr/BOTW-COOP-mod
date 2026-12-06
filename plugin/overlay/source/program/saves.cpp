@@ -97,11 +97,91 @@ namespace coop::saves {
             return buf;
         }
 
+        /* ---- Evenements de sauvegarde (saves.hpp, SaveEvents) ----
+           Le fil SaveMgrThread du jeu ouvre, ecrit, ferme puis engage le point. Un seul point est suivi a la fois. */
+        std::atomic<void*> s_SaveHandle { nullptr };
+        std::atomic<int> s_SaveSlot { -1 };
+        std::atomic<std::int64_t> s_SaveBytes { 0 };
+        std::atomic<bool> s_SaveFailed { false };
+        std::atomic<int> s_ClosedSlot { -1 };      /* point ecrit et ferme, en attente du commit */
+        std::atomic<std::uint32_t> s_Committed { 0 };
+        std::atomic<int> s_CommittedSlot { -1 };
+        std::atomic<std::uint32_t> s_Loaded { 0 };
+        std::atomic<int> s_LoadedSlot { -1 };
+
+        /* « save:/coop/<N>/game_data.sav » -> N, sinon -1. */
+        int GameDataSlot(const char* path) {
+            constexpr char prefix[] = "save:/coop/";
+            if (path == nullptr || std::strncmp(path, prefix, sizeof(prefix) - 1) != 0)
+                return -1;
+            const char* p = path + sizeof(prefix) - 1;
+            int slot = 0, digits = 0;
+            for (; *p >= '0' && *p <= '9' && digits < 3; ++p, ++digits)
+                slot = slot * 10 + (*p - '0');
+            return digits > 0 && std::strcmp(p, "/game_data.sav") == 0 ? slot : -1;
+        }
+
         HOOK_DEFINE_TRAMPOLINE(OpenFileHook) {
             static std::uint32_t Callback(FileHandle* out, const char* path, int mode) {
                 char buf[0x320];
                 const char* mapped = Map(path, buf, sizeof(buf));
-                return mapped ? Orig(out, mapped, mode) : SaveUnavailable;
+                if (!mapped)
+                    return SaveUnavailable;
+                const auto result = Orig(out, mapped, mode);
+                const int slot = result == 0 ? GameDataSlot(mapped) : -1;
+                if (slot >= 0 && (mode & OpenMode_Write)) {
+                    s_SaveHandle.store(out->m_Handle);
+                    s_SaveSlot.store(slot);
+                    s_SaveBytes.store(0);
+                    s_SaveFailed.store(false);
+                    s_ClosedSlot.store(-1);
+                } else if (slot >= 0) {
+                    s_LoadedSlot.store(slot);
+                    const auto n = s_Loaded.fetch_add(1) + 1;
+                    Logging.Log("[botw-coop] sauvegardes : lecture du point %d (lecture n.%u)", slot, n);
+                }
+                return result;
+            }
+        };
+        HOOK_DEFINE_TRAMPOLINE(WriteFileHook) {
+            static std::uint32_t Callback(FileHandle file, std::int64_t offset, const void* data, std::size_t size, const WriteOption& option) {
+                const auto result = Orig(file, offset, data, size, option);
+                if (file.m_Handle != nullptr && file.m_Handle == s_SaveHandle.load()) {
+                    if (result != 0)
+                        s_SaveFailed.store(true);
+                    else
+                        s_SaveBytes.fetch_add(static_cast<std::int64_t>(size));
+                }
+                return result;
+            }
+        };
+        HOOK_DEFINE_TRAMPOLINE(CloseFileHook) {
+            static void Callback(FileHandle file) {
+                void* expected = file.m_Handle;
+                const bool tracked = expected != nullptr && s_SaveHandle.compare_exchange_strong(expected, nullptr);
+                Orig(file);
+                if (tracked && !s_SaveFailed.load() && s_SaveBytes.load() > 0)
+                    s_ClosedSlot.store(s_SaveSlot.load());
+                else if (tracked)
+                    Logging.Log("[botw-coop] sauvegardes : ecriture du point %d INCOMPLETE (%ld octets)", s_SaveSlot.load(),
+                                static_cast<long>(s_SaveBytes.load()));
+            }
+        };
+        HOOK_DEFINE_TRAMPOLINE(CommitHook) {
+            static std::uint32_t Callback(const char* mount) {
+                const auto result = Orig(mount);
+                const int slot = s_ClosedSlot.exchange(-1);
+                if (slot >= 0 && mount != nullptr && std::strcmp(mount, "save") == 0) {
+                    if (result == 0) {
+                        s_CommittedSlot.store(slot);
+                        const auto n = s_Committed.fetch_add(1) + 1;
+                        Logging.Log("[botw-coop] sauvegardes : point %d engage (%ld octets, engagement n.%u)", slot,
+                                    static_cast<long>(s_SaveBytes.load()), n);
+                    } else {
+                        Logging.Log("[botw-coop] sauvegardes : engagement du point %d en ECHEC (0x%x)", slot, result);
+                    }
+                }
+                return result;
             }
         };
         HOOK_DEFINE_TRAMPOLINE(CreateFileHook) {
@@ -316,12 +396,20 @@ namespace coop::saves {
         HookByName<CreateDirectoryHook>(hooked[5]);
         HookByName<DeleteDirectoryRecursivelyHook>(hooked[6]);
         HookByName<RenameFileHook>(hooked[7]);
-        Logging.Log("[botw-coop] sauvegardes : 8 crochets poses, copie coop a la premiere ouverture d'une sauvegarde");
+        /* Suivi des points engages : WriteFile, CloseFile et CommitSaveData, deja resolus ci-dessus. */
+        WriteFileHook::InstallAtPtr(reinterpret_cast<std::uintptr_t>(s_Write));
+        CloseFileHook::InstallAtPtr(reinterpret_cast<std::uintptr_t>(s_Close));
+        CommitHook::InstallAtPtr(reinterpret_cast<std::uintptr_t>(s_Commit));
+        Logging.Log("[botw-coop] sauvegardes : 11 crochets poses, copie coop a la premiere ouverture d'une sauvegarde");
 #endif
     }
 
     bool Active() {
         return s_State.load(std::memory_order_acquire) == 1;
+    }
+
+    SaveEvents ReadEvents() {
+        return { s_Committed.load(), s_CommittedSlot.load(), s_Loaded.load(), s_LoadedSlot.load() };
     }
 
 }
