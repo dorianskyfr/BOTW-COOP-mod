@@ -133,6 +133,7 @@ LEASE_FRESH = 3.0     # s : une distance plus vieille ne compte plus
 LEASE_MARGIN = 2.0    # m : l'autre doit etre plus pres de 2 m pour prendre la main
 LEASE_RESEND = 1.0    # s : rappel du bail de chaque ennemi annonce
 LEASE_FORGET = 10.0   # s : ennemi oublie sans nouvelle distance
+ENCOUNTER_FRESH = 3.0  # s : presence d'un joueur dans une rencontre commune (ENC chaque seconde)
 LEASE_HOLD = 1.5      # s : un bail donne reste au moins ce temps a son proprietaire s'il donne des nouvelles
                       # (NOTES 6.10 : Gardien volant, la main changeait plusieurs fois par seconde)
 MAX_LEASES = 4096     # borne de memoire (un client ne peut pas la faire grossir sans fin)
@@ -688,6 +689,80 @@ def main():
                 continue
             lease_decide(key, lease, now, resend=True)
 
+    # Rencontres communes (docs/FIN_DU_JEU.md) : un ennemi de quete protege (Fleaux, Ganon, Lynel de quete...) ne
+    # partage ses degats qu'entre joueurs reellement presents dans la meme carte au meme moment.
+    #   ENC <hachage> <vie> <max>         presence (une fois par seconde, ennemi vivant a portee)
+    #   ENCON 0 <hachage> <tentative> <vie de depart> <carte>   rencontre ouverte (au moins deux joueurs presents)
+    #   ENCD <joueur> <hachage> <tentative> <degats> <carte>    degats d'un joueur, pour cette tentative seulement
+    #   ENCOFF 0 <hachage> <tentative> <carte>                  rencontre fermee (depart, mort, deconnexion)
+    # Rien n'est garde pour un joueur absent ni rejoue a une tentative suivante.
+    encounters = {}  # (carte, hachage) -> Encounter
+    encounter_attempt = [0]
+
+    class Encounter:
+        __slots__ = ("present", "attempt", "active")
+
+        def __init__(self):
+            self.present = {}  # joueur -> (instant, vie, max)
+            self.attempt = 0
+            self.active = False
+
+    def encounter_members(key, enc, now):
+        scene, _ = key
+        return [c for c in clients.values() if not c.pilot and c.pid in enc.present and in_scene(c, scene, now)
+                and enc.present[c.pid][0] >= c.scene_since and now - enc.present[c.pid][0] <= ENCOUNTER_FRESH]
+
+    def encounter_update(key, enc, now):
+        scene, h = key
+        members = encounter_members(key, enc, now)
+        if not enc.active and len(members) >= 2:
+            encounter_attempt[0] += 1
+            enc.attempt, enc.active = encounter_attempt[0], True
+            baseline = min(enc.present[c.pid][1] for c in members)
+            log(f"rencontre {h:08x} ouverte ({', '.join(f'J{c.pid}' for c in members)}), tentative n.{enc.attempt}, vie {baseline}")
+            for c in members:
+                send(c, f"ENCON 0 {h:08x} {enc.attempt} {baseline} {scene}\n")
+        elif enc.active and len(members) < 2:
+            enc.active = False
+            log(f"rencontre {h:08x} fermee (tentative n.{enc.attempt})")
+            for c in members:
+                send(c, f"ENCOFF 0 {h:08x} {enc.attempt} {scene}\n")
+
+    def encounter_report(client, h, life, max_life, now):
+        if client.pilot or not in_scene(client, client.scene, now) or not (0 < life <= max_life < 10**8):
+            return
+        key = (client.scene, h)
+        enc = encounters.get(key)
+        if enc is None:
+            if len(encounters) >= MAX_LEASES:
+                return
+            enc = encounters[key] = Encounter()
+        enc.present[client.pid] = (now, life, max_life)
+        encounter_update(key, enc, now)
+
+    def encounter_damage(client, h, attempt, damage, now):
+        key = (client.scene, h)
+        enc = encounters.get(key)
+        if enc is None or not enc.active or enc.attempt != attempt or not (0 < damage < 10**8):
+            return
+        members = encounter_members(key, enc, now)
+        if client not in members:
+            return
+        for c in members:
+            if c is not client:
+                send(c, f"ENCD {client.pid} {h:08x} {attempt} {damage} {client.scene}\n")
+
+    def encounter_tick(now):
+        for key, enc in list(encounters.items()):
+            if encounters.get(key) is not enc:
+                continue
+            for pid, (t, _, _) in list(enc.present.items()):
+                if now - t > ENCOUNTER_FRESH or not any(c.pid == pid for c in clients.values()):
+                    enc.present.pop(pid, None)
+            encounter_update(key, enc, now)
+            if not enc.present:
+                encounters.pop(key, None)
+
     ruta = RutaTelemetry(clients, entered, send) if ruta_enabled else None
 
     def drop(client, why, announce=True):
@@ -706,6 +781,10 @@ def main():
             ruta.disconnect(client)
         if ledger is not None and announce and entered(client):
             ledger.disconnect(client)
+        # Rencontres communes : le partenaire restant reprend son combat seul (ENCOFF).
+        for key, enc in list(encounters.items()):
+            if encounters.get(key) is enc and enc.present.pop(client.pid, None) is not None:
+                encounter_update(key, enc, time.monotonic())
         if clock_owner is client:
             clock_owner = None
         # Ennemis qu'il tenait : la main passe tout de suite a un joueur encore en ligne.
@@ -768,6 +847,7 @@ def main():
         if now - last_lease_tick >= LEASE_RESEND:
             last_lease_tick = now
             lease_tick(now)
+            encounter_tick(now)
         timeout = 0.25
         for c in clients.values():
             deadline = entry_deadline(c)
@@ -885,6 +965,19 @@ def main():
                     continue
                 elif ledger is not None and ledger.handle(client, parts):
                     continue
+                elif parts and parts[0] in ("ENC", "ENCD"):
+                    # Rencontre commune : presence ou degats (valeurs entieres bornees, hachage hexadecimal).
+                    try:
+                        h = int(parts[1], 16)
+                        if len(parts[1]) > 8 or (parts[0] == "ENC" and len(parts) != 4) or (parts[0] == "ENCD" and len(parts) != 4):
+                            raise ValueError
+                        a, b = int(parts[2]), int(parts[3])
+                    except (ValueError, IndexError):
+                        continue
+                    if parts[0] == "ENC":
+                        encounter_report(client, h, a, b, time.monotonic())
+                    else:
+                        encounter_damage(client, h, a, b, time.monotonic())
                 elif parts == ["STATE"]:
                     # Le joueur vient d'entrer en jeu : on lui donne tout ce que le serveur sait.
                     client.next_state_at = time.monotonic()

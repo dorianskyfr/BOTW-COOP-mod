@@ -29,6 +29,8 @@ WEAK_POINT_LIFT = 7.0  # metres au-dessus de la base de RemainsWater_WeakPoint (
 # 60-63 m. Pendant la montée, le pilote vise depuis ce sommet (cible abaissée de la hauteur restante).
 APEX_Y = 416.0
 BODY_LIFT = 6.4       # m, orbe au-dessus du corps principal « V » (capture ruta10_arc14)
+LONG_SHOT = 57.0      # m, fin estimée du vol tendu de la flèche
+LONG_SHOT_STEP = 1.5  # m de visée en plus par tir au-delà de LONG_SHOT
 ORB_RADIUS = 2.0      # m, rayon apparent de l'orbe pour la tolérance de tir (capture ruta8_arc18)
 STICK_FLOOR = 0.22    # sous ce débattement, la caméra ne tourne presque pas (zone morte du jeu)
 
@@ -156,6 +158,7 @@ class RoutePilot:
         self.weak_mask = 0
         self.shot_target = None
         self.hit_targets = set()
+        self.shots_at = {}
         self.last_ice = None
         self.rearms = 0
         self.failed_rearms = 0
@@ -336,6 +339,11 @@ class RoutePilot:
                 # ruta8_arc18 : reticule sur la pierre, orbe nettement au-dessus). Le corps principal « V » est lui
                 # aussi sur le socle : ruta10_arc14, point V centre, orbe 0,25 ecran plus haut a ~55 m (~6,4 m).
                 point = (point[0], point[1] + (WEAK_POINT_LIFT if actor.kind == "W" else BODY_LIFT), point[2])
+                # Au-delà du vol tendu (~57 m : Weapon_Bow_014, ArrowFirstSpeed 4,5 -> ArrowStabilitySpeed 3,0), la flèche
+                # tombe ; sans modèle sûr des unités, fourchette : +1,5 m par tir déjà manqué sur cette cible (ruta11 :
+                # six tirs centrés manqués à 76-79 m).
+                if arrow and math.dist(sample.player, actor.position) > LONG_SHOT:
+                    point = (point[0], point[1] + LONG_SHOT_STEP * (1 + self.shots_at.get(actor.key, 0)), point[2])
             if drop:
                 point = (point[0], point[1] - drop, point[2])
             aim = sample.project(point)
@@ -426,6 +434,7 @@ class RoutePilot:
                 self.drawn = False
                 self.shots += 1
                 self.shot_target = actor.key
+                self.shots_at[actor.key] = self.shots_at.get(actor.key, 0) + 1
                 self.wait_until = now + max(0.65, min(1.0, distance / 45.0 + 0.15))
             else:
                 self.pilot.pad(0x1, ms=240)

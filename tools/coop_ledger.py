@@ -388,7 +388,7 @@ SCHEMA = (
 #   TXPEER <id réseau> <0|1>                    capacité transactionnelle d'un autre joueur
 #   TXA <transfert> <état>                      demande acceptée, état enregistré
 #   TXF <transfert> <motif>                     demande refusée (état inchangé)
-#   TXV <transfert> <id donneur> <objet> <nombre> <durabilité> <bonus hex> <valeur>   objet en dépôt
+#   TXV <transfert> <id donneur> <objet> <nombre> <durabilité> <bonus hex> <valeur> <profil donneur>   objet en dépôt
 #   TXT <transfert> <id réseau>                 objet attribué : retirer sa copie guide
 #   TXR <transfert> <action> / TXRE <n>         résultat d'une réconciliation
 #   TXP <transfert> <état> <rôle G|R>           transferts encore ouverts du profil
@@ -417,7 +417,18 @@ class LedgerProtocol:
         return result
 
     def _offer(self, t):
-        return f"{t.item} {t.count} {t.durability} {t.modifier:x} {t.modifier_value}"
+        return f"{t.item} {t.count} {t.durability} {t.modifier:x} {t.modifier_value} {t.giver}"
+
+    def _catch_up(self, client, profile):
+        """Après PROF : dépôts réclamables, attributions en cours à ce profil, puis ses transferts ouverts.
+        Le jeu reprend ainsi une réclamation interrompue sans renvoyer un rapport de point périmé."""
+        for t in self.ledger.escrow():
+            self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
+        for t in self.ledger.pending(profile):
+            if t.state == ASSIGNED and t.receiver == profile:
+                self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
+        for t in self.ledger.pending(profile):
+            self.send(client, f"TXP {t.transfer_id} {t.state} {'G' if t.giver == profile else 'R'}\n")
 
     def _giver_pid(self, t):
         for c in self.peers(None):
@@ -450,6 +461,7 @@ class LedgerProtocol:
             client.profile = parts[1]
             self.ledger.join(parts[1])
             self.send(client, f"CAP TXN 1 {self.ledger.session_id}\n")
+            self._catch_up(client, parts[1])
             if first:
                 for other in self.peers(client):
                     self.send(other, f"TXPEER {client.pid} 1\n")

@@ -374,5 +374,25 @@ class Reconcile(LedgerCase):
         self.assertEqual(self.led.disputes(), [])
 
 
+class Admin(LedgerCase):
+    def test_admin_tool_lists_and_resolves_disputes(self):
+        import contextlib
+        import io
+        import ledger_admin
+        self.debited(rev=10)
+        self.led.claim(T1, B)
+        self.led.confirm_credit(T1, B, 3)
+        self.led.reconcile(A, 9, debits=set(), credits=set())
+        self.led.close()
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(ledger_admin.main(["x", self.path, "etat"]), 0)
+            self.assertEqual(ledger_admin.main(["x", self.path, "resoudre", T1, "inconnu"]), 1)
+            self.assertEqual(ledger_admin.main(["x", self.path, "resoudre", T1, "garder_les_deux"]), 0)
+        self.assertIn("divergences : 1", out.getvalue())
+        self.led = L.Ledger(self.path)
+        self.assertEqual(self.led.get(T1).state, L.RESOLVED)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

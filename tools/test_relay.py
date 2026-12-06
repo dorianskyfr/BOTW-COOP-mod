@@ -611,6 +611,57 @@ def ruta_release_tests(tmp, check):
               result.returncode == 2 and b"--ruta-telemetry" in result.stderr)
 
 
+def encounter_tests(check):
+    """Rencontres communes : ouverture à deux présents, dégâts par tentative, fermeture au départ, rien pour un absent."""
+    port = free_port()
+    relay = start_relay(port, None)
+    boss = "067c1183"
+    try:
+        g, h, x = Fake(port), Fake(port), Fake(port)
+        for c in (g, h):
+            c.send(MTX)
+        x.send(f"{MTX_MATRIX} 0 Dungeon/Remains")  # même ennemi annoncé, mais dans une autre carte
+        time.sleep(0.2)
+        g.send(f"ENC {boss} 8000 8000")
+        x.send(f"ENC {boss} 8000 8000")
+        g.pump(0.4)
+        check("rencontre : un seul joueur présent dans la carte, rien n'est ouvert", not g.take("ENCON"), str(g.lines))
+        h.send(f"ENC {boss} 7500 8000")
+        on_g, on_h = g.expect("ENCON"), h.expect("ENCON")
+        attempt = on_g.split()[3]
+        check("rencontre : deux présents -> même tentative, vie de départ commune (minimum)",
+              on_g == on_h and on_g.split()[4] == "7500" and on_g.endswith("MainField"), f"{on_g} / {on_h}")
+        x.pump(0.3)
+        check("rencontre : le joueur d'une autre carte n'y entre pas", not x.take("ENCON"), str(x.lines))
+        g.send(f"ENCD {boss} {attempt} 300")
+        h.send(f"ENCD {boss} {attempt} 200")
+        d_h, d_g = h.expect("ENCD"), g.expect("ENCD")
+        check("rencontre : coups simultanés, chacun reçoit les dégâts de l'autre",
+              d_h.split()[2:5] == [boss, attempt, "300"] and d_g.split()[2:5] == [boss, attempt, "200"], f"{d_h} / {d_g}")
+        g.send(f"ENCD {boss} {int(attempt) - 1} 999")
+        h.pump(0.3)
+        check("rencontre : dégâts d'une autre tentative refusés", not h.take("ENCD"), str(h.lines))
+        x.pump(0.2)
+        check("rencontre : aucun dégât transmis au joueur absent", not x.take("ENCD"), str(x.lines))
+        # h meurt ou part : il n'annonce plus sa présence ; g reste et continue d'annoncer.
+        h.close()
+        off = g.expect("ENCOFF", seconds=5.0)
+        check("rencontre : départ du partenaire -> fermeture chez celui qui reste", off.split()[2:4] == [boss, attempt], off)
+        h2 = Fake(port)
+        h2.send(MTX)
+        time.sleep(0.2)
+        g.send(f"ENC {boss} 7000 8000")
+        h2.send(f"ENC {boss} 8000 8000")
+        again = g.expect("ENCON")
+        check("rencontre : retour du partenaire -> nouvelle tentative, sans reprise de l'ancienne",
+              int(again.split()[3]) > int(attempt) and again.split()[4] == "7000", again)
+        for c in (g, h2, x):
+            c.close()
+    finally:
+        relay.kill()
+        relay.wait()
+
+
 def ledger_tests(tmp, check):
     """Journal des transferts (--ledger) : négociation, dépôt, attribution unique, redémarrage, réconciliation."""
     pa, pb, pc = "a" * 32, "b" * 32, "c" * 32
@@ -640,7 +691,7 @@ def ledger_tests(tmp, check):
         check("journal : débit -> dépôt", g.expect("TXA") == f"TXA {tid} ESCROW")
         offer = h.expect("TXV")
         check("journal : le partenaire voit l'objet en dépôt",
-              offer == f"TXV {tid} {g.pid} Weapon_Sword_001 1 2200 0 0", offer)
+              offer == f"TXV {tid} {g.pid} Weapon_Sword_001 1 2200 0 0 {pa}", offer)
         # Les deux réclament presque en même temps : une seule attribution.
         h.send(f"TXC {tid}")
         g.send(f"TXC {tid}")
@@ -674,6 +725,12 @@ def ledger_tests(tmp, check):
         w.send(f"PROF {pb if h_won else pa}")
         cap = w.expect("CAP")
         check("journal : identité de la partie conservée après un arrêt brutal", cap.split()[3] == session, cap)
+        # Rattrapage à PROF : dépôt réclamable, attribution en cours à ce profil, transferts ouverts.
+        w.pump(0.4)
+        catch_offers = sorted(l.split()[1] for l in w.take("TXV"))
+        catch_pending = w.take("TXP")
+        check("journal : PROF renvoie dépôts et attribution en cours (reprise sans rapport périmé)",
+              catch_offers == sorted([tid, tid2]) and f"TXP {tid} ASSIGNED R" in catch_pending, f"{catch_offers} {catch_pending}")
         # Le gagnant s'est déconnecté sans sauvegarder le crédit : son point n'a pas le marqueur.
         w.send("TXL 2")
         w.send(f"TXM D {tid2}")  # débit de tid2 présent si w en est le donneur, sinon marqueur sans effet
@@ -1488,6 +1545,7 @@ def main():
     ruta_telemetry_tests(check)
     ruta_release_tests(tmp, check)
     ledger_tests(tmp, check)
+    encounter_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")

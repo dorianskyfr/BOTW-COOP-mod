@@ -97,3 +97,16 @@ rose) ; la télémétrie publie encore l’acteur détruit et la liste des cible
 Correctif : clé de l’acteur journalisée à chaque destruction et gardée dans <session>_ruta_hits.json, relue au démarrage.
 État : 3 points faibles sur 4 détruits avec les commandes du jeu, sous pleine vie d’essai ; J1 a 5 flèches. Le quatrième
 (drapeau e20e6ed1) reste à faire : nouvelle session avec le fichier des cibles détruites, ou combat manuel.
+
+--- Session ruta11 (2026-12-06) : quatre points faibles, entrée naturelle dans Vah Ruta ---
+Point de J1 rechargé (20 flèches), même build d'essai (pleine vie). Course complète de 600 s (20 tirs) depuis le dialogue de Sidon :
+points faibles 1000 (116,1 s), 1001 (162,5 s), 1101 (315,8 s). Le dernier point (clé 21b244f1c8) est ensuite visé à 79 m : six tirs
+centrés manquent (chute de la flèche au-delà du vol tendu ; Weapon_Bow_014 : ArrowFirstSpeed 4,5, ArrowStabilitySpeed 3,0).
+Pilote relancé seul dans le même combat avec le fichier des cibles détruites (trois clés relues) et une fourchette de +1,5 m par tir
+au-delà de 57 m : remontée suivante, cible à 47,9 m, deux tirs, « point faible 21b244f1c8 détruit », masque 1111 à 104,3 s.
+Journal du jeu : drapeaux 7c6afb72, 0b6dcbe4, 92649a5e et e20e6ed1 passés de 0 à 1 ; puis « evenement demande : Demo344_1 » et
+« Demo708_0 / EnterRemainWater » joués par le jeu sans intervention. Captures ruta11_apres_quatre.png (borne de voyage, « Travel Gate
+registered to map ») et ruta11_j1_intro3.png (contrôle rendu dans Vah Ruta).
+Sauvegarde manuelle dans Ruta : « point 2 engage (1027248 octets) », révision 3 ; copie de reprise build/ruta-interieur-checkpoint-j1.
+Limites : outil de pleine vie actif ; J2 n'a pas participé (en retard sur la quête, il reste à sa propre progression) ; intérieur,
+terminaux, Ombre d'eau et Prière de Mipha non joués dans cette session.
