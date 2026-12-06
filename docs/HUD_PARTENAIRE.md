@@ -28,3 +28,20 @@ Les captures en jeu montrent que l’horloge devient vide sous cette substitutio
 du panneau et le maintien de l’heure ne sont donc pas validés. La sonde est conservée
 localement avec les captures dans `build/rc2-hud-layout-probe/`. Le développement du panneau
 indépendant du texte de l’horloge se poursuit à partir de la mini-carte native.
+
+
+## Comparaison des voies pour un panneau indépendant
+
+- **Élément du layout natif**. Ajouter un panneau propre au mod dans `MainScreen_00`,
+  près de `N_MiniMap_00`, permettrait de suivre la visibilité et les transitions natives.
+  La recherche du conteneur de mini-carte à `main+0xdef350` couvre un élément déjà
+  chargé. La création, l’attachement et la libération d’un nouveau panneau en 1.9.0
+  restent à établir avant un essai du cycle jeu, menu, chargement et cinématique.
+- **Dessin dans une passe d’interface**. Un point de dessin séparé permettrait de
+  positionner un panneau sans modifier le layout. Cette voie dépend d’un contexte de
+  dessin et d’une police accessibles dans le module utilisé par BOTW 1.9.0, ainsi que
+  d’un contrôle explicite de la visibilité. Aucun appel de dessin vérifié en jeu
+  n’est disponible pour l’instant.
+
+Le premier essai visuel du panneau indépendant doit conserver visibles l’horloge et
+la mini-carte. Les deux options conservent les repères natifs déjà utilisés par le mod.

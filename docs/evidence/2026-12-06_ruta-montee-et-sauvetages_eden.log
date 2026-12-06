@@ -1,0 +1,36 @@
+BOTW 1.9.0, Eden 0.2.1, deux fenêtres locales. Session rc2_aventure sur copies jetables.
+Module de développement du code cb00ac5 avec entrées de manette à distance. Les
+actions exécutées sont des déplacements, des appuis et les commandes natives.
+Les points de vie et les drapeaux n’ont pas été modifiés par les outils.
+
+Reprise et itinéraire
+- Les deux points du premier terminal sont chargés à la révision 7. Le relais neuf
+  accueille J1 (4f9910bc) et J2 (b28bdec9) dans MainFieldDungeon/RemainsWater.
+- De l’entrée (48, 6, 6), J1 monte dans la salle basse jusqu’à (9, 12, 3) et
+  suit le passage à l’ouest. Arrivé à (-19, 12, 25), il sort sur la rampe
+  extérieure près de (-33, 12, 27). La première montée longe trop près la paroi
+  intérieure et la Malice inflige une succession de dégâts vers (-34, 22, -2).
+- L’itinéraire qui passe garde le bord gauche près de x=-36 entre z=7 et z=-8.
+  J1 atteint le haut de la rampe, puis la porte située vers (-34, 30, -30).
+  Voir 2026-12-06_ruta-rampe-gauche_eden.png. J2 prend ensuite le même passage.
+- J1 sauvegarde à la porte (point manuel 2, révision 8, quatre terminaux restants).
+  Le chargement de ce point après Game Over ramène Link à l’entrée de Ruta.
+
+Gardien et Cryonis
+- Le Gardien attaque J1 à l’intérieur de la salle. J2 sélectionne Cryonis avant
+  d’entrer, vise le jet depuis le seuil puis depuis (-24, 30, -33). L’appui A ne
+  produit pas de pilier visible ou annoncé par le relais. Voir la capture
+  2026-12-06_ruta-cryonis-jet-j2_eden.png. La roue et le terminal restent ouverts.
+- Réanimation dans les deux sens. J2 relève J1 à 83 m dans la Malice et à 80 m
+  lors du combat contre le Gardien. J1 relève J2 à 32 m dans le second essai
+  contre le Gardien. Chaque réanimation passe de 0 à 12 quarts de cœur et
+  avertit le partenaire. Voir 2026-12-06_ruta-gardien-sauvetage_eden.png.
+- Les dégâts redeviennent mortels avant la fin du délai de 120 s. Le Game Over
+  reste individuel et le partenaire continue à jouer sur sa propre carte.
+  Ce contrôle porte sur un Gardien et des dégâts environnementaux, sans Fléau.
+- Le compteur sauvegardé reste à 4 chez les deux joueurs. Clear_RemainsWater reste à 0.
+  Les 18 fichiers solo de chaque clone gardent leur SHA-256. Les deux points source
+  ont conservé leurs empreintes 3036C279…D0E (J1) et 6EE0A551…783 (J2).
+
+Les déplacements et les appuis sont assistés par le pilote. Aucun nouveau terminal
+n’a été acquis. La salle de la petite roue est atteinte par les deux joueurs.
