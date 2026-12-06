@@ -86,8 +86,6 @@ namespace coop::transfers {
             std::int32_t m_ModValue = 0;
         };
         Entry s_Entries[MaxEntries];
-        struct Settled { char m_Kind = 0; char m_Id[33] = {}; };
-        Settled s_Settled[16];  /* marqueurs soldes a retirer (TXZ) */
         std::uint32_t s_Counter = 0;
 
         std::uint32_t Crc32(const char* s) {
@@ -547,14 +545,6 @@ namespace coop::transfers {
                         Claim(*e);
                     }
                 }
-            } else if (std::sscanf(line, "TXZ %39s %1s", id, word) == 2 && (word[0] == 'D' || word[0] == 'C') && ValidId(id)) {
-                /* Cote solde : le marqueur quittera les prochaines sauvegardes (retire hors sauvegarde en cours). */
-                for (auto& z : s_Settled)
-                    if (z.m_Kind == 0) {
-                        z.m_Kind = word[0];
-                        std::memcpy(z.m_Id, id, 33);
-                        break;
-                    }
             } else if (std::sscanf(line, "TXT %39s %d", id, &giverPid) == 2) {
                 if (Entry* e = Find(id); e != nullptr && giverPid != coop::session::g_LocalId)
                     e->m_Step = Step::Done;
@@ -571,9 +561,18 @@ namespace coop::transfers {
     }
 
     bool OnLine(const char* line) {
+        if (std::strncmp(line, "TXZ ", 4) == 0) {
+            // Le relais confirme un solde déjà durable. Ce traitement ne touche pas à l'inventaire.
+            char id[33] = {}, kind = 0;
+            int end = 0;
+            if (std::sscanf(line, "TXZ %32s %c%n", id, &kind, &end) == 2 && line[end] == '\0'
+                    && (kind == 'D' || kind == 'C') && ValidId(id) && coop::saves::ConfirmSettlement(kind, id))
+                Logging.Log("[botw-coop] transferts : marqueur %c %.8s solde, retire des prochaines sauvegardes", kind, id);
+            return true;
+        }
         if (std::strncmp(line, "TXV ", 4) != 0 && std::strncmp(line, "TXA ", 4) != 0 && std::strncmp(line, "TXF ", 4) != 0
                 && std::strncmp(line, "TXR ", 4) != 0 && std::strncmp(line, "TXP ", 4) != 0
-                && std::strncmp(line, "TXT ", 4) != 0 && std::strncmp(line, "TXN ", 4) != 0 && std::strncmp(line, "TXZ ", 4) != 0)
+                && std::strncmp(line, "TXT ", 4) != 0 && std::strncmp(line, "TXN ", 4) != 0)
             return false;
         if (!s_In.Push(line))
             Logging.Log("[botw-coop] transferts : file de reception pleine, ligne perdue");
@@ -640,12 +639,6 @@ namespace coop::transfers {
         } else {
             presented[0] = '\0';
         }
-        for (auto& z : s_Settled)
-            if (z.m_Kind != 0) {
-                coop::saves::RemoveMarker(z.m_Kind, z.m_Id);
-                Logging.Log("[botw-coop] transferts : marqueur %c %.8s solde, retire des prochaines sauvegardes", z.m_Kind, z.m_Id);
-                z.m_Kind = 0;
-            }
         const auto now = coop::clock::NowMs();
         const auto loaded = coop::saves::ReadEvents().m_Loaded;
         for (Entry& e : s_Entries) {

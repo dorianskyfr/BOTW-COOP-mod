@@ -425,6 +425,19 @@ class Settlement(LedgerCase):
         self.led.settle(A, "D", T1)
         self.assertEqual(self.led.reconcile(B, 9, debits=set(), credits=set())[T1], "remis_en_depot")
 
+    def test_settled_history_exceeds_a_full_save_marker_table(self):
+        ids = [f"{index + 100:032x}" for index in range(513)]
+        for revision, tid in enumerate(ids, 1):
+            self.debited(tid, rev=revision)
+            self.assertTrue(self.led.claim(tid, B).ok)
+            self.assertTrue(self.led.confirm_credit(tid, B, revision).ok)
+            self.assertTrue(self.led.settle(A, "D", tid).ok)
+            self.assertTrue(self.led.settle(B, "C", tid).ok)
+        self.restart()
+        self.assertEqual(self.led.reconcile(A, 514, debits=set(), credits=set()), {})
+        self.assertEqual(self.led.reconcile(B, 514, debits=set(), credits=set()), {})
+        self.assertTrue(all(self.led.get(tid).state == L.DELIVERED for tid in ids))
+
 
 class Admin(LedgerCase):
     def test_admin_tool_lists_and_resolves_disputes(self):

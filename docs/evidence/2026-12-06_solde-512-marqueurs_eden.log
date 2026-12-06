@@ -1,0 +1,29 @@
+BOTW 1.9.0, Eden 0.2.1, deux fenêtres locales. Module de production du code courant.
+
+Scénario de capacité
+- Copie jetable du profil J1 à l'entrée de Vah Ruta, premier terminal acquis. Les six points
+  de cette copie reçoivent chacun une annexe de révision 700 avec les mêmes 512 marqueurs D.
+  Les 512 transferts historiques du journal isolé sont synthétiques et déjà à l'état DELIVERED.
+  Le contenu des fichiers game_data.sav de la copie n'est pas modifié pour préparer l'essai.
+- Premier passage : le journal solde les 512 côtés donneur. Le jeu ne retire que 16 marqueurs
+  du tableau courant. Les confirmations passent alors par la file générale et un tampon de 16.
+- Après correction, le tableau des candidats couvre les 512 places et garde le dernier lot
+  pour un renvoi en cas de reconnexion. Une lecture de point indéterminée suspend le solde.
+  Les confirmations TXZ sont traitées directement sur les marqueurs de la partie courante.
+  La copie figée d'une sauvegarde en cours reste celle de sa demande.
+- Second passage sur les mêmes points, après redémarrage du relais : journal persistant avec
+  512 côtés donneur soldés. Le jeu charge « revision 700, 512 marqueur(s) » et consigne 512
+  retraits de marqueurs. Le traitement ne touche pas à l'inventaire au moment du solde.
+- J1 propose un champignon Item_Mushroom_J par L+R+Y (commandes réelles de manette via Eden).
+  Sa sauvegarde manuelle engage le point 2 à la révision 701. L'annexe contient exactement le
+  marqueur du nouveau don. Le champignon a quitté le fichier d'inventaire et le relais garde
+  ce 513e transfert en dépôt. Les 512 transferts précédents restent livrés.
+
+Contrôles
+- 43 tests du journal, dont création et solde de 513 transferts, redémarrage puis réconciliation.
+- 246 tests du relais, 26 règles de partage et 17 tests des deux pilotes.
+- Builds de développement et de production compilés. La vérification de symboles de production
+  ne trouve ni pilote distant ni télémétrie Ruta.
+- Les retransmissions d'intentions à la lecture des 512 marqueurs peuvent encore saturer la
+  file générale de réponses aux transferts. Les confirmations de solde suivent leur propre
+  traitement. L'essai de capacité ne remplace pas un enchaînement réel de 512 échanges.

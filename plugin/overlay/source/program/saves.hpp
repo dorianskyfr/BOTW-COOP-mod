@@ -76,6 +76,9 @@ namespace coop::saves {
     /* Retire un marqueur (don refuse par le relais avant tout depot). */
     void RemoveMarker(char kind, const char* id);
 
+    /* Confirmation durable TXZ, sur le fil réseau. Un point déjà en cours garde sa copie figée. */
+    bool ConfirmSettlement(char kind, const char* id);
+
     /* Le marqueur est-il dans l'etat courant du jeu (dernier point charge + ajouts depuis) ? */
     bool HasMarker(char kind, const char* id);
 

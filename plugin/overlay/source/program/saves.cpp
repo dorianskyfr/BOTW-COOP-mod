@@ -126,9 +126,10 @@ namespace coop::saves {
         std::uint64_t s_PendingRevision = 0;        /* revision ecrite dans l'annexe du point en attente du commit */
         LoadReport s_Report {};                     /* dernier point charge ou engage, a envoyer au relais */
         char s_Party[9] = {};                       /* partie coop du relais connecte (saves::SetParty) */
-        constexpr int MaxSettle = 64;
-        Marker s_Settle[MaxSettle];                 /* candidats au solde a envoyer (TXS) */
+        Marker s_Settle[MaxMarkers];                /* dernier ensemble de candidats au solde (TXS) */
+        char s_SettleParty[sizeof(s_Party)] = {};
         int s_SettleCount = 0;
+        int s_NextSettle = 0;
         void FindUniversalMarkers();
         std::atomic<bool> s_ReportDirty { false };
 
@@ -636,13 +637,16 @@ namespace coop::saves {
         void FindUniversalMarkers() {
             static Marker current[MaxMarkers];
             static bool universal[MaxMarkers];
+            char party[sizeof(s_Party)];
             int count = 0;
             {
                 MarkerLock lock;
+                s_SettleCount = s_NextSettle = 0;
                 if (s_Party[0] == '\0')
                     return;
+                std::memcpy(party, s_Party, sizeof(party));
                 for (int i = 0; i < s_MarkerCount; i++)
-                    if (std::memcmp(s_Markers[i].m_Party, s_Party, 8) == 0)
+                    if (std::memcmp(s_Markers[i].m_Party, party, sizeof(party)) == 0)
                         current[count++] = s_Markers[i];
             }
             if (count == 0)
@@ -654,8 +658,11 @@ namespace coop::saves {
                 char path[64];
                 int type = -1;
                 std::snprintf(path, sizeof(path), "save:/coop/%d/game_data.sav", slot);
-                if (GetEntryTypeHook::Orig(&type, path) != 0 || type != 1)
+                const auto result = GetEntryTypeHook::Orig(&type, path);
+                if (result == PathNotFound)
                     continue;
+                if (result != 0 || type != 1)
+                    return;
                 slots++;
                 std::snprintf(path, sizeof(path), "save:/coop/%d/coop_tx.txt", slot);
                 std::size_t got = 0;
@@ -672,7 +679,10 @@ namespace coop::saves {
             if (slots == 0)
                 return;
             MarkerLock lock;
-            for (int i = 0; i < count && s_SettleCount < MaxSettle; i++)
+            if (std::memcmp(party, s_Party, sizeof(party)) != 0)
+                return;
+            std::memcpy(s_SettleParty, party, sizeof(party));
+            for (int i = 0; i < count; i++)
                 if (universal[i])
                     s_Settle[s_SettleCount++] = current[i];
         }
@@ -788,6 +798,7 @@ namespace coop::saves {
         std::memset(s_Party, 0, sizeof(s_Party));
         if (sessionId != nullptr && std::strlen(sessionId) >= 8)
             std::memcpy(s_Party, sessionId, 8);
+        s_NextSettle = 0;  /* une coupure a pu perdre un TXS ou sa réponse ; le relais est idempotent */
     }
 
     bool SameParty(const Marker& marker) {
@@ -819,17 +830,28 @@ namespace coop::saves {
         return true;
     }
 
-    void RemoveMarker(char kind, const char* id) {
+    static bool RemoveMarkerImpl(char kind, const char* id, bool currentPartyOnly) {
         if (id == nullptr || std::strlen(id) != 32)
-            return;
+            return false;
         MarkerLock lock;
         for (int i = 0; i < s_MarkerCount; i++)
-            if (s_Markers[i].m_Kind == kind && std::memcmp(s_Markers[i].m_Id, id, 32) == 0) {
+            if (s_Markers[i].m_Kind == kind && std::memcmp(s_Markers[i].m_Id, id, 32) == 0
+                    && (!currentPartyOnly || (s_Party[0] != '\0' &&
+                        std::memcmp(s_Markers[i].m_Party, s_Party, sizeof(s_Party)) == 0))) {
                 for (int j = i + 1; j < s_MarkerCount; j++)
                     s_Markers[j - 1] = s_Markers[j];
                 s_MarkerCount--;
-                return;
+                return true;
             }
+        return false;
+    }
+
+    void RemoveMarker(char kind, const char* id) {
+        RemoveMarkerImpl(kind, id, false);
+    }
+
+    bool ConfirmSettlement(char kind, const char* id) {
+        return RemoveMarkerImpl(kind, id, true);
     }
 
     bool HasMarker(char kind, const char* id) {
@@ -862,12 +884,12 @@ namespace coop::saves {
 
     int TakeSettleCandidates(Marker* out, int max) {
         MarkerLock lock;
-        const int n = s_SettleCount < max ? s_SettleCount : max;
+        if (std::memcmp(s_SettleParty, s_Party, sizeof(s_Party)) != 0)
+            return 0;
+        const int remaining = s_SettleCount - s_NextSettle;
+        const int n = remaining < max ? remaining : max;
         for (int i = 0; i < n; i++)
-            out[i] = s_Settle[i];
-        for (int i = n; i < s_SettleCount; i++)
-            s_Settle[i - n] = s_Settle[i];
-        s_SettleCount -= n;
+            out[i] = s_Settle[s_NextSettle++];
         return n;
     }
 
