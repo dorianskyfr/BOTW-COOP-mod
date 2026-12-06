@@ -18,3 +18,18 @@ assistées et la télémétrie de développement observe la caméra et Cryonis.
 - J2 traverse jusqu’à (-10,12 ; 30,01 ; -35,18). Il quitte le bord vers
   la roue, le Gardien l’engage et le jeu revient au Game Over avant
   l’activation du terminal. Ce trajet ne valide pas le deuxième terminal.
+- Après rechargement du point initial, J2 reproduit le gel avec le pilier
+  n.2 en (0,011 ; 38,632 ; -38,952). Le terminal de la petite roue, relevé
+  dans les acteurs de J2, se trouve à (-0,00 ; 27,53 ; -23,06), près du
+  bas de la roue. J2 accède au pied en passant par (-3,04 ; 27,42 ; -34,70).
+  La roue bloque l’accès direct depuis le bassin.
+- J1 avait rechargé sa partie à l’entrée. Son journal enregistre 30 créations
+  du pilier distant n.2, jusqu’à la limite du journal de la glace. La
+  réception est confirmée. La tenue de la copie et le gel de la roue chez
+  J1 restent à observer de près.
+- Relevé ponctuel de 41 s avec deux fenêtres, pendant que J2 parcourt Ruta
+  et J1 reste à l’entrée. CPU par instance de 16,8 à 20,2 % de la
+  machine. Mémoire de travail de 6 274 à 6 314 Mio par instance.
+  GPU global de 26 à 28 % et VRAM globale de 3 927 à 3 960 Mio.
+  Une capture en jeu indique 30 FPS et 33,33 ms dans Eden. Ce passage
+  ne compare ni les émulateurs ni le coût du module seul.

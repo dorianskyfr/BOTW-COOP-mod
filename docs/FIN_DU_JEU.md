@@ -21,8 +21,8 @@
 ## Points d’attention dans le code actuel (vérifiés)
 
 1. **Ganon Fléau passe par les rencontres communes.** Son placement `067c1183` figure parmi les ennemis de quête protégés (`quest_local_flags.inc`). Le suivi générique de la vie, des positions et des animations délègue cet acteur à `encounters.cpp`. Le jeu de chaque joueur garde son acteur et sa transition de mort. Le partage de dégâts exige une tentative commune valide. Les essais de novembre précèdent ce chemin.
-2. `cutscenes.txt` déployé autorise `Demo145_0`, `Demo146_*`, `Demo148_0`, `Demo149_1` ; `Demo147_0` et `Demo139_0` en sont absents.
-3. Le `sync-flags.bin` du dossier de déploiement inspecté contient encore `fa6890ab` (placement de l’arc de lumière) au groupe 2, alors que le catalogue actuel le classe local : régénérer avant tout essai de fin.
+2. Le `cutscenes.txt` de la RC2 reconstruite autorise `Demo145_0`, `Demo146_0`, `Demo146_1`, `Demo148_0` et `Demo149_1`. `Demo147_0` et `Demo139_0` en sont absents.
+3. Le lanceur de la RC2 reconstruite génère un `sync-flags.bin` de 32 563 entrées. Le fichier généré et les copies installées chez J1 et J2 ont tous le SHA-256 `6323bb761a2992ec95eadbdfa6b09e261176aec6ba90716c53a817c36e3973b6`. Le placement de l’arc de lumière (`fa6890ab`) en est absent. L’obtention individuelle reste à jouer.
 4. `GameClear`, `IsGanonLiving`, `LastBoss*`, `Die_PGanon*` ne sont pas partagés : chaque monde garde sa fin. C’est cohérent avec la décision « progression partagée, fin propre à chaque sauvegarde ».
 
 ## Rencontres communes implémentées
