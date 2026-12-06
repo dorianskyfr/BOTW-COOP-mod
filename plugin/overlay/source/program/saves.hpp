@@ -56,8 +56,13 @@ namespace coop::saves {
         Marker m_Markers[512];  /* MaxMarkers de saves.cpp */
     };
 
-    /* Ajoute un marqueur au prochain point (module des transferts, a venir). Faux si la liste est pleine. */
+    /* Ajoute un marqueur au prochain point (module des transferts, a venir). Faux si la liste est pleine.
+       Le module ne doit modifier ni l'inventaire ni les marqueurs tant que SaveBusy() est vrai. */
     bool AddMarker(char kind, const char* id);
+
+    /* Vrai de la demande de sauvegarde (main+0x1152054 / +0x11520d4) jusqu'au commit ou a l'echec : les
+       marqueurs de l'annexe sont figes a la demande. */
+    bool SaveBusy();
 
     /* Copie le dernier rapport s'il n'a pas encore ete envoye (fil reseau). */
     bool TakeLoadReport(LoadReport& out);

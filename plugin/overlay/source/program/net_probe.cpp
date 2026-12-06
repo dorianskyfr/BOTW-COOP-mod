@@ -600,7 +600,7 @@ namespace coop::net_probe {
                 s_DeniedShown = false;
                 Logging.Log("[botw-coop] net: entree dans la session acceptee (J%d)", coop::session::g_LocalId);
                 /* Profil durable pour le journal des transferts (tools/coop_ledger.py). Un relais sans --ledger
-                   ignore la ligne ; un relais avec journal repond CAP TXN, que ce plugin n'exploite pas encore. */
+                   ignore la ligne ; un relais avec journal repond CAP TXN, puis recoit les rapports de points. */
                 if (const char* profile = coop::saves::ProfileId()) {
                     char prof[6 + 32 + 2];
                     std::snprintf(prof, sizeof(prof), "PROF %.32s\n", profile);

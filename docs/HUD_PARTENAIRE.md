@@ -1,0 +1,18 @@
+# HUD du partenaire : état et pistes
+
+Étude en lecture seule du 2026-12-06 (GPT Plus, relue par l’agent principal). Les adresses sont des décalages depuis `main` 1.9.0 ; elles sont des pistes tant qu’aucun essai sous Eden ne les a validées.
+
+## Existant (vérifié dans le code)
+
+- Partenaire sur la carte et la mini-carte : tampon natif (`map_marker.cpp`), déjà vu sur la mini-carte à 55 m et sur la carte à ~440 m (NOTES §5.50).
+- Cœurs : alerte ponctuelle dans le bandeau d’information quand le partenaire est bas (`status.cpp`, `notify.cpp` : `+0xe7a780`, crochet `+0xe84870`). Ce bandeau est trop lent et trop occupé pour un indicateur permanent.
+- Réanimation par le partenaire (`revive.cpp`), voyage rapide en groupe, lissage du personnage distant : présents.
+- Aucun chat n’a été trouvé dans le code du plugin, du relais ni du launcher.
+
+## Pistes classées (rapport coût / risque / rendu)
+
+1. **Distance et direction** : garder le tampon natif et afficher la distance dans un élément voisin. Gestionnaire de marqueurs `+0x1e17ef8`, ajout `+0xd8aaa0`, déplacement `+0xd7b528`, conversion monde → carte `+0xdc2a20`, `N_MiniMap_00` cherché à `+0xdef350`. Effort faible à moyen, risque faible.
+2. **Cœurs du partenaire** : élément d’interface propre au mod, sur le modèle natif de la jauge de cœurs de Link loup (`LayoutMsg/WolfLinkHeartGauge_00`). Premier essai : un cœur fixe et « 2¾ / 3 », relié à une perte d’un quart de cœur de J2, disparition à la déconnexion.
+3. **Pseudonyme au-dessus du personnage** : ancrage par `MainScreen3D_00` ; la bulle de parole des PNJ (`Message3D_00`, `Pa_Balloon_00` vers `+0xe04e14`) relancerait des animations ou concurrencerait les PNJ. Entrée 1.9.0 utilisable pour `CoopPlayer` encore à établir.
+4. **Ping partagé** : observer la pose native d’un repère (menu de carte `+0xd8ac88` → `+0xdc2ac4` → `+0xd8a960`, table `+0x16d9f78`, icônes 37–41 de catégorie `0x16`, activation `+0xd8abd8`, aussi appelée par le chargeur `+0xd8b6b8`), transmettre un ping temporaire (auteur, identifiant, carte, XYZ, durée) et l’afficher par un marqueur détenu par le mod, jamais écrit dans la sauvegarde.
+5. **Dessin direct** (`sead::TextWriter`, `PrimitiveDrawer`) : à éviter, aucun point de dessin 1.9.0 validé.

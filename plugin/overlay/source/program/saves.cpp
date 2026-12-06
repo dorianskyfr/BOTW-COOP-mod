@@ -127,6 +127,12 @@ namespace coop::saves {
         LoadReport s_Report {};                     /* dernier point charge ou engage, a envoyer au relais */
         std::atomic<bool> s_ReportDirty { false };
 
+        /* Marqueurs figes a la demande de sauvegarde : ce sont eux que l'annexe porte, pas ceux ajoutes ensuite. */
+        Marker s_SnapMarkers[MaxMarkers];
+        int s_SnapCount = 0;
+        std::atomic<bool> s_SnapValid { false };
+        std::atomic<std::uint64_t> s_BusySinceUs { 0 };  /* 0 : aucune sauvegarde en cours */
+
         void WriteAnnex(int slot);   /* definies apres les crochets dont elles appellent les fonctions d'origine */
         void ReadAnnex(int slot);
 
@@ -148,6 +154,56 @@ namespace coop::saves {
             Logging.Log("[botw-coop] transferts : %s, revision %lu, %d marqueur(s)%s", why, static_cast<unsigned long>(revision),
                         known ? s_Report.m_Count : 0, known ? "" : " (provenance inconnue)");
         }
+
+        /* SaveMgr, demandes de sauvegarde 1.9.0 (main+0x1152054 et +0x11520d4, desassemblees) :
+           bool f(SaveMgr* this, int dossier) ; 0 si le gestionnaire est occupe (+0x38 non nul), sinon +0x38 = 2,
+           dossier en +0x148 et commande 2 au fil SaveMgrThread. */
+        constexpr std::uintptr_t SaveRequestA = 0x1152054, SaveRequestB = 0x11520d4;
+
+        void BeginSave() {
+            {
+                MarkerLock lock;
+                s_SnapCount = s_MarkerCount;
+                for (int i = 0; i < s_MarkerCount; i++)
+                    s_SnapMarkers[i] = s_Markers[i];
+            }
+            s_SnapValid.store(true, std::memory_order_release);
+            s_BusySinceUs.store(coop::clock::NowUs() | 1, std::memory_order_release);
+        }
+
+        void EndSave() {
+            s_SnapValid.store(false, std::memory_order_release);
+            s_BusySinceUs.store(0, std::memory_order_release);
+        }
+
+        /* Fige avant l'envoi de la commande : le fil du jeu peut serialiser aussitot. */
+        bool BeforeRequest() {
+            const bool wasBusy = s_BusySinceUs.load(std::memory_order_acquire) != 0;
+            if (!wasBusy)
+                BeginSave();
+            return wasBusy;
+        }
+
+        bool AfterRequest(bool accepted, bool wasBusy, int slot) {
+            if (!accepted && !wasBusy)
+                EndSave();
+            else if (accepted)
+                Logging.Log("[botw-coop] sauvegardes : demande de sauvegarde (dossier %d), %d marqueur(s) figes", slot, s_SnapCount);
+            return accepted;
+        }
+
+        HOOK_DEFINE_TRAMPOLINE(SaveRequestHookA) {
+            static bool Callback(void* mgr, int slot) {
+                const bool wasBusy = BeforeRequest();
+                return AfterRequest(Orig(mgr, slot), wasBusy, slot);
+            }
+        };
+        HOOK_DEFINE_TRAMPOLINE(SaveRequestHookB) {
+            static bool Callback(void* mgr, int slot) {
+                const bool wasBusy = BeforeRequest();
+                return AfterRequest(Orig(mgr, slot), wasBusy, slot);
+            }
+        };
 
         /* « save:/coop/<N>/game_data.sav » -> N, sinon -1. */
         int GameDataSlot(const char* path) {
@@ -204,9 +260,11 @@ namespace coop::saves {
                 if (tracked && !s_SaveFailed.load() && s_SaveBytes.load() > 0) {
                     WriteAnnex(s_SaveSlot.load());  /* avant le commit natif, qui l'engage avec le point */
                     s_ClosedSlot.store(s_SaveSlot.load());
-                } else if (tracked)
+                } else if (tracked) {
                     Logging.Log("[botw-coop] sauvegardes : ecriture du point %d INCOMPLETE (%ld octets)", s_SaveSlot.load(),
                                 static_cast<long>(s_SaveBytes.load()));
+                    EndSave();
+                }
             }
         };
         HOOK_DEFINE_TRAMPOLINE(CommitHook) {
@@ -225,6 +283,7 @@ namespace coop::saves {
                     } else {
                         Logging.Log("[botw-coop] sauvegardes : engagement du point %d en ECHEC (0x%x)", slot, result);
                     }
+                    EndSave();
                 }
                 return result;
             }
@@ -462,9 +521,13 @@ namespace coop::saves {
             int len = std::snprintf(s_AnnexBuf, sizeof(s_AnnexBuf), "COOPTX 1\nprofile %.32s\nrev %lu\n", s_Profile,
                                     static_cast<unsigned long>(revision));
             {
+                /* Marqueurs figes a la demande de sauvegarde ; a defaut (demande non vue), la liste courante. */
                 MarkerLock lock;
-                for (int i = 0; i < s_MarkerCount && len > 0 && len < static_cast<int>(sizeof(s_AnnexBuf)) - 40; i++)
-                    len += std::snprintf(s_AnnexBuf + len, sizeof(s_AnnexBuf) - len, "%c %.32s\n", s_Markers[i].m_Kind, s_Markers[i].m_Id);
+                const bool snap = s_SnapValid.load(std::memory_order_acquire);
+                const Marker* list = snap ? s_SnapMarkers : s_Markers;
+                const int count = snap ? s_SnapCount : s_MarkerCount;
+                for (int i = 0; i < count && len > 0 && len < static_cast<int>(sizeof(s_AnnexBuf)) - 40; i++)
+                    len += std::snprintf(s_AnnexBuf + len, sizeof(s_AnnexBuf) - len, "%c %.32s\n", list[i].m_Kind, list[i].m_Id);
             }
             char path[64], max[32];
             std::snprintf(path, sizeof(path), "save:/coop/%d/coop_tx.txt", slot);
@@ -622,7 +685,10 @@ namespace coop::saves {
         WriteFileHook::InstallAtPtr(reinterpret_cast<std::uintptr_t>(s_Write));
         CloseFileHook::InstallAtPtr(reinterpret_cast<std::uintptr_t>(s_Close));
         CommitHook::InstallAtPtr(reinterpret_cast<std::uintptr_t>(s_Commit));
-        Logging.Log("[botw-coop] sauvegardes : 11 crochets poses, copie coop a la premiere ouverture d'une sauvegarde");
+        /* Demandes de sauvegarde (1.9.0, Install n'est appele que pour cette version). */
+        SaveRequestHookA::InstallAtOffset(SaveRequestA);
+        SaveRequestHookB::InstallAtOffset(SaveRequestB);
+        Logging.Log("[botw-coop] sauvegardes : 13 crochets poses, copie coop a la premiere ouverture d'une sauvegarde");
 #endif
     }
 
@@ -647,6 +713,19 @@ namespace coop::saves {
         std::memcpy(s_Markers[s_MarkerCount].m_Id, id, 32);
         s_Markers[s_MarkerCount].m_Id[32] = '\0';
         s_MarkerCount++;
+        return true;
+    }
+
+    bool SaveBusy() {
+        const auto since = s_BusySinceUs.load(std::memory_order_acquire);
+        if (since == 0)
+            return false;
+        /* Garde-fou : une sauvegarde sans ecriture de game_data.sav ne doit pas bloquer les transferts. */
+        if (coop::clock::NowUs() - since > 60ull * 1000 * 1000) {
+            Logging.Log("[botw-coop] sauvegardes : demande sans point engage depuis 60 s, transferts debloques");
+            EndSave();
+            return false;
+        }
         return true;
     }
 
