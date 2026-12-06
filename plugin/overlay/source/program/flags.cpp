@@ -331,13 +331,16 @@ namespace coop::flags {
             *reinterpret_cast<std::uint8_t*>(flag + s_ValueOffset) |= 1;
         }
 
-        bool SetSavedBoolValue(int index, std::uintptr_t flag, bool value = true) {
+        bool HasSaveProxy(std::size_t table, int index, std::uintptr_t flag) {
             PtrArray proxies {};
             std::uintptr_t proxy = 0, target = 0;
-            if (s_ParamOther == 0 || !Read(s_ParamOther + Param_BoolFlags, proxies)
-                || index < 0 || index >= proxies.m_Num
-                || !Read(proxies.m_Buffer + 8ull * index, proxy) || proxy == 0
-                || !Read(proxy + 0x8, target) || target != flag)
+            return s_ParamOther != 0 && Read(s_ParamOther + table, proxies) && index >= 0 && index < proxies.m_Num
+                && Read(proxies.m_Buffer + 8ull * index, proxy) && proxy != 0
+                && Read(proxy + 0x8, target) && target == flag;
+        }
+
+        bool SetSavedBoolValue(int index, std::uintptr_t flag, bool value = true) {
+            if (!HasSaveProxy(Param_BoolFlags, index, flag))
                 return false;
 
             /* Le jeu enregistre la modification dans TriggerParam::setBool. Ecrire seulement
@@ -347,6 +350,16 @@ namespace coop::flags {
             const auto setBool = reinterpret_cast<Setter>(base + TriggerParamSetBool);
             return setBool(s_ParamOther, value, index, false, false)
                 && setBool(s_Param, value, index, false, false);
+        }
+
+        bool SetSavedS32Value(int index, std::uintptr_t flag, std::int32_t value) {
+            if (!HasSaveProxy(Param_S32Flags, index, flag))
+                return false;
+            using Setter = bool (*)(std::uintptr_t, std::int32_t, int, bool, bool);
+            const auto base = exl::util::GetMainModuleInfo().m_Total.m_Start;
+            const auto setS32 = reinterpret_cast<Setter>(base + TriggerParamSetS32);
+            return setS32(s_ParamOther, value, index, false, false)
+                && setS32(s_Param, value, index, false, false);
         }
 
         constexpr std::uint32_t FirstTowerActivation = Crc32("MapTower_07");
@@ -396,32 +409,28 @@ namespace coop::flags {
                     return true;
                 }
 
-                PtrArray ints {}, proxies {};
+                PtrArray ints {};
                 if (s_ParamOther == 0 || !Read(s_Param + Param_S32Flags, ints) || ints.m_Num <= 0
                     || ints.m_Num > 8192 || ints.m_Num > ints.m_Max
-                    || !coop::game::CanReadMemory(ints.m_Buffer, 8ull * ints.m_Num)
-                    || !Read(s_ParamOther + Param_S32Flags, proxies))
+                    || !coop::game::CanReadMemory(ints.m_Buffer, 8ull * ints.m_Num))
                     return false;
 
                 const auto base = exl::util::GetMainModuleInfo().m_Total.m_Start;
                 using GetIndex = std::int32_t (*)(std::uintptr_t, std::uint32_t);
                 const auto getIndex = reinterpret_cast<GetIndex>(base + TriggerParamGetS32Idx);
                 const int index = getIndex(s_Param, tower.m_Location);
-                std::uintptr_t flag = 0, proxy = 0, target = 0;
+                std::uintptr_t flag = 0;
                 std::int32_t current = 0;
                 std::uint32_t locationHash = 0;
-                if (index < 0 || index >= ints.m_Num || index >= proxies.m_Num
+                if (index < 0 || index >= ints.m_Num
                     || !Read(ints.m_Buffer + 8ull * index, flag) || flag == 0
                     || !Read(flag + 0x1c, locationHash) || locationHash != tower.m_Location
                     || !Read(flag + 0x18, current)
-                    || !Read(proxies.m_Buffer + 8ull * index, proxy) || proxy == 0
-                    || !Read(proxy + 0x8, target) || target != flag)
+                    || !HasSaveProxy(Param_S32Flags, index, flag))
                     return false;
 
-                using Setter = bool (*)(std::uintptr_t, std::int32_t, int, bool, bool);
-                const auto setS32 = reinterpret_cast<Setter>(base + TriggerParamSetS32);
                 if (current == 0) {
-                    if (!setS32(s_ParamOther, 1, index, false, false) || !setS32(s_Param, 1, index, false, false))
+                    if (!SetSavedS32Value(index, flag, 1))
                         return false;
                     Logging.Log("[botw-coop] tour partagee : point de voyage %08x decouvert", tower.m_Location);
                 }
@@ -880,14 +889,11 @@ namespace coop::flags {
         };
         constexpr int NumBeasts = 4;
         constexpr std::int32_t TerminalsPerBeast = 5;
-        /* Ecart tenu 60 echanges (30 s) avant correction : quand le joueur active lui-meme un terminal, le jeu pose
-           le drapeau et baisse le compteur a quelques secondes d'intervalle, pendant l'evenement (choix). */
-        constexpr int MismatchExchanges = 60;
+        /* Le jeu peut poser le drapeau quelques secondes avant de baisser son compteur. */
+        constexpr std::uint64_t TerminalMismatchMs = 30000;
         std::uintptr_t s_CounterFlag[NumBeasts] = {};
         int s_CounterIdx[NumBeasts] = { -1, -1, -1, -1 };
-        int s_Mismatch[NumBeasts] = {};
-        /* Dernier etat vu (compteur, cible) : tout changement relance l'attente (relecture Codex, seconde passe : sinon
-           une activation locale heritait du temps deja ecoule et la correction pouvait passer avant la baisse du jeu). */
+        std::uint64_t s_MismatchSince[NumBeasts] = {};
         std::int32_t s_LastSeen[NumBeasts] = { -1, -1, -1, -1 };
         int s_CounterLogs = 0;
 
@@ -925,9 +931,18 @@ namespace coop::flags {
         }
     }
 
-    /* Fil du jeu, deux fois par seconde, en jeu : chaque compteur est ramene a 5 moins le nombre de terminaux actives
-       de sa Creature, si l'ecart dure (MismatchExchanges). Rien n'est envoye : les drapeaux des terminaux le sont deja. */
+    /* Le nombre de terminaux activés est déjà partagé. Enregistre le compteur dérivé dans la sauvegarde locale. */
     void SyncTerminalCounters() {
+        static std::uint64_t lastRevision = 0;
+        const auto stage = coop::game::ReadLoadedStage();
+        const bool busy = stage.m_Revision == 0 || coop::cutscene::IsEventActive() || coop::saves::SaveBusy();
+        if (busy || stage.m_Revision != lastRevision) {
+            lastRevision = stage.m_Revision;
+            std::fill(std::begin(s_MismatchSince), std::end(s_MismatchSince), 0);
+        }
+        if (busy)
+            return;
+        const auto now = coop::clock::NowMs();
         for (int k = 0; k < NumBeasts; k++) {
             int active = 0;
             bool known = true;
@@ -942,27 +957,40 @@ namespace coop::flags {
             const std::uintptr_t f = known ? CounterFlag(k) : 0;
             std::int32_t current = -1;
             if (f == 0 || !Read(f + 0x18, current) || current < 0 || current > TerminalsPerBeast) {
-                s_Mismatch[k] = 0;
+                s_MismatchSince[k] = 0;
                 continue;
             }
             const std::int32_t target = TerminalsPerBeast - active;
+            const int all = target == 0 ? Query(Beasts[k].m_All) : -1;
+            const bool missingReady = all >= 0 && (all & 1) == 0;
+            if (current == target && !missingReady) {
+                s_MismatchSince[k] = 0;
+                continue;
+            }
             const std::int32_t seen = current * 16 + target;
-            if (seen != s_LastSeen[k]) {
+            if (seen != s_LastSeen[k] || s_MismatchSince[k] == 0) {
                 s_LastSeen[k] = seen;
-                s_Mismatch[k] = 0;
+                s_MismatchSince[k] = now;
             }
-            if (current == target) {
-                s_Mismatch[k] = 0;
+            if (now - s_MismatchSince[k] < TerminalMismatchMs)
                 continue;
+            s_MismatchSince[k] = now;
+            if (current != target && !SetSavedS32Value(s_CounterIdx[k], f, target))
+                continue;
+            bool ready = false;
+            if (missingReady) {
+                PtrArray bools {};
+                std::uintptr_t flag = 0;
+                if (Read(s_Param + Param_BoolFlags, bools)) {
+                    const int index = FindByHash(bools, Beasts[k].m_All, flag);
+                    ready = index >= 0 && SetSavedBoolValue(index, flag);
+                    if (ready)
+                        s_LastBool[index] = 1;
+                }
             }
-            if (++s_Mismatch[k] < MismatchExchanges)
-                continue;
-            s_Mismatch[k] = 0;
-            std::memcpy(reinterpret_cast<void*>(f + 0x18), &target, 4);
-            const bool all = target == 0 && SetLocalState(Beasts[k].m_All, true);
             if (s_CounterLogs++ < 40)
-                Logging.Log("[botw-coop] terminaux restants %08x : %d -> %d (%d terminaux actives)%s", Beasts[k].m_Counter, current,
-                    target, active, all ? ", tous actives" : "");
+                Logging.Log("[botw-coop] terminaux restants %08x : %d -> %d (%d terminaux actives), sauvegardable%s",
+                    Beasts[k].m_Counter, current, target, active, ready ? ", tous actives" : "");
         }
     }
 

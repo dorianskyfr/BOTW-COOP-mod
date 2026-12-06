@@ -37,3 +37,41 @@ Un vrai A lance « Demo039_0 / DownloadApp -> accepte ». Le jeu affiche la tabl
 le téléchargement devant le socle orange. Aucun drapeau d'obtention ou de progression n'est posé par le pilote.
 Le téléchargement se termine sur la carte 3D de Ruta, avec la commande de la trompe et les cinq terminaux.
 Les builds de développement et de production compilent. Les 25 essais des règles de partage passent.
+
+Commande native de la trompe par J1 : MINUS, sélection d'un cran, A puis B.
+14:28:27.321 relais : inclinaison de Créature divine n.20 = 79030d33 -0.34906.
+J2 : « rotation : angle rejoint 79030d33 -20.00 -> -20.00 degres ».
+Le mouvement est visible dans la carte de J2. J1 sauvegarde au point 2, révision 5.
+Lecture de ce point : socle=1, application=1, carte intérieure=1. J1 retrouve la carte après relance.
+Une copie du point 2 est conservée localement dans build/ruta-carte-checkpoint-j1.
+
+Cadence de J2 au même point d'entrée de Ruta, à deux instances, limite à 100 % :
+  Avant : use_vsync\default=true, use_vsync=2 (le profil avait repris le réglage par défaut).
+  Quatre fenêtres de 900 images à 12,8 images/s, P95 de 136,2 à 137,3 ms.
+  Après relance : use_vsync\default=false, use_vsync=0 (Immediate), hors Turbo.
+  Trois fenêtres à 29,9–30,0 images/s après chargement, P95 de 35,2 à 35,6 ms.
+  Sur ces fenêtres, le coût moyen du module est de 0,7 à 1,0 ms par image.
+
+Premier terminal de contrôle, session ruta_controles, 30 images/s sur les deux profils.
+Après la reprise du point 2, J1 élimine le Gardien en combat à l'arc (7dce6e7e, 13 -> 0 PV).
+Le joueur tourne la manivelle avec le magnétisme depuis (-10.45, 12.05, 1.64), face au pignon.
+La borne remonte hors de l'eau. J1 marche sur la plateforme et utilise A à (-19.22, 12.00, -3.77).
+J1 : « evenement demande : Demo044_0 / Access04 -> accepte ».
+J1 : « drapeau change : n.18734 hachage=7133d21a 0 -> 1 (envoye) ».
+J2 reste à l'entrée (48.00, 6.28, 3.00) : « drapeau recu : n.18734 hachage=7133d21a mis a 1 ».
+J2 : « terminaux restants ce303243 : 5 -> 4 (1 terminaux actives) ».
+J1 : sauvegarde automatique point 1, révision 6, puis point manuel 2, révision 7.
+J2 sauvegarde aussi au point 2. Lecture directe des deux fichiers :
+  J1 : terminal=1, compteur=4, application=1.
+  J2 : terminal=1, compteur=5, application=1.
+Cause : la correction écrasait le compteur dans le tampon actif. Le tampon de sauvegarde
+gardait la valeur 5. Les deux points ont été copiés localement avant de relancer le test.
+
+Reprise sous le build corrigé, session ruta_counter_save : J2 recharge le point 2 à la révision 6.
+Le jeu reste en jeu à l'entrée pendant la stabilisation du compteur. Le module appelle le setter
+natif S32 pour enregistrer 4 dans les deux tampons, sans activation à distance de la borne.
+J2 : « terminaux restants ce303243 : 5 -> 4 (1 terminaux actives), sauvegardable ».
+Sauvegarde manuelle de J2 : point 2 engagé à la révision 7. Le fichier contient terminal=1,
+compteur=4, application=1. J2 recharge ce point par le menu et retrouve sa carte et le terminal acquis.
+Le build de test et celui de production compilent. Tests : relais 237/237, règles de partage 25/25,
+journal des transferts 38/38. La reprise a utilisé les profils coop de test locaux.
