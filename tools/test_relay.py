@@ -662,6 +662,66 @@ def encounter_tests(check):
         relay.wait()
 
 
+def encounter_visit_tests(check):
+    """Les dégâts en file et les tentatives suivent la visite de chaque participant."""
+    port = free_port()
+    relay = start_relay(port, None, "--lag", "220", "--jitter", "20")
+    peers = []
+    boss = "88983cc1"
+    away = f"{MTX_MATRIX} 0 CDungeon/Dungeon061"
+    try:
+        j1, j2, j3 = [Fake(port) for _ in range(3)]
+        peers.extend((j1, j2, j3))
+        j1.send(f"{MTX}\nENC {boss} 2000 2000 MainField")
+        j2.send(f"{MTX}\nENC {boss} 2000 2000 CDungeon/Dungeon061")
+        j2.send("HP 15 16")
+        j1.expect(f"HP {j2.pid} 15 16")
+        check("rencontre : une présence portant une autre carte est ignorée", not j1.take("ENCON"))
+        j2.send(f"ENC {boss} 2000 2000 MainField")
+        first = j1.expect("ENCON").split()[3]
+        j2.expect("ENCON")
+
+        j1.send(f"ENCD {boss} {first} 30 MainField")
+        time.sleep(0.06)  # la file est alimentée, sa première écriture est encore différée
+        j2.send(f"{away}\n{MTX}\nENC {boss} 2000 2000 MainField")
+        off = j1.expect("ENCOFF")
+        second = j1.expect("ENCON").split()[3]
+        j2.expect("ENCON")
+        check("rencontre : aller-retour du destinataire, dégâts en file écartés",
+              not j2.take("ENCD") and off.split()[3] == first and int(second) > int(first))
+
+        j1.send(f"ENCD {boss} {second} 40 MainField\n{away}\n{MTX}\nENC {boss} 2000 2000 MainField")
+        j2.expect("ENCOFF")
+        third = j2.expect("ENCON").split()[3]
+        j1.expect("ENCON")
+        check("rencontre : aller-retour de la source, dégâts en file écartés",
+              not j2.take("ENCD") and int(third) > int(second))
+
+        j3.send(f"{MTX}\nENC {boss} 2000 2000 MainField")
+        j1.expect("ENCOFF")
+        fourth = j1.expect("ENCON").split()[3]
+        j2.expect("ENCOFF")
+        j2.expect("ENCON")
+        check("rencontre : arrivée d'un troisième joueur, tentative commune neuve",
+              j3.expect("ENCON").split()[3] == fourth and int(fourth) > int(third))
+
+        j1.send(f"ENCD {boss} {third} 90 MainField\nENCD {boss} {fourth} 7 MainField")
+        for other in (j2, j3):
+            check(f"rencontre : J{other.pid} ne reçoit que le dégât de la tentative active",
+                  other.expect("ENCD").split()[3:5] == [fourth, "7"])
+
+        j1.send(f"ENC {boss} 0 0 MainField")
+        stopped = j2.expect("ENCOFF")
+        fifth = j2.expect("ENCON").split()[3]
+        check("rencontre : retrait explicite, les joueurs restants changent de tentative",
+              stopped.split()[3] == fourth and int(fifth) > int(fourth))
+    finally:
+        for peer in peers:
+            peer.close()
+        relay.kill()
+        relay.wait()
+
+
 def ledger_tests(tmp, check):
     """Journal des transferts (--ledger) : négociation, dépôt, attribution unique, redémarrage, réconciliation."""
     pa, pb, pc = "a" * 32, "b" * 32, "c" * 32
@@ -1561,6 +1621,7 @@ def main():
     ruta_release_tests(tmp, check)
     ledger_tests(tmp, check)
     encounter_tests(check)
+    encounter_visit_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")

@@ -27,6 +27,7 @@
 #include "ruta_telemetry.hpp"
 #include "saves.hpp"
 #include "transfers.hpp"
+#include "encounters.hpp"
 #include "sha256.hpp"
 
 #include "lib.hpp"
@@ -204,6 +205,7 @@ namespace coop::net_probe {
             s_Joined = false;
             s_LedgerCap = false;
             coop::transfers::OnDisconnect();
+            coop::encounters::OnDisconnect();
 #if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
             coop::ruta_telemetry::g_Enabled.store(false, std::memory_order_relaxed);
 #endif
@@ -318,6 +320,9 @@ namespace coop::net_probe {
         void HandleLine(const char* line) {
             /* Journal des transferts (TXV, TXA, TXF, TXR, TXP) : traite sur le fil du jeu (transfers.cpp). */
             if (coop::transfers::OnLine(line))
+                return;
+            /* Rencontres communes (ENCON, ENCOFF, ENCD) : traitees sur le fil du jeu (encounters.cpp). */
+            if (coop::encounters::OnLine(line))
                 return;
             int id = 0;
             int m_days = 0, m_weather = 0;
@@ -896,6 +901,17 @@ namespace coop::net_probe {
                         if (!sent)
                             Disconnect("echec d'envoi");
                     }
+                }
+
+                /* Rencontres communes : presence et degats (encounters.cpp). */
+                if (Live()) {
+                    char enc[144];
+                    while (coop::encounters::PopOutgoing(canSendSpatial ? spatialStage : coop::game::LoadedStage{},
+                                                        enc, sizeof(enc)))
+                        if (!SendAll(s_Fd, enc, std::strlen(enc))) {
+                            Disconnect("echec d'envoi");
+                            break;
+                        }
                 }
 
                 /* Lignes du module des transferts (TXO, TXC). */

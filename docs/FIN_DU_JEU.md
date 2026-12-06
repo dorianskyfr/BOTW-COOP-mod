@@ -20,9 +20,11 @@
 3. Le `sync-flags.bin` du dossier de déploiement inspecté contient encore `fa6890ab` (placement de l’arc de lumière) au groupe 2, alors que le catalogue actuel le classe local : régénérer avant tout essai de fin.
 4. `GameClear`, `IsGanonLiving`, `LastBoss*`, `Die_PGanon*` ne sont pas partagés : chaque monde garde sa fin. C’est cohérent avec la décision « progression partagée, fin propre à chaque sauvegarde ».
 
-## Solution générique proposée (à valider avant de coder)
+## Rencontres communes implémentées
 
-- **Rencontre commune déclarée** : un ennemi local ne partage sa vie qu’entre joueurs qui ont tous deux l’acteur actif dans la même carte, au même moment, et pour la même tentative `(carte, rencontre, tentative, placement)`. Aucun PV n’est gardé par le relais pour ces ennemis ni rejoué à un joueur qui arrive après. La protection des 181 ennemis reste entière hors rencontre commune.
+- Un ennemi de quête partage les nouveaux dégâts entre joueurs ayant chacun le même acteur actif à moins de 60 m, sur la même carte. Le relais change de tentative dès que la composition du groupe change. Il vérifie la visite de chaque joueur avant d’expédier un message différé. Le plugin écarte les messages qui ont traversé un chargement ou une reconnexion.
+- Les dégâts reçus attendent la fin de la cinématique si la tentative et l’acteur restent actifs. Un acteur remplacé ou une vie restaurée ouvre une nouvelle tentative. Le dernier PV reste à retirer avec une attaque locale pour laisser le jeu déclencher sa transition. Les animations restent locales pour ces 181 ennemis.
+- Le prototype a transmis des dégâts dans les deux sens sur le Lynel du mont de la Foudre lors d’un diagnostic à deux sous Eden. Les changements rapides de carte, le remplacement d’un participant et le rejet d’une ancienne tentative sont couverts par les tests du relais. Le dernier coup et les changements de phase restent à exercer sur un boss en jeu.
 - **Fin validée par la sauvegarde locale** : utiliser les points engagés (`saves.cpp`) et `caption.sav` de chaque instance ; chaque étoile vient de la sauvegarde native correspondante.
 
 ## Plan d’essais local

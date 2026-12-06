@@ -691,7 +691,7 @@ def main():
 
     # Rencontres communes (docs/FIN_DU_JEU.md) : un ennemi de quete protege (Fleaux, Ganon, Lynel de quete...) ne
     # partage ses degats qu'entre joueurs reellement presents dans la meme carte au meme moment.
-    #   ENC <hachage> <vie> <max>         presence (une fois par seconde, ennemi vivant a portee)
+    #   ENC <hachage> <vie> <max> [carte] presence ou retrait (0 0)
     #   ENCON 0 <hachage> <tentative> <vie de depart> <carte>   rencontre ouverte (au moins deux joueurs presents)
     #   ENCD <joueur> <hachage> <tentative> <degats> <carte>    degats d'un joueur, pour cette tentative seulement
     #   ENCOFF 0 <hachage> <tentative> <carte>                  rencontre fermee (depart, mort, deconnexion)
@@ -700,12 +700,12 @@ def main():
     encounter_attempt = [0]
 
     class Encounter:
-        __slots__ = ("present", "attempt", "active")
+        __slots__ = ("present", "attempt", "members")
 
         def __init__(self):
             self.present = {}  # joueur -> (instant, vie, max)
             self.attempt = 0
-            self.active = False
+            self.members = frozenset()
 
     def encounter_members(key, enc, now):
         scene, _ = key
@@ -715,42 +715,66 @@ def main():
     def encounter_update(key, enc, now):
         scene, h = key
         members = encounter_members(key, enc, now)
-        if not enc.active and len(members) >= 2:
+        roster = frozenset((c.pid, c.scene_since) for c in members) if len(members) >= 2 else frozenset()
+        if roster == enc.members:
+            return
+        previous, enc.members = enc.members, roster
+        previous_attempt = enc.attempt
+        if roster:
             encounter_attempt[0] += 1
-            enc.attempt, enc.active = encounter_attempt[0], True
+            enc.attempt = encounter_attempt[0]
+        attempt = enc.attempt
+        if previous:
+            log(f"rencontre {h:08x} fermee (tentative n.{previous_attempt})")
+            for c in list(clients.values()):
+                if c.sock in clients and (c.pid, c.scene_since) in previous and in_scene(c, scene, now):
+                    send(c, f"ENCOFF 0 {h:08x} {previous_attempt} {scene}\n", state_scene=scene)
+        if roster and enc.members == roster and enc.attempt == attempt:
             baseline = min(enc.present[c.pid][1] for c in members)
-            log(f"rencontre {h:08x} ouverte ({', '.join(f'J{c.pid}' for c in members)}), tentative n.{enc.attempt}, vie {baseline}")
+            log(f"rencontre {h:08x} ouverte ({', '.join(f'J{c.pid}' for c in members)}), tentative n.{attempt}, vie {baseline}")
             for c in members:
-                send(c, f"ENCON 0 {h:08x} {enc.attempt} {baseline} {scene}\n")
-        elif enc.active and len(members) < 2:
-            enc.active = False
-            log(f"rencontre {h:08x} fermee (tentative n.{enc.attempt})")
-            for c in members:
-                send(c, f"ENCOFF 0 {h:08x} {enc.attempt} {scene}\n")
+                if enc.members != roster or enc.attempt != attempt:
+                    break
+                send(c, f"ENCON 0 {h:08x} {attempt} {baseline} {scene}\n", state_scene=scene)
 
     def encounter_report(client, h, life, max_life, now):
-        if client.pilot or not in_scene(client, client.scene, now) or not (0 < life <= max_life < 10**8):
+        if client.pilot or not in_scene(client, client.scene, now):
             return
         key = (client.scene, h)
         enc = encounters.get(key)
+        if life == 0 and max_life == 0:
+            if enc is not None and enc.present.pop(client.pid, None) is not None:
+                encounter_update(key, enc, now)
+            return
+        if not (0 < life <= max_life < 10**8):
+            return
         if enc is None:
             if len(encounters) >= MAX_LEASES:
                 return
             enc = encounters[key] = Encounter()
+        if client.pid not in enc.present:
+            log(f"joueur {client.pid} : present dans la rencontre {h:08x} ({life}/{max_life} PV, {client.scene})")
         enc.present[client.pid] = (now, life, max_life)
         encounter_update(key, enc, now)
 
     def encounter_damage(client, h, attempt, damage, now):
         key = (client.scene, h)
         enc = encounters.get(key)
-        if enc is None or not enc.active or enc.attempt != attempt or not (0 < damage < 10**8):
+        if enc is None or not (0 < damage < 10**8):
             return
-        members = encounter_members(key, enc, now)
-        if client not in members:
+        encounter_update(key, enc, now)
+        if enc.attempt != attempt or (client.pid, client.scene_since) not in enc.members:
             return
-        for c in members:
-            if c is not client:
-                send(c, f"ENCD {client.pid} {h:08x} {attempt} {damage} {client.scene}\n")
+        for c in list(clients.values()):
+            if enc.attempt != attempt or (client.pid, client.scene_since) not in enc.members:
+                break
+            if c is not client and c.sock in clients and (c.pid, c.scene_since) in enc.members:
+                send(c, f"ENCD {client.pid} {h:08x} {attempt} {damage} {client.scene}\n", scene_source=client)
+
+    def encounter_leave(client, now):
+        for key, enc in list(encounters.items()):
+            if encounters.get(key) is enc and enc.present.pop(client.pid, None) is not None:
+                encounter_update(key, enc, now)
 
     def encounter_tick(now):
         for key, enc in list(encounters.items()):
@@ -782,9 +806,7 @@ def main():
         if ledger is not None and announce and entered(client):
             ledger.disconnect(client)
         # Rencontres communes : le partenaire restant reprend son combat seul (ENCOFF).
-        for key, enc in list(encounters.items()):
-            if encounters.get(key) is enc and enc.present.pop(client.pid, None) is not None:
-                encounter_update(key, enc, time.monotonic())
+        encounter_leave(client, time.monotonic())
         if clock_owner is client:
             clock_owner = None
         # Ennemis qu'il tenait : la main passe tout de suite a un joueur encore en ligne.
@@ -967,9 +989,11 @@ def main():
                     continue
                 elif parts and parts[0] in ("ENC", "ENCD"):
                     # Rencontre commune : presence ou degats (valeurs entieres bornees, hachage hexadecimal).
+                    if len(parts) not in (4, 5) or (len(parts) == 5 and parts[4] != client.scene):
+                        continue
                     try:
                         h = int(parts[1], 16)
-                        if len(parts[1]) > 8 or (parts[0] == "ENC" and len(parts) != 4) or (parts[0] == "ENCD" and len(parts) != 4):
+                        if len(parts[1]) > 8 or not 0 < h <= 0xffffffff:
                             raise ValueError
                         a, b = int(parts[2]), int(parts[3])
                     except (ValueError, IndexError):
@@ -1210,6 +1234,8 @@ def main():
                                 now = time.monotonic()
                                 scene = parts[-1]
                                 if not in_scene(client, scene, now):
+                                    if client.scene is not None:
+                                        encounter_leave(client, now)
                                     client.scene_since = now
                                 client.pos, client.scene, client.scene_at = pos, scene, now
                         client.count += 1

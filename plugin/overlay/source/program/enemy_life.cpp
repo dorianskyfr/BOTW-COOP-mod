@@ -1,4 +1,5 @@
 #include "enemy_life.hpp"
+#include "encounters.hpp"
 
 #include "clock.hpp"
 #include "config.hpp"
@@ -350,8 +351,11 @@ namespace coop::enemy_life {
         bool OnActor(const coop::game::ActorInfo& info, void*) {
             if (info.m_HashId == 0 || info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0)
                 return false;
-            if (coop::flags::IsQuestLocalEnemy(info.m_HashId))
+            if (coop::flags::IsQuestLocalEnemy(info.m_HashId)) {
+                /* Ennemi de quete protege : individuel, sauf rencontre commune ouverte par le relais (encounters.cpp). */
+                coop::encounters::OnQuestEnemy(info);
                 return false;
+            }
             int life = 0, maxLife = 0;
             std::uintptr_t lifePtr = 0;
             if (!coop::game::GetEnemyLife(info.m_Actor, life, maxLife, lifePtr))
@@ -748,6 +752,7 @@ namespace coop::enemy_life {
 
         if (s_Frames % 6 != 0)
             return;
+        coop::encounters::BeginPass(stage.m_Revision);
         if (!ready) {
             LifeMsg dropped;
             while (g_Incoming.Pop(dropped)) { }

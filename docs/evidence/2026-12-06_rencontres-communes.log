@@ -1,0 +1,21 @@
+2026-12-06 — Rencontres communes, Eden 0.2.1, BOTW 1.9.0, deux instances locales.
+
+Prototype enc1. Les deux Link sont amenés sur le mont de la Foudre. Outil de pleine vie actif.
+Extraits du relais et des modules (diagnostic de dégâts, pas un combat complet) :
+12:47:55.873 rencontre 88983cc1 ouverte (J1, J2), tentative n.1, vie 2000
+J2 vie ennemi : OUTIL DE TEST, Enemy_Lynel_Junior_Mountain 88983cc1 2000 -> 1995
+J1 rencontre : Enemy_Lynel_Junior_Mountain 88983cc1 vie 2000 -> 1995 (degats du partenaire)
+J1 vie ennemi : OUTIL DE TEST, Enemy_Lynel_Junior_Mountain 88983cc1 1990 -> 1985
+J2 rencontre : Enemy_Lynel_Junior_Mountain 88983cc1 vie 1985 -> 1980 (degats du partenaire)
+
+Build suivant enc_resume2. Les deux Link chargent MainField au mont de la Foudre.
+14:10:01.189 joueur 1 : état MainField (3802.989, 592.673, -613.978)
+14:10:01.300 joueur 2 : état MainField (3799.994, 592.631, -613.915)
+14:10:11.696 joueur 1 : present dans la rencontre 88983cc1 (2000/2000 PV, MainField)
+J2 n'a pas annoncé la présence sur ce placement dans ce passage. Le relais n'a pas ouvert de tentative.
+
+Couverture automatisée ajoutée : aller-retour entre deux cartes sous latence pour chaque rôle,
+renouvellement de la tentative au retour ou à l'arrivée d'un troisième joueur, rejet des dégâts de
+l'ancienne tentative, retrait explicite. Les builds développement et production lient le module.
+Résultats : relais 237/237, journal des transferts 38/38, règles de partage 24/24,
+pilote Ruta 14/14. Le build de production est compilé sans les options du pilote et de pleine vie.
