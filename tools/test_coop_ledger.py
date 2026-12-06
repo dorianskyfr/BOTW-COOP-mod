@@ -344,6 +344,25 @@ class Reconcile(LedgerCase):
     def test_unknown_markers_are_ignored(self):
         self.assertEqual(self.led.reconcile(A, 1, debits={T2}, credits={T1}), {})
 
+    def test_unknown_provenance_changes_nothing_and_blocks_new_exchanges(self):
+        # Point chargé sans annexe ni marqueurs lisibles : ne pas le traiter comme « aucun marqueur ».
+        self.led.open_intent(T1, A, **ITEM)
+        self.debited(T2)
+        self.led.claim(T2, B)
+        self.assertTrue(self.led.mark_unknown(B).ok)
+        self.assertEqual(self.led.get(T2).state, L.ASSIGNED)
+        self.assertEqual(self.led.get(T1).state, L.INTENT)
+        self.debited("4" * 32)
+        r = self.led.claim("4" * 32, B)
+        self.assertEqual((r.ok, r.reason), (False, "point_indetermine"))
+        self.assertEqual(self.led.get("4" * 32).state, L.ESCROW)
+        r = self.led.open_intent("3" * 32, B, **ITEM)
+        self.assertEqual((r.ok, r.reason), (False, "point_indetermine"))
+        self.assertTrue(self.restart().is_unknown(B))
+        self.led.reconcile(B, 8, debits=set(), credits={T2})
+        self.assertFalse(self.led.is_unknown(B))
+        self.assertTrue(self.led.open_intent("3" * 32, B, **ITEM).ok)
+
     def test_resolve_dispute_explicitly(self):
         self.debited(rev=10)
         self.led.claim(T1, B)

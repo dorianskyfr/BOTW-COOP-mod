@@ -91,6 +91,9 @@ class Ledger:
         with self._tx():
             for statement in SCHEMA:
                 self.conn.execute(statement)
+            columns = {row[1] for row in self.conn.execute("PRAGMA table_info(members)")}
+            if "unknown" not in columns:  # journal créé avant le marquage des points indéterminés
+                self.conn.execute("ALTER TABLE members ADD COLUMN unknown INTEGER NOT NULL DEFAULT 0")
             row = self.conn.execute("SELECT value FROM meta WHERE key='session_id'").fetchone()
             if row is None:
                 self.conn.execute("INSERT INTO meta VALUES ('session_id', ?)", (new_id(),))
@@ -170,6 +173,25 @@ class Ledger:
     def members(self):
         return [r[0] for r in self.conn.execute("SELECT profile FROM members ORDER BY profile")]
 
+    def is_unknown(self, profile):
+        row = self.conn.execute("SELECT unknown FROM members WHERE profile=?", (profile,)).fetchone()
+        return bool(row and row[0])
+
+    @staticmethod
+    def _blocked(conn, profile):
+        row = conn.execute("SELECT unknown FROM members WHERE profile=?", (profile,)).fetchone()
+        return bool(row and row[0])
+
+    def mark_unknown(self, profile):
+        """Point chargé de provenance inconnue (annexe absente ou illisible) : aucun transfert ne change d'état,
+        mais le profil ne peut ni donner ni réclamer avant le chargement d'un point identifié (reconcile)."""
+        if not valid_id(profile):
+            return self._no("identifiant")
+        with self._tx() as conn:
+            conn.execute("INSERT OR IGNORE INTO members (profile, joined_at) VALUES (?, ?)", (profile, time.time()))
+            conn.execute("UPDATE members SET unknown=1 WHERE profile=?", (profile,))
+        return Result(True)
+
     def loaded_revision(self, profile):
         row = self.conn.execute("SELECT loaded_rev FROM members WHERE profile=?", (profile,)).fetchone()
         return row[0] if row else None
@@ -197,6 +219,8 @@ class Ledger:
                 same = (t.giver, t.item, t.count, t.durability, t.modifier, t.modifier_value) == (
                     giver, item, count, durability, modifier, modifier_value)
                 return self._ok(t) if same else self._no("conflit", t)
+            if self._blocked(conn, giver):
+                return self._no("point_indetermine")
             now = time.time()
             conn.execute("INSERT OR IGNORE INTO members (profile, joined_at) VALUES (?, ?)", (giver, now))
             conn.execute(f"INSERT INTO transfers ({COLUMNS}) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)",
@@ -246,6 +270,8 @@ class Ledger:
                 return self._ok(t) if t.receiver == receiver else self._no("deja_attribue", t)
             if t.state != ESCROW:
                 return self._no("pas_en_depot", t)
+            if self._blocked(conn, receiver):
+                return self._no("point_indetermine", t)
             conn.execute("INSERT OR IGNORE INTO members (profile, joined_at) VALUES (?, ?)", (receiver, time.time()))
             return self._ok(self._move(conn, t, ASSIGNED, receiver, receiver=receiver))
 
@@ -278,7 +304,7 @@ class Ledger:
         report = {}
         with self._tx() as conn:
             conn.execute("INSERT OR IGNORE INTO members (profile, joined_at) VALUES (?, ?)", (profile, time.time()))
-            conn.execute("UPDATE members SET loaded_rev=? WHERE profile=?", (revision, profile))
+            conn.execute("UPDATE members SET loaded_rev=?, unknown=0 WHERE profile=?", (revision, profile))
             rows = [Transfer(*r) for r in conn.execute(
                 f"SELECT {COLUMNS} FROM transfers WHERE (giver=? OR receiver=?) AND state IN (?, ?, ?, ?)",
                 (profile, profile, INTENT, ESCROW, ASSIGNED, DELIVERED))]
@@ -331,7 +357,8 @@ class Ledger:
 
 SCHEMA = (
     "CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
-    "CREATE TABLE IF NOT EXISTS members (profile TEXT PRIMARY KEY, joined_at REAL NOT NULL, loaded_rev INTEGER)",
+    "CREATE TABLE IF NOT EXISTS members (profile TEXT PRIMARY KEY, joined_at REAL NOT NULL, loaded_rev INTEGER, "
+    "unknown INTEGER NOT NULL DEFAULT 0)",
     "CREATE TABLE IF NOT EXISTS transfers (transfer_id TEXT PRIMARY KEY, giver TEXT NOT NULL, receiver TEXT, "
     "item TEXT NOT NULL, count INTEGER NOT NULL, durability INTEGER NOT NULL, modifier INTEGER NOT NULL, "
     "modifier_value INTEGER NOT NULL, state TEXT NOT NULL, giver_rev INTEGER, receiver_rev INTEGER, "
@@ -365,7 +392,9 @@ SCHEMA = (
 #   TXT <transfert> <id réseau>                 objet attribué : retirer sa copie guide
 #   TXR <transfert> <action> / TXRE <n>         résultat d'une réconciliation
 #   TXP <transfert> <état> <rôle G|R>           transferts encore ouverts du profil
-TX_COMMANDS = {"PROF", "TXO", "TXD", "TXC", "TXK", "TXX", "TXL", "TXM", "TXE"}
+#   TXU <révision>                              point chargé de provenance inconnue : rien n'est réconcilié,
+#                                               dons et réclamations bloqués jusqu'au prochain TXL / TXE
+TX_COMMANDS = {"PROF", "TXO", "TXD", "TXC", "TXK", "TXX", "TXL", "TXM", "TXE", "TXU"}
 MAX_MARKERS = 4096
 
 
@@ -472,6 +501,15 @@ class LedgerProtocol:
                 if load is None or not valid_id(parts[2]) or len(load[1]) + len(load[2]) >= MAX_MARKERS:
                     raise ValueError
                 (load[1] if parts[1] == "D" else load[2]).add(parts[2])
+            elif kind == "TXU" and len(parts) == 2:
+                if int(parts[1]) < 0:
+                    raise ValueError
+                client.tx_load = None
+                self.ledger.mark_unknown(profile)
+                self.send(client, "TXRE 0\n")
+                for t in self.ledger.pending(profile):
+                    self.send(client, f"TXP {t.transfer_id} {t.state} {'G' if t.giver == profile else 'R'}\n")
+                self.log(f"joueur {client.pid} : point chargé de provenance inconnue, échanges suspendus")
             elif kind == "TXE" and len(parts) == 1:
                 load = getattr(client, "tx_load", None)
                 if load is None:

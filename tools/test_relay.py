@@ -699,6 +699,11 @@ def ledger_tests(tmp, check):
               x.expect("TXA") == f"TXA {tid} DELIVERED" and x.expect("TXA") == f"TXA {tid} DELIVERED")
         x.send("TXO zz Weapon 1 1 0 0")
         check("journal : ligne mal formée refusée sans effet", x.expect("TXF").startswith("TXF zz"))
+        x.send("TXU 4")
+        x.expect("TXRE")
+        x.send(f"TXO {'3' * 32} Weapon_Sword_001 1 10 0 0")
+        check("journal : point de provenance inconnue, dons suspendus",
+              x.expect("TXF") == f"TXF {'3' * 32} point_indetermine")
         sans = Fake(port)
         sans.send(f"TXC {tid2}")
         check("journal : sans profil, aucune opération", sans.expect("TXF") == f"TXF {tid2} sans_profil")

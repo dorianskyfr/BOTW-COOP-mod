@@ -28,3 +28,17 @@ Le relais peut persister chaque transition dans une transaction SQLite et répon
 Étape 2 de l’ordre d’intégration : [journal du relais](../tools/coop_ledger.py), ses [essais](../tools/test_coop_ledger.py) et les essais de bout en bout de `ledger_tests` dans [test_relay.py](../tools/test_relay.py). Le protocole des lignes `PROF`, `TX*` et `CAP TXN` est décrit en tête de `LedgerProtocol`. Le journal n’a encore aucun effet sur le jeu : le plugin n’envoie pas `PROF`.
 
 Le relais traite les écritures SQLite dans sa boucle principale. Un commit en synchronisation complète prend quelques millisecondes ; les transferts sont rares, mais un essai prolongé doit le confirmer.
+
+## Engagement des sauvegardes 1.9.0 (analyse GPT Plus en lecture seule, 2026-12-06, à vérifier sous Eden)
+
+Offsets depuis le début de `main` (dump SHA-256 `a0bbb2ce…6295`).
+
+- Fil `SaveMgrThread` initialisé à `0x1151b0c` ; répartiteur `0x1151d58`. Demande de sauvegarde `0x1152054` / `0x11520d4` (`SaveMgr+0x38` = 2, dossier dans `SaveMgr+0x148`), travail de sauvegarde `0x11529e8` (commande 2), chargement `0x1152418` puis `0x1152c4c` (commande 1).
+- Écriture : `0xe91b80` → `0xe8fe98` → `nn::fs::WriteFile` (PLT `0x15a0750`) ; fermeture `0xe8fcb8` avec `FlushFile`.
+- Engagement : `0xe906d4` appelle `nn::fs::CommitSaveData("save")` à `0xe906f8` (PLT `0x15a07b0`, GOT `0x1d784a0`) et rend `Result == 0`. Échec traité à `0x1155934` (`SaveMgr+0x3c` = 3) ; `SaveMgr+0x38` revient à 0 à `0x1153838`.
+- Type de point : `IsSaveByAuto` (CRC32 `4acb5004`) dans `caption.sav` ; horodatage `LastSaveTime_Lower/Upper`. Le numéro physique de dossier sert aux deux types.
+- Révision : un compteur coop persistant par profil, au maximum conservé hors du point chargé ; l’horloge et `PlayReport_PlayTime` peuvent reculer.
+
+Liaison des marqueurs, de la plus sûre à la moins sûre : dans le même `game_data.sav` que l’inventaire (format à valider) ; annexe dans `save:/coop/<N>/` écrite et fermée avant le commit natif (même montage, atomicité côté Eden à mesurer) ; annexe engagée après le commit (diagnostic seulement). Un point sans annexe lisible est de provenance inconnue : le plugin envoie `TXU`, le relais ne réconcilie rien et suspend les dons et réclamations de ce profil jusqu’au prochain point identifié.
+
+Étape suivante : traces de développement sur ces fonctions (travail, chemins, écritures, commit), puis arrêt brutal à quatre frontières sous Eden.
