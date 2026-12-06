@@ -85,6 +85,21 @@ except ModuleNotFoundError as exc:
         raise
     RutaTelemetry = None  # seul relay.py est copié dans la distribution
 
+def _load_ledger_module():
+    # Le launcher lance « python -I relay.py » : le mode isolé n'ajoute pas le dossier du script aux chemins
+    # d'import. Le module voisin est donc chargé par son chemin.
+    import importlib.util
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "coop_ledger.py")
+    if not os.path.exists(path):
+        return None  # journal des transferts absent : chemin GDRP / GPCK / GIFT seul
+    spec = importlib.util.spec_from_file_location("coop_ledger", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+coop_ledger = _load_ledger_module()
+
 # Version du protocole : a changer en meme temps que coop::protocol::Version
 # (plugin/overlay/source/program/protocol.hpp) ; tools/test_relay.py compare les deux.
 # 2 : GIFT porte le bonus de l'arme ; 3 : TIME porte le climat ; 4 : defi et mot de passe (AUTH, WELCOME, DENY)
@@ -289,6 +304,8 @@ def main():
     parser.add_argument("--jitter", type=float, default=0.0, help="essai : retard supplementaire au hasard (ms)")
     if RutaTelemetry is not None:
         parser.add_argument("--ruta-telemetry", action="store_true", help="essai local : observations Ruta sur abonnement")
+    parser.add_argument("--ledger", default=None,
+                        help="fichier SQLite du journal des transferts d'objets (docs/TRANSACTIONS_OBJETS.md)")
     parser.add_argument("--pretend-version", type=int, default=None,
                         help="essai : se presenter avec une autre version du protocole (refus du jeu)")
     parser.add_argument("--password", default=None,
@@ -354,6 +371,16 @@ def main():
 
     clients = {}
     next_pilot_id = 1000
+    ledger = None
+    if args.ledger:
+        if coop_ledger is None:
+            parser.error("--ledger requiert tools/coop_ledger.py a cote du relais")
+        journal = coop_ledger.Ledger(args.ledger)
+        ledger = coop_ledger.LedgerProtocol(
+            journal, lambda c, text: send(c, text),
+            lambda c: [o for o in clients.values() if o is not c and not o.pilot and entered(o)], log)
+        log(f"journal des transferts : {args.ledger} (partie {journal.session_id}, "
+            f"{len(journal.escrow())} objet(s) en depot, {len(journal.disputes())} divergence(s))")
 
     def free_player_id():
         # Plus petit identifiant libre : un joueur qui revient retrouve en general le sien,
@@ -677,6 +704,8 @@ def main():
         client.pending.clear()
         if ruta is not None:
             ruta.disconnect(client)
+        if ledger is not None and announce and entered(client):
+            ledger.disconnect(client)
         if clock_owner is client:
             clock_owner = None
         # Ennemis qu'il tenait : la main passe tout de suite a un joueur encore en ligne.
@@ -853,6 +882,8 @@ def main():
                         client.pid = next_pilot_id
                         next_pilot_id += 1
                 elif ruta is not None and ruta.handle(client, parts):
+                    continue
+                elif ledger is not None and ledger.handle(client, parts):
                     continue
                 elif parts == ["STATE"]:
                     # Le joueur vient d'entrer en jeu : on lui donne tout ce que le serveur sait.
@@ -1120,6 +1151,8 @@ def main():
                     log(f"joueur {client.pid} : ligne ignoree {raw[:80]!r}")
 
     save_state()
+    if ledger is not None:
+        ledger.ledger.close()
 
 
 if __name__ == "__main__":

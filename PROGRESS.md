@@ -1,11 +1,13 @@
 # PROGRESS
 
 Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
-Dernière mise à jour le 2026-12-05. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-12-06. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
+
+**2026-12-06 (transactions d’objets : journal du relais, testé automatiquement, pas encore raccordé au jeu).** `tools/coop_ledger.py` tient un journal SQLite (WAL, synchronisation complète) des transferts : intention, dépôt après débit sauvegardé, attribution unique, livraison après crédit sauvegardé, annulation, retour au donneur, divergence et résolution explicite. Chaque opération est idempotente et le relais ne répond qu’après le commit. Un accusé réseau ne débite rien. La réconciliation d’un point chargé rend un dépôt au donneur, remet un crédit perdu en dépôt ou signale deux exemplaires durables. Le relais l’active avec `--ledger` et le message facultatif `PROF` (profil durable) : un plugin qui ne l’envoie pas garde GDRP, GPCK et GIFT. Le launcher passe `--ledger` à côté de `partie-coop.json`, et la distribution inclut le module. Essais : 35 tests du journal (coupure avant chaque commit, huit réclamations concurrentes, réutilisation d’un identifiant réseau, réconciliations), 18 essais de bout en bout dans `test_relay.py` (219/219), règles de partage 24/24. Reste : générer le profil durable et les marqueurs de transfert dans `save:/coop/`, observer l’engagement réel d’une sauvegarde, puis raccorder le premier type d’objet.
 
 **2026-12-05 (Ruta, destruction d’un projectile vérifiée sous Eden).** Le flux direct relie la caméra, la position du cube et les appuis de manette. Un premier passage avec l’appareil photo équipé confirme la livraison des commandes. Après sélection de Cryonis dans le menu natif, un appui A lu 36,1 ms après le relevé entraîne un éclatement observé à l’image. Le cube ciblé cesse d’être relevé. La salve complète et les quatre points faibles restent à vérifier. Les 201 tests du relais, 24 tests de partage et 10 tests du pilote passent. [Journal d’essai](docs/evidence/2026-12-05_ruta-flux-direct_eden.log).
 

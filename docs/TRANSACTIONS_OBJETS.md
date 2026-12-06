@@ -22,3 +22,9 @@ Le relais peut persister chaque transition dans une transaction SQLite et répon
 2. Tester le journal du relais avec deux profils stables et des messages réessayés. Simuler l’arrêt avant et après chaque transition, deux demandes concurrentes et l’attribution d’un même identifiant réseau à un autre profil. À ce stade, le journal n’a aucun effet sur le jeu.
 3. Raccorder le débit et le crédit au premier type d’objet dont l’identité peut être vérifiée dans la sauvegarde. Activer le chemin transactionnel uniquement après négociation de la capacité chez les deux joueurs. Garder les anciennes sessions compatibles avec le protocole qu’elles utilisaient.
 4. Rejouer sous Eden un rechargement du donneur avant le lâcher, un rechargement du receveur avant le ramassage, les deux ramassages au même instant, une déconnexion à chaque phase et un arrêt brutal du relais. Une transaction réussie doit toujours laisser une seule attribution durable. En cas de divergence non résolue, l’objet doit rester récupérable sans écriture sur les sauvegardes solo.
+
+## Implémenté (2026-12-06)
+
+Étape 2 de l’ordre d’intégration : [journal du relais](../tools/coop_ledger.py), ses [essais](../tools/test_coop_ledger.py) et les essais de bout en bout de `ledger_tests` dans [test_relay.py](../tools/test_relay.py). Le protocole des lignes `PROF`, `TX*` et `CAP TXN` est décrit en tête de `LedgerProtocol`. Le journal n’a encore aucun effet sur le jeu : le plugin n’envoie pas `PROF`.
+
+Le relais traite les écritures SQLite dans sa boucle principale. Un commit en synchronisation complète prend quelques millisecondes ; les transferts sont rares, mais un essai prolongé doit le confirmer.

@@ -611,6 +611,117 @@ def ruta_release_tests(tmp, check):
               result.returncode == 2 and b"--ruta-telemetry" in result.stderr)
 
 
+def ledger_tests(tmp, check):
+    """Journal des transferts (--ledger) : négociation, dépôt, attribution unique, redémarrage, réconciliation."""
+    pa, pb, pc = "a" * 32, "b" * 32, "c" * 32
+    tid, tid2 = "1" * 32, "2" * 32
+    path = os.path.join(tmp, "ledger.sqlite3")
+    port = free_port()
+    relay = start_relay(port, None, "--ledger", path)
+    try:
+        g, h = Fake(port), Fake(port)
+        g.send(f"PROF {pa}")
+        cap = g.expect("CAP")
+        session = cap.split()[3]
+        check("journal : PROF -> CAP TXN 1 <partie>", cap.split()[:3] == ["CAP", "TXN", "1"] and len(session) == 32, cap)
+        h.send(f"PROF {pb}")
+        h.expect("CAP")
+        peer_g = g.expect("TXPEER")
+        peer_h = h.expect("TXPEER")
+        check("journal : chacun apprend la capacité de l'autre",
+              peer_g == f"TXPEER {h.pid} 1" and peer_h == f"TXPEER {g.pid} 1", f"{peer_g} / {peer_h}")
+        g.send(f"TXO {tid} Weapon_Sword_001 1 2200 0 0")
+        check("journal : intention acceptée", g.expect("TXA") == f"TXA {tid} INTENT")
+        h.send(f"TXC {tid}")
+        check("journal : rien n'est réclamable avant le débit sauvegardé", h.expect("TXF") == f"TXF {tid} pas_en_depot")
+        h.pump(0.3)
+        check("journal : l'intention seule n'est pas annoncée au partenaire", not h.take("TXV"), str(h.lines))
+        g.send(f"TXD {tid} 10")
+        check("journal : débit -> dépôt", g.expect("TXA") == f"TXA {tid} ESCROW")
+        offer = h.expect("TXV")
+        check("journal : le partenaire voit l'objet en dépôt",
+              offer == f"TXV {tid} {g.pid} Weapon_Sword_001 1 2200 0 0", offer)
+        # Les deux réclament presque en même temps : une seule attribution.
+        h.send(f"TXC {tid}")
+        g.send(f"TXC {tid}")
+        g.pump(0.4)
+        h.pump(0.1)
+        replies = g.take("TXA") + g.take("TXF") + h.take("TXA") + h.take("TXF")
+        accepted = [r for r in replies if r.startswith("TXA")]
+        check("journal : deux réclamations simultanées, une seule acceptée",
+              len(accepted) == 1 and any(r.endswith("deja_attribue") for r in replies), str(replies))
+        h_won = any(r == f"TXA {tid} ASSIGNED" for r in accepted) and f"TXT {tid} {h.pid}" in g.lines
+        winner, loser = (h, g) if h_won else (g, h)
+        g.take("TXT")
+        h.take("TXT")
+        loser.send(f"TXK {tid} 3")
+        check("journal : le perdant ne peut pas confirmer de crédit", loser.expect("TXF").endswith("pas_le_receveur"))
+        h.send(f"TXO {tid2} Weapon_Bow_001 1 50 0 0")
+        h.expect("TXA")
+        h.send(f"TXD {tid2} 4")
+        h.expect("TXA")
+        g.expect("TXV")
+        g.close()
+        h.close()
+    finally:
+        relay.kill()
+        relay.wait()
+
+    # Arrêt brutal puis redémarrage : la partie, l'attribution et le dépôt restent.
+    relay = start_relay(port, None, "--ledger", path)
+    try:
+        w = Fake(port)
+        w.send(f"PROF {pb if h_won else pa}")
+        cap = w.expect("CAP")
+        check("journal : identité de la partie conservée après un arrêt brutal", cap.split()[3] == session, cap)
+        # Le gagnant s'est déconnecté sans sauvegarder le crédit : son point n'a pas le marqueur.
+        w.send("TXL 2")
+        w.send(f"TXM D {tid2}")  # débit de tid2 présent si w en est le donneur, sinon marqueur sans effet
+        w.send("TXE")
+        rec = w.expect("TXR")
+        end = w.expect("TXRE")
+        check("journal : crédit non sauvegardé -> objet remis en dépôt", rec == f"TXR {tid} remis_en_depot" and end == "TXRE 1",
+              f"{rec} {end}")
+        w.pump(0.3)
+        offers = sorted(l.split()[1] for l in w.take("TXV"))
+        check("journal : la réconciliation liste les objets en dépôt", offers == sorted([tid, tid2]), str(offers))
+        # Un nouveau profil reçoit un identifiant réseau libéré : il n'hérite d'aucun droit.
+        x = Fake(port)
+        x.send(f"PROF {pc}")
+        x.expect("CAP")
+        x.send(f"TXK {tid} 1")
+        check("journal : identifiant réseau réutilisé, aucun droit sur le transfert", x.expect("TXF").endswith("pas_le_receveur"))
+        x.send(f"TXC {tid}")
+        check("journal : un objet remis en dépôt est de nouveau réclamable", x.expect("TXA") == f"TXA {tid} ASSIGNED")
+        x.send(f"TXK {tid} 1")
+        x.send(f"TXK {tid} 1")
+        check("journal : confirmation de crédit idempotente",
+              x.expect("TXA") == f"TXA {tid} DELIVERED" and x.expect("TXA") == f"TXA {tid} DELIVERED")
+        x.send("TXO zz Weapon 1 1 0 0")
+        check("journal : ligne mal formée refusée sans effet", x.expect("TXF").startswith("TXF zz"))
+        sans = Fake(port)
+        sans.send(f"TXC {tid2}")
+        check("journal : sans profil, aucune opération", sans.expect("TXF") == f"TXF {tid2} sans_profil")
+        for c in (w, x, sans):
+            c.close()
+    finally:
+        relay.kill()
+        relay.wait()
+
+    # Sans --ledger, PROF est ignoré : le plugin reste sur l'ancien chemin.
+    port2 = free_port()
+    relay = start_relay(port2, None)
+    try:
+        g = Fake(port2)
+        g.send(f"PROF {pa}")
+        g.pump(0.5)
+        check("sans journal : aucune capacité annoncée", not g.take("CAP"), str(g.lines))
+        g.close()
+    finally:
+        relay.kill()
+        relay.wait()
+
+
 def main():
     results = []
 
@@ -1371,6 +1482,7 @@ def main():
     endurance_tests(check)
     ruta_telemetry_tests(check)
     ruta_release_tests(tmp, check)
+    ledger_tests(tmp, check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")

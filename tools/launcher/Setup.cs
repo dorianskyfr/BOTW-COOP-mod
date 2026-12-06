@@ -799,6 +799,9 @@ public sealed class Setup
     /// </summary>
     public static string CoopSavePath => Path.Combine(Work, "parties", "partie-coop.json");
 
+    /// <summary>Journal des transferts d'objets (relay.py --ledger, tools/coop_ledger.py), propre a la partie.</summary>
+    public static string CoopLedgerPath => Path.Combine(Work, "parties", "partie-coop.transferts.sqlite3");
+
     public sealed class CoopSaveInfo
     {
         public int Progress;     // drapeaux partages definitifs
@@ -842,6 +845,9 @@ public sealed class Setup
         var hosts = vpn == null ? ip : $"{ip},{vpn}";
         Directory.CreateDirectory(Path.GetDirectoryName(CoopSavePath)!);
         var args = $"-I \"{relay}\" --host {hosts} --state \"{CoopSavePath}\" --log \"{Path.Combine(Work, "relais.log")}\"";
+        // Journal SQLite des transferts d'objets, a cote de la partie coop (relais plus ancien : absent).
+        if (File.Exists(Path.Combine(Path.GetDirectoryName(relay)!, "coop_ledger.py")))
+            args += $" --ledger \"{CoopLedgerPath}\"";
         if (!string.IsNullOrEmpty(s.Password))
             args += $" --password \"{s.Password}\"";
         var save = ReadCoopSave();
