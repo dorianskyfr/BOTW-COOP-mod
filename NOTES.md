@@ -1192,6 +1192,18 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.88 Points de sauvegarde engagés, annexe de transfert et demande de sauvegarde (2026-12-06, Eden) - [V] journaux
+
+`saves.cpp` suit `OpenFile` en écriture de `save:/coop/<N>/game_data.sav`, `WriteFile`, `CloseFile` et le retour de `nn::fs::CommitSaveData("save")` (appel du jeu à `main+0xe906f8`). Les demandes de sauvegarde `main+0x1152054` et `+0x11520d4` ont la forme `bool f(SaveMgr*, int dossier)` (désassemblées : 0 si `+0x38` est non nul, sinon `+0x38 = 2`, dossier en `+0x148`, commande 2 au fil). Le plugin y fige les marqueurs, écrit l’annexe `coop_tx.txt` à la fermeture du fichier, avant le commit natif, et envoie la réconciliation au relais après le commit ou au chargement. Mesure : une sauvegarde manuelle compte 1 027 248 octets, égal au fichier écrit. Le profil durable `save:/coop/profile.id` est créé une fois, par le fil de la première copie. [Journal](docs/evidence/2026-12-06_points-engages_eden.log) · [Contrat](docs/TRANSACTIONS_OBJETS.md)
+
+### 6.87 Ruta : visée depuis le sommet de l’éjection (2026-12-06, Eden) - [V] journaux et captures
+
+Au sommet de l’éjection de Sidon (y ≈ 416), le point faible est 45-52° sous l’horizon. Le corps principal publié (`Actor+0x190`) est sur le socle, l’orbe 6,4 m plus haut. Avec pré-visée pendant la montée, commande verticale pleine et tolérance selon l’orbe, trois points faibles sur quatre sont détruits sur une course. La télémétrie publie encore les points détruits : le pilote garde leur clé entre deux courses. [Journal](docs/evidence/2026-12-05_ruta-cryonis-salves_eden.log)
+
+### 6.86 Journal SQLite des transferts au relais (2026-12-06) - [T] essais automatiques
+
+`tools/coop_ledger.py` (WAL, synchronisation complète) : intention, dépôt après débit sauvegardé, attribution unique, livraison après crédit sauvegardé, annulation, retour au donneur, divergence et résolution. Le relais l’active avec `--ledger` et ne répond qu’après le commit. Un point sans annexe (`TXU`) ne réconcilie rien et suspend les échanges du profil. Le launcher passe `--ledger` ; `relay.py` charge le module par son chemin, car `python -I` n’ajoute pas le dossier du script.
+
 ### 6.85 Flux direct et appuis Cryonis pendant l’approche de Ruta (2026-12-05)
 
 - `COOP_TEST_RUTA` et `COOP_REMOTE_PAD` activent une boîte du dernier relevé. Le fil réseau la consulte par pas de 10 ms sur abonnement au relais local. `RUTASUB` suit la connexion effective du jeu et prend fin à sa déconnexion. Les annonces courantes gardent leur boucle à 10 Hz. Le package de production ne contient pas `relay_ruta.py` et son relais refuse `--ruta-telemetry`.
