@@ -16,3 +16,15 @@
 3. **Pseudonyme au-dessus du personnage** : ancrage par `MainScreen3D_00` ; la bulle de parole des PNJ (`Message3D_00`, `Pa_Balloon_00` vers `+0xe04e14`) relancerait des animations ou concurrencerait les PNJ. Entrée 1.9.0 utilisable pour `CoopPlayer` encore à établir.
 4. **Ping partagé** : observer la pose native d’un repère (menu de carte `+0xd8ac88` → `+0xdc2ac4` → `+0xd8a960`, table `+0x16d9f78`, icônes 37–41 de catégorie `0x16`, activation `+0xd8abd8`, aussi appelée par le chargeur `+0xd8b6b8`), transmettre un ping temporaire (auteur, identifiant, carte, XYZ, durée) et l’afficher par un marqueur détenu par le mod, jamais écrit dans la sauvegarde.
 5. **Dessin direct** (`sead::TextWriter`, `PrimitiveDrawer`) : à éviter, aucun point de dessin 1.9.0 validé.
+
+
+## Essai à deux sous Eden du texte natif de l’horloge (2026-12-06)
+
+La routine de l’écran principal 1.9.0 à `main+0xe21e00` met à jour `T_Time_00` par
+`main+0xe849a0`. La sonde de développement, placée à `+0xe21f28`, a construit un texte
+avec l’identifiant du partenaire, ses cœurs et sa distance. Le journal des deux fenêtres
+confirme le passage dans le crochet et le calcul des valeurs (`J1 1/4 0m` et `J2 1/4 0m`).
+Les captures en jeu montrent que l’horloge devient vide sous cette substitution. Le rendu
+du panneau et le maintien de l’heure ne sont donc pas validés. La sonde est conservée
+localement avec les captures dans `build/rc2-hud-layout-probe/`. Le développement du panneau
+indépendant du texte de l’horloge se poursuit à partir de la mini-carte native.
