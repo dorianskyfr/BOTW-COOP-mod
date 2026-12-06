@@ -970,10 +970,27 @@ public sealed class Setup
             // Eden : le joueur 2 sur ce PC a sa propre copie d'Eden (rootDataDir = son dossier de donnees).
             var exe = rootDataDir != null && Path.GetFullPath(rootDataDir) == Path.GetFullPath(Eden.Player2DataDir) ? Eden.Player2Exe : s.RyujinxExe;
             _log(who == null ? "Lancement d'Eden…" : $"Lancement d'Eden ({who})…");
-            return Process.Start(new ProcessStartInfo(exe, $"-g \"{s.BaseNsp}\"")
+            var edenData = Eden.DataDir(exe);
+            if (s.EdenImmediatePresent)
+                Eden.ApplyImmediatePresent(edenData, _log);
+            else
+                Eden.RestorePresent(edenData, _log);  // option retiree depuis un arret brutal
+            var eden = new Process
             {
-                UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe),
-            });
+                StartInfo = new ProcessStartInfo(exe, $"-g \"{s.BaseNsp}\"")
+                {
+                    UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe),
+                },
+                EnableRaisingEvents = true,
+            };
+            if (s.EdenImmediatePresent)
+                eden.Exited += (_, _) =>
+                {
+                    try { Eden.RestorePresent(edenData, _log); }
+                    catch (Exception e) { _log("Réglage de présentation non remis : " + e.Message); }
+                };
+            eden.Start();
+            return eden;
         }
         _log(who == null ? "Lancement de Ryujinx…" : $"Lancement de Ryujinx ({who})…");
         // Chemin complet : Ryujinx part de son propre dossier, et un chemin relatif introuvable le fait

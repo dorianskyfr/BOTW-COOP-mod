@@ -64,6 +64,11 @@ public sealed class MainForm : Form
         Text = "Jouer par internet avec un VPN (Tailscale ou ZeroTier, installé par les deux joueurs)",
         ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, AutoSize = true,
     };
+    readonly CheckBox _immediate = new()
+    {
+        Text = "Eden : présentation Vulkan Immediate pendant la partie (plus fluide ; votre réglage est remis après)",
+        ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, AutoSize = true,
+    };
     readonly FlatButton _back = new() { Kind = FlatButton.Kinds.Primary, Text = "Enregistrer", Radius = 10 };
 
     readonly TextBox _log = new()
@@ -230,7 +235,7 @@ public sealed class MainForm : Form
         hint.SetBounds(S(24), S(50), S(840), S(22));
         card.Controls.Add(hint);
 
-        int y = S(80);
+        int y = S(74);
         AddPathRow(card, "ÉMULATEUR", _ryujinx, "Ryujinx ou Eden|Ryujinx.exe;Ryujinx.Ava.exe;eden.exe|Programme|*.exe", OnRyujinxPicked, ref y);
         AddPathRow(card, "JEU DE BASE", _base, "BOTW (.nsp)|*.nsp", () => { ReadForm(); LoadGameIconAsync(); }, ref y);
         AddPathRow(card, "MISE À JOUR 1.9.0", _update, "Mise à jour (.nsp)|*.nsp", null, ref y);
@@ -239,20 +244,26 @@ public sealed class MainForm : Form
         _fixCfg.FlatAppearance.BorderColor = Theme.Border;
         _fixCfg.FlatAppearance.CheckedBackColor = Theme.Surface2;
         _fixCfg.Font = Theme.Font(9.5f);
-        _fixCfg.Location = new Point(S(24), y - S(2));
+        _fixCfg.Location = new Point(S(24), y - S(4));
         card.Controls.Add(_fixCfg);
         _p2Save.BackColor = card.BackColor;
         _p2Save.Font = Theme.Font(9.5f);
         _p2Save.FlatAppearance.BorderColor = Theme.Border;
         _p2Save.FlatAppearance.CheckedBackColor = Theme.Surface2;
-        _p2Save.Location = new Point(S(24), y + S(22));
+        _p2Save.Location = new Point(S(24), y + S(18));
         card.Controls.Add(_p2Save);
         _vpn.BackColor = card.BackColor;
         _vpn.Font = Theme.Font(9.5f);
         _vpn.FlatAppearance.BorderColor = Theme.Border;
         _vpn.FlatAppearance.CheckedBackColor = Theme.Surface2;
-        _vpn.Location = new Point(S(24), y + S(46));
+        _vpn.Location = new Point(S(24), y + S(40));
         card.Controls.Add(_vpn);
+        _immediate.BackColor = card.BackColor;
+        _immediate.Font = Theme.Font(9.5f);
+        _immediate.FlatAppearance.BorderColor = Theme.Border;
+        _immediate.FlatAppearance.CheckedBackColor = Theme.Surface2;
+        _immediate.Location = new Point(S(24), y + S(62));
+        card.Controls.Add(_immediate);
 
         _back.SetBounds(S(892 - 22 - 180), S(352 - 22 - 46), S(180), S(46));
         card.Controls.Add(_back);
@@ -360,6 +371,7 @@ public sealed class MainForm : Form
         _fixCfg.Checked = _s.FixIgnoreMissingServices;
         _p2Save.Checked = _s.Player2CopiesSave;
         _vpn.Checked = _s.UseVpn;
+        _immediate.Checked = _s.EdenImmediatePresent;
         SetRole(_s.LocalDuo ? Role.Duo : _s.Host ? Role.Host : Role.Guest);
     }
 
@@ -375,6 +387,7 @@ public sealed class MainForm : Form
         _s.FixIgnoreMissingServices = _fixCfg.Checked;
         _s.Player2CopiesSave = _p2Save.Checked;
         _s.UseVpn = _vpn.Checked;
+        _s.EdenImmediatePresent = _immediate.Checked;
     }
 
     /// <summary>Ryujinx choisi : on propose la mise a jour deja selectionnee dans Ryujinx, s'il y en a une.</summary>

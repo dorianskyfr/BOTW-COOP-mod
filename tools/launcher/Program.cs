@@ -34,6 +34,12 @@ static class Program
                 case "--page": page = Next(); break;
                 case "--relay-test": relayTest = int.Parse(Next()); break;
                 case "--duo-test": duoTest = int.Parse(Next()); break;
+                case "--present-test":
+                    // Essai : presentation Immediate posee puis remise dans le qt-config.ini d'un dossier Eden.
+                    var presentDir = Next();
+                    Eden.ApplyImmediatePresent(presentDir, Console.WriteLine);
+                    Eden.RestorePresent(presentDir, Console.WriteLine);
+                    return 0;
                 case "--pack-logs":
                 {
                     // Essai : archive des journaux dans le dossier donne (au lieu du Bureau).

@@ -36,6 +36,11 @@ public sealed class Settings
     /// reinstallerait aussitot la version ecartee.
     /// </summary>
     public bool HoldVersion { get; set; }
+    /// <summary>
+    /// Eden : presentation Vulkan « Immediate » pendant la partie coop (13 -> 30 images/s mesures). Desactivee par
+    /// defaut ; le reglage personnel est garde puis remis a la fermeture du jeu (Eden.cs).
+    /// </summary>
+    public bool EdenImmediatePresent { get; set; }
     /// <summary>Empreinte des fichiers du jeu et de la version des scripts ayant servi a la generation.</summary>
     public string GeneratedKey { get; set; } = "";
 

@@ -57,6 +57,101 @@ static class Eden
 
     public static string LogFile(string dataDir) => Path.Combine(dataDir, "log", "eden_log.txt");
 
+    // ---- Presentation Vulkan « Immediate » le temps d'une partie (option, desactivee par defaut) ----
+    // Mesure du 2026-12-05 : Eden passe de 13 a 30 images/s au Domaine Zora avec use_vsync=0 (Immediate).
+    // Le reglage de l'utilisateur est garde dans config/qt-config.coop-backup avant le lancement et remis a la
+    // fermeture du jeu ; une copie restee apres un arret brutal est remise au lancement suivant.
+
+    static readonly string[] VsyncKeys = { @"use_vsync\default", "use_vsync" };
+
+    static string BackupFile(string dataDir) => Path.Combine(dataDir, "config", "qt-config.coop-backup");
+
+    /// <summary>Remplace (ou ajoute dans [Renderer]) les cles donnees ; valeur null = cle retiree.</summary>
+    static List<string> SetRendererKeys(List<string> lines, IReadOnlyDictionary<string, string> values)
+    {
+        var done = new HashSet<string>();
+        var result = new List<string>();
+        foreach (var line in lines)
+        {
+            var key = VsyncKeys.FirstOrDefault(k => line.StartsWith(k + "=", StringComparison.Ordinal));
+            if (key != null && values.ContainsKey(key))
+            {
+                if (values[key] != null && done.Add(key))
+                    result.Add($"{key}={values[key]}");
+                continue;
+            }
+            result.Add(line);
+        }
+        var missing = values.Where(kv => kv.Value != null && !done.Contains(kv.Key)).Select(kv => $"{kv.Key}={kv.Value}").ToList();
+        if (missing.Count > 0)
+        {
+            var section = result.FindIndex(l => l.Trim() == "[Renderer]");
+            if (section < 0)
+            {
+                result.Add("[Renderer]");
+                result.AddRange(missing);
+            }
+            else
+            {
+                result.InsertRange(section + 1, missing);
+            }
+        }
+        return result;
+    }
+
+    public static void ApplyImmediatePresent(string dataDir, Action<string> log)
+    {
+        var cfg = Path.Combine(dataDir, "config", "qt-config.ini");
+        if (!File.Exists(cfg))
+        {
+            log("Présentation Immediate : qt-config.ini absent, lancez Eden une fois seul. Réglage inchangé.");
+            return;
+        }
+        RestorePresent(dataDir, log);
+        var lines = File.ReadAllLines(cfg).ToList();
+        var backup = VsyncKeys.Select(k =>
+        {
+            var line = lines.FirstOrDefault(l => l.StartsWith(k + "=", StringComparison.Ordinal));
+            return line == null ? $"{k}\t" : $"{k}\t{line[(k.Length + 1)..]}\t1";
+        });
+        if (!lines.Any(l => l.Trim() == "[Renderer]"))
+            backup = backup.Append("[Renderer]\tabsente");
+        File.WriteAllLines(BackupFile(dataDir), backup, new UTF8Encoding(false));
+        WriteAtomically(cfg, SetRendererKeys(lines, new Dictionary<string, string> { [@"use_vsync\default"] = "false", ["use_vsync"] = "0" }));
+        log("Présentation Vulkan Immediate pour cette partie ; votre réglage sera remis à la fermeture du jeu.");
+    }
+
+    public static void RestorePresent(string dataDir, Action<string> log)
+    {
+        var backup = BackupFile(dataDir);
+        var cfg = Path.Combine(dataDir, "config", "qt-config.ini");
+        if (!File.Exists(backup) || !File.Exists(cfg))
+            return;
+        var values = new Dictionary<string, string>();
+        var sectionAdded = false;
+        foreach (var line in File.ReadAllLines(backup))
+        {
+            var parts = line.Split('\t');
+            if (parts.Length >= 2 && VsyncKeys.Contains(parts[0]))
+                values[parts[0]] = parts.Length >= 3 ? parts[1] : null;  // sans 3e champ : cle absente a l'origine
+            sectionAdded |= parts[0] == "[Renderer]";
+        }
+        var restored = SetRendererKeys(File.ReadAllLines(cfg).ToList(), values);
+        var section = restored.FindIndex(l => l.Trim() == "[Renderer]");
+        if (sectionAdded && section >= 0 && (section + 1 == restored.Count || restored[section + 1].TrimStart().StartsWith('[')))
+            restored.RemoveAt(section);  // section ajoutee par la pose et restee vide
+        WriteAtomically(cfg, restored);
+        File.Delete(backup);
+        log("Réglage de présentation d'Eden remis à sa valeur d'origine.");
+    }
+
+    static void WriteAtomically(string path, IEnumerable<string> lines)
+    {
+        var tmp = path + ".coop-tmp";
+        File.WriteAllLines(tmp, lines, new UTF8Encoding(false));
+        File.Move(tmp, path, true);
+    }
+
     // ---- Installation d'un NSP (mise a jour, DLC) dans la NAND ----
 
     /// <summary>Taille signature + bourrage d'un ticket selon son type (switchbrew, « Ticket »).</summary>
