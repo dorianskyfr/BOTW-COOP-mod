@@ -196,6 +196,35 @@ class WhitelistGeneration(unittest.TestCase):
         for n in known:
             self.assertNotIn(zlib.crc32(n.encode()), got)
 
+    def test_beast_bosses_keep_their_own_death_flags(self):
+        bosses = {
+            "RemainsWind": ("Bow", 0xA005BD2A),
+            "RemainsWater": ("Spear", 0x2E950876),
+            "RemainsFire": ("Lsword", 0x2835855B),
+            "RemainsElectric": ("Sword", 0xDC8AA82C),
+        }
+        names = {scene: f"MainFieldDungeon_Enemy_SiteBoss_{actor}_{placement}"
+                 for scene, (actor, placement) in bosses.items()}
+        shared = ["Clear_RemainsWater", "MainFieldDungeon_Enemy_Guardian_Mini_Baby_Dark_2110680702",
+                  "MainFieldDungeon_Enemy_SiteBoss_Spear_R_3121090412"]
+        local = sorted(bsf.KNOWN_QUEST_OBJECTS)
+        with tempfile.TemporaryDirectory() as d:
+            tsv = self._catalog(d, list(names.values()) + shared + local + bsf.GUARDS)
+            self._quest_local(d, local)
+            out = os.path.join(d, "sync-flags.bin")
+            self.assertEqual(bsf.main(tsv, out), 0)
+            hashes = self._read(out)
+        for name in names.values():
+            self.assertNotIn(zlib.crc32(name.encode()), hashes)
+        for name in shared:
+            self.assertIn(zlib.crc32(name.encode()), hashes)
+
+        with open(os.path.join(os.path.dirname(INC), "flags.cpp"), encoding="utf-8") as source:
+            placements = re.findall(r'"MainFieldDungeon/(Remains\w+)",\s*(0x[0-9a-f]+),\s*Crc32\("([^"]+)"\)',
+                                    source.read())
+        self.assertEqual({scene: (int(placement, 16), flag) for scene, placement, flag in placements},
+                         {scene: (placement, names[scene]) for scene, (_, placement) in bosses.items()})
+
     def test_incomplete_audit_is_refused(self):
         with tempfile.TemporaryDirectory() as d:
             tsv = self._catalog(d, list(bsf.KNOWN_QUEST_OBJECTS) + bsf.GUARDS)

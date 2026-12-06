@@ -109,6 +109,19 @@ namespace coop::flags {
                 Crc32("IsGet_App_ElectricRelic"), Crc32("Clear_RemainsElectric") },
         };
 
+        /* Chaque Fléau a le même placement dans les deux variantes de sa carte. */
+        struct BeastBoss {
+            const char* m_Scene;
+            std::uint32_t m_Placement;
+            std::uint32_t m_Removal;
+        };
+        constexpr BeastBoss BeastBosses[] = {
+            { "MainFieldDungeon/RemainsWind", 0xa005bd2a, Crc32("MainFieldDungeon_Enemy_SiteBoss_Bow_2684730666") },
+            { "MainFieldDungeon/RemainsWater", 0x2e950876, Crc32("MainFieldDungeon_Enemy_SiteBoss_Spear_781518966") },
+            { "MainFieldDungeon/RemainsFire", 0x2835855b, Crc32("MainFieldDungeon_Enemy_SiteBoss_Lsword_674596187") },
+            { "MainFieldDungeon/RemainsElectric", 0xdc8aa82c, Crc32("MainFieldDungeon_Enemy_SiteBoss_Sword_3700074540") },
+        };
+
         /* Drapeaux propres a chaque joueur ou a chaque machine (noms presents dans l'executable). */
         constexpr std::uint32_t s_Private[] = {
             Crc32("IsSaveByAuto"), Crc32("FirstTips"), Crc32("DoSnatchDisplay"),
@@ -178,6 +191,9 @@ namespace coop::flags {
                 return false;
             for (const auto& map : BeastMaps)
                 if (map.m_DownloadTerminal == hash)
+                    return false;
+            for (const auto& boss : BeastBosses)
+                if (boss.m_Removal == hash)
                     return false;
             std::uint8_t props = 0;
             const std::uint8_t need = group == 1 ? Prop_Save : (Prop_Save | Prop_Writable);
@@ -1028,8 +1044,13 @@ namespace coop::flags {
         return true;
     }
 
-    bool IsQuestLocalEnemy(std::uint32_t placementId) {
-        return std::binary_search(std::begin(QuestLocalEnemyIds), std::end(QuestLocalEnemyIds), placementId);
+    bool IsQuestLocalEnemy(std::uint32_t placementId, const char* scene) {
+        if (std::binary_search(std::begin(QuestLocalEnemyIds), std::end(QuestLocalEnemyIds), placementId))
+            return true;
+        for (const auto& boss : BeastBosses)
+            if (boss.m_Placement == placementId && std::strcmp(boss.m_Scene, scene) == 0)
+                return true;
+        return false;
     }
 
     std::uint32_t HashOfBoolIndex(int index) {

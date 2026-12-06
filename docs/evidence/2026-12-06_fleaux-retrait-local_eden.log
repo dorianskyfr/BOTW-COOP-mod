@@ -1,0 +1,23 @@
+2026-12-06 — Fléaux des Créatures divines, Eden 0.2.1, BOTW 1.9.0, deux instances locales.
+
+La RomFS locale donne un placement par Fléau, identique dans les variantes Static et Static_NoGrudgeMerge :
+  Medoh   a005bd2a  Enemy_SiteBoss_Bow     drapeau de retrait 5b83276c
+  Ruta    2e950876  Enemy_SiteBoss_Spear   drapeau de retrait adddcda4
+  Rudania 2835855b  Enemy_SiteBoss_Lsword  drapeau de retrait bbdc2694
+  Naboris dc8aa82c  Enemy_SiteBoss_Sword   drapeau de retrait 45c53274
+Les quatre drapeaux figurent au groupe 2 de l'ancien sync-flags.bin. Le module les refuse même avec ce fichier.
+
+Session beast_guard_resume : J1 et J2 chargent des copies de leurs points dans Ruta, avec un terminal acquis.
+Le mod de développement est le seul changement de build. L'ancienne liste est installée dans les deux profils.
+Un troisième client d'essai annonce les quatre drapeaux de retrait sur le relais local.
+14:54:05.443 joueur 3 : drapeau nouveau n.1 = 45c53274 1
+14:54:05.443 joueur 3 : drapeau nouveau n.2 = bbdc2694 1
+14:54:05.444 joueur 3 : drapeau nouveau n.3 = adddcda4 1
+14:54:05.444 joueur 3 : drapeau nouveau n.4 = 5b83276c 1
+Les quatre hachages sont ignorés chez J1 et chez J2 en direct, puis à la relecture de l'état du
+relais (16 rejets). Chaque journal confirme valeur locale 0, groupe 2 dans l'ancienne liste.
+Le client d'essai n'a annoncé ni activation de terminal, ni libération, ni apparition de boss.
+
+Les deux builds compilent. Les 26 tests du partage confirment l'exclusion des quatre retraits du nouveau
+catalogue et la conservation des règles de libération, de Gardien et des variantes de l'Illusion du DLC.
+Les dégâts entre deux Fléaux actifs, leurs changements de phase et leur dernier coup restent à essayer en jeu.

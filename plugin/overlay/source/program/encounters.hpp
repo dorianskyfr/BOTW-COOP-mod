@@ -6,10 +6,10 @@
 #include "game.hpp"
 
 /*
- * Rencontres communes (docs/FIN_DU_JEU.md, tools/relay.py) : les ennemis de quete proteges (181, dont les Fleaux
- * et Ganon) restent individuels, sauf pendant une rencontre ouverte par le relais quand les deux joueurs sont
+ * Rencontres communes (docs/FIN_DU_JEU.md, tools/relay.py) : les ennemis de quête protégés et les Fléaux des
+ * Créatures restent individuels, sauf pendant une rencontre ouverte par le relais quand les deux joueurs sont
  * presents dans la meme carte. Alors seulement, les degats de chacun s'appliquent chez l'autre, par tentative.
- * L'IA, les cinematiques, les drapeaux et les recompenses restent locaux ; un joueur absent ne recoit rien.
+ * L'IA, les cinématiques de combat et le dernier coup restent locaux. La progression suit ses propres règles.
  */
 namespace coop::encounters {
 

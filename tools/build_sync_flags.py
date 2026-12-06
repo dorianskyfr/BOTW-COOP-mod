@@ -63,9 +63,11 @@ RULES = [
 # 2427157272 (431,7 ; 250,5 ; -2111,0).
 # Chaque joueur utilise son terminal d'entree, y compris ceux de fin d'epreuve,
 # obtient sa rune et telecharge la carte de la Creature sur son propre terminal.
+# Les quatre Fléaux des Créatures jouent leur mort locale avant la libération.
 EXCLUDE = re.compile(
     r"^(?:" + MAPS + r"_Weapon_Sword_070|MainField_DgnObj_EntranceTerminal(?:_A_01|SP)"
-    r"|CDungeon_DgnObj_DownloadTerminal_A_01|MainFieldDungeon_FldObj_DownloadTerminal_A_01)_\d+$"
+    r"|CDungeon_DgnObj_DownloadTerminal_A_01|MainFieldDungeon_FldObj_DownloadTerminal_A_01"
+    r"|MainFieldDungeon_Enemy_SiteBoss_(?:Bow|Spear|Lsword|Sword))_\d+$"
 )
 
 # Objets lies aux quetes non partagees : lus dans quest-local.tsv (tools/audit_quest_objects.py, regles

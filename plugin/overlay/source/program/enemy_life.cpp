@@ -348,10 +348,11 @@ namespace coop::enemy_life {
             return &e;
         }
 
-        bool OnActor(const coop::game::ActorInfo& info, void*) {
+        bool OnActor(const coop::game::ActorInfo& info, void* context) {
             if (info.m_HashId == 0 || info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0)
                 return false;
-            if (coop::flags::IsQuestLocalEnemy(info.m_HashId)) {
+            const auto& stage = *static_cast<const coop::game::LoadedStage*>(context);
+            if (coop::flags::IsQuestLocalEnemy(info.m_HashId, stage.m_Key)) {
                 /* Ennemi de quete protege : individuel, sauf rencontre commune ouverte par le relais (encounters.cpp). */
                 coop::encounters::OnQuestEnemy(info);
                 return false;
@@ -452,7 +453,7 @@ namespace coop::enemy_life {
             return true;
         }
 
-        bool OnActorPos(const coop::game::ActorInfo& info, void*) {
+        bool OnActorPos(const coop::game::ActorInfo& info, void* context) {
             if (IsGuardianShot(info.m_Name)) {
                 /* Les rayons au repos sont en (0, 0, 0) (essai gl3 : 11 chez J1 des le chargement, une reserve
                    creee avec les Gardiens) ; seul un rayon tire a une vraie position. */
@@ -467,7 +468,8 @@ namespace coop::enemy_life {
             if (info.m_HashId == 0 || info.m_Name == nullptr)
                 return false;
             const bool enemy = std::strncmp(info.m_Name, "Enemy_", 6) == 0;
-            if (enemy && coop::flags::IsQuestLocalEnemy(info.m_HashId))
+            const auto& stage = *static_cast<const coop::game::LoadedStage*>(context);
+            if (enemy && coop::flags::IsQuestLocalEnemy(info.m_HashId, stage.m_Key))
                 return false;
             if (enemy ? !coop::config::g_EnemyPos : !IsPuzzleObject(info))
                 return false;
@@ -674,7 +676,7 @@ namespace coop::enemy_life {
     void OnFrame() {
         s_Frames++;
         s_FrameNow.store(s_Frames, std::memory_order_relaxed);
-        const auto stage = coop::game::ReadLoadedStage();
+        auto stage = coop::game::ReadLoadedStage();
         const bool sameVisit = s_StageRevision == stage.m_Revision;
         const bool ready = stage.m_Revision != 0;
         if (!sameVisit) {
@@ -690,7 +692,7 @@ namespace coop::enemy_life {
         /* Positions : a chaque image. */
         PosMsg pm;
         for (int n = 0; n < 64 && g_PosIncoming.Pop(pm); n++) {
-            if (!ready || pm.m_StageRevision != s_StageRevision || coop::flags::IsQuestLocalEnemy(pm.m_Hash))
+            if (!ready || pm.m_StageRevision != s_StageRevision || coop::flags::IsQuestLocalEnemy(pm.m_Hash, stage.m_Key))
                 continue;
             /* Un bail ne cree pas d'entree (la table est partagee avec les vies) : l'entree vient de notre releve
                ou d'un EMTX ; le serveur rappelle chaque bail une fois par seconde. */
@@ -723,7 +725,7 @@ namespace coop::enemy_life {
         }
         SeqMsg sm;
         for (int n = 0; n < 64 && g_SeqIncoming.Pop(sm); n++) {
-            if (!ready || sm.m_StageRevision != s_StageRevision || coop::flags::IsQuestLocalEnemy(sm.m_Hash))
+            if (!ready || sm.m_StageRevision != s_StageRevision || coop::flags::IsQuestLocalEnemy(sm.m_Hash, stage.m_Key))
                 continue;
             if (sm.m_Slot < 0 || sm.m_Slot >= SeqSlots)
                 continue;
@@ -740,7 +742,7 @@ namespace coop::enemy_life {
             std::memcpy(s_PlayerPos, player.m_Pos, sizeof(s_PlayerPos));
             s_BeamCount = s_GuardianCount = 0;
             s_FollowedNow = s_LeadNow = 0;
-            coop::game::ForEachListedActor(OnActorPos, nullptr);
+            coop::game::ForEachListedActor(OnActorPos, &stage);
             HandleBeams();
             if (s_Frames % 900 == 0 && (s_RoleChanges != 0 || s_FollowedNow + s_LeadNow != 0)) {
                 s_RoleChangesTotal += s_RoleChanges;
@@ -760,14 +762,14 @@ namespace coop::enemy_life {
         }
         LifeMsg in;
         for (int n = 0; n < 64 && g_Incoming.Pop(in); n++) {
-            if (in.m_StageRevision != stage.m_Revision || coop::flags::IsQuestLocalEnemy(in.m_Hash))
+            if (in.m_StageRevision != stage.m_Revision || coop::flags::IsQuestLocalEnemy(in.m_Hash, stage.m_Key))
                 continue;
             Entry* e = Find(in.m_Hash, true);
             const int life = static_cast<int>(in.m_Value);
             if (e->m_Pending < 0 || life < e->m_Pending)
                 e->m_Pending = life;
         }
-        coop::game::ForEachListedActor(OnActor, nullptr);
+        coop::game::ForEachListedActor(OnActor, &stage);
     }
 
     namespace {

@@ -23,7 +23,8 @@
 ## Rencontres communes implémentées
 
 - Un ennemi de quête partage les nouveaux dégâts entre joueurs ayant chacun le même acteur actif à moins de 60 m, sur la même carte. Le relais change de tentative dès que la composition du groupe change. Il vérifie la visite de chaque joueur avant d’expédier un message différé. Le plugin écarte les messages qui ont traversé un chargement ou une reconnexion.
-- Les dégâts reçus attendent la fin de la cinématique si la tentative et l’acteur restent actifs. Un acteur remplacé ou une vie restaurée ouvre une nouvelle tentative. Le dernier PV reste à retirer avec une attaque locale pour laisser le jeu déclencher sa transition. Les animations restent locales pour ces 181 ennemis.
+- Les dégâts reçus attendent la fin de la cinématique si la tentative et l’acteur restent actifs. Un acteur remplacé ou une vie restaurée ouvre une nouvelle tentative. Le dernier PV reste à retirer avec une attaque locale pour laisser le jeu déclencher sa transition. Les animations restent locales pour les ennemis protégés.
+- Les quatre Fléaux des Créatures suivent ces règles sur leurs cartes respectives. Les variantes des cartes avec et sans fusion de la malice déclarent le même placement de chaque Fléau. Les drapeaux de retrait de ces placements sont écartés même si une ancienne liste les met au groupe 2. La libération de la Créature reste une progression partagée.
 - Le prototype a transmis des dégâts dans les deux sens sur le Lynel du mont de la Foudre lors d’un diagnostic à deux sous Eden. Les changements rapides de carte, le remplacement d’un participant et le rejet d’une ancienne tentative sont couverts par les tests du relais. Le dernier coup et les changements de phase restent à exercer sur un boss en jeu.
 - **Fin validée par la sauvegarde locale** : utiliser les points engagés (`saves.cpp`) et `caption.sav` de chaque instance ; chaque étoile vient de la sauvegarde native correspondante.
 

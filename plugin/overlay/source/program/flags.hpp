@@ -33,7 +33,7 @@ namespace coop::flags {
     std::uint32_t HashOfBoolIndex(int index);
 
     /* HashId de placement des ennemis lies a une quete individuelle. */
-    bool IsQuestLocalEnemy(std::uint32_t placementId);
+    bool IsQuestLocalEnemy(std::uint32_t placementId, const char* scene);
 
     /*
      * Ecrit le minuteur de lune de sang dans le drapeau numerique WM_BloodyMoonTimer.
