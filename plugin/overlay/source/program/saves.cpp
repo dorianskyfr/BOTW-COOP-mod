@@ -1,6 +1,8 @@
 #include "saves.hpp"
 
+#include "clock.hpp"
 #include "dynsym.hpp"
+#include "sha256.hpp"
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -312,11 +314,72 @@ namespace coop::saves {
             return ok;
         }
 
+        /* ---- Identite durable du profil coop (journal des transferts, PROF) ---- */
+        constexpr const char* ProfilePath = "save:/coop/profile.id";
+        char s_Profile[33] = {};
+        std::atomic<bool> s_ProfileReady { false };
+
+        bool IsHex32(const char* p) {
+            for (int i = 0; i < 32; i++)
+                if (!((p[i] >= '0' && p[i] <= '9') || (p[i] >= 'a' && p[i] <= 'f')))
+                    return false;
+            return true;
+        }
+
+        /* Lit save:/coop/profile.id, ou le cree (32 chiffres hexadecimaux tires du temps et d'adresses, hache).
+           Appele par Seed, donc par le fil du jeu qui ouvre les sauvegardes, avant toute ecriture du jeu dans coop/.
+           commit : engager la creation (sinon le commit de la premiere copie s'en charge). */
+        void EnsureProfile(bool commit) {
+            int type = -1;
+            if (GetEntryTypeHook::Orig(&type, ProfilePath) == 0 && type == 1) {
+                FileHandle in {};
+                char buf[32];
+                std::size_t got = 0;
+                if (OpenFileHook::Orig(&in, ProfilePath, OpenMode_Read) == 0) {
+                    const bool ok = s_Read(&got, in, 0, buf, sizeof(buf)) == 0 && got == sizeof(buf) && IsHex32(buf);
+                    s_Close(in);
+                    if (ok) {
+                        std::memcpy(s_Profile, buf, 32);
+                        s_ProfileReady.store(true, std::memory_order_release);
+                        Logging.Log("[botw-coop] sauvegardes : profil coop %.8s...", s_Profile);
+                        return;
+                    }
+                }
+                Logging.Log("[botw-coop] sauvegardes : profil coop illisible, journal des transferts inactif");
+                return;  /* jamais d'ecrasement : un identifiant perdu romprait les transferts en cours */
+            }
+            coop::sha256::Hasher h;
+            const auto now = coop::clock::NowUs();
+            const auto here = reinterpret_cast<std::uintptr_t>(&type);
+            const auto code = reinterpret_cast<std::uintptr_t>(&EnsureProfile);
+            h.Update(&now, sizeof(now));
+            h.Update(&here, sizeof(here));
+            h.Update(&code, sizeof(code));
+            char hex[65];
+            h.FinishHex(hex);
+            FileHandle out {};
+            bool ok = CreateFileHook::Orig(ProfilePath, 32) == 0 && OpenFileHook::Orig(&out, ProfilePath, OpenMode_Write) == 0;
+            if (ok) {
+                ok = s_Write(out, 0, hex, 32, WriteOption { 0 }) == 0 && s_Flush(out) == 0;
+                s_Close(out);
+            }
+            if (ok && commit)
+                ok = s_Commit("save") == 0;
+            if (!ok) {
+                Logging.Log("[botw-coop] sauvegardes : creation du profil coop impossible, journal des transferts inactif");
+                return;
+            }
+            std::memcpy(s_Profile, hex, 32);
+            s_ProfileReady.store(true, std::memory_order_release);
+            Logging.Log("[botw-coop] sauvegardes : profil coop cree %.8s...", s_Profile);
+        }
+
         bool Seed() {
             int type = -1;
             const auto marker = GetEntryTypeHook::Orig(&type, "save:/coop/seeded");
             if (marker == 0 && type == 1) {
                 Logging.Log("[botw-coop] sauvegardes : copie coop deja faite, redirection vers save:/coop/");
+                EnsureProfile(true);
                 return true;
             }
             if (marker != PathNotFound)
@@ -331,6 +394,8 @@ namespace coop::saves {
                 return false;
             }
             const bool ok = CopyTree("save:", "save:/coop", 0);
+            if (ok)
+                EnsureProfile(false);  /* engage avec la copie ci-dessous */
             if (!ok || CreateFileHook::Orig("save:/coop/seeded", 0) != 0 || s_Commit("save") != 0) {
                 DeleteDirectoryRecursivelyHook::Orig("save:/coop");
                 s_Commit("save");
@@ -406,6 +471,10 @@ namespace coop::saves {
 
     bool Active() {
         return s_State.load(std::memory_order_acquire) == 1;
+    }
+
+    const char* ProfileId() {
+        return s_ProfileReady.load(std::memory_order_acquire) ? s_Profile : nullptr;
     }
 
     SaveEvents ReadEvents() {

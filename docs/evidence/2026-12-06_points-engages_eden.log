@@ -1,0 +1,23 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · session save1 (2026-12-06), build -DCOOP_REMOTE_PAD, J1 t_life_stage_1, J2 t_arrows_2 (profils de test)
+But : vérifier le suivi des points de sauvegarde engagés (saves.cpp : OpenFile en écriture sur save:/coop/<N>/game_data.sav,
+WriteFile, CloseFile, retour de nn::fs::CommitSaveData("save")).
+
+Journal du plugin chez J2 (build/runs/save1_game2.txt) :
+[botw-coop] sauvegardes : 11 crochets poses, copie coop a la premiere ouverture d'une sauvegarde
+[botw-coop] sauvegardes : lecture du point 2 (lecture n.1)          <- chargement du point de J2 à l'écran-titre
+[botw-coop] sauvegardes : point 2 engage (1027248 octets, engagement n.1)   <- menu Système > Save > Save
+
+Contrôle sur disque : coop/2/game_data.sav réécrit à 10:05:36, 1 027 248 octets (égal au total compté par le crochet).
+Captures : save1_j2_systeme.png (onglet Système), save1_j2_save1.png (« Save progress? »), save1_j2_save2.png (retour au menu).
+Aucun fichier hors de coop/ dans ce profil de test.
+
+Non couvert : sauvegarde automatique, échec d'engagement, arrêt brutal entre l'écriture et le commit, chargement d'un autre point.
+
+--- Sessions save2 et save3 : profil durable et négociation du journal ---
+Relais lancé avec --ledger (fichier SQLite hors dépôt). Premier démarrage (save2) :
+  J1 : [botw-coop] sauvegardes : profil coop cree 4f9910bc...   J2 : profil coop cree b28bdec9...
+  relais : journal des transferts ... (partie 628d21535c17a427b39bdd6381c36ef7) ; joueur 1 : profil 4f9910bc, journal des
+  transferts actif ; joueur 2 : profil b28bdec9, journal des transferts actif
+Redémarrage complet des deux jeux et du relais (save3) : J1 relit 4f9910bc..., J2 relit b28bdec9..., même partie au relais.
+Le fichier save:/coop/profile.id est créé une fois, dans le fil qui fait la première copie, et n'est jamais écrasé.
+Le plugin ignore CAP et TXPEER : aucun transfert ne passe encore par le journal.

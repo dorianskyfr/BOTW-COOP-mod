@@ -37,4 +37,8 @@ namespace coop::saves {
     };
     SaveEvents ReadEvents();
 
+    /* Identite durable du profil coop (save:/coop/profile.id, 32 chiffres hexadecimaux), annoncee au relais
+       par PROF ; nullptr tant qu'elle n'est pas lue ou si elle est illisible. */
+    const char* ProfileId();
+
 }

@@ -25,6 +25,7 @@
 #include "session.hpp"
 #include "protocol.hpp"
 #include "ruta_telemetry.hpp"
+#include "saves.hpp"
 #include "sha256.hpp"
 
 #include "lib.hpp"
@@ -591,6 +592,14 @@ namespace coop::net_probe {
                 s_RefusedShown = false;
                 s_DeniedShown = false;
                 Logging.Log("[botw-coop] net: entree dans la session acceptee (J%d)", coop::session::g_LocalId);
+                /* Profil durable pour le journal des transferts (tools/coop_ledger.py). Un relais sans --ledger
+                   ignore la ligne ; un relais avec journal repond CAP TXN, que ce plugin n'exploite pas encore. */
+                if (const char* profile = coop::saves::ProfileId()) {
+                    char prof[6 + 32 + 2];
+                    std::snprintf(prof, sizeof(prof), "PROF %.32s\n", profile);
+                    if (!SendAll(s_Fd, prof, 38))
+                        Disconnect("echec d'envoi");
+                }
                 char msg[48];
                 std::snprintf(msg, sizeof(msg), "Coop : connecté (joueur %d)", coop::session::g_LocalId);
                 coop::notify::Post(msg);
