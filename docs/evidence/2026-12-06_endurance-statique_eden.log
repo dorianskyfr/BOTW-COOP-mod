@@ -1,0 +1,17 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · session soak2 (2026-12-06), deux instances sur un PC (Ryzen 5 5600X, RTX 3070, 32 Go)
+Build de développement (-DCOOP_REMOTE_PAD, avec les crochets de sauvegarde), présentation Vulkan Immediate, limite 100 %.
+J1 près de Sidon (Domaine Zora, combat de Ruta non lancé), J2 sur son point de Vah Ruta. Relais avec --ledger.
+Scénario statique : jeux chargés, caméra tournée 2 s toutes les 15 s chez chaque joueur, 30 min (scratchpad soak_static.py).
+Mémoire des processus eden relevée toutes les 30 s.
+
+Statistiques « perf » du plugin, 60 fenêtres de 900 images par instance (fenêtres en jeu) :
+  J1 : 29,9-30,0 img/s (médiane 30,0) ; P95 34,80 ms médian, 35,12 ms au pire ; aucun intervalle > 100 ms, max 57,4 ms ;
+       plugin 835 us en moyenne au premier quart, 838 us au dernier quart, P95 médian 1 130 us, max 1 930 us.
+  J2 : 29,9-30,0 img/s ; P95 34,70 ms médian, 34,90 ms au pire ; aucun intervalle > 100 ms, max 76,6 ms ;
+       plugin 676 us puis 666 us, P95 médian 908 us, max 4 445 us.
+Mémoire privée : J1 7 408 -> 7 430 Mo, J2 7 548 -> 7 575 Mo en 1 803 s (pente de la seconde moitié 8 et 20 Mo/h) ;
+handles 1 835-1 851 et 1 840-1 849.
+
+Lecture : cadence tenue, coût du plugin stable dans le temps, pas de pic long. La faible croissance mémoire ne permet pas de
+conclure à une fuite du mod (caches de l'émulateur possibles) ; à refaire sur 2 h et en déplacement, puis en build de production.
+Non couvert : déplacement, combats, nombreux ennemis synchronisés, comparaison Ryujinx.
