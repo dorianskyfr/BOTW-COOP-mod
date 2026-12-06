@@ -510,7 +510,7 @@ namespace coop::saves {
                 s_RevisionMax = std::strtoull(buf, nullptr, 10);
         }
 
-        char s_AnnexBuf[64 + MaxMarkers * 36];
+        char s_AnnexBuf[64 + MaxMarkers * 84];
 
         void WriteAnnex(int slot) {
             s_PendingRevision = 0;
@@ -526,8 +526,9 @@ namespace coop::saves {
                 const bool snap = s_SnapValid.load(std::memory_order_acquire);
                 const Marker* list = snap ? s_SnapMarkers : s_Markers;
                 const int count = snap ? s_SnapCount : s_MarkerCount;
-                for (int i = 0; i < count && len > 0 && len < static_cast<int>(sizeof(s_AnnexBuf)) - 40; i++)
-                    len += std::snprintf(s_AnnexBuf + len, sizeof(s_AnnexBuf) - len, "%c %.32s\n", list[i].m_Kind, list[i].m_Id);
+                for (int i = 0; i < count && len > 0 && len < static_cast<int>(sizeof(s_AnnexBuf)) - 90; i++)
+                    len += std::snprintf(s_AnnexBuf + len, sizeof(s_AnnexBuf) - len, "%c %.32s %.47s\n", list[i].m_Kind, list[i].m_Id,
+                                         list[i].m_Name[0] ? list[i].m_Name : "-");
             }
             char path[64], max[32];
             std::snprintf(path, sizeof(path), "save:/coop/%d/coop_tx.txt", slot);
@@ -569,12 +570,17 @@ namespace coop::saves {
                 else if (index == 2)
                     ok = std::sscanf(line, "rev %lu", &revision) == 1 && revision > 0;
                 else if (*line != '\0') {
-                    ok = count < MaxMarkers && (line[0] == 'D' || line[0] == 'C') && line[1] == ' ' && std::strlen(line + 2) == 32
-                         && IsHex32(line + 2);
+                    /* « D|C <transfert> [<objet>] » (sans objet : annexe de la premiere version). */
+                    const std::size_t rest = std::strlen(line + 2);
+                    ok = count < MaxMarkers && (line[0] == 'D' || line[0] == 'C') && line[1] == ' ' && rest >= 32
+                         && IsHex32(line + 2) && (rest == 32 || (line[34] == ' ' && rest - 33 < 48));
                     if (ok) {
                         parsed[count].m_Kind = line[0];
                         std::memcpy(parsed[count].m_Id, line + 2, 32);
                         parsed[count].m_Id[32] = '\0';
+                        parsed[count].m_Name[0] = '\0';
+                        if (rest > 33 && std::strcmp(line + 35, "-") != 0)
+                            std::snprintf(parsed[count].m_Name, sizeof(parsed[count].m_Name), "%s", line + 35);
                         count++;
                     }
                 }
@@ -700,8 +706,10 @@ namespace coop::saves {
         return s_ProfileReady.load(std::memory_order_acquire) ? s_Profile : nullptr;
     }
 
-    bool AddMarker(char kind, const char* id) {
+    bool AddMarker(char kind, const char* id, const char* name) {
         if ((kind != 'D' && kind != 'C') || id == nullptr || std::strlen(id) != 32 || !IsHex32(id))
+            return false;
+        if (name != nullptr && (std::strlen(name) > 47 || std::strchr(name, ' ') || std::strchr(name, '\n')))
             return false;
         MarkerLock lock;
         for (int i = 0; i < s_MarkerCount; i++)
@@ -712,8 +720,37 @@ namespace coop::saves {
         s_Markers[s_MarkerCount].m_Kind = kind;
         std::memcpy(s_Markers[s_MarkerCount].m_Id, id, 32);
         s_Markers[s_MarkerCount].m_Id[32] = '\0';
+        std::snprintf(s_Markers[s_MarkerCount].m_Name, sizeof(s_Markers[0].m_Name), "%s", name ? name : "");
         s_MarkerCount++;
         return true;
+    }
+
+    void RemoveMarker(char kind, const char* id) {
+        if (id == nullptr || std::strlen(id) != 32)
+            return;
+        MarkerLock lock;
+        for (int i = 0; i < s_MarkerCount; i++)
+            if (s_Markers[i].m_Kind == kind && std::memcmp(s_Markers[i].m_Id, id, 32) == 0) {
+                for (int j = i + 1; j < s_MarkerCount; j++)
+                    s_Markers[j - 1] = s_Markers[j];
+                s_MarkerCount--;
+                return;
+            }
+    }
+
+    bool HasMarker(char kind, const char* id) {
+        if (id == nullptr || std::strlen(id) != 32)
+            return false;
+        MarkerLock lock;
+        for (int i = 0; i < s_MarkerCount; i++)
+            if (s_Markers[i].m_Kind == kind && std::memcmp(s_Markers[i].m_Id, id, 32) == 0)
+                return true;
+        return false;
+    }
+
+    bool ProvenanceKnown() {
+        MarkerLock lock;
+        return s_Report.m_Known;
     }
 
     bool SaveBusy() {

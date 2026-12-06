@@ -48,3 +48,9 @@ Liaison des marqueurs, de la plus sûre à la moins sûre : dans le même `game_
 `saves.cpp` écrit `save:/coop/<N>/coop_tx.txt` à la fermeture de `game_data.sav`, avant le commit natif : `COOPTX 1`, profil, révision (compteur `save:/coop/revision.max`, jamais décroissant), puis `D|C <transfert>`. Après un commit réussi et au chargement d’un point, le plugin envoie `TXL`/`TXM`/`TXE` (ou `TXU`) ; la réconciliation du relais confirme ainsi débits et crédits sans message séparé. Les marqueurs ne sont jamais évincés (512 au plus) : un marqueur retiré ferait croire à un crédit perdu.
 
 Condition avant de raccorder un objet : figer la liste des marqueurs à la demande de sauvegarde (`main+0x1152054`), pas à la fermeture du fichier.
+
+## Premier objet raccordé : les matériaux (vérifié sous Eden, 2026-12-06)
+
+Module `plugin/.../transfers.cpp` : un exemplaire de matériau quitte l’inventaire avec le marqueur `D <id> <nom>` et l’intention `TXO` ; le dépôt s’ouvre à la sauvegarde engagée du donneur ; le partenaire réclame (`TXC`), reçoit l’objet avec le marqueur `C`, livré à sa sauvegarde. Rien ne change pendant `SaveBusy()`. Après un chargement, les intentions des débits du point sont renvoyées ; une offre sans marqueur C relance la réclamation ; une attribution antérieure au chargement est abandonnée. Le relais renvoie à `PROF` dépôts et attributions en cours, et livre un objet en dépôt dont un point engagé porte le crédit. Récupération explicite : `tools/ledger_admin.py` (état, historique, résolution).
+
+Vérifié avec deux instances : transfert complet, redémarrage, arrêt du relais, du receveur et du donneur. [Journal](evidence/2026-12-06_transferts-objets_eden.log). Reste : déclencheur en jeu, armes, divergence en jeu.

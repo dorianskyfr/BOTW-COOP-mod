@@ -1,0 +1,37 @@
+#pragma once
+
+#include <atomic>
+#include <cstddef>
+
+/*
+ * Echanges d'objets transactionnels (docs/TRANSACTIONS_OBJETS.md, tools/coop_ledger.py).
+ *
+ * Premier type raccorde : les materiaux (type 7 de l'inventaire), un exemplaire par transfert, identifies par
+ * leur nom d'acteur. Cycle :
+ *  - donneur : un exemplaire quitte l'inventaire avec le marqueur D, intention TXO au relais ; le depot n'est
+ *    ouvert qu'apres sa prochaine sauvegarde engagee (rapport TXL du point) ;
+ *  - receveur : reclame les objets en depot d'un autre profil (TXC) ; sur l'attribution (TXA ASSIGNED), ajoute
+ *    l'objet et pose le marqueur C, sauf si ce marqueur existe deja ; livre a sa sauvegarde suivante.
+ * L'inventaire et les marqueurs ne changent jamais pendant une sauvegarde (saves::SaveBusy).
+ */
+namespace coop::transfers {
+
+    /* Relais avec journal (CAP TXN), fil reseau -> fil du jeu. */
+    inline std::atomic<bool> g_Ledger { false };
+
+    /* Essai (bit 41 de la manette pilotee) : donner un exemplaire du premier materiau de l'inventaire. */
+    inline std::atomic<int> g_TestGive { 0 };
+
+    /* Fil du jeu, chaque image. */
+    void OnFrame();
+
+    /* Fil reseau : ligne du relais commencant par TX (TXA, TXF, TXV, TXP, TXR). Vrai si elle est prise. */
+    bool OnLine(const char* line);
+
+    /* Fil reseau : prochaine ligne a envoyer (terminee par \n), faux s'il n'y en a pas. */
+    bool PopOutgoing(char* out, std::size_t cap);
+
+    /* Fil reseau : la liaison est coupee (les reclamations en cours seront relancees par le relais a PROF). */
+    void OnDisconnect();
+
+}

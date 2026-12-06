@@ -712,6 +712,21 @@ def ledger_tests(tmp, check):
         h.send(f"TXD {tid2} 4")
         h.expect("TXA")
         g.expect("TXV")
+        # Chemin du jeu : débit confirmé par la réconciliation d'un point engagé (TXL/TXM/TXE), pas par TXD.
+        tid3 = "3" * 32
+        y = Fake(port)
+        y.send(f"PROF {'d' * 32}")
+        y.expect("CAP")
+        y.send(f"TXO {tid3} Item_Fruit_A 1 0 0 0")
+        y.expect("TXA")
+        y.send("TXL 11")
+        y.send(f"TXM D {tid3}")
+        y.send("TXE")
+        check("journal : point engagé avec le débit -> dépôt annoncé au partenaire",
+              y.expect("TXR") == f"TXR {tid3} debit_confirme" and tid3 in [l.split()[1] for l in h.take("TXV") + [h.expect("TXV")]])
+        y.send(f"TXC {tid3}")  # repris par son donneur : il sort du dépôt pour la suite de l'essai
+        y.expect(f"TXA {tid3}")
+        y.close()
         g.close()
         h.close()
     finally:
@@ -758,9 +773,9 @@ def ledger_tests(tmp, check):
         check("journal : ligne mal formée refusée sans effet", x.expect("TXF").startswith("TXF zz"))
         x.send("TXU 4")
         x.expect("TXRE")
-        x.send(f"TXO {'3' * 32} Weapon_Sword_001 1 10 0 0")
+        x.send(f"TXO {'4' * 32} Weapon_Sword_001 1 10 0 0")
         check("journal : point de provenance inconnue, dons suspendus",
-              x.expect("TXF") == f"TXF {'3' * 32} point_indetermine")
+              x.expect("TXF") == f"TXF {'4' * 32} point_indetermine")
         sans = Fake(port)
         sans.send(f"TXC {tid2}")
         check("journal : sans profil, aucune opération", sans.expect("TXF") == f"TXF {tid2} sans_profil")

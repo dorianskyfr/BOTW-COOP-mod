@@ -308,6 +308,13 @@ class Ledger:
             rows = [Transfer(*r) for r in conn.execute(
                 f"SELECT {COLUMNS} FROM transfers WHERE (giver=? OR receiver=?) AND state IN (?, ?, ?, ?)",
                 (profile, profile, INTENT, ESCROW, ASSIGNED, DELIVERED))]
+            # Crédit durable d'un objet encore en dépôt (attribution perdue entre une remise en dépôt et un crédit déjà
+            # appliqué, essai tx3) : le point engagé prouve que ce profil l'a ; personne d'autre ne l'a reçu.
+            for tid in sorted(credits):
+                t = self._row(conn, tid)
+                if t is not None and t.state == ESCROW and t.giver != profile:
+                    self._move(conn, t, DELIVERED, profile, f"point rev {revision}", receiver=profile, receiver_rev=revision)
+                    report[tid] = "credit_confirme"
             for t in rows:
                 detail = f"point rev {revision}"
                 if t.giver == profile:
@@ -539,7 +546,9 @@ class LedgerProtocol:
         for tid, action in sorted(report.items()):
             self.send(client, f"TXR {tid} {action}\n")
             t = self.ledger.get(tid)
-            if action == "remis_en_depot":
+            if action in ("remis_en_depot", "debit_confirme"):
+                # Nouvel objet en dépôt : le partenaire peut le réclamer (essai tx1 : rien n'était annoncé après le
+                # débit confirmé par le point engagé du donneur).
                 for other in self.peers(client):
                     self.send(other, f"TXV {tid} {self._giver_pid(t)} {self._offer(t)}\n")
             elif action in ("rendu_au_donneur", "annule"):

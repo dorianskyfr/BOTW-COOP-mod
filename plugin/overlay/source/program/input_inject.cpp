@@ -5,6 +5,7 @@
 #include "status.hpp"
 #include "gear.hpp"
 #include "weapons.hpp"
+#include "transfers.hpp"
 #include "bombs.hpp"
 #include "fire.hpp"
 #include "ice.hpp"
@@ -233,6 +234,7 @@ namespace coop::input_inject {
                 COOP_PART(Gear);
                 coop::weapons::OnFrameLocal();
                 COOP_PART(Weapons);
+                coop::transfers::OnFrame();
                 coop::bombs::OnFrame();
                 COOP_PART(Bombs);
                 coop::fire::OnFrame();
@@ -335,6 +337,15 @@ namespace coop::input_inject {
                             coop::objects::LogActorFlags();
                         }
                         buttons &= ~(1ull << 63);
+                    }
+                    /* Bit 41 : essai, donne un exemplaire du premier materiau par le journal des transferts (transfers.cpp). */
+                    if ((buttons >> 41) & 1) {
+                        static std::uint64_t s_LastGive = 0;
+                        if (cmd != s_LastGive) {
+                            s_LastGive = cmd;
+                            coop::transfers::g_TestGive.fetch_add(1, std::memory_order_release);
+                        }
+                        buttons &= ~(1ull << 41);
                     }
 #ifdef COOP_TEST_REMOVE_EQUIPPED
                     /* Bit 46 : essai, retire l'arme equipee (weapons.cpp, game::DebugRemoveEquippedWeapon). */

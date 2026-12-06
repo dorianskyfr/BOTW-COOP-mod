@@ -333,6 +333,20 @@ class Reconcile(LedgerCase):
         self.assertEqual(self.led.reconcile(B, 6, debits=set(), credits={T1}), {})
         self.assertEqual(self.led.get(T1).state, L.DELIVERED)
 
+    def test_durable_credit_of_escrowed_item_is_delivered(self):
+        # Essai tx3 : remis en dépôt au chargement, puis crédit déjà appliqué sans nouvelle attribution.
+        self.debited()
+        self.led.claim(T1, B)
+        self.led.reconcile(B, 5, debits=set(), credits=set())
+        self.assertEqual(self.led.get(T1).state, L.ESCROW)
+        rep = self.led.reconcile(B, 6, debits=set(), credits={T1})
+        t = self.led.get(T1)
+        self.assertEqual((t.state, t.receiver, rep[T1]), (L.DELIVERED, B, "credit_confirme"))
+        # Le donneur ne peut pas se « livrer » son propre dépôt par un marqueur.
+        self.debited(T2)
+        self.assertEqual(self.led.reconcile(A, 11, debits={T1, T2}, credits={T2}), {})
+        self.assertEqual(self.led.get(T2).state, L.ESCROW)
+
     def test_reconcile_is_idempotent_and_journaled(self):
         self.debited()
         self.led.claim(T1, B)

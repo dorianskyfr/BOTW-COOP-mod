@@ -45,6 +45,7 @@ namespace coop::saves {
     struct Marker {
         char m_Id[33];
         char m_Kind;
+        char m_Name[48];  /* objet concerne (nom d'acteur), pour renvoyer l'intention apres un chargement */
     };
 
     /* Point charge (lecture de game_data.sav) ou engage (commit reussi), pour la reconciliation du relais
@@ -58,7 +59,16 @@ namespace coop::saves {
 
     /* Ajoute un marqueur au prochain point (module des transferts, a venir). Faux si la liste est pleine.
        Le module ne doit modifier ni l'inventaire ni les marqueurs tant que SaveBusy() est vrai. */
-    bool AddMarker(char kind, const char* id);
+    bool AddMarker(char kind, const char* id, const char* name);
+
+    /* Retire un marqueur (don refuse par le relais avant tout depot). */
+    void RemoveMarker(char kind, const char* id);
+
+    /* Le marqueur est-il dans l'etat courant du jeu (dernier point charge + ajouts depuis) ? */
+    bool HasMarker(char kind, const char* id);
+
+    /* Le dernier point charge ou engage a-t-il une annexe lisible ? (faux : echanges suspendus au relais) */
+    bool ProvenanceKnown();
 
     /* Vrai de la demande de sauvegarde (main+0x1152054 / +0x11520d4) jusqu'au commit ou a l'echec : les
        marqueurs de l'annexe sont figes a la demande. */

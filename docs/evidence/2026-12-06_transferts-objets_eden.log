@@ -1,0 +1,31 @@
+BOTW Switch 1.9.0 · Eden 0.2.1 · sessions tx1 à tx6 (2026-12-06), deux instances sur un PC, profils de test t_life_stage_1 (J1)
+et t_arrows_2 (J2), tous deux dans Vah Ruta. Build -DCOOP_REMOTE_PAD (bouton d'essai 41 : donner le premier matériau).
+Relais --ledger, journal SQLite hors dépôt. Contrôle sur disque : tools/save_flags.py <coop/2/game_data.sav> item Mushroom_J.
+
+1. Transfert complet (tx1, tx2)
+  J1 : « don 39c8decb de Item_Mushroom_J (inventaire 9 -> 8) » ; relais : intention -> INTENT.
+  J1 sauvegarde : « demande de sauvegarde (dossier 2), 1 marqueur(s) figes », « point engage, revision 4 », « reconciliation -> debit_confirme ».
+  Défaut trouvé : le dépôt confirmé par réconciliation n'était pas annoncé au partenaire (seule la remise en dépôt l'était).
+  Corrigé (coop_ledger.reconcile) et essai ajouté. Relais seul redémarré : « 1 objet(s) en depot » relu, rattrapage à PROF,
+  J2 « reclamation 39c8decb », relais « objet attribué », J2 « Item_Mushroom_J recu (inventaire 7 -> 8) ».
+  J2 sauvegarde : « reconciliation -> credit_confirme ». Historique : INTENT, ESCROW (rev 4), ASSIGNED, DELIVERED (rev 3).
+  Redémarrage complet des deux jeux et du relais : J1 relit la révision 5 (marqueur D), J2 la révision 3 (marqueur C) ;
+  0 dépôt, 0 divergence. Disque : J1 sans Item_Mushroom_J, J2 « Item_Mushroom_J : 1 ».
+
+2. Receveur arrêté avant d'avoir sauvegardé le crédit (tx2 -> tx3, puis tx4 -> tx5)
+  Premier essai : remise en dépôt au chargement, mais le plugin a crédité sur l'attribution reçue avant le chargement, sans
+  nouvelle réclamation : objet chez J1, journal en ESCROW. Corrigé côté relais (marqueur C d'un point engagé pour un objet en
+  dépôt -> livré, « credit_confirme », relevé en jeu sur ce cas) et côté plugin (toute offre sans marqueur C relance la
+  réclamation ; un crédit attribué avant un chargement est abandonné).
+  Second essai avec le plugin corrigé : J1 donne et sauvegarde (rev 8), J2 reçoit en mémoire, arrêt brutal des deux jeux et du
+  relais. Relance : « reconciliation 21b12dee -> remis_en_depot », nouvelle réclamation, « recu » une seule fois ; historique
+  ESCROW -> ASSIGNED ; J2 sauvegarde : 0 transfert ouvert. Disque : J1 sans objet, J2 « Item_Mushroom_J : 1 ».
+
+3. Donneur arrêté avant d'avoir sauvegardé le débit (tx5 -> tx6)
+  J2 « don f317f452 », intention enregistrée, arrêt brutal. Relance : « reconciliation f317f452 -> annule » ; 0 dépôt,
+  0 divergence ; disque de J2 : « Item_Mushroom_J : 1 » (l'objet n'a jamais quitté son dernier point).
+
+4. Relais arrêté entre le débit et la réclamation (tx1) : dépôt relu depuis SQLite et proposé au partenaire (voir 1).
+
+Non couvert en jeu : divergence (donneur qui recharge un point antérieur au débit après livraison ; outil tools/ledger_admin.py
+testé hors jeu), inventaire plein, armes et objets à durabilité, déclencheur en jeu pour les joueurs (seul le bouton d'essai existe).

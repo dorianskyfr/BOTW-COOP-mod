@@ -26,6 +26,7 @@
 #include "protocol.hpp"
 #include "ruta_telemetry.hpp"
 #include "saves.hpp"
+#include "transfers.hpp"
 #include "sha256.hpp"
 
 #include "lib.hpp"
@@ -202,6 +203,7 @@ namespace coop::net_probe {
             s_Fd = -1;
             s_Joined = false;
             s_LedgerCap = false;
+            coop::transfers::OnDisconnect();
 #if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
             coop::ruta_telemetry::g_Enabled.store(false, std::memory_order_relaxed);
 #endif
@@ -314,6 +316,9 @@ namespace coop::net_probe {
         }
 
         void HandleLine(const char* line) {
+            /* Journal des transferts (TXV, TXA, TXF, TXR, TXP) : traite sur le fil du jeu (transfers.cpp). */
+            if (coop::transfers::OnLine(line))
+                return;
             int id = 0;
             int m_days = 0, m_weather = 0;
             int dropStageAt = 0;
@@ -591,7 +596,9 @@ namespace coop::net_probe {
                 RefuseVersion(refusedBy);
             } else if (std::strncmp(line, "CAP TXN ", 8) == 0) {
                 s_LedgerCap = true;
-                coop::saves::ResendLoadReport();  /* reconciliation idempotente a chaque entree */
+                /* Pas de renvoi du dernier rapport : apres une simple coupure reseau il serait perime (credit non encore
+                   sauvegarde absent) et remettrait l'objet en depot. Un rapport non envoye reste en attente. */
+                coop::transfers::g_Ledger.store(true, std::memory_order_release);
                 Logging.Log("[botw-coop] net: journal des transferts disponible au relais");
             } else if (std::strcmp(line, "WELCOME") == 0) {
                 /* Mot de passe accepte (ou relais sans mot de passe) : on entre dans la session. */
@@ -869,6 +876,15 @@ namespace coop::net_probe {
                             const int len = std::snprintf(msg, sizeof(msg), "TXU %lu\n", static_cast<unsigned long>(report.m_Revision));
                             sent = SendAll(s_Fd, msg, static_cast<std::size_t>(len));
                         } else {
+                            /* Intentions des debits que porte ce point : renvoyees avant la reconciliation (idempotent),
+                               pour qu'un debit sauvegarde dont l'intention n'a jamais atteint le relais ne se perde pas. */
+                            char tx[128];
+                            for (int i = 0; sent && i < report.m_Count; i++)
+                                if (report.m_Markers[i].m_Kind == 'D' && report.m_Markers[i].m_Name[0] != '\0') {
+                                    const int n = std::snprintf(tx, sizeof(tx), "TXO %.32s %.47s 1 0 0 0\n", report.m_Markers[i].m_Id,
+                                                                report.m_Markers[i].m_Name);
+                                    sent = SendAll(s_Fd, tx, static_cast<std::size_t>(n));
+                                }
                             int len = std::snprintf(msg, sizeof(msg), "TXL %lu\n", static_cast<unsigned long>(report.m_Revision));
                             sent = SendAll(s_Fd, msg, static_cast<std::size_t>(len));
                             for (int i = 0; sent && i < report.m_Count; i++) {
@@ -880,6 +896,16 @@ namespace coop::net_probe {
                         if (!sent)
                             Disconnect("echec d'envoi");
                     }
+                }
+
+                /* Lignes du module des transferts (TXO, TXC). */
+                if (Live() && s_LedgerCap) {
+                    char tx[176];
+                    while (coop::transfers::PopOutgoing(tx, sizeof(tx)))
+                        if (!SendAll(s_Fd, tx, std::strlen(tx))) {
+                            Disconnect("echec d'envoi");
+                            break;
+                        }
                 }
 
                 /* Repas partages (status.hpp). */
