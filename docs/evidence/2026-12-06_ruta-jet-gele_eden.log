@@ -33,3 +33,13 @@ assistées et la télémétrie de développement observe la caméra et Cryonis.
   GPU global de 26 à 28 % et VRAM globale de 3 927 à 3 960 Mio.
   Une capture en jeu indique 30 FPS et 33,33 ms dans Eden. Ce passage
   ne compare ni les émulateurs ni le coût du module seul.
+- Après un autre chargement de la révision 7, J2 attend le passage du
+  terminal à y=27,89 et z=-24,63 avant l’appui de Cryonis. La roue s’arrête
+  près du bas chez J2 à (0,00 ; 27,60 ; -21,43), position identique dans
+  deux relevés successifs. Le terminal de J1 est observé à
+  (0,00 ; 38,63 ; -19,38) pendant le même gel, puis J1 est porté par la roue.
+  La création répétée du pilier distant est aussi observée près de la roue
+  chez J1. Le gel du mécanisme reste local dans cet essai à deux.
+- Le passage à la nage ne donne pas accès à la commande du terminal.
+  Aucun des deux essais ne valide un deuxième terminal. Les deux points
+  de départ conservent leurs SHA-256 et quatre terminaux restants.
