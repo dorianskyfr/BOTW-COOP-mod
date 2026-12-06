@@ -1,0 +1,17 @@
+BOTW 1.9.0, deux instances locales Eden, module de développement
+Points coop copiés au premier terminal activé, fichier game_data.sav du point 2
+J1 SHA-256 3036c2799e53db8527e775e9de5ce0ab421675efbaaf521ffbbe0a13395dbd0e
+J2 SHA-256 6ee0a55159323ea0554b88da105e777d0222a0a1d571ff3b26db0adb93d6c783
+Commandes de jeu via le pilote, sans modification de vie ni de drapeaux.
+
+Extraits du relais et du module
+20:37:54.129 joueur 2 : pilier de glace 0 = n.1 present 1 (position 0.338 38.778 -38.952)
+J1 [botw-coop] glace : pilier n.1 du partenaire demande en (0.3, 38.8, -39.0)
+J1 [botw-coop] glace : pilier n.1 du partenaire CREE apres 1 images
+Une demande et une création mesurées pour ce pilier sur J1.
+
+Relevé de FldObj_Terminal_A_01 à deux instants séparés d'environ une seconde
+J1 (0.00, 27.52, -23.02) puis (0.00, 27.52, -23.02)
+J2 (0.00, 27.60, -21.43) puis (0.00, 27.60, -21.43)
+Les deux roues s'immobilisent. Le terminal est décalé d'environ 1,59 m entre les parties.
+La destruction distante, le recalage de la roue et l'activation du terminal restent à mesurer.

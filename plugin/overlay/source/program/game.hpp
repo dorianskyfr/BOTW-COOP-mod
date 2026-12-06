@@ -178,6 +178,9 @@ namespace coop::game {
      */
     std::uintptr_t ReleaseAndWakeActor(ActorHandle& handle);
 
+    /* Prépare la matrice native du pilier avant que son IA démarre. Fil du jeu. */
+    std::uintptr_t ReleaseAndWakeIceBlock(ActorHandle& handle, const float mtx[12]);
+
     /* Annule une creation ou retire son acteur encore associe a la poignee. Fil du jeu. */
     void CancelActorRequest(ActorHandle& handle);
 

@@ -19,6 +19,7 @@ namespace coop::ice {
         constexpr float         ShowRadius = 200.0f;   /* pilier du partenaire recree a moins de 200 m de nous */
         constexpr std::uint64_t StaleFrames = 90;      /* ~3 s sans message ICE : pilier tenu pour parti */
         constexpr std::uint64_t PlaceEvery = 30;       /* copie remise a sa place toutes les 30 images */
+        constexpr std::uint64_t WakeGraceFrames = 6;  /* laisse le relevé d'acteurs voir le réveil */
 
         /* Nos piliers, par emplacement. */
         std::uintptr_t s_Own[Slots] = {};
@@ -33,6 +34,7 @@ namespace coop::ice {
             CopyState      m_State = CopyState::None;
             std::uintptr_t m_Actor = 0;
             std::uint64_t  m_Since = 0;
+            std::uint64_t  m_AwakeAt = 0;
             std::uint64_t  m_Placed = 0;
         };
         Copy s_Copies[Slots];
@@ -187,15 +189,20 @@ namespace coop::ice {
             if (c.m_State == CopyState::Requested) {
                 const int status = coop::game::GetHandleStatus(s_Handles[s]);
                 if (status == 2) {
-                    c.m_Actor = coop::game::ReleaseAndWakeActor(s_Handles[s]);
-                    c.m_State = c.m_Actor != 0 ? CopyState::Alive : CopyState::None;
-                    c.m_Placed = 0;
-                    if (Log())
-                        Logging.Log("[botw-coop] glace : pilier n.%u du partenaire CREE apres %lu images", c.m_Serial, s_Frames - c.m_Since);
                     if (c.m_Serial == 0 || !wanted || c.m_Serial != want.m_Serial) {
-                        RemoveCopy(s, "plus voulu a la fin de sa creation");
+                        coop::game::CancelActorRequest(s_Handles[s]);
+                        c = Copy {};
                         return;
                     }
+                    c.m_Actor = coop::game::ReleaseAndWakeIceBlock(s_Handles[s], want.m_Mtx);
+                    c.m_State = c.m_Actor != 0 ? CopyState::Alive : CopyState::None;
+                    c.m_AwakeAt = s_Frames;
+                    c.m_Placed = s_Frames;
+                    if (c.m_State == CopyState::Alive && Log())
+                        Logging.Log("[botw-coop] glace : pilier n.%u du partenaire CREE apres %lu images", c.m_Serial, s_Frames - c.m_Since);
+                    if (c.m_State == CopyState::None)
+                        coop::game::CancelActorRequest(s_Handles[s]);
+                    return;
                 } else if (s_Handles[s].m_Failed || status == 3 || status == 5) {
                     /* Unite de creation non rendue au jeu (pas d'appel connu, NOTES 6.24) : emplacement retire. */
                     c.m_State = CopyState::Dead;
@@ -216,6 +223,12 @@ namespace coop::ice {
             if (c.m_State == CopyState::Alive && c.m_Serial != want.m_Serial)
                 RemoveCopy(s, "nouveau pilier");
             if (c.m_State == CopyState::Alive && !coop::game::IsActorListed(c.m_Actor)) {
+                if (s_Frames - c.m_AwakeAt <= WakeGraceFrames)
+                    return;
+#ifdef COOP_TEST_RUTA
+                if (Log())
+                    Logging.Log("[botw-coop] glace : pilier n.%u absent apres %lu images", c.m_Serial, s_Frames - c.m_AwakeAt);
+#endif
                 c = Copy {}; /* detruit dans notre monde (casse) : recree au prochain passage */
                 return;
             }

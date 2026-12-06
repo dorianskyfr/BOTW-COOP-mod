@@ -847,6 +847,20 @@ namespace coop::game {
         return reinterpret_cast<ReleaseFn>(MainBase() + s_Offsets->m_BaseProcHandle_ReleaseAndWakeProc)(&handle);
     }
 
+    std::uintptr_t ReleaseAndWakeIceBlock(ActorHandle& handle, const float mtx[12]) {
+        if (s_Offsets == nullptr)
+            return 0;
+        const auto actor = GetReadyActor(handle);
+        if (actor == 0)
+            return 0;
+        // En 1.9.0, IceMakerMgr appelle cette routine juste avant releaseAndWakeProc
+        // (main+0xb2e4ac). Elle initialise les matrices courante et de placement.
+        constexpr std::uintptr_t SetInitialTransform = 0x152261c;
+        using SetTransformFn = void (*)(std::uintptr_t actor, const float* mtx, const float* scale);
+        reinterpret_cast<SetTransformFn>(MainBase() + SetInitialTransform)(actor, mtx, nullptr);
+        return ReleaseAndWakeActor(handle);
+    }
+
     void CancelActorRequest(ActorHandle& handle) {
         if (s_Offsets == nullptr || handle.m_Unit == 0)
             return;
