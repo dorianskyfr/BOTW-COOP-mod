@@ -5,6 +5,7 @@ Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, *
 
 ## Reprise gameplay du 2026-12-07
 
+- [V] Le même parcours à deux dans Ruta dure entre 57,5 et 59,0 s sous Eden et Ryujinx avec les mêmes points coop et le même module de développement. Les fenêtres mesurées gardent une médiane d’intervalle proche de 33 ms. Le P95 atteint 38,65 ms chez Eden et 68,57 ms chez Ryujinx sur cet essai. [Méthode et mesures](docs/evidence/2026-12-07_ruta-parcours-eden-ryujinx.md)
 - [V] Le réglage haut de la trompe entraîne `DungeonRotateTagWaterChemical` (`ed9dd95f`) sur les deux profils Eden. Le terminal, la grille et la sphère sont suivis par les relevés d’acteurs. Quand J1 abaisse la trompe, la phase transmise cesse d’avancer et la position du terminal est la même dans les deux jeux. [Relevé](docs/evidence/2026-12-07_ruta-grande-roue_eden.log)
 
 ## Reprise RC1 du 2026-12-06
