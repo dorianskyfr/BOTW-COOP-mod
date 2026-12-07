@@ -1,9 +1,11 @@
 ﻿"""Combat reactif contre un ennemi suivi (essai local, build COOP_REMOTE_PAD).
 
-Usage (racine du depot) : python tools/fight_reactive.py <rang> <hash> <duree_s> [observe]
+Usage (racine du depot) : python tools/fight_reactive.py <rang> <hash> <duree_s> [observe|rush]
 Le joueur garde le verrouillage (ZL, bouclier leve) et frappe (Y) seulement quand l'ennemi
 n'est ni en preparation d'attaque, ni en attaque, ni en tir. Toutes les entrees sont des
 commandes de manette normales ; aucune vie n'est modifiee.
+rush : appui bref sur ZL pour orienter la camera, course sans verrouillage jusqu'a 2,4 m,
+deux coups verrouilles, bouclier leve pendant les attaques de l'ennemi a moins de 6 m.
 """
 import math, socket, sys, time
 sys.path.insert(0, 'tools')
@@ -11,6 +13,7 @@ from pilot import Pilot, STICK
 
 rank, target, duration = int(sys.argv[1]), sys.argv[2], float(sys.argv[3])
 observe = len(sys.argv) > 4 and sys.argv[4] == 'observe'
+rush = len(sys.argv) > 4 and sys.argv[4] == 'rush'
 ZL, Y, X = 0x100, 0x8, 0x4
 DANGER = ('AttackWait', 'Attack', 'Beam', 'Transform', 'Charge', 'Spin')
 log = open(f'build/runs/guard_fight_{rank}.log', 'a', encoding='utf-8')
@@ -81,6 +84,23 @@ while time.monotonic() - start < duration:
         say('ennemi vaincu'); break
     d = math.dist((me[0], me[2]), (enemy[0], enemy[2]))
     danger = any(anim.startswith(k) for k in DANGER)
+    if rush:
+        # Verrouille, la marche bouclier leve est trop lente : l'ennemi garde ses distances.
+        # Un appui bref sur ZL replace la camera vers l'ennemi, puis Link court sans verrouillage.
+        if danger and d < 6:
+            control.pad(buttons=ZL, ms=300); guards += 1
+        elif d > 2.4:
+            control.pad(buttons=ZL, ms=120)
+            control.pad(ly=STICK, ms=280 if d < 5 else 450)
+        else:
+            control.pad(buttons=ZL | Y, ms=120); hits += 1
+            time.sleep(0.12)
+            control.pad(buttons=ZL | Y, ms=120); hits += 1
+            time.sleep(0.2)
+        if time.monotonic() - last_report > 2:
+            say(f'd={d:.1f} hp={hp.get(rank)} vie={life} anim={anim} coups={hits} gardes={guards}')
+            last_report = time.monotonic()
+        continue
     if d > 12:
         # Trop loin : marche vers l'ennemi d'apres l'estimation de la camera.
         if control.cam_forward is None:

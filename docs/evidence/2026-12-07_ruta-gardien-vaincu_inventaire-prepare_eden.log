@@ -1,0 +1,90 @@
+# Ruta, Gardien 304e22a6 vaincu en combat normal, essai ruta_equipe_c1 sous Eden 0.2.1, module de developpement (COOP_REMOTE_PAD, COOP_TEST_RUTA)
+# INVENTAIRE PREPARE : profils jetables t_ruta_equipe_1/2 crees par New-EdenTestDir + Import-EdenSave depuis t_ruta_roue_reprise_1/2.
+# Les points d'origine (t_ruta_roue_reprise_1 coop/3 et _2 coop/2) n'ont pas ete modifies (empreinte SHA-256 identique a la copie archivee).
+# Outil : tools/prepare_test_inventory.py (copie -> copie). Vie actuelle, vie maximale, drapeaux et position non modifies.
+# La vie du Gardien n'a pas ete modifiee : seules des commandes de manette (relais PAD) ont ete envoyees.
+
+## Preparation J1
+  Inventaire PREPARE pour un essai (pas une progression naturelle).
+  Source : build\eden\t_ruta_equipe_1\user\nand\user\save\0000000000000000\0902CF08B0B0D70FDC610FD481C9B6CB\01007EF00011E000\coop\3\game_data.orig
+  Ajouts : Weapon_Sword_027:2700:e Weapon_Sword_003:2500 Weapon_Spear_027:2000 NormalArrow:30 Weapon_Shield_002:2000:e Item_Fruit_A:30
+  Inventaire obtenu :
+    Weapon_Sword_043 800
+    Weapon_Sword_027 2700 equipe
+    Weapon_Sword_003 2500
+    Weapon_Spear_027 2000
+    Weapon_Bow_014 2000 equipe
+    NormalArrow 30
+    ElectricArrow 1 equipe
+    Weapon_Shield_002 2000 equipe
+    Armor_116_Upper 4294967295
+    Armor_006_Upper 0 equipe
+    Item_Mushroom_J 1
+    Item_Fruit_A 30
+    Item_Cook_C_17 1
+    Obj_DRStone_Get 1
+    PlayerStole2 1
+## Preparation J2
+  Inventaire PREPARE pour un essai (pas une progression naturelle).
+  Source : build\eden\t_ruta_equipe_2\user\nand\user\save\0000000000000000\0902CF08B0B0D70FDC610FD481C9B6CB\01007EF00011E000\coop\2\game_data.orig
+  Ajouts : Weapon_Sword_027:2700:e Weapon_Sword_003:2500 Weapon_Spear_027:2000 Weapon_Bow_001:2000:e NormalArrow:30 Weapon_Shield_002:2000:e Item_Fruit_A:30
+  Inventaire obtenu :
+    Weapon_Sword_043 800
+    Weapon_Sword_027 2700 equipe
+    Weapon_Sword_003 2500
+    Weapon_Spear_027 2000
+    Weapon_Bow_001 2000 equipe
+    NormalArrow 30
+    ElectricArrow 20 equipe
+    Weapon_Shield_002 2000 equipe
+    Armor_116_Upper 4294967295
+    Armor_006_Upper 0 equipe
+    Item_Mushroom_J 1
+    Item_Fruit_A 30
+    Item_Cook_C_17 1
+    Obj_DRStone_Get 1
+    PlayerStole2 1
+
+## Deroulement
+- J1 recharge le point du 06/12 21:11 (1 coeur au chargement), mange des pommes depuis l'inventaire et equipe l'epee de chevalier (26).
+- Premier trajet : J1 touche la Malignite pres de (-32,2 ; 22 ; -3,4), est releve par J2 ("Sauve par Joueur 2 ! (prochain dans 120 s)"),
+  puis la touche de nouveau pendant le delai : Game Over, reprise a l'entree de Ruta. Passage sur : pousser au stick le long du parapet x = -35,4 a -36,4.
+- Points coop ecrits dans les profils jetables : J1 coop/2 a l'etage 30 (11:49), J2 coop/2 a l'etage 30 (11:53), J1 coop/2 apres la victoire (12:10).
+- Essai 1 (verrouillage ZL, marche bouclier leve) : le Gardien garde 4 a 10 m, aucun coup. Essai 2 (mode rush) depuis le nord : les deux joueurs bloques
+  contre le rebord x = -28,7. Essai 3 (mode rush) depuis le seuil ouest (-27 ; 30 ; -34) : victoire.
+
+## Script J1 (tools/fight_reactive.py 1 304e22a6 180 rush)
+12:04:15 depart rang=1 pos=(-26.652, 30.011, -33.379) hp={1: 10} ennemi=(-28.153, 30.006, -32.685) vie=None anim=Wait
+12:04:16 vie ennemi 1 304e22a6 74 MainFieldDungeon/RemainsWater
+12:04:17 vie ennemi 1 304e22a6 48 MainFieldDungeon/RemainsWater
+12:04:18 vie ennemi 1 304e22a6 22 MainFieldDungeon/RemainsWater
+12:04:23 vie ennemi 1 304e22a6 0 MainFieldDungeon/RemainsWater
+12:04:23 ennemi vaincu
+12:04:23 fin coups=16 gardes=46 vie=0 hp={1: 10}
+
+## Script J2 (tools/fight_reactive.py 2 304e22a6 180 rush)
+12:04:16 depart rang=2 pos=None hp={1: 10} ennemi=(-28.153, 30.006, -32.685) vie=None anim=Wait
+12:04:16 vie ennemi 1 304e22a6 74 MainFieldDungeon/RemainsWater
+12:04:17 vie ennemi 1 304e22a6 48 MainFieldDungeon/RemainsWater
+12:04:18 vie ennemi 1 304e22a6 22 MainFieldDungeon/RemainsWater
+12:04:23 vie ennemi 1 304e22a6 0 MainFieldDungeon/RemainsWater
+12:07:16 fin coups=0 gardes=0 vie=0 hp={1: 10}
+
+## Relais
+12:03:42.300 joueur 2 : releve par son partenaire (5 m)
+12:04:16.043 joueur 1 : vie d'ennemi n.1 = 304e22a6 74
+12:04:17.387 joueur 1 : vie d'ennemi n.2 = 304e22a6 48
+12:04:18.816 joueur 1 : vie d'ennemi n.3 = 304e22a6 22
+12:04:23.094 joueur 1 : vie d'ennemi n.4 = 304e22a6 0
+12:08:15.360 joueur 2 : etat complet demande, 28 drapeaux + 5 de lune de sang a envoyer
+- J2, abattu une seconde fois pendant son delai de reanimation, passe au Game Over (regle de revive.cpp) ; J1 porte seul les quatre derniers coups.
+- Butin naturel ramasse par J1 : Epee gardien (Guardian Sword, 26).
+
+## Retour de J2 apres la victoire
+- J2 reprend a l'entree de Ruta (point anterieur au combat), refait le trajet et entre dans la salle a (-29,02 ; 30 ; -32,82).
+- Le relais rejoue la vie 0 des ennemis de la scene a l'entree (tools/relay.py, file LIFE par scene).
+- Releve d'acteurs de J2 (drive.py actors Guardian) : Enemy_Guardian_Mini_Junior_Dark seulement en (0 ; 50,05 ; 43) et Enemy_Guardian_Mini_Baby_Dark en (-21 ; 12 ; 9).
+  Aucun Gardien au poste (-12 ; 30 ; -24). La capture de J2 montre la salle vide.
+
+## Reste a faire dans Ruta
+- Grille de la grande roue et troisieme terminal, terminaux 4 et 5, compteur Counter_TerminalWater des deux cotes, Ganon des flots, Grace de Mipha.
