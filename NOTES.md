@@ -3,6 +3,10 @@
 Dernière mise à jour : 2026-11-10 (session 1, Phase 0 en cours).
 Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, **[?]** inconnu.
 
+## Reprise gameplay du 2026-12-07
+
+- [V] Le réglage haut de la trompe entraîne `DungeonRotateTagWaterChemical` (`ed9dd95f`) sur les deux profils Eden. Le terminal, la grille et la sphère sont suivis par les relevés d’acteurs. Quand J1 abaisse la trompe, la phase transmise cesse d’avancer et la position du terminal est la même dans les deux jeux. [Relevé](docs/evidence/2026-12-07_ruta-grande-roue_eden.log)
+
 ## Reprise RC1 du 2026-12-06
 
 - [V] Le terminal de la petite roue (placement `1474232055`, drapeau `15da6f8c`) est activé avec A après le gel de la buse. J1 gagne la roue par la rampe est. Le jeu déclenche `Demo044_0 / Access00` et annonce trois terminaux restants. Le drapeau partagé permet au compteur dérivé de J2 de passer à trois. Les deux points enregistrent ces mêmes valeurs et sont rechargés après redémarrage. J2 annonce son drapeau au nouveau relais avant l’entrée de J1 dans Ruta. [Journal](docs/evidence/2026-12-06_ruta-second-terminal_eden.log)

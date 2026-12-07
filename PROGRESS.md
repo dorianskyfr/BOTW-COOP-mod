@@ -1,11 +1,13 @@
 # PROGRESS
 
 Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
-Dernière mise à jour le 2026-12-06. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-12-07. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
+
+**2026-12-07 (grande roue de Ruta).** J1 lève la trompe avec la tablette après la reprise au deuxième terminal. Les deux parties voient la grande roue entraîner la sphère, la grille et le troisième terminal. L’abaissement de la trompe immobilise les deux ensembles, avec le terminal au même endroit dans les deux fenêtres. [Relevé Eden](docs/evidence/2026-12-07_ruta-grande-roue_eden.log)
 
 **2026-12-06 (deuxième terminal de Ruta).** J1 rejoint la roue par la rampe est et active le terminal avec A après le gel de la buse par J2. Le jeu annonce trois terminaux restants. J2 reçoit le drapeau du terminal et son compteur passe de quatre à trois. Les deux sauvegardes coop portent le terminal acquis et trois terminaux restants. Après relance des deux fenêtres avec un relais vide, J2 annonce le terminal acquis avant l’entrée de J1 dans Ruta. [Journal](docs/evidence/2026-12-06_ruta-second-terminal_eden.log) · [Capture Eden](docs/evidence/2026-12-06_ruta-second-terminal_eden.png)
 

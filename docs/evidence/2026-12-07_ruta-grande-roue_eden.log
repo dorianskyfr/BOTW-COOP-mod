@@ -1,0 +1,33 @@
+BOTW 1.9.0, deux instances Eden 0.2.1, module de développement
+Points coop rechargés au deuxième terminal. Counter_TerminalWater=3 sur les deux.
+
+Grande roue
+J1 choisit le cran le plus haut sur sa carte et confirme avec A. Le relais reçoit
+les angles de la trompe (DROT 79030d33, jusqu'à -2.61799 rad) et les phases de la
+grande roue (HROT ed9dd95f). Deux exemples à sept secondes d'intervalle :
+HROT 1 ed9dd95f 2.891324 -0.155522 MainFieldDungeon/RemainsWater
+HROT 1 ed9dd95f 1.838903 -0.155526 MainFieldDungeon/RemainsWater
+
+Relevés d'acteurs en mouvement dans les deux fenêtres, aux centimètres affichés
+Paires d'observations asynchrones, ordre X Y Z
+1 J1 terminal (0.50, 42.22, 3.51), grille (2.00, 41.85, -0.47), sphère (0.00, 45.27, 8.80)
+1 J2 terminal (0.50, 42.29, 3.51), grille (2.00, 42.00, -0.48), sphère (0.00, 45.22, 8.85)
+6 J1 terminal (0.50, 39.97, 4.89), grille (2.00, 36.59, 2.74), sphère (0.00, 46.02, 5.72)
+6 J2 terminal (0.50, 40.01, 4.82), grille (2.00, 36.69, 2.59), sphère (0.00, 46.03, 5.81)
+
+J1 abaisse la trompe par sa carte. DROT 79030d33 revient à 0. Le relais reçoit
+HROT 1 ed9dd95f -0.349490 0.000000 MainFieldDungeon/RemainsWater.
+Quatre relevés dans chaque fenêtre après arrêt donnent les mêmes valeurs.
+J1 terminal (0.50, 45.32, 5.47), grille (2.00, 45.32, 5.47), sphère (0.00, 38.02, 16.12)
+J2 terminal (0.50, 45.32, 5.47), grille (2.00, 45.32, 5.47), sphère (0.00, 38.02, 16.11)
+
+Relevé de performance pendant le passage dans Ruta
+Les deux processus sont ouverts depuis 21:13 la veille. La nuit a surtout été passée
+à l'entrée de Ruta. Le relais reçoit encore des poses des deux joueurs le matin.
+Fenêtres récentes de 900 images, J1 30,0 i/s, P95 35,27 ms et coût moyen du module 0,87 ms.
+J2 30,0 i/s, P95 35,81 ms et coût moyen du module 1,02 ms.
+Quatre mesures espacées sur 18,9 s pendant le déplacement de J2 et l'observation de J1.
+J1 RAM résidente 6 269 Mio, mémoire GPU dédiée 1 077 Mio, moteur 3D de 22 à 41 %.
+J2 RAM résidente 6 277 Mio, mémoire GPU dédiée 1 074 Mio, moteur 3D de 15 à 22 %.
+Charge CPU observée à la fin de la série, environ 2,51 cœurs pour J1 et 2,19 pour J2.
+Comparaison Ryujinx et recherche de fuites encore ouvertes.
