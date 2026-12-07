@@ -1,0 +1,30 @@
+﻿# Essai aim7 (2026-12-07), Eden duo : verification de la correction NOTES 6.90 (relais : morts des Fleaux du chateau ni gardees ni rejouees).
+# Apres la mort du Fleau du Feu (drapeau 6624f816 leve chez les deux), les deux joueurs, laisses sans pilote, meurent face au Fleau de la Foudre.
+# Le relais est relance avec la correction (memoire relue sans 6624f816), puis les deux joueurs choisissent Continuer.
+
+## Relais
+19:14:14.910 joueur 1 : etat complet demande, 0 drapeaux + 0 de lune de sang a envoyer
+19:14:21.266 joueur 2 : etat complet demande, 28 drapeaux + 4 de lune de sang a envoyer
+19:45:30.719 memoire relue : 28 drapeaux, 4 de lune de sang (build\runs\aim7_state.json)
+19:46:04.007 joueur 1 : etat complet demande, 28 drapeaux + 4 de lune de sang a envoyer
+19:46:05.581 joueur 2 : etat complet demande, 28 drapeaux + 4 de lune de sang a envoyer
+
+## Acteurs SiteBoss apres le rechargement (drive.py actors)
+    2.6s acteurs (SiteBoss) : 1
+    2.6s    Enemy_SiteBoss_Lsword_Castle             (-253.48, 294.60, -1069.43)
+    5.1s acteurs (SiteBoss) : 1
+    5.1s    Enemy_SiteBoss_Lsword_Castle             (-253.51, 294.68, -1069.37)
+
+## Journaux du module : drapeaux de Fleaux et creation apres le chargement
+J2: position ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 ramene vers la copie de J1, ecart 2.70 m (rc=2), n.3300
+J2: position ennemi : f0201e89, le serveur donne la main a J2 (bail n.12)
+J2: animation ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 reprend la main, rejoue sa demande refusee "ThrowElectricBall" creneau 0
+J2: position ennemi : Enemy_SiteBoss_Sword_Castle f0201e89, notre copie fait foi (nous a 2.4 m, J1 a 4.0 m)
+J2: position ennemi : f0201e89, le serveur donne la main a J1 (bail n.13)
+J2: position ennemi : Enemy_SiteBoss_Sword_Castle f0201e89, on suit la copie de l'autre joueur (nous a 4.7 m, J1 a 13.6 m)
+J2: position ennemi : f0201e89, le serveur donne la main a J2 (bail n.14)
+J2: animation ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 reprend la main, rejoue sa demande refusee "Wait" creneau 0
+J2: position ennemi : Enemy_SiteBoss_Sword_Castle f0201e89, notre copie fait foi (nous a 13.1 m, J1 a 4.3 m)
+J2: position ennemi : 1a4839f9, le serveur donne la main a J1 (bail n.1)
+J2: position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, on suit la copie de l'autre joueur (nous a 9.5 m, J1 a 9.5 m)
+J2: acteur : Enemy_SiteBoss_Lsword_Castle             hash=1a4839f9 etat=1 pos=(-253.51, 294.68, -1069.37) dist=9.4

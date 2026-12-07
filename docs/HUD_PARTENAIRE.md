@@ -20,6 +20,11 @@ Vérifié en jeu : Eden en fenêtré ([captures dans Ruta](evidence/2026-12-07_h
 - Cœurs : alerte ponctuelle dans le bandeau d’information quand le partenaire est bas (`status.cpp`, `notify.cpp` : `+0xe7a780`, crochet `+0xe84870`). Ce bandeau est trop lent et trop occupé pour un indicateur permanent.
 - Réanimation par le partenaire (`revive.cpp`), voyage rapide en groupe, lissage du personnage distant : présents.
 - Aucun chat n’a été trouvé dans le code du plugin, du relais ni du launcher.
+- 2026-12-07, nouvelle recherche après l’indication du mainteneur qu’un chat existe : toujours aucun.
+  - Recherche des mots « chat » et « tchat » dans les sources Python, C++, PowerShell et C# de toutes les branches locales et distantes (`main`, `codex/*`, `prodiges`, `sauvegarde-historique-complet`, `wip/enemy-pos-convergence`, `origin/main`), dans les worktrees `wt/` et `codex-partage/`, et dans l’historique des messages de commit.
+  - Le relais n’a aucun type de message texte libre : ses lignes sont en ASCII, avec des champs typés.
+  - Seuls messages affichés en jeu : les bandeaux du module (repas partagé, partenaire en danger, réanimation), qui ne sont pas saisis par le joueur.
+  - Rien n’a été recréé. Si ce chat est dans un autre dépôt ou un outil externe (Discord, par exemple), il faut en indiquer l’emplacement.
 
 ## Pistes classées (rapport coût / risque / rendu)
 

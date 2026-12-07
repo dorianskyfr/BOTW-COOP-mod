@@ -1302,7 +1302,40 @@ Preuves :
 - `…_fleau-feu-apres-fleau-eau_j1_eden.png` ;
 - `…_fleau-feu-invisible-fige_j1_eden.png` et `…_j2_eden.png`.
 
-### 6.90 Game Over après la mort d'un Fléau du château : Fléau régénéré puis Fléau suivant (2026-12-07, essai `aim3`, Eden) - [V] journaux et image ; **défaut ouvert**
+### 6.92 Fléau du Feu vaincu à deux ; correction du Fléau régénéré après un Game Over (NOTES 6.90) vérifiée (2026-12-07, essai `aim7`, Eden) - [V] journaux et images, depuis un point préparé
+
+**Fléau du Feu.** Essai `aim7`, point préparé `ganon-fleau-feu-fees` : celui de `ganon-fleau-feu-arcs`, plus 5 fées et davantage de vivres par joueur. Le combat a duré environ 22 minutes, sans aucune vie écrite par un outil :
+- dégâts constatés par les journaux du module : J1 891 points, J2 1109 ;
+- première phase en environ 3 minutes ;
+- seconde phase par bombe télécommandée lancée pendant `BigFireBall`, puis flèches pendant l'étourdissement au sol ;
+- dernier coup de J1 (« 32 -> 0 chez nous »), et J2 reçoit 0 ;
+- `IsHyruleCastlePGanonFireDead` (`6624f816`) levé chez les deux ;
+- Fléau de la Foudre (`Enemy_SiteBoss_Sword_Castle`, `f0201e89`) créé chez les deux.
+
+Sur le Fléau de la Foudre, les changements de main rejouent aussi la demande refusée (`ThrowElectricBall`, `Wait`).
+
+Les fées ont évité des Game Over : J2 en a perdu une avant même le début du pilotage. Le point est marqué validé.
+
+**Correction de NOTES 6.90 (relais).** Le relais garde désormais hors de sa mémoire les morts des Fléaux du château (`IsHyruleCastlePGanon{Wind,Water,Fire,Electric}Dead`) :
+- elles sont retransmises en direct aux joueurs présents, donc la mort est vue chez les deux ;
+- elles ne sont jamais rejouées par l'état complet après un chargement ;
+- une mémoire écrite par un relais plus ancien est relue sans elles.
+
+C'est le comportement du jeu seul : sans sauvegarde après la mort, un Game Over fait recommencer le Fléau. Deux essais de relais ont été ajoutés (261/261).
+
+Vérifié dans `aim7` :
+- après la mort du Fléau du Feu, les deux joueurs laissés sans pilote meurent face au Fléau de la Foudre ;
+- le relais est relancé avec la correction, puis les deux joueurs choisissent Continuer ;
+- après rechargement, chacun n'a qu'un Fléau, celui du Feu ; avant la correction, le jeu créait aussi le suivant.
+
+Limite : un joueur qui arrive en retard dans le château, alors que l'autre a déjà vaincu des Fléaux, recommence au premier Fléau dont sa sauvegarde n'a pas la mort.
+
+Preuves :
+- `docs/evidence/2026-12-07_fleau-feu_mort-coop_aim7.log` ;
+- `…_reprise-game-over-un-seul-fleau_aim7.log` et `…_j2_eden.png` ;
+- `…_game-over-fleau-foudre_j1_eden.png`.
+
+### 6.90 Game Over après la mort d'un Fléau du château : Fléau régénéré puis Fléau suivant (2026-12-07, essai `aim3`, Eden) - [V] journaux et image ; **corrigé le 2026-12-07 (relais, NOTES 6.92)**
 
 Le jeu ne sauvegarde pas après la mort du Fléau du Vent. Au Game Over, chaque jeu recharge `coop/0`, dont l'ordre des événements est le suivant :
 

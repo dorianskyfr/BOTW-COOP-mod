@@ -7,6 +7,25 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-07 (Fléau du Feu vaincu à deux : vérifié en jeu, depuis un point préparé ; défaut 6.90 corrigé).**
+
+Fléau du Feu, essai `aim7`, point préparé `ganon-fleau-feu-fees` (5 fées et vivres par joueur) :
+- combat d'environ 22 minutes ;
+- dégâts : J1 891 points, J2 1109 ;
+- seconde phase par bombe télécommandée, puis flèches pendant l'étourdissement ;
+- dernier coup de J1 ;
+- `IsHyruleCastlePGanonFireDead` levé chez les deux, puis Fléau de la Foudre créé chez les deux.
+
+Aucune vie n'a été écrite par un outil, et ce n'est pas une victoire naturelle. Le point est validé.
+
+Défaut 6.90 corrigé dans le relais : les morts des Fléaux du château sont retransmises aux joueurs présents, mais plus rejouées après un chargement. Vérifié en jeu : après un Game Over face au Fléau de la Foudre, les deux jeux n'ont qu'un Fléau, comme en solo. Relais 261/261.
+
+Le Fléau de la Foudre a tué les deux joueurs laissés sans pilote, et son combat reste à mener.
+
+Détails : NOTES 6.92.
+
+[Fléau du Feu, journaux](docs/evidence/2026-12-07_fleau-feu_mort-coop_aim7.log) · [reprise sans double Fléau](docs/evidence/2026-12-07_reprise-game-over-un-seul-fleau_aim7.log) · [image](docs/evidence/2026-12-07_reprise-game-over-un-seul-fleau_j2_eden.png)
+
 **2026-12-07 (Fléau de l'Eau vaincu à deux : vérifié en jeu, depuis un point préparé ; Fléau du Feu en cours).**
 
 Fléau de l'Eau, essai `aim5`, point préparé `ganon-fleau-eau-arcs` (`Die_PGanonWind` levé à la main) :

@@ -23,6 +23,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-entree-fleaux-arcs` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire (zone BossRoom0) : Fleaux puis Ganon, 20 coeurs, 4 arcs et fleches normales equipees |
 | `ganon-fleau-eau-arcs` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de l'Eau d'abord (Fleau du Vent marque vaincu dans Medoh), 20 coeurs, 4 arcs |
 | `ganon-fleau-feu-arcs` | chateau | avant-boss | prepared | non | Entree haute du Sanctuaire : Fleau du Feu d'abord (Fleaux du Vent et de l'Eau marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs |
+| `ganon-fleau-feu-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau du Feu d'abord, 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
@@ -126,6 +127,30 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : Die_PGanonWind: 0 -> 1.
   Changement : Die_PGanonWater: 0 -> 1.
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+
+## ganon-fleau-feu-fees
+
+- Entree haute du Sanctuaire : Fleau du Feu d'abord, 20 coeurs, 4 arcs, 5 fees et vivres (prepared, chateau, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme ganon-fleau-feu-arcs, avec 5 fees (reanimation automatique) et plus de vivres par joueur : la seconde phase du Fleau du Feu tuait les joueurs pilotes plusieurs fois (essai aim6), et chaque Game Over imposait de refaire conseils, rune et menu a la main. Preparation, pas une progression naturelle.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `bb48ae8c80ab6f2541358958fbd402ae244a1821c23c3de5713fff3c8ef39cd1`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 12 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:30 Item_Mushroom_N:20 Item_Fruit_A:20 Animal_Insect_F:5.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `9a422cdc178d082d08ea26782838d74dbf7db20065ff19b49911cef402937507`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 16 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:30 Item_Mushroom_N:20 Item_Fruit_A:20 Animal_Insect_F:5.
+- Valide en jeu le 2026-12-07 : Essai aim7 : chargement dans le combat du Fleau du Feu chez les deux, combat mene a deux jusqu'a la mort (J1 891 points, J2 1109), seconde phase par bombe telecommandee, dernier coup J1, drapeau 6624f816 leve chez les deux, Fleau de la Foudre cree chez les deux. Point prepare (fees, vivres), pas une progression naturelle. ([preuve](evidence/2026-12-07_fleau-feu_mort-coop_aim7.log))
 
 ## ganon-sanctum-20coeurs
 

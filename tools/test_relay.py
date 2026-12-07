@@ -291,6 +291,40 @@ def robustness_tests(tmp, check):
         relay.kill()
         relay.wait()
 
+    # Morts des Fleaux du chateau : retransmises en direct, ni gardees ni rejouees apres un chargement (NOTES 6.90).
+    port = free_port()
+    session_state = os.path.join(tmp, "session_flags.json")
+    with open(session_state, "w", encoding="utf-8") as f:
+        json.dump({"flags": ["9f4122f3", "00000abc"], "moon_flags": []}, f)
+    relay = start_relay(port, session_state)
+    peers = []
+    try:
+        time.sleep(0.3)
+        a, b = Fake(port), Fake(port)
+        peers = [a, b]
+        for peer in (a, b):
+            peer.send("STATE")
+            peer.expect("STATEEND")
+            peer.take("FLAG")   # etat complet deja lu
+        a.send("FLAG 2b707a3c 1")
+        live = b.expect("FLAG")
+        a.send("FLAG 00000def 1")
+        b.expect("FLAG")
+        c = Fake(port)
+        peers.append(c)
+        c.send("STATE")
+        end = c.expect("STATEEND")
+        replayed = c.take("FLAG ")
+        check("mort d'un Fleau du chateau retransmise en direct", "2b707a3c" in live)
+        check("mort d'un Fleau du chateau ni gardee ni rejouee au chargement",
+              end == "STATEEND 2" and not any("2b707a3c" in l or "9f4122f3" in l for l in replayed)
+              and any("00000def" in l for l in replayed))
+    finally:
+        for peer in peers:
+            peer.close()
+        relay.kill()
+        relay.wait()
+
     # La file de --lag est soumise a la meme borne, avant que ses lignes soient exigibles.
     port = free_port()
     relay = start_relay(port, os.path.join(tmp, "lag_bound.json"), "--lag", "1000", limits={"MAX_OUTPUT": 1024})

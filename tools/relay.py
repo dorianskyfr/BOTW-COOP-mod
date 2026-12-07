@@ -124,6 +124,11 @@ MAX_CLIENTS_PER_IP = 8
 HANDSHAKE_TIMEOUT = 10.0
 MAX_FLAGS = 200000
 MAX_MOON_FLAGS = 200000
+# Morts des Fleaux du chateau (IsHyruleCastlePGanon{Wind,Water,Fire,Electric}Dead). Le flux HyruleCastle du jeu
+# recree au chargement le Fleau dont ce drapeau etait a 0 dans la sauvegarde ; rejoue par l'etat complet apres
+# un Game Over, il faisait creer aussi le Fleau suivant (deux Fleaux a la fois, NOTES 6.90). Ces drapeaux sont
+# retransmis en direct aux joueurs presents (mort vue chez les deux), mais ni gardes ni rejoues.
+SESSION_FLAGS = frozenset((0x9f4122f3, 0x2b707a3c, 0x6624f816, 0x1feddb13))
 MAX_LIVES = 20000
 WPN_SLOTS = 6
 BOMB_SLOTS = 2  # bombe ronde, bombe cube (plugin, bombs.hpp)
@@ -424,6 +429,8 @@ def main():
             for h in data.get(name, []):
                 if full(memory, limit, name):
                     break
+                if int(h, 16) in SESSION_FLAGS:
+                    continue   # garde par un relais plus ancien : ne plus le rejouer (NOTES 6.90)
                 memory.add(int(h, 16))
             full(memory, limit, name)
         last_time = data.get("time")
@@ -1066,17 +1073,22 @@ def main():
                             continue
                         if parts[2] != "1":
                             continue
-                        if h in flags:
+                        if h in SESSION_FLAGS:
+                            # Mort d'un Fleau du chateau : retransmise aux joueurs presents, jamais gardee
+                            # ni rejouee apres un chargement (NOTES 6.90).
+                            log(f"joueur {client.pid} : drapeau de rencontre du chateau {h:08x} = 1, retransmis sans etre garde")
+                        elif h in flags:
                             client.dups += 1
                             continue
-                        if full(flags, MAX_FLAGS, "flags"):
+                        elif full(flags, MAX_FLAGS, "flags"):
                             continue
-                        flags.add(h)
-                        full(flags, MAX_FLAGS, "flags")
-                        dirty = True
-                        client.flags += 1
-                        if client.flags <= 20 or client.flags % 200 == 0:
-                            log(f"joueur {client.pid} : drapeau nouveau n.{client.flags} = {payload} ({len(flags)} en memoire, {client.dups} deja connus)")
+                        else:
+                            flags.add(h)
+                            full(flags, MAX_FLAGS, "flags")
+                            dirty = True
+                            client.flags += 1
+                            if client.flags <= 20 or client.flags % 200 == 0:
+                                log(f"joueur {client.pid} : drapeau nouveau n.{client.flags} = {payload} ({len(flags)} en memoire, {client.dups} deja connus)")
                     elif parts[0] == "FLAGR":
                         try:
                             h = int(parts[1], 16)
