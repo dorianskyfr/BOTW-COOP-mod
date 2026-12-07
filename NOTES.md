@@ -11,6 +11,14 @@ Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, *
 - [V] **Mine du Sud (1652 ; 430 ; −1968).** Sans protection, Link prend feu. Le jeu ignifugé est `Armor_011_Head/Upper/Lower` (`ResistBurn` niveau 1). Les boucliers `Weapon_Shield_002/005` portent le même étiquetage que les boucliers en bois ; `Weapon_Shield_003` reste intact.
 - [V] **Entrée d'un sanctuaire.** La sauvegarde naturelle met Link sur l'ascenseur (0 ; 16 ; 26 pour Shoda Sah), puis le jeu le descend en y = 6. Décalé de 1,5 m de l'ascenseur, Link reste figé sans pouvoir bouger.
 - [V] **Tutoriels après inventaire préparé.** Les tutoriels de changement d'arme, d'arc et de flèches se succèdent pendant environ 40 s, et Link peut bouger entre deux fenêtres. `drive.py ... clear [n]` appuie sur B jusqu'à ce que Link réponde au stick ; une fenêtre peut encore suivre.
+- [V] **Entrée du combat final** (`Event/HyruleCastle.sbeventpack`, lu avec `pip install evfl`). L'entrée `BossRoom0` est lancée par une zone cylindrique `Area` 0x0fc22bcb en (−254 ; 296,6 ; −1060,9), de rayon 25. Elle place Link en (−253,9 ; 294,6 ; −1049,5) puis enchaîne dans cet ordre :
+  1. Pour chaque drapeau `Die_PGanonWind/Water/Fire/Electric` absent, le Fléau correspondant (`Demo141_0/3/1/2`, `LastBossCurseGanon*GenerateFlag`).
+  2. L'épée de légende (`IsGet_Weapon_Sword_070`).
+  3. `LastBossIncompleteGanonGenerateFlag`, qui crée `Enemy_Ganon` (`LinkTagAnd` 0x284ab18a).
+  4. `Demo142_0`, puis `Demo143_x` pour chaque `Clear_Remains*`.
+
+  Un point posé au sol du Sanctuaire (y = 191) ne déclenche rien : Ganon n'y est pas créé.
+- [S] **Fléau du Vent et autopilote.** Il se téléporte et reste à distance. ZL ne verrouille rien au-delà d'environ 30 m et remet la caméra derrière Link. Pour le toucher, il faudra viser à partir de la caméra (télémétrie de type `ruta_telemetry`, élargie à `Enemy_SiteBoss_*` et `Enemy_Ganon`).
 - [V] **Horloges entre instances.** À chaque chargement de point, les horloges des deux instances diffèrent de 10 min (ex. 02:35 / 02:45). La synchronisation de l'heure est à vérifier.
 
 - [V] Inventaires d’essai **préparés** : `tools/prepare_test_inventory.py <source> <sortie> NOM:VALEUR[:e] ...` insère les objets dans `PorchItem`, `PorchItem_Value1` (durabilité ×100 ou quantité) et `PorchItem_EquipFlag`, dans l’ordre des catégories du jeu. L’outil refuse d’écrire sur la source, de décaler les armes, arcs et boucliers existants (bonus `Porch*_FlagSp` indexés par catégorie) et d’insérer un plat (effets `CookEffect*` indexés par plat). Il consigne les ajouts dans `<sortie>.prepare.txt`. Eden charge l’inventaire modifié sans erreur et affiche les tutoriels de changement d’arme et de flèche au chargement.

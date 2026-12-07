@@ -19,6 +19,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
 | `naboris-depart-equipe` | naboris | avant-quete | prepared | oui | Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare |
 | `chateau-saas-kosah-equipe` | chateau | avant-boss | prepared | oui | Chateau d'Hyrule, entree du sanctuaire interieur, inventaire de combat |
+| `ganon-entree-fleaux-20coeurs` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire (zone BossRoom0) : Fleaux puis Ganon, 20 coeurs prepares |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
@@ -38,6 +39,26 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-147.4, 144.8, -1159.3].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent sur l'ascenseur du sanctuaire du chateau (-147; 143; -1159), acteurs DgnObj_EntranceElevatorSP/TerminalSP presents, les deux joueurs rejoignent le terminal (-155; -1159), J1 voit J2. Lizalfos et Gardiens a proximite. ([preuve](evidence/2026-12-07_checkpoint-chateau-saas-kosah_j1-voit-j2_eden.png))
+
+## ganon-entree-fleaux-20coeurs
+
+- Entree haute du Sanctuaire (zone BossRoom0) : Fleaux puis Ganon, 20 coeurs prepares (prepared, chateau, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Position de Demo_WarpPlayerToDestination du flux HyruleCastle/BossRoom0, dans la zone qui lance l'evenement. Aucune Creature liberee : le jeu doit lancer les Fleaux (Demo141_x) avant Ganon (Demo142_0). Vie et inventaire prepares ; drapeaux de progression naturels.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `38e1794b488f0c34569f92998f18e17f130299f9d1fd77c1c07e57840fa9ff80`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 12 -> 80.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `f5cc8dd5373ca109ac5d10f32a81b085fa9acca652ef31b493c533404450789b`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 16 -> 80.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Eden duo : au chargement, les deux jeux lancent eux-memes HyruleCastle/BossRoom0 (cocon, cinematique) puis le combat du Fleau du Vent (Enemy_SiteBoss_Bow_Castle d6e23967) ; meme scene chez J2 (docs/evidence/2026-12-07_checkpoint-ganon-entree_fleau-vent_j2_eden.png). Combat reel non gagne : voir PROGRESS. ([preuve](evidence/2026-12-07_checkpoint-ganon-entree_fleau-vent_j1_eden.png))
 
 ## ganon-sanctum-20coeurs
 

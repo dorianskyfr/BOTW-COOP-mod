@@ -7,6 +7,21 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-07 (Fléaux du château, vrai combat à deux, non gagné).** Le point préparé `ganon-entree-fleaux-20coeurs` place les deux joueurs à l'entrée haute du Sanctuaire, dans la zone `BossRoom0` (position de `Demo_WarpPlayerToDestination` du flux `HyruleCastle`). Aucune Créature n'est libérée et les drapeaux de progression sont naturels.
+
+Ce qui se passe au chargement, vu à l'image chez les deux joueurs :
+- chaque jeu lance lui-même la cinématique du cocon ;
+- puis le combat du Fléau du Vent (`Enemy_SiteBoss_Bow_Castle` `d6e23967`) commence, avec titre et barre de vie.
+
+Sans `goto_tp`, `weaken` ni drapeau posé à la main, l'autorité sur le Fléau passe cinq fois d'un joueur à l'autre selon la distance calculée par le relais. J1 relève J2 deux fois, à 43 m puis à 15 m. La troisième chute de J2 mène au Game Over.
+
+Le combat n'est pas gagné : aucun coup ne touche le Fléau.
+- `fight_reactive.py rush` : le Fléau se téléporte et reste à 25–45 m.
+- Mode `bow` (verrouillage puis tir) : 59 tirs sans baisse de vie.
+- La course guidée et les sauts de dégagement font grimper Link aux murs, puis sortir de l'arène.
+
+Il manque une visée fondée sur la télémétrie de la caméra, comme `ruta_aim.py`, étendue aux Fléaux. La vie des boss n'a jamais été modifiée. [J1](docs/evidence/2026-12-07_checkpoint-ganon-entree_fleau-vent_j1_eden.png) · [J2](docs/evidence/2026-12-07_checkpoint-ganon-entree_fleau-vent_j2_eden.png)
+
 **2026-12-07 (bibliothèque de points de reprise coop, 8 points chargés en jeu).** `tools/checkpoint_lib.py` construit des points indépendants dans `build/checkpoints/` (non versionné). Ils sont décrits dans `docs/CHECKPOINTS.md`, généré à partir du manifeste : provenance, nature, progression, équipement, version du jeu, SHA-256 et conditions. Chaque point a l'une de trois natures :
 - **natural** : copie exacte d'une sauvegarde ;
 - **relocated** : seule la position change ;

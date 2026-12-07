@@ -6,6 +6,9 @@ n'est ni en preparation d'attaque, ni en attaque, ni en tir. Toutes les entrees 
 commandes de manette normales ; aucune vie n'est modifiee.
 rush : appui bref sur ZL pour orienter la camera, course sans verrouillage jusqu'a 2,4 m,
 deux coups verrouilles, bouclier leve pendant les attaques de l'ennemi a moins de 6 m.
+Au-dela de 10 m, course guidee par la position de l'ennemi (camera mesuree), saut et pas de
+cote si la distance ne baisse plus pendant 4 s.
+bow : sous 38 m, verrouillage ZL puis arc bande (ZL+ZR) et tir ; approche comme rush au-dela.
 """
 import math, socket, sys, time
 sys.path.insert(0, 'tools')
@@ -14,7 +17,9 @@ from pilot import Pilot, STICK
 rank, target, duration = int(sys.argv[1]), sys.argv[2], float(sys.argv[3])
 observe = len(sys.argv) > 4 and sys.argv[4] == 'observe'
 rush = len(sys.argv) > 4 and sys.argv[4] == 'rush'
-ZL, Y, X = 0x100, 0x8, 0x4
+bow = len(sys.argv) > 4 and sys.argv[4] == 'bow'
+ZL, ZR, Y, X = 0x100, 0x200, 0x8, 0x4
+shots = 0
 DANGER = ('AttackWait', 'Attack', 'Beam', 'Transform', 'Charge', 'Spin')
 log = open(f'build/runs/guard_fight_{rank}.log', 'a', encoding='utf-8')
 
@@ -68,6 +73,7 @@ def pump(seconds):
 pump(2.0)
 say(f'depart rang={rank} pos={pos.get(rank)} hp={hp} ennemi={enemy} vie={life} anim={anim}')
 start = time.monotonic(); last_report = 0; hits = 0; guards = 0; locked = False
+tapped = True; best_d, best_at = 1e9, time.monotonic()
 while time.monotonic() - start < duration:
     pump(0.08)
     me = pos.get(rank)
@@ -84,15 +90,43 @@ while time.monotonic() - start < duration:
         say('ennemi vaincu'); break
     d = math.dist((me[0], me[2]), (enemy[0], enemy[2]))
     danger = any(anim.startswith(k) for k in DANGER)
-    if rush:
+    if bow and d <= 38 and not anim.startswith('Warp'):
+        # Verrouillage (la camera se tourne vers le boss), arc bande sans lacher ZL, puis tir.
+        control.pad(buttons=ZL, ms=300)
+        control.pad(buttons=ZL | ZR, ms=1400)
+        control.pad(buttons=0, ms=150); shots += 1; tapped = True
+        time.sleep(0.3)
+        if time.monotonic() - last_report > 2:
+            say(f'arc d={d:.1f} hp={hp.get(rank)} vie={life} anim={anim} tirs={shots}')
+            last_report = time.monotonic()
+        continue
+    if rush or bow:
         # Verrouille, la marche bouclier leve est trop lente : l'ennemi garde ses distances.
         # Un appui bref sur ZL replace la camera vers l'ennemi, puis Link court sans verrouillage.
         if danger and d < 6:
-            control.pad(buttons=ZL, ms=300); guards += 1
+            control.pad(buttons=ZL, ms=300); guards += 1; tapped = True
+        elif d > 10:
+            # Hors de portee du verrouillage : ZL ne vise rien et remet la camera derriere Link.
+            # Course guidee par la position du boss et la camera mesuree (recalibree apres ZL).
+            if tapped or control.cam_forward is None:
+                control.calibrate(); tapped = False
+            if control.cam_forward is not None:
+                lx, ly = control.stick_for(enemy[0] - me[0], enemy[2] - me[2])
+                control.pad(lx=lx * STICK, ly=ly * STICK, ms=400)
+            # Pas de progression en 4 s : saut pour franchir un rebord, puis pas de cote.
+            if d < best_d - 0.5:
+                best_d, best_at = d, time.monotonic()
+            elif time.monotonic() - best_at > 4:
+                say(f'pas de progression a {d:.1f} m : saut et pas de cote')
+                control.pad(buttons=X, ly=STICK, ms=300)
+                control.pad(lx=STICK if int(time.monotonic()) % 2 else -STICK, ms=600)
+                best_d, best_at = d, time.monotonic()
         elif d > 2.4:
+            tapped = True
             control.pad(buttons=ZL, ms=120)
             control.pad(ly=STICK, ms=280 if d < 5 else 450)
         else:
+            tapped = True
             control.pad(buttons=ZL | Y, ms=120); hits += 1
             time.sleep(0.12)
             control.pad(buttons=ZL | Y, ms=120); hits += 1
@@ -122,4 +156,4 @@ while time.monotonic() - start < duration:
         say(f'd={d:.1f} hp={hp.get(rank)} vie={life} anim={anim} coups={hits} gardes={guards}')
         last_report = time.monotonic()
 control.pad(buttons=0, ms=100)
-say(f'fin coups={hits} gardes={guards} vie={life} hp={hp}')
+say(f'fin coups={hits} tirs={shots} gardes={guards} vie={life} hp={hp}')
