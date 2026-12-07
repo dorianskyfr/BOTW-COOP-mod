@@ -41,7 +41,8 @@ def crc(name):
 
 
 def sha(path):
-    return hashlib.sha256(open(path, "rb").read()).hexdigest()
+    with open(path, "rb") as source:
+        return hashlib.sha256(source.read()).hexdigest()
 
 
 def rel(path):
@@ -136,7 +137,8 @@ def build_slot(src_slot, dst_profile, args, player):
         if os.path.exists(os.path.join(src_slot, f)):
             shutil.copy2(os.path.join(src_slot, f), os.path.join(coop, "0", f))
     src_sav = os.path.join(src_slot, "game_data.sav")
-    data = open(src_sav, "rb").read()
+    with open(src_sav, "rb") as source:
+        data = source.read()
     buf = bytearray(data)
     changes = []
     pos = getattr(args, f"j{player}_pos") or args.pos
@@ -163,7 +165,8 @@ def build_slot(src_slot, dst_profile, args, player):
         buf = bytearray(pti.write(bytes(buf), inv, n_offs, v_offs, e_offs))
         changes.append("objets ajoutes : " + " ".join(items))
     out = os.path.join(coop, "0", "game_data.sav")
-    open(out, "wb").write(bytes(buf))
+    with open(out, "wb") as destination:
+        destination.write(buf)
     return {
         "source_slot": rel(src_slot),
         "source_sha256": hashlib.sha256(data).hexdigest(),
@@ -175,13 +178,15 @@ def build_slot(src_slot, dst_profile, args, player):
 
 def load_manifest():
     if os.path.exists(MANIFEST):
-        return json.load(open(MANIFEST, encoding="utf-8"))
+        with open(MANIFEST, encoding="utf-8") as source:
+            return json.load(source)
     return {"version": 1, "checkpoints": {}}
 
 
 def save_manifest(m):
     os.makedirs(LIB, exist_ok=True)
-    json.dump(m, open(MANIFEST, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
+    with open(MANIFEST, "w", encoding="utf-8") as destination:
+        json.dump(m, destination, indent=1, ensure_ascii=False)
     write_doc(m)
 
 
@@ -216,7 +221,8 @@ def write_doc(m):
                 lines.append(f"  Changement : {ch}.")
         for v in c.get("validated", []):
             lines.append(f"- Valide en jeu le {v['date']} : {v['note']} ([preuve]({os.path.relpath(os.path.join(PROJECT, v['evidence']), os.path.dirname(DOC)).replace(os.sep, '/')}))")
-    open(DOC, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    with open(DOC, "w", encoding="utf-8") as destination:
+        destination.write("\n".join(lines) + "\n")
 
 
 def eden_profile_dir(eden_dir):
