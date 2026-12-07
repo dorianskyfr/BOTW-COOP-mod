@@ -44,6 +44,12 @@ public sealed class Settings
     public bool EdenPartnerHud { get; set; }
     public string PartnerHudName { get; set; } = "";
     public string PartnerHudSecondName { get; set; } = "";
+    public string PlayerNickname { get; set; } = "";
+    public string SecondPlayerNickname { get; set; } = "";
+    public int PartnerHudScale { get; set; } = 100;
+    public int PartnerHudX { get; set; } = 52;
+    public int PartnerHudY { get; set; } = 80;
+    public int PartnerHudOpacity { get; set; } = 91;
     /// <summary>Empreinte des fichiers du jeu et de la version des scripts ayant servi a la generation.</summary>
     public string GeneratedKey { get; set; } = "";
 

@@ -59,7 +59,7 @@ Le relais arbitre la position des ennemis et des objets mobiles par carte. Les P
 - **Serveur arbitre** : pour chaque ennemi, le serveur décide quel joueur fait foi (le plus proche, avec 2 m de marge) et l'annonce aux deux jeux, qui suivent la même décision.
 - **Repas partagés** : ce que vous mangez depuis le menu soigne aussi l'autre joueur, du même nombre de cœurs (`meal=0` pour couper). Les effets des plats ne sont pas partagés.
 - **L'autre joueur sur la carte** : un tampon du jeu marque sa position et le suit ; il disparaît quand il quitte la partie (`map=0` pour couper). Vu sur l'écran de la carte.
-- **Panneau partenaire sous Eden** · Dans le lanceur de développement, activer « Eden : panneau partenaire » dans les paramètres. Le panneau Windows suit la fenêtre Eden active et affiche le pseudonyme choisi, les cœurs, la distance, le cap, la connexion et les réanimations. La mini-carte et l’horloge restent visibles à côté. [Réglages et captures](docs/HUD_PARTENAIRE.md)
+- **Panneau partenaire (Eden et Ryujinx)** · Dans les paramètres du lanceur, « Panneau partenaire… » active le panneau et règle le pseudonyme envoyé, la taille, la position et l’opacité. Le panneau Windows suit la fenêtre de jeu et affiche le pseudonyme du partenaire, ses cœurs, la distance, le cap, la connexion et les réanimations. Il se ferme avec le jeu. La mini-carte et l’horloge restent visibles à côté. [Réglages et captures](docs/HUD_PARTENAIRE.md)
 - **Contrôle de version** : le relais refuse un jeu dont le mod n'a pas la même version que lui (et inversement) ; un message l'indique dans le jeu, qui réessaie toutes les minutes. Mettre à jour le mod et le relais ensemble.
 - Inventaire, santé et équipement restent individuels.
 

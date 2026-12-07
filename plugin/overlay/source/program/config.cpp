@@ -11,6 +11,12 @@
 
 namespace coop::config {
 
+    bool IsNicknameHex(const char* text) {
+        const auto size = std::strlen(text);
+        return size > 0 && size <= MaxNicknameHex && size % 2 == 0
+            && std::strspn(text, "0123456789abcdefABCDEF") == size;
+    }
+
     namespace {
 
         /* nn::fs::FileHandle : un pointeur opaque (en-tetes exlaunch, fs_types.hpp). */
@@ -48,6 +54,8 @@ namespace coop::config {
                     g_Password[n++] = *p;
                 g_Password[n] = '\0';
             }
+            if (std::strncmp(line, "nickname_hex=", 13) == 0 && IsNicknameHex(line + 13))
+                std::strcpy(g_NicknameHex, line + 13);
             unsigned flag = 0;
             if (std::sscanf(line, "enemy_pos=%u", &flag) == 1)
                 g_EnemyPos = flag != 0;

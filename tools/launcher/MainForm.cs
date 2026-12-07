@@ -69,11 +69,7 @@ public sealed class MainForm : Form
         Text = "Eden : présentation Vulkan Immediate pendant la partie (plus fluide ; votre réglage est remis après)",
         ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, AutoSize = true,
     };
-    readonly CheckBox _partnerHud = new()
-    {
-        Text = "Eden : panneau partenaire",
-        ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, AutoSize = true,
-    };
+    readonly FlatButton _partnerHud = new() { Text = "Panneau partenaire…" };
     readonly FlatButton _back = new() { Kind = FlatButton.Kinds.Primary, Text = "Enregistrer", Radius = 10 };
 
     readonly TextBox _log = new()
@@ -269,13 +265,76 @@ public sealed class MainForm : Form
         _immediate.FlatAppearance.CheckedBackColor = Theme.Surface2;
         _immediate.Location = new Point(S(24), y + S(62));
         card.Controls.Add(_immediate);
-        _partnerHud.BackColor = card.BackColor;
-        _partnerHud.Font = Theme.Font(9.5f);
-        _partnerHud.Location = new Point(S(688), y - S(4));
+        _partnerHud.SetBounds(S(690), y - S(10), S(180), S(28));
+        _partnerHud.Click += (_, _) => ConfigurePartnerHud();
         card.Controls.Add(_partnerHud);
 
         _back.SetBounds(S(892 - 22 - 180), S(352 - 22 - 46), S(180), S(46));
         card.Controls.Add(_back);
+    }
+
+    void ConfigurePartnerHud()
+    {
+        using var dialog = new Form
+        {
+            Text = "Panneau partenaire", FormBorderStyle = FormBorderStyle.FixedDialog,
+            StartPosition = FormStartPosition.CenterParent, MinimizeBox = false, MaximizeBox = false,
+            ShowInTaskbar = false, AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink,
+        };
+        var rows = new TableLayoutPanel { ColumnCount = 2, AutoSize = true, Padding = new Padding(12) };
+        rows.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+        rows.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 202));
+        dialog.Controls.Add(rows);
+
+        void Add(string label, Control field)
+        {
+            int row = rows.RowCount++;
+            rows.Controls.Add(new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left }, 0, row);
+            field.Dock = DockStyle.Fill;
+            rows.Controls.Add(field, 1, row);
+        }
+
+        static NumericUpDown Percentage(int value, int min, int max) => new()
+        { Minimum = min, Maximum = max, Value = Math.Clamp(value, min, max) };
+
+        var enabled = new CheckBox { Checked = _s.EdenPartnerHud };
+        var alias1 = new TextBox { Text = _s.PartnerHudName ?? "", MaxLength = 32 };
+        var alias2 = new TextBox { Text = _s.PartnerHudSecondName ?? "", MaxLength = 32 };
+        var nick1 = new TextBox { Text = _s.PlayerNickname ?? "", MaxLength = 24 };
+        var nick2 = new TextBox { Text = _s.SecondPlayerNickname ?? "", MaxLength = 24 };
+        var scale = Percentage(_s.PartnerHudScale, 70, 150);
+        var x = Percentage(_s.PartnerHudX, 0, 100);
+        var y = Percentage(_s.PartnerHudY, 0, 100);
+        var opacity = Percentage(_s.PartnerHudOpacity, 40, 100);
+        Add("Afficher en jeu", enabled);
+        Add("Alias affiché chez J1", alias1);
+        Add("Alias affiché chez J2", alias2);
+        Add("Pseudonyme envoyé par J1", nick1);
+        Add("Pseudonyme envoyé par J2", nick2);
+        Add("Taille (%)", scale);
+        Add("Position horizontale (%)", x);
+        Add("Position verticale (%)", y);
+        Add("Opacité (%)", opacity);
+
+        var accept = new Button { Text = "Enregistrer", DialogResult = DialogResult.OK };
+        var cancel = new Button { Text = "Annuler", DialogResult = DialogResult.Cancel };
+        int buttons = rows.RowCount++;
+        rows.Controls.Add(cancel, 0, buttons);
+        rows.Controls.Add(accept, 1, buttons);
+        dialog.AcceptButton = accept;
+        dialog.CancelButton = cancel;
+        if (dialog.ShowDialog(this) != DialogResult.OK)
+            return;
+        _s.EdenPartnerHud = enabled.Checked;
+        _s.PartnerHudName = alias1.Text.Trim();
+        _s.PartnerHudSecondName = alias2.Text.Trim();
+        _s.PlayerNickname = nick1.Text.Trim();
+        _s.SecondPlayerNickname = nick2.Text.Trim();
+        _s.PartnerHudScale = (int)scale.Value;
+        _s.PartnerHudX = (int)x.Value;
+        _s.PartnerHudY = (int)y.Value;
+        _s.PartnerHudOpacity = (int)opacity.Value;
+        _s.Save();
     }
 
     void AddPathRow(Control parent, string caption, InputBox box, string filter, Action after, ref int y)
@@ -381,7 +440,6 @@ public sealed class MainForm : Form
         _p2Save.Checked = _s.Player2CopiesSave;
         _vpn.Checked = _s.UseVpn;
         _immediate.Checked = _s.EdenImmediatePresent;
-        _partnerHud.Checked = _s.EdenPartnerHud;
         SetRole(_s.LocalDuo ? Role.Duo : _s.Host ? Role.Host : Role.Guest);
     }
 
@@ -398,7 +456,6 @@ public sealed class MainForm : Form
         _s.Player2CopiesSave = _p2Save.Checked;
         _s.UseVpn = _vpn.Checked;
         _s.EdenImmediatePresent = _immediate.Checked;
-        _s.EdenPartnerHud = _partnerHud.Checked;
     }
 
     /// <summary>Ryujinx choisi : on propose la mise a jour deja selectionnee dans Ryujinx, s'il y en a une.</summary>

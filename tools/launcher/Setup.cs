@@ -1000,34 +1000,7 @@ public sealed class Setup
                     try { Eden.RestorePresent(edenData, _log); }
                     catch (Exception e) { _log("Réglage de présentation non remis : " + e.Message); }
                 };
-            UdpClient hudReceiver = null;
-            if (s.EdenPartnerHud && System.Windows.Forms.Application.MessageLoop)
-            {
-                try
-                {
-                    hudReceiver = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
-                    int port = ((IPEndPoint)hudReceiver.Client.LocalEndPoint).Port;
-                    var config = Path.Combine(ModTarget(edenData), "romfs", "botw-coop.txt");
-                    File.AppendAllText(config, $"desktop_hud_port={port}{Environment.NewLine}");
-                }
-                catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException)
-                {
-                    hudReceiver?.Dispose();
-                    hudReceiver = null;
-                    _log("Panneau partenaire : " + e.Message);
-                }
-            }
-            try { eden.Start(); }
-            catch { hudReceiver?.Dispose(); throw; }
-            if (hudReceiver != null)
-            {
-                try
-                {
-                    var alias = who == "joueur 2" ? s.PartnerHudSecondName : s.PartnerHudName;
-                    new PartnerHud(eden.Id, hudReceiver, alias ?? "").Start();
-                }
-                catch (ArgumentException) { hudReceiver.Dispose(); }
-            }
+            StartWithPartnerHud(eden, s, edenData, who);
             return eden;
         }
         _log(who == null ? "Lancement de Ryujinx…" : $"Lancement de Ryujinx ({who})…");
@@ -1060,10 +1033,54 @@ public sealed class Setup
         p.OutputDataReceived += (_, e) => Write(e.Data);
         p.ErrorDataReceived += (_, e) => Write(e.Data);
         p.Exited += (_, _) => { lock (gate) writer.Dispose(); };
-        p.Start();
+        try { StartWithPartnerHud(p, s, s.RyujinxDataDir(rootDataDir), who); }
+        catch { writer.Dispose(); throw; }
         p.BeginOutputReadLine();
         p.BeginErrorReadLine();
         return p;
+    }
+
+    void StartWithPartnerHud(Process emulator, Settings settings, string dataDir, string who)
+    {
+        UdpClient receiver = null;
+        var nickname = (who == "joueur 2" ? settings.SecondPlayerNickname : settings.PlayerNickname)?.Trim();
+        bool enableHud = settings.EdenPartnerHud && System.Windows.Forms.Application.MessageLoop;
+        bool sendName = nickname?.Length is > 0 and <= 24 && !nickname.Any(char.IsControl);
+        var config = Path.Combine(ModTarget(dataDir), "romfs", "botw-coop.txt");
+        // Toujours réécrit : un pseudonyme effacé ou un panneau désactivé ne doit pas laisser l'ancienne ligne.
+        if (File.Exists(config))
+        {
+            try
+            {
+                var lines = File.ReadAllLines(config).Where(line =>
+                    !line.StartsWith("desktop_hud_port=", StringComparison.Ordinal)
+                    && !line.StartsWith("nickname_hex=", StringComparison.Ordinal)).ToList();
+                if (enableHud)
+                {
+                    receiver = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+                    lines.Add($"desktop_hud_port={((IPEndPoint)receiver.Client.LocalEndPoint).Port}");
+                }
+                if (sendName)
+                    lines.Add("nickname_hex=" + Convert.ToHexString(Encoding.UTF8.GetBytes(nickname)));
+                File.WriteAllLines(config, lines);
+            }
+            catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException)
+            {
+                receiver?.Dispose();
+                receiver = null;
+                _log("Panneau partenaire : " + e.Message);
+            }
+        }
+        try { emulator.Start(); }
+        catch { receiver?.Dispose(); throw; }
+        if (receiver == null)
+            return;
+        try
+        {
+            var alias = who == "joueur 2" ? settings.PartnerHudSecondName : settings.PartnerHudName;
+            new PartnerHud(emulator.Id, receiver, alias ?? "", settings).Start();
+        }
+        catch (ArgumentException) { receiver.Dispose(); }
     }
 
     // ---- Journaux a envoyer ----

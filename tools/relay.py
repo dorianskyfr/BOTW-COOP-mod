@@ -293,6 +293,7 @@ class Client:
         self.scene_at = 0.0
         self.scene_since = 0.0
         self.close_deadline = None
+        self.nickname = None
 
 
 def main():
@@ -960,6 +961,9 @@ def main():
                             # Client et non joueur : un outil de test repond au defi avant d'envoyer PILOT.
                             log(f"client {client.pid} : mot de passe accepte")
                         send(client, "WELCOME\n", always=True)
+                        for other in list(clients.values()):
+                            if other is not client and other.nickname and entered(other):
+                                send(client, f"NICK {other.pid} {other.nickname}\n")
                     continue
                 if password and not client.authed:
                     # Avec un mot de passe, rien d'autre que VER et AUTH avant une reponse juste.
@@ -984,6 +988,23 @@ def main():
                         client.pilot = True
                         client.pid = next_pilot_id
                         next_pilot_id += 1
+                elif len(parts) == 2 and parts[0] == "NICK" and not client.pilot:
+                    # Extension facultative de v7. Le nom appartient à la connexion, pas au profil sauvegardé.
+                    if not 2 <= len(parts[1]) <= 192:
+                        continue
+                    try:
+                        raw_name = bytes.fromhex(parts[1])
+                        name = raw_name.decode("utf-8")
+                    except ValueError:
+                        continue
+                    if not 1 <= len(name) <= 24 or not name.isprintable() or name.strip() != name:
+                        continue
+                    token = raw_name.hex()
+                    if token != client.nickname:
+                        client.nickname = token
+                        for other in list(clients.values()):
+                            if other is not client and not other.pilot:
+                                send(other, f"NICK {client.pid} {token}\n")
                 elif ruta is not None and ruta.handle(client, parts):
                     continue
                 elif ledger is not None and ledger.handle(client, parts):

@@ -160,6 +160,9 @@ namespace coop::config {
     /* Mot de passe de la session (protocole v4) : jamais envoye en clair ; vide = aucun. */
     constexpr std::size_t MaxPassword = 63;
     inline char g_Password[MaxPassword + 1] = {};
+    constexpr std::size_t MaxNicknameHex = 192;
+    inline char g_NicknameHex[MaxNicknameHex + 1] = {};
+    bool IsNicknameHex(const char* text);
 
     /* A appeler une fois, hors du fil principal du jeu (acces fichier bloquant). */
     void Load();

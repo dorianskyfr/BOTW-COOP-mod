@@ -11,16 +11,25 @@ namespace BotwCoopLauncher;
 sealed class PartnerHud : Form
 {
     const string Marker = "HUD1 ";
+    const string NameMarker = "HUDNAME ";
     const int PanelWidth = 205, PanelHeight = 75;
     static readonly string[] Directions = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
     static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
+    static readonly UTF8Encoding NicknameEncoding = new(false, true);
+    // Fenêtres de jeu suivies par ce launcher (fil de l'interface uniquement). En duo local, le
+    // panneau de la fenêtre sans focus reste affiché tant que le focus est sur l'autre jeu.
+    static readonly HashSet<IntPtr> GameWindows = [];
     readonly Process _game;
     readonly UdpClient _receiver;
     readonly string _alias;
+    readonly int _scale, _x, _y;
     readonly System.Windows.Forms.Timer _timer = new() { Interval = 200 };
-    readonly byte[] _buffer = new byte[128];
+    readonly byte[] _buffer = new byte[224];
+    IntPtr _owner, _tracked;
     long _lastSample;
     HudSample _sample;
+    string _nickname = "";
+    string _nicknameHex = "";
 
     readonly record struct HudSample(int Peer, int Life, int Max, int Meters, int Direction, bool Revived);
     sealed record WindowOwner(IntPtr Handle) : IWin32Window;
@@ -41,18 +50,21 @@ sealed class PartnerHud : Form
         catch (SocketException) { return 2; }
     }
 
-    public PartnerHud(int pid, UdpClient receiver, string alias)
+    public PartnerHud(int pid, UdpClient receiver, string alias, Settings settings = null)
     {
         _game = Process.GetProcessById(pid);
         _receiver = receiver;
         _alias = alias.Trim();
+        _scale = Math.Clamp(settings?.PartnerHudScale ?? 100, 70, 150);
+        _x = Math.Clamp(settings?.PartnerHudX ?? 52, 0, 100);
+        _y = Math.Clamp(settings?.PartnerHudY ?? 80, 0, 100);
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
         Text = "Panneau partenaire BOTW Coop";
         DoubleBuffered = true;
         BackColor = Color.FromArgb(21, 28, 27);
-        Opacity = 0.91;
+        Opacity = Math.Clamp(settings?.PartnerHudOpacity ?? 91, 40, 100) / 100.0;
         _timer.Tick += (_, _) => RefreshHud();
     }
 
@@ -86,16 +98,27 @@ sealed class PartnerHud : Form
     {
         if (_game.HasExited)
         {
+            GameWindows.Remove(_tracked);
             // Close on an invisible Form may never raise FormClosed until its handle exists.
             _ = Handle;
             Close();
             return;
         }
         var previous = _sample;
+        string previousNickname = _nickname;
         ReadDatagrams();
         _game.Refresh();
         IntPtr window = _game.MainWindowHandle;
-        if (window == IntPtr.Zero || GetForegroundWindow() != window || _lastSample == 0
+        if (window != _tracked)
+        {
+            GameWindows.Remove(_tracked);
+            _tracked = window;
+            if (window != IntPtr.Zero)
+                GameWindows.Add(window);
+        }
+        IntPtr foreground = GetForegroundWindow();
+        bool gameFocused = foreground == window || GameWindows.Contains(foreground);
+        if (window == IntPtr.Zero || !gameFocused || IsIconic(window) || _lastSample == 0
             || Environment.TickCount64 - _lastSample > 1500 || !GetClientRect(window, out var client))
         {
             Hide();
@@ -115,16 +138,22 @@ sealed class PartnerHud : Form
             Hide();
             return;
         }
-        double scale = width / 1280.0;
+        double scale = width * _scale / 128000.0;
+        int panelWidth = (int)(PanelWidth * scale), panelHeight = (int)(PanelHeight * scale);
         var placement = new Rectangle(
-            origin.X + (client.Right - width) / 2 + (int)(width * 0.52),
-            origin.Y + (client.Bottom - height) / 2 + (int)(height * 0.80),
-            (int)(PanelWidth * scale), (int)(PanelHeight * scale));
+            origin.X + (client.Right - width) / 2 + Math.Min(width * _x / 100, width - panelWidth),
+            origin.Y + (client.Bottom - height) / 2 + Math.Min(height * _y / 100, height - panelHeight),
+            panelWidth, panelHeight);
         if (Bounds != placement)
             Bounds = placement;
+        if (_owner != window)
+        {
+            Hide();
+            _owner = window;
+        }
         if (!Visible)
             Show(new WindowOwner(window));
-        else if (_sample != previous)
+        else if (_sample != previous || _nickname != previousNickname)
             Invalidate();
     }
 
@@ -143,6 +172,11 @@ sealed class PartnerHud : Form
 
     void ReadSample(ReadOnlySpan<char> line)
     {
+        if (line.StartsWith(NameMarker, StringComparison.Ordinal))
+        {
+            ReadNickname(line[NameMarker.Length..]);
+            return;
+        }
         if (!line.StartsWith(Marker, StringComparison.Ordinal))
             return;
         var payload = line[Marker.Length..];
@@ -161,8 +195,37 @@ sealed class PartnerHud : Form
         if (values[0] < 0 || values[1] < -1 || values[2] is < -1 or > 1000 || values[3] < -1
             || values[4] is < -1 or > 7 || values[5] is < 0 or > 1)
             return;
+        if (_sample.Peer != values[0])
+            _nickname = _nicknameHex = "";
         _sample = new(values[0], values[1], values[2], values[3], values[4], values[5] == 1);
         _lastSample = Environment.TickCount64;
+    }
+
+    void ReadNickname(ReadOnlySpan<char> payload)
+    {
+        int separator = payload.IndexOf(' ');
+        if (separator <= 0 || !int.TryParse(payload[..separator], out int peer) || peer <= 0 || peer != _sample.Peer)
+            return;
+        var hex = payload[(separator + 1)..];
+        if (hex.SequenceEqual("-"))
+        {
+            _nickname = _nicknameHex = "";
+            return;
+        }
+        if (hex.SequenceEqual(_nicknameHex))
+            return;
+        if (hex.Length is < 2 or > 192)
+            return;
+        try
+        {
+            var name = NicknameEncoding.GetString(Convert.FromHexString(hex));
+            if (!name.Any(char.IsControl))
+            {
+                _nickname = name;
+                _nicknameHex = hex.ToString();
+            }
+        }
+        catch (Exception e) when (e is FormatException or DecoderFallbackException) { }
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -187,7 +250,7 @@ sealed class PartnerHud : Form
         g.DrawRectangle(border, 0, 0, PanelWidth - 1, PanelHeight - 1);
         g.FillRectangle(accentBrush, 0, 0, 3, PanelHeight);
         g.FillEllipse(accentBrush, 12, 12, 6, 6);
-        string name = _alias.Length > 0 ? _alias : online ? $"Joueur {_sample.Peer}" : "Partenaire";
+        string name = _alias.Length > 0 ? _alias : _nickname.Length > 0 ? _nickname : online ? $"Joueur {_sample.Peer}" : "Partenaire";
         g.DrawString(name, heading, mainText, new RectangleF(24, 7, 112, 16), ellipsis);
         g.DrawString(online ? "En ligne" : "Hors ligne", detail, accentBrush, 140, 7);
         string meters = _sample.Meters >= 0 ? $"{_sample.Meters} m" : "—";
@@ -221,6 +284,7 @@ sealed class PartnerHud : Form
     struct Rect { public int Left, Top, Right, Bottom; }
 
     [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll")] static extern bool IsIconic(IntPtr window);
     [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr window, out Rect rect);
     [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr window, ref Point point);
 }

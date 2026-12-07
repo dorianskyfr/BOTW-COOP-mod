@@ -611,6 +611,47 @@ def ruta_release_tests(tmp, check):
               result.returncode == 2 and b"--ruta-telemetry" in result.stderr)
 
 
+def nickname_tests(check):
+    port = free_port()
+    relay = start_relay(port, None)
+    peers = []
+    try:
+        giver, receiver = Fake(port, password=""), Fake(port, password="")
+        peers.extend((giver, receiver))
+        giver.expect("WELCOME")
+        receiver.expect("WELCOME")
+        token = "Éclat d’eau".encode("utf-8").hex()
+        giver.send(f"NICK {token.upper()}")
+        expected = f"NICK {giver.pid} {token}"
+        check("pseudonyme UTF-8 transmis avec le protocole v7", receiver.expect("NICK ") == expected)
+
+        receiver.close()
+        giver.expect("BYE ")
+        receiver = Fake(port, password="")
+        peers.append(receiver)
+        receiver.expect("WELCOME")
+        check("pseudonyme transmis après l'arrivée tardive", receiver.expect("NICK ") == expected)
+
+        next_token = "Nayru".encode().hex()
+        giver.send(f"NICK ff\nNICK 410a42\nNICK {'61' * 25}\nNICK {next_token}")
+        check("pseudonymes UTF-8 invalides, contrôles et noms trop longs rejetés",
+              receiver.expect("NICK ") == f"NICK {giver.pid} {next_token}")
+
+        giver.close()
+        receiver.expect("BYE ")
+        replacement = Fake(port, password="")
+        peers.append(replacement)
+        replacement.expect("WELCOME")
+        receiver.pump(0.3)
+        check("pseudonyme effacé quand son identifiant de session est réutilisé",
+              replacement.pid == giver.pid and not receiver.take("NICK "))
+    finally:
+        for peer in peers:
+            peer.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_tests(check):
     """Rencontres communes : ouverture à deux présents, dégâts par tentative, fermeture au départ, rien pour un absent."""
     port = free_port()
@@ -655,6 +696,13 @@ def encounter_tests(check):
         again = g.expect("ENCON")
         check("rencontre : retour du partenaire -> nouvelle tentative, sans reprise de l'ancienne",
               int(again.split()[3]) > int(attempt) and again.split()[4] == "7000", again)
+        again_h = h2.expect("ENCON")
+        check("rencontre : le joueur reconnecté reçoit la même tentative", again == again_h, again_h)
+        new_attempt = again.split()[3]
+        g.send(f"ENCD {boss} {attempt} 350\nENCD {boss} {new_attempt} 125")
+        first = h2.expect("ENCD")
+        check("rencontre : seuls les dégâts de la nouvelle tentative atteignent le joueur reconnecté",
+              first.split()[2:5] == [boss, new_attempt, "125"], first)
         for c in (g, h2, x):
             c.close()
     finally:
@@ -1695,6 +1743,7 @@ def main():
     ruta_telemetry_tests(check)
     ruta_release_tests(tmp, check)
     ledger_tests(tmp, check)
+    nickname_tests(check)
     encounter_tests(check)
     encounter_visit_tests(check)
 

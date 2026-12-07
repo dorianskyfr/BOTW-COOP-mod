@@ -89,6 +89,8 @@ namespace coop::net_probe {
         };
 
         Api s_Api {};
+        int s_NicknameFrom = 0;
+        char s_NicknameHex[coop::config::MaxNicknameHex + 1] = {};
 
         template<typename T>
         bool Resolve(T& out, const char* name) {
@@ -193,6 +195,12 @@ namespace coop::net_probe {
                 fd = -1;
                 retryAt = now + 2000;
             }
+            if (fd >= 0 && sample.m_Visible && sample.m_Peer > 0) {
+                char name[224];
+                const int length = std::snprintf(name, sizeof(name), "HUDNAME %d %s", sample.m_Peer,
+                    sample.m_Peer == s_NicknameFrom ? s_NicknameHex : "-");
+                s_Api.m_Send(fd, name, static_cast<std::size_t>(length), DontWait);
+            }
         }
 
         /* Envoie tout le tampon, par blocs ; false a la premiere erreur. */
@@ -253,6 +261,7 @@ namespace coop::net_probe {
             s_RxLen = 0;
             s_RxSkip = false;
             coop::session::g_Remote.SetInactive();
+            s_NicknameFrom = 0;
             coop::status::g_RemoteLifeFrom.store(0);
             coop::status::g_RemoteRevivedAt.store(0);
             coop::champion_fx::ClearRemote();
@@ -681,11 +690,28 @@ namespace coop::net_probe {
                    sauvegarde absent) et remettrait l'objet en depot. Un rapport non envoye reste en attente. */
                 coop::transfers::g_Ledger.store(true, std::memory_order_release);
                 Logging.Log("[botw-coop] net: journal des transferts disponible au relais");
+            } else if (std::strncmp(line, "NICK ", 5) == 0) {
+                char nickname[coop::config::MaxNicknameHex + 1] = {};
+                int end = 0;
+                if (Live() && std::sscanf(line, "NICK %d %192s%n", &id, nickname, &end) == 2
+                    && line[end] == '\0' && id > 0 && id != coop::session::g_LocalId
+                    && coop::config::IsNicknameHex(nickname)) {
+                    s_NicknameFrom = id;
+                    std::strcpy(s_NicknameHex, nickname);
+                }
             } else if (std::strcmp(line, "WELCOME") == 0) {
                 /* Mot de passe accepte (ou relais sans mot de passe) : on entre dans la session. */
                 s_Joined = true;
                 s_RefusedShown = false;
                 s_DeniedShown = false;
+                if (coop::config::g_NicknameHex[0] != '\0') {
+                    char name[coop::config::MaxNicknameHex + 7];
+                    const int length = std::snprintf(name, sizeof(name), "NICK %s\n", coop::config::g_NicknameHex);
+                    if (!SendAll(s_Fd, name, static_cast<std::size_t>(length))) {
+                        Disconnect("echec d'envoi pseudonyme");
+                        return;
+                    }
+                }
                 Logging.Log("[botw-coop] net: entree dans la session acceptee (J%d)", coop::session::g_LocalId);
                 char msg[48];
                 std::snprintf(msg, sizeof(msg), "Coop : connecté (joueur %d)", coop::session::g_LocalId);
@@ -726,6 +752,8 @@ namespace coop::net_probe {
                 if (!SendAll(s_Fd, auth, 70))
                     Disconnect("echec d'envoi");
             } else if (std::sscanf(line, "BYE %d", &id) == 1) {
+                if (s_NicknameFrom == id)
+                    s_NicknameFrom = 0;
                 if (id == coop::status::g_RemoteLifeFrom.load())
                     coop::status::g_RemoteLifeFrom.store(0);
                 if (coop::session::g_Remote.Id() == id && coop::session::g_Remote.IsActive()) {

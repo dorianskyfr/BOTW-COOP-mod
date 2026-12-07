@@ -1,14 +1,14 @@
 # HUD du partenaire
 
-## Panneau Windows sous Eden
+## Panneau Windows (Eden et Ryujinx)
 
-Dans les paramètres du lanceur de développement, cocher « Eden : panneau partenaire » et garder le lanceur ouvert pendant la partie. Le panneau s’affiche à gauche de la mini-carte dans la fenêtre Eden active. Il donne le nombre de cœurs et le maximum, la distance à vol d’oiseau en mètres, le cap cardinal, la connexion et le statut de réanimation. « Réanimé » reste visible quelques secondes après un sauvetage.
+Dans les paramètres du lanceur, le bouton « Panneau partenaire… » ouvre les réglages : affichage en jeu, pseudonyme envoyé par chaque joueur, alias local facultatif, taille (70 à 150 %), position horizontale et verticale (en % de l’image) et opacité (40 à 100 %). Garder le lanceur ouvert pendant la partie. Le panneau donne le nombre de cœurs et le maximum, la distance à vol d’oiseau en mètres, le cap cardinal, la connexion et le statut de réanimation. « Réanimé » reste visible quelques secondes après un sauvetage. Le panneau se ferme avec la fenêtre de jeu qu’il suit.
 
-Dans `launcher.json`, `PartnerHudName` choisit le pseudonyme affiché par le premier profil et `PartnerHudSecondName` celui affiché par le deuxième profil en mode local. Sans réglage, le panneau utilise le numéro du joueur annoncé dans la session. Les pseudonymes restent des libellés locaux.
+**Pseudonymes.** Le pseudonyme (24 caractères au plus, UTF-8) est écrit en hexadécimal dans la configuration du module (`nickname_hex=`). Après `WELCOME`, le module l’envoie au relais par la ligne facultative `NICK <hex>`. Le relais vérifie l’UTF-8, rejette les caractères de contrôle et les noms trop longs, puis le diffuse sous la forme `NICK <id> <hex>`, y compris au joueur qui arrive plus tard. Un ancien relais ignore cette ligne, donc le protocole reste en version 7. Le nom appartient à la connexion et disparaît au départ du joueur. Un alias local (`PartnerHudName`, `PartnerHudSecondName`) reste prioritaire. Sans alias ni pseudonyme, le panneau affiche le numéro du joueur.
 
-Le lanceur réserve un port UDP sur `127.0.0.1` par fenêtre et indique ce port au module du profil. Le jeu envoie des instantanés au panneau avec les données coop déjà disponibles. Le panneau expire si les données s’arrêtent. Le protocole du relais reste en version 7. Le rendu Windows a été retenu après l’essai infructueux du texte de l’horloge. [Captures obtenues dans Ruta](evidence/2026-12-07_hud-partenaire_eden.md)
+**Affichage.** Le lanceur réserve un port UDP sur `127.0.0.1` par fenêtre et indique ce port au module du profil. Le jeu envoie des instantanés et le pseudonyme reçu au panneau. Le panneau expire si les données s’arrêtent et se masque dans les menus, sur la carte et pendant les cinématiques. Il s’affiche quand la fenêtre de jeu a le focus, ou, en duo local, quand le focus est sur l’autre fenêtre de jeu du même lanceur. Il se masque si la fenêtre est réduite. Le rendu Windows a été retenu après l’essai infructueux du texte de l’horloge.
 
-L’intégration dans le layout natif, l’affichage au-dessus de Link et les pings restent ouverts. Le panneau Windows a été éprouvé sous Eden en mode fenêtré. Les autres modes d’affichage et Ryujinx restent à tester.
+Vérifié en jeu : Eden en fenêtré ([captures dans Ruta](evidence/2026-12-07_hud-partenaire_eden.md)) et Ryujinx 1.3.3 en fenêtré avec le module de production ([pseudonymes et fermeture](evidence/2026-12-07_hud-pseudonyme_ryujinx-production.md)). Le plein écran exclusif, les écrans à mise à l’échelle différente et l’intégration au layout natif, l’affichage au-dessus de Link et les pings restent ouverts.
 
 ## Historique du layout natif
 
