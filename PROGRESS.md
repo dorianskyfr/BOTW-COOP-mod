@@ -7,6 +7,31 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-07 (bibliothèque de points de reprise coop, 8 points chargés en jeu).** `tools/checkpoint_lib.py` construit des points indépendants dans `build/checkpoints/` (non versionné). Ils sont décrits dans `docs/CHECKPOINTS.md`, généré à partir du manifeste : provenance, nature, progression, équipement, version du jeu, SHA-256 et conditions. Chaque point a l'une de trois natures :
+- **natural** : copie exacte d'une sauvegarde ;
+- **relocated** : seule la position change ;
+- **prepared** : drapeaux ou objets ajoutés. Ce n'est jamais une preuve de progression.
+
+L'installation écrit seulement `coop/` dans un profil Eden jetable et vérifie l'empreinte. Les sauvegardes solo et les sources ne sont jamais modifiées. `tools/checkpoint-smoke.ps1 -Id <point>` lance le duo Eden local, passe l'écran titre et capture les deux joueurs. Les validations ont été faites en duo Eden après relecture des captures. Huit points sont vérifiés en jeu (chargement, déplacement, partenaire visible) :
+
+| Point | Nature | Ce qui est vérifié |
+| --- | --- | --- |
+| `ruta-interieur-debut` | natural | les deux joueurs sur l'estrade d'entrée de Ruta |
+| `sanctuaire-shoda-sah` | relocated (J1) | descente de l'ascenseur, J2 voit J1 |
+| `medoh-depart-equipe` | prepared | écurie Rito |
+| `rudania-depart-ignifuge` | prepared | mine du Sud, armure ignifugée |
+| `naboris-depart-equipe` | prepared | devant l'écurie du canyon Gerudo |
+| `chateau-saas-kosah-equipe` | prepared | ascenseur du sanctuaire du château, terminal atteint |
+| `ganon-sanctum-equipe` | prepared | Sanctuaire devant Ganon |
+| `ganon-sanctum-20coeurs` | prepared | Sanctuaire devant Ganon, 20 cœurs |
+
+Défauts trouvés par ces essais et corrigés :
+- À Rudania, sans protection, J2 prenait feu.
+- À Naboris, la position de l'aubergiste bloquait les joueurs derrière le comptoir.
+- Dans Shoda Sah, J1 décalé de l'ascenseur restait figé.
+
+Les combats et énigmes de ces points ne sont pas encore joués. Il n'existe aucun point naturel pour Medoh, Rudania et Naboris : aucune des 289 sauvegardes ne contient de progression sur ces trois Créatures. [Ganon, J2 voit J1](docs/evidence/2026-12-07_checkpoint-ganon-sanctum_j2-voit-j1_eden.png) · [Shoda Sah](docs/evidence/2026-12-07_checkpoint-sanctuaire-shoda-sah_j2-voit-j1_eden.png) · [Rudania sans protection](docs/evidence/2026-12-07_checkpoint-rudania-sans-protection_j2-brule_eden.png)
+
 **2026-12-07 (Ruta, Gardien vaincu en combat normal, inventaire préparé).** Les deux joueurs partent de copies jetables de leurs points du deuxième terminal (`t_ruta_equipe_1/2`). Ces copies reçoivent des armes, un bouclier de soldat, 30 flèches et 30 pommes avec `tools/prepare_test_inventory.py`. L’arc de J1 est conservé et J2 reçoit un arc. Ces inventaires sont **préparés** et ne constituent pas une progression naturelle. L’outil écrit uniquement dans une copie et ne touche ni la vie, ni les drapeaux, ni la position. Les points d’origine restent identiques octet pour octet. J1 se soigne aux pommes, prend l’épée de chevalier, et les deux joueurs gagnent l’étage 30 en longeant le parapet ouest pour éviter la Malignité. Avec le mode `rush` de `tools/fight_reactive.py`, le combat se déroule uniquement à la manette depuis le seuil ouest : un appui bref sur ZL oriente la caméra, Link court et frappe à 2,4 m. Le relais enregistre la vie partagée du Gardien de 100 à 74, 48, 22 puis 0 sous les coups de J1. J2 est abattu pendant son délai de réanimation et passe au Game Over. J1 ramasse l’épée gardien. J2 repart ensuite de l’entrée et revient dans la salle : le Gardien n’y est plus, faute d’acteur à son poste. La vie du Gardien n’a jamais été modifiée. Le gain revient seulement à J1, et le dernier coup individuel en présence des deux joueurs reste à éprouver. La grille de la grande roue et les terminaux 3 à 5 sont les étapes suivantes. [Journal](docs/evidence/2026-12-07_ruta-gardien-vaincu_inventaire-prepare_eden.log) · [Butin chez J1](docs/evidence/2026-12-07_ruta-gardien-vaincu_butin_j1.png) · [Salle vide chez J2](docs/evidence/2026-12-07_ruta-gardien-vaincu_salle-vide_j2.png) · [Chargement équipé](docs/evidence/2026-12-07_ruta-inventaire-prepare_chargement_j1.png)
 
 **2026-12-07 (test d’arbitrage des ennemis stabilisé).** L’échec intermittent du test d’arbitre venait des faux clients du test : sans pose pendant plus de 3 s, le relais relançait leur scène et invalidait leur bail. Le test entretient désormais les poses à 10 Hz comme un vrai jeu. Quatre passages parallèles donnent 257/257. Le relais n’est pas modifié (commit `3ac36cb`).

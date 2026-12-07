@@ -88,6 +88,9 @@ def insert(items, name, value, equip):
         for item in items:
             if category(item[0]) == cat and cat in (0, 1, 3):
                 item[2] = 0
+            # Armures : une seule piece equipee par partie du corps (_Head, _Upper, _Lower).
+            if cat == 4 and category(item[0]) == 4 and item[0].rsplit("_", 1)[-1] == name.rsplit("_", 1)[-1]:
+                item[2] = 0
     if cat == 2 or cat == 5:
         for item in items:
             if item[0] == name:

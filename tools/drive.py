@@ -29,6 +29,7 @@ Commandes :
   days n                   essai : annonce a la session un compteur de jours avance de n
   hour h [lune]            essai : fait avancer l'heure de la session a h (0..360), meme jour ;
                            lune = minuteur de lune de sang annonce (2520 = 7 jours)
+  clear [n]                ferme tutoriels et messages (B) jusqu'a ce que Link bouge (n essais, 15)
   wait s
 """
 import json
@@ -310,6 +311,20 @@ def main():
                     line += f" {float(args[1]):.1f}"  # minuteur de lune de sang annonce
                 p.sock.sendall((line + "\n").encode("ascii"))
                 p.log(f"hour : session a {st[0]} jour {st[1]} -> envoye {line}")
+        elif op == "clear":
+            # Ferme les fenetres (tutoriels, messages) jusqu'a ce que Link reponde au stick :
+            # un essai de 0,6 s en avant puis retour ; sinon B et nouvel essai.
+            tries = int(args[0]) if args else 15
+            for k in range(tries):
+                d = p.push(0, 1, 0.6)
+                if abs(d[0]) + abs(d[2]) > 0.3:
+                    p.push(0, -1, 0.6)
+                    p.log(f"clear : Link repond apres {k} appui(s) sur B, position {p.fmt()}")
+                    break
+                p.press(BUTTONS["B"], times=1, gap=0.5, name="B")
+                time.sleep(2.0)
+            else:
+                p.log(f"clear : Link ne bouge toujours pas apres {tries} appuis sur B")
         elif op == "wait":
             time.sleep(float(args[0]))
         else:

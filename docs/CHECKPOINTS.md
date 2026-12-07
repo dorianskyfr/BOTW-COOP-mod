@@ -1,0 +1,212 @@
+# Bibliotheque de points de reprise coop
+
+Outil : `tools/checkpoint_lib.py` (developpement uniquement, exclu des versions distribuees).
+Les fichiers sont dans `build/checkpoints/<id>/` (hors git) ; ce document est regenere depuis `manifest.json`.
+
+Nature : **natural** = obtenu en jouant ; **relocated** = sauvegarde naturelle deplacee dans le monde ouvert,
+sans autre changement ; **prepared** = drapeaux ou objets ajoutes : jamais une preuve de progression naturelle.
+Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que fabrique.
+
+| Id | Cible | Etape | Nature | Valide en jeu | Titre |
+|---|---|---|---|---|---|
+| `ruta-interieur-debut` | ruta | interieur | natural | oui | Ruta, entree de la creature, aucun terminal active |
+| `ruta-t2-equipe` | ruta | avant-mecanisme | prepared | non | Ruta, deux terminaux, inventaire de combat prepare |
+| `ruta-t2-naturel` | ruta | avant-mecanisme | natural | non | Ruta, deux terminaux actives, avant la grande roue |
+| `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
+| `medoh-depart-equipe` | medoh | avant-quete | prepared | oui | Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare |
+| `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
+| `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
+| `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
+| `naboris-depart-equipe` | naboris | avant-quete | prepared | oui | Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare |
+| `chateau-saas-kosah-equipe` | chateau | avant-boss | prepared | oui | Chateau d'Hyrule, entree du sanctuaire interieur, inventaire de combat |
+| `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
+| `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
+| `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
+
+## chateau-saas-kosah-equipe
+
+- Chateau d'Hyrule, entree du sanctuaire interieur, inventaire de combat (prepared, chateau, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Position sur l'ascenseur de sanctuaire du chateau (E-4) ; montee vers le Sanctuaire a faire en jeu.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `c588f0501f1badc39fd9d36f44783dfa3c8f0f267b1e108caa2c9c230df80d46`.
+  Carte MainField/E-3 [-147.4, 144.8, -1159.3], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-147.4, 144.8, -1159.3].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `1737bf835f68a7e1dc868c2ee9662f720a462c4b40218ae99e00a47d0138b64b`.
+  Carte MainField/E-3 [-147.4, 144.8, -1159.3], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-147.4, 144.8, -1159.3].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent sur l'ascenseur du sanctuaire du chateau (-147; 143; -1159), acteurs DgnObj_EntranceElevatorSP/TerminalSP presents, les deux joueurs rejoignent le terminal (-155; -1159), J1 voit J2. Lizalfos et Gardiens a proximite. ([preuve](evidence/2026-12-07_checkpoint-chateau-saas-kosah_j1-voit-j2_eden.png))
+
+## ganon-sanctum-20coeurs
+
+- Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares (prepared, ganon, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme ganon-sanctum-equipe, avec 20 coeurs (MaxHartValue/CurrentHart = 80 quarts) : profil de combat prepare, pas une progression. Arc de lumiere non ajoute (il doit venir du combat).
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `86480a81ebcde59611a94b2cd3658b3c007952e09a3ab66d0322efe1bc7b21a8`.
+  Carte MainField/E-3 [-254.0, 193.0, -1030.0], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-254.0, 193.0, -1030.0].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 12 -> 80.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `ce67c359e7e45d94d61f3a0d3457e2eee6f1b3c19aae94d31f84fc2d8410abe4`.
+  Carte MainField/E-3 [-254.0, 193.0, -1030.0], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-254.0, 193.0, -1030.0].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 16 -> 80.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Eden duo : chargement dans le Sanctuaire, 20 coeurs affiches (drapeaux prepares), equipement visible. Les tutoriels d'equipement (arme, arc, fleches) se succedent pendant ~40 s apres le chargement. ([preuve](evidence/2026-12-07_checkpoint-ganon-sanctum-20coeurs_j1_eden.png))
+
+## ganon-sanctum-equipe
+
+- Sanctum du chateau, devant Ganon, inventaire de combat (prepared, ganon, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Position deduite de Enemy_Ganon (-254 ; 191 ; -1061,4) ; a valider en jeu (declenchement du combat).
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `8118a2a6768a368747da245f08094f0c0f8b595505b6cf676004ed59e079e8d3`.
+  Carte MainField/E-3 [-254.0, 193.0, -1030.0], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-254.0, 193.0, -1030.0].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `8ab310514695e4305484c9b17ce3a3289ecc545539365d25288195a19af0c2d7`.
+  Carte MainField/E-3 [-254.0, 193.0, -1030.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-254.0, 193.0, -1030.0].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Eden duo : les deux profils chargent l'emplacement coop 0 dans le Sanctuaire (-254; 191; -1030), equipement visible (bouclier, epee, arc), J2 voit J1. Ganon pas encore declenche (combat non teste). J1 3 coeurs, J2 4 coeurs : trop peu pour Ganon. ([preuve](evidence/2026-12-07_checkpoint-ganon-sanctum_j2-voit-j1_eden.png))
+
+## medoh-depart
+
+- Ecurie des Rito, avant la quete de Teba (relocated, medoh, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes naturelles d'East Reservoir Lake (J1 07/12 09:46, J2 05/12 14:43) deplacees ; aucun drapeau ni objet modifie.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `a2f6d81520fee83e4a1e0b8c26142f63a85276a3e9000f7c0d81b477b6ae62f6`.
+  Carte MainField/B-3 [-3260.0, 225.5, -1768.0], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Bow_014 2000 (equipe), ElectricArrow 1 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/B-3 [-3260.0, 225.5, -1768.0].
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `51217b850f26e70eb2fb10090d3e25cba7960e3040ccb43b919e28ec67aa1410`.
+  Carte MainField/B-3 [-3260.0, 225.5, -1768.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/B-3 [-3260.0, 225.5, -1768.0].
+
+## medoh-depart-equipe
+
+- Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare (prepared, medoh, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme medoh-depart, avec l'inventaire de combat prepare.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `5bb7c7f6ad75cd672529ef9d0d95afa1d4c89e44c9a382a4faf6772354cf83d6`.
+  Carte MainField/B-3 [-3260.0, 225.5, -1768.0], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/B-3 [-3260.0, 225.5, -1768.0].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `99004e9734cd51ee49dcadf4a8eb64282bad1f75b68b97acb2da3fb1d3437b9c`.
+  Carte MainField/B-3 [-3260.0, 225.5, -1768.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/B-3 [-3260.0, 225.5, -1768.0].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Eden duo (tools/checkpoint-smoke.ps1) : J1 et J2 chargent a l'ecurie Rito (-3260; 225; -1768), equipement visible. Quete Medoh non commencee. ([preuve](evidence/2026-12-07_checkpoint-medoh-depart-equipe_j2_eden.png))
+
+## naboris-depart
+
+- Ecurie du canyon Gerudo, avant la quete de Riju (relocated, naboris, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes naturelles d'East Reservoir Lake (J1 07/12 09:46, J2 05/12 14:43) deplacees devant l'ecurie (ancre des chevaux) ; aucun drapeau ni objet modifie. Desert : pas de protection chaleur/froid ni tenue Gerudo.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `4c65413599a3be7fbf0e8049fcb8e954ff42c2e90951c5068b52ddf1e21518a4`.
+  Carte MainField/C-7 [-2792.4, 135.6, 2237.7], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Bow_014 2000 (equipe), ElectricArrow 1 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/C-7 [-2792.4, 135.6, 2237.7].
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `4bdbae6221d8a8866abee10184b5b4021f72552be06a5ed43e6d49d30b5a4c66`.
+  Carte MainField/C-7 [-2792.4, 135.6, 2237.7], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/C-7 [-2792.4, 135.6, 2237.7].
+
+## naboris-depart-equipe
+
+- Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare (prepared, naboris, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme naboris-depart, avec l'inventaire de combat prepare (bouclier metallique).
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `c7a36a65f84423e8f1c7da1a4b1d2cea15bcff57c24efb4ae6890957199ee477`.
+  Carte MainField/C-7 [-2792.4, 135.6, 2237.7], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/C-7 [-2792.4, 135.6, 2237.7].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `10745268edbc148387eea8ac065f4b2f88c2fb8ef4065b6c1bed441e3e13ed93`.
+  Carte MainField/C-7 [-2792.4, 135.6, 2237.7], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/C-7 [-2792.4, 135.6, 2237.7].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent devant l'ecurie du canyon Gerudo (-2792; 135; 2238), equipement visible, J1 se deplace librement (8 m vers l'est). ([preuve](evidence/2026-12-07_checkpoint-naboris-depart-equipe_j2_eden.png))
+
+## rudania-depart
+
+- Mine du sud, avant la quete de Yunobo (relocated, rudania, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes naturelles d'East Reservoir Lake (J1 07/12 09:46, J2 05/12 14:43) deplacees ; aucun drapeau ni objet modifie.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `28feb2a0487cdff4833b38116ce478f17b7bbcc47869955f25fe17e20c987881`.
+  Carte MainField/G-3 [1652.0, 431.0, -1968.0], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Bow_014 2000 (equipe), ElectricArrow 1 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/G-3 [1652.0, 431.0, -1968.0].
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `d034d30bda7d4dd3fad9dcc5efe0f0b875fe96ae59b9972eeecdaa1b70d60a16`.
+  Carte MainField/G-3 [1652.0, 431.0, -1968.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/G-3 [1652.0, 431.0, -1968.0].
+
+## rudania-depart-ignifuge
+
+- Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares (prepared, rudania, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Base comme rudania-depart. Armure ignifugee complete (Armor_011) et bouclier metallique (Weapon_Shield_003) equipes : le bouclier de bois et l'absence de protection faisaient bruler J2.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `d4cf272175ed4fccce6fcbc464cb5031c76e010743aa51b3418351c7bd838231`.
+  Carte MainField/G-3 [1652.0, 431.0, -1968.0], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/G-3 [1652.0, 431.0, -1968.0].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Armor_011_Head:0:e Armor_011_Upper:0:e Armor_011_Lower:0:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `93d5db0fbee9290a44ae13542a11d50f78dd2d16244aad2bcd08e0c772a5cb6d`.
+  Carte MainField/G-3 [1652.0, 431.0, -1968.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/G-3 [1652.0, 431.0, -1968.0].
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Armor_011_Head:0:e Armor_011_Upper:0:e Armor_011_Lower:0:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent a la mine du Sud (1652; 430; -1968) en armure ignifugee, aucun feu, J2 garde 4 coeurs. Sans cette armure (ancien point retire), J2 brulait : docs/evidence/2026-12-07_checkpoint-rudania-sans-protection_j2-brule_eden.png. Horloges differentes entre instances (02:35 / 02:45). ([preuve](evidence/2026-12-07_checkpoint-rudania-depart-ignifuge_j2_eden.png))
+
+## ruta-interieur-debut
+
+- Ruta, entree de la creature, aucun terminal active (natural, ruta, interieur), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes naturelles prises a l'entree de Ruta (J1 06/12 12:00, J2 05/12 18:49), 5 terminaux restants, 4 coeurs pleins.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `1c72db2c14b98073...`), copie SHA-256 `1c72db2c14b980730ddd458af020a1da75b27804dbe321ba38e1afabbe50fc86`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Bow_014 2500 (equipe), ElectricArrow 5 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `14256c9ac650b11e...`), copie SHA-256 `14256c9ac650b11ee8362eea5194c3328c4a7b0b364ad9a572db6a7c10d03e99`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-07 : Eden duo : les deux joueurs chargent sur le socle d'entree de Ruta (48; 6; 3-6), J2 voit J1, Link repond aux commandes. Attention : A sur le socle = Quitter. ([preuve](evidence/2026-12-07_checkpoint-ruta-interieur-debut_j2-voit-j1_eden.png))
+
+## ruta-t2-equipe
+
+- Ruta, deux terminaux, inventaire de combat prepare (prepared, ruta, avant-mecanisme), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Meme progression que ruta-t2-naturel ; armes, arcs, fleches, bouclier et soins ajoutes.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `382281804fc7f81b...`), copie SHA-256 `61dc1466dbd4827987477f0295f89f8033a0e4248cb5d2e8b47615b873938ba3`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 4/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `6a4e7c76d22ab822...`), copie SHA-256 `be589110f45f91319bdfe8cdcba4a3fc0203b8c3c249f3f537840f2eb39a091b`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+
+## ruta-t2-naturel
+
+- Ruta, deux terminaux actives, avant la grande roue (natural, ruta, avant-mecanisme), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Points coop naturels des 06/12 21:11 et 21:12. Reprise a l'entree de Ruta ; torche seulement.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `382281804fc7f81b...`), copie SHA-256 `382281804fc7f81b7489fb227bcd4e7a5589fc8e477f81b9907a289547ff7321`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 4/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Bow_014 2000 (equipe), ElectricArrow 1 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `6a4e7c76d22ab822...`), copie SHA-256 `6a4e7c76d22ab822cb96e55d3947e5df1ca28ebb31abc4fe6f496bf3419265e0`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+
+## sanctuaire-shoda-sah
+
+- Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree (relocated, sanctuaire, interieur), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : J2 : sauvegarde naturelle dans Shoda Sah (04/12 20:06). J1 : sauvegarde naturelle d'East Reservoir Lake (07/12 09:46) placee sur l'ascenseur d'entree (meme position que la sauvegarde de J2) ; aucun drapeau ni objet modifie.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `da326ce2f4e179cc547234de948ce955cff3ae1ebbaf01e6c31a6e5188e57099`.
+  Carte CDungeon/Dungeon061 [0.0, 16.0, 26.0], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Bow_014 2000 (equipe), ElectricArrow 1 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> CDungeon/Dungeon061 [0.0, 16.0, 26.0].
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `242e1b5bc1cb17fe...`), copie SHA-256 `242e1b5bc1cb17fe709b559026d31ac731fadfed0a5c896061aef445461a9cb1`.
+  Carte CDungeon/Dungeon061 [0.0, 16.0, 26.0], coeurs 12/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 1 (equipe). Soins : Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-07 : Eden duo : les deux joueurs chargent sur l'ascenseur de Shoda Sah, descendent (y 16 -> 6) et se rejoignent dans la salle d'entree ; J2 voit J1. Enigme non tentee. ([preuve](evidence/2026-12-07_checkpoint-sanctuaire-shoda-sah_j2-voit-j1_eden.png))
