@@ -129,6 +129,9 @@ MAX_MOON_FLAGS = 200000
 # un Game Over, il faisait creer aussi le Fleau suivant (deux Fleaux a la fois, NOTES 6.90). Ces drapeaux sont
 # retransmis en direct aux joueurs presents (mort vue chez les deux), mais ni gardes ni rejoues.
 SESSION_FLAGS = frozenset((0x9f4122f3, 0x2b707a3c, 0x6624f816, 0x1feddb13))
+# Les Fleaux du chateau et la Bete utilisent encore LIFE, dont la valeur 0 declenche
+# leur mort dans le jeu receveur. Garder leurs PV au relais rejouerait cette mort au chargement.
+LIVE_BOSS_LIFE = frozenset((0xd6e23967, 0x3c8a1e17, 0x1a4839f9, 0xf0201e89, 0x9b3e2eff))
 MAX_LIVES = 20000
 WPN_SLOTS = 6
 BOMB_SLOTS = 2  # bombe ronde, bombe cube (plugin, bombs.hpp)
@@ -1280,11 +1283,13 @@ def main():
                         # les ennemis entames sont oublies.
                         if not in_scene(client, client.scene, time.monotonic()):
                             continue
-                        key = (client.scene, int(parts[1], 16))
-                        if key not in lives and full(lives, MAX_LIVES, "lives"):
-                            continue
-                        lives[key] = int(parts[2])
-                        full(lives, MAX_LIVES, "lives")
+                        enemy = int(parts[1], 16)
+                        if enemy not in LIVE_BOSS_LIFE:
+                            key = (client.scene, enemy)
+                            if key not in lives and full(lives, MAX_LIVES, "lives"):
+                                continue
+                            lives[key] = int(parts[2])
+                            full(lives, MAX_LIVES, "lives")
                         client.lifes = getattr(client, "lifes", 0) + 1
                         if client.lifes <= 20 or client.lifes % 100 == 0:
                             log(f"joueur {client.pid} : vie d'ennemi n.{client.lifes} = {payload}")

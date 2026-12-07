@@ -512,6 +512,25 @@ def life_scene_tests(check):
         lives = b.take("LIFE ")
         check("reconnexion dans la carte : rattrapage des PV sans annonce de la nouvelle connexion",
               lives == ["LIFE 0 52859ed1 6 CDungeon/Dungeon036"], str(lives))
+
+        a.send(MTX)
+        b.send(MTX)
+        a.expect(f"MTX {b.pid} {MTX[4:]}")
+        a.send("LIFE f0201e89 1000\nLIFE f0201e89 0\nLIFE 9b3e2eff 0\nHP 8 16")
+        b.expect(f"HP {a.pid} ")
+        lives = b.take("LIFE ")
+        check("les PV des boss finaux sont transmis pendant le combat",
+              lives == [f"LIFE {a.pid} {enemy} MainField" for enemy in ("f0201e89 1000", "f0201e89 0", "9b3e2eff 0")],
+              str(lives))
+        b.send("STATE")
+        b.expect("STATEEND")
+        check("la fin d'un boss ne revient pas avec STATE apres rechargement dans la meme carte", not b.take("LIFE "))
+
+        c = Fake(port)
+        peers.append(c)
+        c.send(f"{MTX}\nSTATE")
+        c.expect("STATEEND")
+        check("un joueur arrivant apres le combat ne recoit pas ses PV ni sa mort", not c.take("LIFE "))
     finally:
         for peer in peers:
             peer.close()
