@@ -41,6 +41,9 @@ public sealed class Settings
     /// defaut ; le reglage personnel est garde puis remis a la fermeture du jeu (Eden.cs).
     /// </summary>
     public bool EdenImmediatePresent { get; set; }
+    public bool EdenPartnerHud { get; set; }
+    public string PartnerHudName { get; set; } = "";
+    public string PartnerHudSecondName { get; set; } = "";
     /// <summary>Empreinte des fichiers du jeu et de la version des scripts ayant servi a la generation.</summary>
     public string GeneratedKey { get; set; } = "";
 

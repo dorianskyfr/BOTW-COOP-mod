@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -999,7 +1000,34 @@ public sealed class Setup
                     try { Eden.RestorePresent(edenData, _log); }
                     catch (Exception e) { _log("Réglage de présentation non remis : " + e.Message); }
                 };
-            eden.Start();
+            UdpClient hudReceiver = null;
+            if (s.EdenPartnerHud && System.Windows.Forms.Application.MessageLoop)
+            {
+                try
+                {
+                    hudReceiver = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
+                    int port = ((IPEndPoint)hudReceiver.Client.LocalEndPoint).Port;
+                    var config = Path.Combine(ModTarget(edenData), "romfs", "botw-coop.txt");
+                    File.AppendAllText(config, $"desktop_hud_port={port}{Environment.NewLine}");
+                }
+                catch (Exception e) when (e is SocketException or IOException or UnauthorizedAccessException)
+                {
+                    hudReceiver?.Dispose();
+                    hudReceiver = null;
+                    _log("Panneau partenaire : " + e.Message);
+                }
+            }
+            try { eden.Start(); }
+            catch { hudReceiver?.Dispose(); throw; }
+            if (hudReceiver != null)
+            {
+                try
+                {
+                    var alias = who == "joueur 2" ? s.PartnerHudSecondName : s.PartnerHudName;
+                    new PartnerHud(eden.Id, hudReceiver, alias ?? "").Start();
+                }
+                catch (ArgumentException) { hudReceiver.Dispose(); }
+            }
             return eden;
         }
         _log(who == null ? "Lancement de Ryujinx…" : $"Lancement de Ryujinx ({who})…");

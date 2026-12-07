@@ -1,6 +1,9 @@
 #pragma once
 
 #include <atomic>
+#include <cstdint>
+
+#include "seqvalue.hpp"
 
 /*
  * Cœurs des joueurs : chacun envoie sa vie (quarts de cœur) et son maximum (message HP, 1 fois
@@ -20,6 +23,21 @@ namespace coop::status {
     /* Vie annoncee par le partenaire (fil reseau -> fil du jeu). */
     inline std::atomic<int> g_RemoteLife { -1 };
     inline std::atomic<int> g_RemoteMax { -1 };
+    inline std::atomic<int> g_RemoteLifeFrom { 0 };
+    inline std::atomic<std::uint64_t> g_RemoteLifeAt { 0 };
+    inline std::atomic<std::uint64_t> g_RemoteRevivedAt { 0 };
+
+    struct HudSample {
+        std::uint64_t m_TimeMs = 0;
+        bool m_Visible = false;
+        int m_Peer = 0;
+        int m_Life = -1;
+        int m_MaxLife = -1;
+        int m_Meters = -1;
+        int m_Direction = -1;
+        bool m_Revived = false;
+    };
+    inline coop::SeqValue<HudSample> g_Hud;
 
     /* Outil de test (-DCOOP_REMOTE_PAD) : met la vie locale a 4 quarts (1 cœur). */
     void DebugHurtSelf();

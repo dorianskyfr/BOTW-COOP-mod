@@ -149,11 +149,50 @@ namespace coop::net_probe {
 
         constexpr int   AfInet     = 2;
         constexpr int   SockStream = 1;
+        constexpr int   SockDgram  = 2;
         constexpr short PollIn     = 0x0001;
 
         void SleepMs(std::int64_t ms) {
             /* nn::TimeSpan = nanosecondes sur 64 bits, par valeur (verifie : NOTES 1 quater). */
             s_Api.m_SleepThread(ms * 1000000LL);
+        }
+
+        void SendDesktopHud() {
+            const auto port = coop::config::g_DesktopHudPort.load(std::memory_order_relaxed);
+            if (port == 0)
+                return;
+            static int fd = -1;
+            static std::uint64_t lastSent = 0, retryAt = 0;
+            coop::status::HudSample sample;
+            const auto now = coop::clock::NowMs();
+            if (now < retryAt || !coop::status::g_Hud.TryLoad(sample) || sample.m_TimeMs <= lastSent)
+                return;
+            if (fd < 0) {
+                fd = s_Api.m_Socket(AfInet, SockDgram, 0);
+                const SockAddrIn address {sizeof(SockAddrIn), AfInet,
+                    {static_cast<std::uint8_t>(port >> 8), static_cast<std::uint8_t>(port)}, {127, 0, 0, 1}, {}};
+                if (fd < 0 || s_Api.m_Connect(fd, &address, sizeof(address)) != 0) {
+                    if (fd >= 0)
+                        s_Api.m_Close(fd);
+                    fd = -1;
+                    retryAt = now + 2000;
+                    return;
+                }
+            }
+            char packet[96];
+            const int size = sample.m_Visible
+                ? std::snprintf(packet, sizeof(packet), "HUD1 %d %d %d %d %d %d", sample.m_Peer,
+                    sample.m_Life, sample.m_MaxLife, sample.m_Meters, sample.m_Direction, sample.m_Revived)
+                : std::snprintf(packet, sizeof(packet), "HUD1 HIDE");
+            // Datagramme local, jamais attendu ni retransmis au relais.
+            constexpr int DontWait = 0x80;
+            if (s_Api.m_Send(fd, packet, static_cast<std::size_t>(size), DontWait) == size)
+                lastSent = sample.m_TimeMs;
+            else {
+                s_Api.m_Close(fd);
+                fd = -1;
+                retryAt = now + 2000;
+            }
         }
 
         /* Envoie tout le tampon, par blocs ; false a la premiere erreur. */
@@ -214,6 +253,8 @@ namespace coop::net_probe {
             s_RxLen = 0;
             s_RxSkip = false;
             coop::session::g_Remote.SetInactive();
+            coop::status::g_RemoteLifeFrom.store(0);
+            coop::status::g_RemoteRevivedAt.store(0);
             coop::champion_fx::ClearRemote();
             Logging.Log("[botw-coop] net: liaison fermee (%s), reconnexion automatique", why);
             if (!quiet)
@@ -354,6 +395,10 @@ namespace coop::net_probe {
                     return;
                 coop::status::g_RemoteLife.store(hpLife);
                 coop::status::g_RemoteMax.store(hpMax);
+                if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) != 0) {
+                    coop::status::g_RemoteLifeAt.store(coop::clock::NowMs());
+                    coop::status::g_RemoteLifeFrom.store(id);
+                }
             } else if (coop::weapons::Gift gift; std::sscanf(line, "GIFT %d %47s %d %x %d", &id, gift.m_Name, &gift.m_Value,
                            &gift.m_BonusFlags, &gift.m_BonusValue) >= 3) {
                 /* Arme donnee par le partenaire (durabilite, bonus facultatif) : ajoutee a l'inventaire dans
@@ -398,6 +443,8 @@ namespace coop::net_probe {
                 }
             } else if (int savedDist = 0; std::sscanf(line, "SAVED %d %d", &id, &savedDist) == 2) {
                 /* Le partenaire vient d'etre releve grace a nous (revive.cpp). */
+                if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) != 0 && id == coop::session::g_Remote.Id())
+                    coop::status::g_RemoteRevivedAt.store(coop::clock::NowMs());
                 char msg[64];
                 std::snprintf(msg, sizeof(msg), "Vous avez sauvé le joueur %d !", id);
                 coop::notify::Post(msg);
@@ -679,8 +726,11 @@ namespace coop::net_probe {
                 if (!SendAll(s_Fd, auth, 70))
                     Disconnect("echec d'envoi");
             } else if (std::sscanf(line, "BYE %d", &id) == 1) {
+                if (id == coop::status::g_RemoteLifeFrom.load())
+                    coop::status::g_RemoteLifeFrom.store(0);
                 if (coop::session::g_Remote.Id() == id && coop::session::g_Remote.IsActive()) {
                     coop::session::g_Remote.SetInactive();
+                    coop::status::g_RemoteRevivedAt.store(0);
                     char msg[48];
                     std::snprintf(msg, sizeof(msg), "Joueur %d a quitté la partie", id);
                     coop::notify::Post(msg);
@@ -795,6 +845,7 @@ namespace coop::net_probe {
             std::uint32_t sinceConnectMs = ReconnectEveryMs;
 
             for (std::uint32_t tick = 0;; tick++) {
+                SendDesktopHud();
                 if (s_Fd < 0) {
                     sinceConnectMs += TickMs;
                     if (sinceConnectMs >= ReconnectEveryMs && coop::clock::NowMs() >= s_RefusedUntilMs) {

@@ -103,6 +103,8 @@ namespace coop::config {
     inline bool g_Meal = true;
     /* Partenaire montre sur la carte par un tampon (map_marker.hpp). */
     inline bool g_Map = true;
+    /* Panneau de bureau optionnel : port UDP sur la boucle locale Windows (0 : désactivé). */
+    inline std::atomic<std::uint16_t> g_DesktopHudPort { 0 };
     inline int g_ReviveDelayS = 120;
     inline int g_ReviveRangeM = 150;
 

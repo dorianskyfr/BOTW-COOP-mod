@@ -2,6 +2,7 @@
 
 #include "clock.hpp"
 #include "config.hpp"
+#include "cutscene.hpp"
 #include "game.hpp"
 #include "notify.hpp"
 #include "revive.hpp"
@@ -28,6 +29,58 @@ namespace coop::status {
         int s_MealPrevLife = -1;
         float s_MealPrevTime = -1.0f;
         int s_MealLogs = 0;
+
+        void PublishDesktopHud(int localLife) {
+            if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) == 0)
+                return;
+
+            const auto now = coop::clock::NowMs();
+            static float previousTime = -1.0f;
+            static bool wasAdvancing = false;
+            static bool shown = false;
+            coop::game::WorldState world;
+            const bool haveWorld = localLife > 0 && coop::game::ReadWorld(world);
+            const bool advancing = haveWorld && previousTime >= 0.0f && world.m_Time != previousTime;
+            previousTime = haveWorld ? world.m_Time : -1.0f;
+            // Un recalage d'heure par le relais peut faire avancer une seule mesure dans l'inventaire.
+            const bool gameplay = advancing && !coop::cutscene::IsEventActive() && !coop::game::IsMapScreenActive();
+            const bool visible = gameplay && wasAdvancing;
+            wasAdvancing = gameplay;
+            if (!visible) {
+                if (shown)
+                    g_Hud.Store({now});
+                shown = false;
+                return;
+            }
+
+            const int peer = coop::session::g_Remote.Id();
+            const auto lifeAt = g_RemoteLifeAt.load();
+            const bool haveLife = peer != 0 && g_RemoteLifeFrom.load() == peer && now - lifeAt < 4000;
+            const int life = haveLife ? g_RemoteLife.load() : -1;
+            const int maxLife = haveLife ? g_RemoteMax.load() : -1;
+            const auto revivedAt = g_RemoteRevivedAt.load();
+            const bool revived = peer != 0 && revivedAt != 0 && now - revivedAt < 4500;
+            int meters = -1;
+            int direction = -1;
+            coop::game::PlayerState player;
+            coop::session::Sample prev, last;
+            std::uint64_t updates = 0;
+            if (peer != 0 && coop::game::ReadPlayer(player) && coop::session::g_Remote.Snapshot(prev, last, updates)) {
+                const float dx = last.m_Mtx[3] - player.m_Pos[0];
+                const float dy = last.m_Mtx[7] - player.m_Pos[1];
+                const float dz = last.m_Mtx[11] - player.m_Pos[2];
+                const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+                if (std::isfinite(distance) && distance < 200000.0f) {
+                    meters = static_cast<int>(std::lround(distance));
+                    if (dx * dx + dz * dz >= 1.0f) {
+                        constexpr float OctantsPerRadian = 1.27323954f;
+                        direction = (static_cast<int>(std::lround(std::atan2(dx, -dz) * OctantsPerRadian)) + 8) % 8;
+                    }
+                }
+            }
+            g_Hud.Store({now, true, peer, life, maxLife, meters, direction, revived});
+            shown = true;
+        }
 
         /*
          * life : vie lue a cette image (avant mise a jour de g_LocalLife). Appele toutes les 15 images.
@@ -140,6 +193,7 @@ namespace coop::status {
             g_LocalLife.store(-1);
             s_MealPrevLife = -1;
         }
+        PublishDesktopHud(s_LifePtr != 0 ? life : -1);
 
         /* Alerte : partenaire a un quart de ses cœurs ou a 2 cœurs (8 quarts), le plus haut des deux. */
         const int rl = g_RemoteLife.load(), rm = g_RemoteMax.load();

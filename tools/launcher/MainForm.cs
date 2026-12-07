@@ -69,6 +69,11 @@ public sealed class MainForm : Form
         Text = "Eden : présentation Vulkan Immediate pendant la partie (plus fluide ; votre réglage est remis après)",
         ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, AutoSize = true,
     };
+    readonly CheckBox _partnerHud = new()
+    {
+        Text = "Eden : panneau partenaire",
+        ForeColor = Theme.Text, FlatStyle = FlatStyle.Flat, AutoSize = true,
+    };
     readonly FlatButton _back = new() { Kind = FlatButton.Kinds.Primary, Text = "Enregistrer", Radius = 10 };
 
     readonly TextBox _log = new()
@@ -264,6 +269,10 @@ public sealed class MainForm : Form
         _immediate.FlatAppearance.CheckedBackColor = Theme.Surface2;
         _immediate.Location = new Point(S(24), y + S(62));
         card.Controls.Add(_immediate);
+        _partnerHud.BackColor = card.BackColor;
+        _partnerHud.Font = Theme.Font(9.5f);
+        _partnerHud.Location = new Point(S(688), y - S(4));
+        card.Controls.Add(_partnerHud);
 
         _back.SetBounds(S(892 - 22 - 180), S(352 - 22 - 46), S(180), S(46));
         card.Controls.Add(_back);
@@ -372,6 +381,7 @@ public sealed class MainForm : Form
         _p2Save.Checked = _s.Player2CopiesSave;
         _vpn.Checked = _s.UseVpn;
         _immediate.Checked = _s.EdenImmediatePresent;
+        _partnerHud.Checked = _s.EdenPartnerHud;
         SetRole(_s.LocalDuo ? Role.Duo : _s.Host ? Role.Host : Role.Guest);
     }
 
@@ -388,6 +398,7 @@ public sealed class MainForm : Form
         _s.Player2CopiesSave = _p2Save.Checked;
         _s.UseVpn = _vpn.Checked;
         _s.EdenImmediatePresent = _immediate.Checked;
+        _s.EdenPartnerHud = _partnerHud.Checked;
     }
 
     /// <summary>Ryujinx choisi : on propose la mise a jour deja selectionnee dans Ryujinx, s'il y en a une.</summary>

@@ -15,6 +15,14 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Length > 0 && args[0] == "--partner-hud")
+        {
+            if (args.Length is < 3 or > 4 || !int.TryParse(args[1], out int pid) || pid <= 0
+                || !ushort.TryParse(args[2], out ushort port) || port == 0)
+                return 2;
+            ApplicationConfiguration.Initialize();
+            return PartnerHud.Run(pid, port, args.Length == 4 ? args[3] : "");
+        }
         string dataDir = null, zip = null, ryujinx = null, baseNsp = null, update = null, guest = null, password = null;
         bool headless = false, updateOnly = false, rollback = false;
         string screenshot = null, page = "main";

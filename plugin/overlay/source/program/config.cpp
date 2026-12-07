@@ -87,6 +87,8 @@ namespace coop::config {
                 g_Meal = flag != 0;
             if (std::sscanf(line, "map=%u", &flag) == 1)
                 g_Map = flag != 0;
+            if (std::sscanf(line, "desktop_hud_port=%u", &flag) == 1 && flag <= 65535)
+                g_DesktopHudPort.store(static_cast<std::uint16_t>(flag));
             if (std::sscanf(line, "revive=%u", &flag) == 1)
                 g_Revive = flag != 0;
             if (std::sscanf(line, "revive_delay=%u", &flag) == 1 && flag <= 3600)
