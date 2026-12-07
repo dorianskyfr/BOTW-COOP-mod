@@ -1369,6 +1369,15 @@ def main():
         a.pump(0.6)
         check("distance invalide (non finie, hachage invalide) non retransmise", not b.take("EDST"), str(b.lines))
         # Arbitrage du role des ennemis (NOTES 6.00) : le plus proche fait foi, avec 2 m de marge.
+        def rest(seconds):
+            # Les vrais jeux envoient leur pose a 10 Hz. Sans pose pendant SCENE_POSE_LIFETIME (3 s), le relais
+            # redemarre la scene du joueur et invalide son bail : l'arbitre changeait alors de main selon le timing.
+            end = time.monotonic() + seconds
+            while time.monotonic() < end:
+                a.send(MTX)
+                b.send(MTX)
+                time.sleep(min(0.4, max(0.0, end - time.monotonic())))
+        rest(0.1)
         # Numeros de bail : un compteur commun du serveur (un autre ennemi a deja pu en prendre).
         a.send("EDST cafe0001 20.0")
         line = b.expect("EOWN 1 cafe0001")
@@ -1383,9 +1392,7 @@ def main():
         b.pump(0.4)
         check("arbitre : bail garde 1,5 s par son proprietaire a jour (NOTES 6.10), meme si l'autre est bien plus pres",
               not b.take("EOWN 2 cafe0001"), str(b.lines))
-        time.sleep(1.3)
-        a.send(MTX)
-        b.send(MTX)
+        rest(1.3)
         a.send("EDST cafe0001 20.0")  # le proprietaire reste a jour
         b.send("EDST cafe0001 10.0")
         line = b.expect("EOWN 2 cafe0001")
@@ -1395,16 +1402,14 @@ def main():
         b.pump(0.4)
         check("arbitre : retour seulement au-dela de la marge (9 m contre 10 m : rien de nouveau)",
               not [l for l in b.take("EOWN 1 cafe0001") if int(l.split()[3]) > n2], str(b.lines))
-        time.sleep(1.3)
-        a.send(MTX)
-        b.send(MTX)
+        rest(1.3)
         b.send("EDST cafe0001 10.0")
         a.send("EDST cafe0001 5.0")
         line = b.expect("EOWN 1 cafe0001 ")
         n3 = int(line.split()[3])
         check("arbitre : 5 m contre 10 m, la main revient", n3 > n2 and line.endswith(" MainField"), line)
         b.take("EOWN")
-        time.sleep(1.2)
+        rest(1.2)
         line = b.expect("EOWN 1 cafe0001")
         check("arbitre : bail rappele chaque seconde", line == f"EOWN 1 cafe0001 {n3} MainField", line)
         a.take("EOWN")
