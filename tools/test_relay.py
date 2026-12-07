@@ -1497,9 +1497,12 @@ def main():
         c.take("FLAG"); c.take("TIME")
 
         # Vie des ennemis : retransmise, gardee pour l'etat complet, oubliee a la lune de sang.
-        b.send(MTX)
-        c.send(MTX)
-        b.expect("MTX 3 ")
+        # Confirmer les deux poses de cette étape : une pose J3 du scénario
+        # précédent peut encore être dans la file de J2.
+        b.send(f"{MTX_MATRIX} 4 MainField")
+        c.expect(f"MTX 2 {MTX_MATRIX[4:]} 4 MainField")
+        c.send(f"{MTX_MATRIX} 5 MainField")
+        b.expect(f"MTX 3 {MTX_MATRIX[4:]} 5 MainField")
         b.send("LIFE 52859ed1 8")
         check("vie d'ennemi retransmise", c.expect("LIFE") == "LIFE 2 52859ed1 8 MainField")
         c.send("LIFE 52859ed1 3")
