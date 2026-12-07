@@ -21,6 +21,16 @@ Quatre relevés dans chaque fenêtre après arrêt donnent les mêmes valeurs.
 J1 terminal (0.50, 45.32, 5.47), grille (2.00, 45.32, 5.47), sphère (0.00, 38.02, 16.12)
 J2 terminal (0.50, 45.32, 5.47), grille (2.00, 45.32, 5.47), sphère (0.00, 38.02, 16.11)
 
+Approche du troisième terminal
+J2 traverse le bassin et passe la porte est près de (33.52, 29.95, -30.31).
+La capture de J2 après rechargement montre le terminal précédent allumé à côté de la grande roue.
+Les essais par l'extérieur restent sous la rampe supérieure. J2 chute du rebord
+près de (36.96, 22.84, -18.66). Le passage plus près de la paroi atteint y 31.53.
+Sur le parcours par le pied de la roue, le Gardien interrompt l'approche de J1.
+J1 est relevé de 0 à 12 quarts de cœur, J2 étant encore en jeu à 60 m.
+La perte de vie suivante déclenche un Game Over chez J1 pendant le délai de réanimation.
+La grille reste à franchir et le troisième terminal reste à activer.
+
 Relevé de performance pendant le passage dans Ruta
 Les deux processus sont ouverts depuis 21:13 la veille. La nuit a surtout été passée
 à l'entrée de Ruta. Le relais reçoit encore des poses des deux joueurs le matin.

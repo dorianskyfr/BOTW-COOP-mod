@@ -42,3 +42,5 @@ Pour mesurer cet écart, relever par tentative la position du boss, l’action d
 ## Plan d’essais local
 
 Sauvegardes candidates : celles des essais `bc4`/`bf1` (dossiers de test Eden). Ordre : régénérer les fichiers coop → combat de Ganon Fléau sans outil de vie, les deux au Sanctum → un seul au Sanctum → déconnexion du titulaire du bail → Game Over → rechargement d’un point antérieur → Bête et arc de lumière → générique → étoile et reprise sur les deux instances.
+
+Le 7 décembre, la lecture des points de test `t_beast_guard_resume1/2` retrouve le premier terminal de Ruta. Les points 3 de `t_urbosa_native1/2` indiquent cinq terminaux de Naboris restants et aucune application de Naboris. Les cinq drapeaux de terminaux de Medoh y sont présents avec un compteur à zéro et sans application de Medoh. Ces quatre profils ne fournissent pas de reprise confirmée devant un Fléau.
