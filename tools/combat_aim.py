@@ -99,6 +99,11 @@ class BowFighter:
         self.bow_changes = 0
         self.bow_lost_at = None
         self.material_column = getattr(args, "heal_column", 1)
+        self.swaps = 0
+        self.arrow_index = 0       # 0 : NormalArrow, 1 : BombArrow (roue des fleches)
+        self.bombs = 0
+        self.bomb_cycle = None     # instant de l'animation pendant laquelle la derniere bombe a ete lancee
+        self.bow_shots = 0         # tirs depuis le dernier changement d'arc (Weapon_Bow_033 : 20 tirs)
 
     def hold_and_capture(self, label):
         """Capture de la fenetre arc bande (verification a l'image du reticule et de la cible)."""
@@ -150,6 +155,63 @@ class BowFighter:
         self.bow_lost_at = None
         self.wait_until = time.monotonic() + 1.0
         self.log(f"arc casse : changement d'arc n.{self.bow_changes} par le menu")
+
+    def quick_swap(self):
+        """Change d'arc avant la casse, sans menu : arc tendu, DROITE maintenue (roue des arcs), stick droit
+        a droite (arc suivant), DROITE relachee (equipe). Commande montree par le jeu au debut du combat du
+        Fleau du Feu (essai aim6) ; le menu (change_bow) tombait sur le mauvais onglet (essai aim5)."""
+        self.swaps += 1
+        held = GUARD | ZR | 0x4000
+        end = time.monotonic() + 1.0
+        while time.monotonic() < end:
+            self.pilot.pad(held, ms=400)
+            time.sleep(0.2)
+        self.pilot.pad(held | CAMERA_STICK, lx=STICK, ly=0, ms=250)
+        time.sleep(0.3)
+        self.pilot.pad(held, ms=400)
+        time.sleep(0.3)
+        if self.swaps == 1 and getattr(self.pilot, "game_pid", 0):
+            self.hold_and_capture("roue_des_arcs")
+        self.pilot.pad(GUARD | ZR, ms=400)
+        time.sleep(0.5)
+        self.bow_shots = 0
+        self.aligned = 0
+        self.log(f"changement d'arc n.{self.swaps} a la roue (DROITE + stick), avant la casse")
+
+    def switch_arrows(self, step):
+        """Fleches suivantes (step=+1) ou precedentes (-1) a la roue : arc tendu, GAUCHE maintenue, stick droit.
+        Ordre de l'inventaire du point d'essai : NormalArrow puis BombArrow."""
+        held = GUARD | ZR | 0x1000
+        end = time.monotonic() + 1.0
+        while time.monotonic() < end:
+            self.pilot.pad(held, ms=400)
+            time.sleep(0.2)
+        self.pilot.pad(held | CAMERA_STICK, lx=STICK * step, ly=0, ms=250)
+        time.sleep(0.3)
+        self.pilot.pad(held, ms=400)
+        time.sleep(0.3)
+        self.pilot.pad(GUARD | ZR, ms=400)
+        time.sleep(0.4)
+        self.arrow_index += step
+        self.aligned = 0
+        self.log(f"fleches : roue {'+' if step > 0 else '-'}1 -> {'BombArrow' if self.arrow_index else 'NormalArrow'}")
+
+    def throw_bomb(self, cycle, distance):
+        """Arc relache (Link reste face a la camera), L : bombe sortie, R : lancer, L apres le delai : explosion."""
+        self.bomb_cycle = cycle
+        delays = getattr(self.args, "bomb_detonate", [1.5])
+        delay = delays[self.bombs % len(delays)]
+        self.bombs += 1
+        self.pilot.pad(GUARD | FIRE, ms=250)
+        self.drawn = False
+        time.sleep(0.8)                      # fin de l'annulation de visee du module
+        self.press(0x40, gap=0.8)            # L : bombe sortie
+        self.press(0x80, gap=delay)          # R : lancer
+        self.press(0x40, gap=0.3)            # L : explosion
+        self.aligned = 0
+        self.wait_until = time.monotonic() + 0.8
+        self.log(f"bombe n.{self.bombs} lancee a {distance:.1f} m pendant {self.pilot.enemy_anims.get(f'{self.target:08x}', ('?',))[0]}, "
+                 f"explosion apres {delay:.1f} s")
 
     def heal(self, hp):
         """Mange --eat fois l'objet sous le curseur du menu (+, A « Manger », A...), puis ferme.
@@ -311,11 +373,43 @@ class BowFighter:
             self.aligned = 0
             self.wait_until = now + 0.35
             return
+        swap_after = getattr(self.args, "swap_after", 0)
+        if swap_after and self.bow_shots >= swap_after and self.swaps < self.args.bow_changes:
+            self.quick_swap()
+            return
+        # Seconde phase a fleches explosives (Fleau du Feu : barriere de feu a mi-vie, les fleches normales
+        # ne touchent plus ; essai aim6). Sous --bomb-below, fleches explosives et tir seulement pendant
+        # les animations --bomb-anims (la grosse boule de feu en charge).
+        bomb_below = getattr(self.args, "bomb_below", 0.0)
+        bomb_phase = bomb_below > 0 and enemy.max_life > 0 and enemy.life <= bomb_below * enemy.max_life
+        remote = getattr(self.args, "bomb_mode", "arrow") == "remote"
+        if not remote and bomb_phase != bool(self.arrow_index):
+            self.switch_arrows(1 if bomb_phase else -1)
+            return
+        in_window = anim in getattr(self.args, "bomb_anims", ()) and now - anim_at < 4.0
+        hold_fire = bomb_phase and not in_window
+        if remote and bomb_phase:
+            # Bombe telecommandee (rune choisie a la roue avant l'essai) : une par cycle, lancee face a la cible
+            # pendant la charge de la grosse boule de feu (aspiration), detonnee apres un delai variable.
+            # Tir a l'arc seulement pendant les animations ou la barriere est tombee : etourdi au sol apres la
+            # bombe (DownWait, essai aim6 : 12 s) ou attaques de premiere phase. Pas pendant DownRecover.
+            vulnerable = getattr(self.args, "fire_anims", ())
+            hold_fire = not (anim in vulnerable or (anim.startswith("Down") and anim != "DownRecover"))
+            if in_window and self.bomb_cycle != anim_at:
+                aim = sample.project(enemy.position)
+                if aim is not None and aim[2] is not None and abs(aim[0]) < 0.12:
+                    self.throw_bomb(anim_at, distance)
+                    return
 
         # Point vise : anticipation (temps de vol ~ distance / vitesse de fleche) et chute.
         flight = distance / self.args.arrow_speed + self.args.lead
         point = [p + v * flight for p, v in zip(enemy.position, self.velocity)]
         point[1] += self.args.drop * distance * distance + self.lift_bonus + self.args.lift
+        floor_lift = getattr(self.args, "down_floor", None)
+        if floor_lift is not None and anim.startswith("Down"):
+            # Etourdi au sol : le corps est au niveau du sol de l'arene, bien sous la position relevee de
+            # l'acteur, restee en l'air (essai aim6, capture avant tir : reticule au-dessus du corps, 5 manques).
+            point[1] = py + floor_lift + self.args.drop * distance * distance
         aim = sample.project(point)
         if aim is None or aim[2] is None:
             # Cible derriere la camera : demi-tour au stick droit.
@@ -331,12 +425,16 @@ class BowFighter:
             # Teleportation en cours : la cible disparait ou n'est pas encore touchable. Limite a 3 s :
             # l'annonce EAS suivante peut manquer (essai aim2 : « Warp_Disappear » garde 30 s, cible visible).
             self.aligned = 0
+        if hold_fire:
+            self.aligned = 0
         if self.aligned >= self.args.steady and (self.pending is None or now - self.pending[0] > 1.6):
-            if self.snaps < self.args.snap:
+            snap_anim = getattr(self.args, "snap_anim", None)
+            if self.snaps < self.args.snap and (not snap_anim or anim.startswith(snap_anim)):
                 self.hold_and_capture(f"tir{self.shots + 1:02d}_ecran{screen[0]:+.3f}_{screen[1]:+.3f}")
             self.pilot.pad(GUARD | FIRE, ms=300)
             self.drawn = False
             self.shots += 1
+            self.bow_shots += 1
             fired = time.monotonic()   # apres une eventuelle capture
             self.pending = (fired, enemy.life, distance, f"({screen[0]:+.3f}, {screen[1]:+.3f})")
             self.aligned = 0
@@ -370,6 +468,9 @@ def main():
     cli.add_argument("--gain", type=float, default=2.2, help="(ancien gain lineaire, inutilise)")
     cli.add_argument("--rate-gain", type=float, default=3.0, help="vitesse de camera visee = gain x erreur (1/s)")
     cli.add_argument("--snap", type=int, default=0, help="captures arc tendu avant les N premiers tirs")
+    cli.add_argument("--down-floor", type=float,
+                     help="pendant Down*, viser a cette hauteur au-dessus des pieds du joueur (m) au lieu de l'acteur")
+    cli.add_argument("--snap-anim", help="captures seulement avant les tirs pendant une animation commencant ainsi")
     cli.add_argument("--tolerance", type=float, default=0.025, help="ecart ecran maximal pour tirer")
     cli.add_argument("--steady", type=int, default=3, help="releves alignes consecutifs avant le tir")
     cli.add_argument("--dodge-below", type=float, default=0.5, help="part de la vie sous laquelle esquiver")
@@ -378,7 +479,20 @@ def main():
     cli.add_argument("--heals", type=int, default=6, help="nombre maximal de soins")
     cli.add_argument("--eat", type=int, default=3, help="objets manges par soin")
     cli.add_argument("--heal-column", type=int, default=1, help="colonne du fruit dans l'onglet Materiaux (1 a 5)")
-    cli.add_argument("--bow-changes", type=int, default=3, help="changements d'arc maximum (arc casse)")
+    cli.add_argument("--bow-changes", type=int, default=3, help="changements d'arc maximum (arc casse ou roue)")
+    cli.add_argument("--bomb-below", type=float, default=0.0,
+                     help="part de la vie de la cible sous laquelle passer aux fleches explosives (0 : jamais)")
+    cli.add_argument("--bomb-anims", nargs="*", default=["BigFireBall"],
+                     help="animations de la cible pendant lesquelles tirer une fleche explosive")
+    cli.add_argument("--bomb-mode", choices=("arrow", "remote"), default="arrow",
+                     help="seconde phase : fleches explosives, ou bombe telecommandee (rune choisie a la roue)")
+    cli.add_argument("--fire-anims", nargs="*",
+                     default=["Attack_Cross", "Attack_Straight", "SmallDamage", "Damage", "Turn", "Wait_Battle"],
+                     help="seconde phase a la bombe : animations (en plus de Down*) pendant lesquelles tirer a l'arc")
+    cli.add_argument("--bomb-detonate", type=float, nargs="+", default=[1.5],
+                     help="delais entre lancer et explosion, essayes tour a tour (s)")
+    cli.add_argument("--swap-after", type=int, default=0,
+                     help="tirs apres lesquels changer d'arc a la roue, avant la casse (0 : jamais)")
     args = cli.parse_args()
     runs = Path(__file__).resolve().parents[1] / "build" / "runs"
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))

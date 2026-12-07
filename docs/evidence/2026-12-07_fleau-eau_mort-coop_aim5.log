@@ -1,0 +1,403 @@
+# Essai aim5 (2026-12-07), Eden duo local, point prepare ganon-fleau-eau-arcs (Die_PGanonWind leve a la main).
+# Pilotage : tools/combat_aim.py (manette seulement, aucune vie ecrite par un outil). Pas une victoire naturelle.
+# Extraits des journaux du module (eden_log.txt de chaque joueur), filtres sur le Fleau de l'Eau 3c8a1e17,
+# les baux, les cinematiques, le drapeau de mort 2b707a3c (IsHyruleCastlePGanonWaterDead) et le Fleau du Feu 1a4839f9.
+
+## J1 : 40 baisses de vie constatees chez nous (1407 points), 8 baux annonces
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J1 (bail n.1)
+[botw-coop] drapeau change : n.22762 hachage=8a1ea8ee 0 -> 1
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_From_DemoEnd" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] acteur : Enemy_SiteBoss_Spear_Castle              hash=3c8a1e17 etat=1 pos=(-254.36, 293.86, -1061.14) dist=11.0
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_Down" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Straight" (fait foi)
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J2 (bail n.2)
+[botw-coop] position ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17, on suit la copie de l'autre joueur (nous a 16.4 m, J2 a 11.0 m)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait_Down" creneau 0 (annonce par J2), n.1
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Attack_Straight" creneau 0 (annonce par J2), n.2
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait_Down" creneau 0 (annonce par J2), n.3
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Attack_Straight" creneau 0 (annonce par J2), n.4
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait_Down" creneau 0 (annonce par J2), n.5
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 2000 -> 1950 (annonce par l'autre joueur), n.1
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "SmallDamage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1950 -> 1875 chez nous (max 2000), annonce, n.1
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "SmallDamage" creneau 0 (annonce par J2), n.6
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Throw" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "Attack_Throw" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Attack_Throw" creneau 0 (annonce par J2), n.7
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "ForceRepair" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownWait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "DownWait" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "DownWaitMaterial" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1875 -> 1800 chez nous (max 2000), annonce, n.2
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1800 -> 1750 (annonce par l'autre joueur), n.2
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J1 (bail n.3)
+[botw-coop] position ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17, notre copie fait foi (nous a 36.2 m, J2 a 22.3 m)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1750 -> 1700 (annonce par l'autre joueur), n.3
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownWait" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownRecover" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1700 -> 1650 chez nous (max 2000), annonce, n.3
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Disappear" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1650 -> 1600 (annonce par l'autre joueur), n.4
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Appear" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Straight" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1600 -> 1550 chez nous (max 2000), annonce, n.4
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1550 -> 1500 (annonce par l'autre joueur), n.5
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J2 (bail n.4)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] position ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17, on suit la copie de l'autre joueur (nous a 16.4 m, J2 a 12.5 m)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Attack_Straight" creneau 0 (annonce par J2), n.8
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1500 -> 1450 (annonce par l'autre joueur), n.6
+[botw-coop] repas : vie 12 -> 24, heure figee a 27.174 (menu) -> partage avec le partenaire
+[botw-coop] repas : vie 36 -> 48, heure figee a 27.174 (menu) -> partage avec le partenaire
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1450 -> 1375 chez nous (max 2000), annonce, n.5
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "ForceRepair" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "SmallDamage" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "SmallDamage" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Side" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "Attack_Side" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait_Down" creneau 0 (annonce par J2), n.9
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1375 -> 1325 chez nous (max 2000), annonce, n.6
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "SmallDamage" creneau 0 (annonce par J2), n.10
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1325 -> 1300 (annonce par l'autre joueur), n.7
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "ForceRepair" laissee a notre IA (coup recu chez nous)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1300 -> 1225 chez nous (max 2000), annonce, n.7
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownWait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "DownWait" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "DownWaitMaterial" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Attack_Side" creneau 0 (annonce par J2), n.11
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1225 -> 1175 (annonce par l'autre joueur), n.8
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownWait" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1175 -> 1125 chez nous (max 2000), annonce, n.8
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownWait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "DownWait" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1125 -> 1075 chez nous (max 2000), annonce, n.9
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownWait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "DownWait" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "DownWaitMaterial" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "DownRecover" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "BigDamage_Demo" creneau 0 (annonce par J2), n.12
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "BigDamage" creneau 0 (annonce par J2), n.13
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1075 -> 1000 (annonce par l'autre joueur), n.9
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait" creneau 0 (annonce par J2), n.14
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Warp_Disappear" creneau 0 (annonce par J2), n.15
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Disappear" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "BigDamage_Demo" (copie suivie)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo712_3)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "BigDamage" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Turn" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Disappear" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Warp_Appear" creneau 0 (annonce par J2), n.16
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Appear" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "ChangeWaterLevel" creneau 0 (annonce par J2), n.17
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ChangeWaterLevel" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait" creneau 0 (annonce par J2), n.18
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Turn" creneau 0 (annonce par J2), n.19
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Turn" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait" creneau 0 (annonce par J2), n.20
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Warp_Disappear" creneau 0 (annonce par J2), n.21
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Appear" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Chemical_Attack" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Warp_Appear" creneau 0 (annonce par J2), n.22
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Chemical_Attack" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] acteur distant : de nouveau affiche apres 1630 images (dernier evenement Demo712_3)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Chemical_Attack" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Chemical_Attack" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Turn" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Chemical_Attack" creneau 0 (annonce par J2), n.23
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Throw_Ice_Bullet" creneau 0 (annonce par J2), n.24
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1000 -> 978 chez nous (max 2000), annonce, n.10
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait" creneau 0 (annonce par J2), n.25
+[botw-coop] animation ennemi : 3c8a1e17 "Attack_Side" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait" creneau 0 (annonce par J2), n.26
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 978 -> 963 chez nous (max 2000), annonce, n.11
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 963 -> 948 chez nous (max 2000), annonce, n.12
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 948 -> 933 chez nous (max 2000), annonce, n.13
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 933 -> 918 chez nous (max 2000), annonce, n.14
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 918 -> 903 chez nous (max 2000), annonce, n.15
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 903 -> 888 chez nous (max 2000), annonce, n.16
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 888 -> 873 chez nous (max 2000), annonce, n.17
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 873 -> 858 chez nous (max 2000), annonce, n.18
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 858 -> 843 chez nous (max 2000), annonce, n.19
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 843 -> 828 chez nous (max 2000), annonce, n.20
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 828 -> 813 chez nous (max 2000), annonce, n.21
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 813 -> 798 chez nous (max 2000), annonce, n.22
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 798 -> 783 chez nous (max 2000), annonce, n.23
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 783 -> 768 chez nous (max 2000), annonce, n.24
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 768 -> 753 chez nous (max 2000), annonce, n.25
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 753 -> 738 chez nous (max 2000), annonce, n.26
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 738 -> 723 chez nous (max 2000), annonce, n.27
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 723 -> 708 chez nous (max 2000), annonce, n.28
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 708 -> 693 chez nous (max 2000), annonce, n.29
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 693 -> 643 chez nous (max 2000), annonce, n.30
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 643 -> 593 chez nous (max 2000), annonce, n.31
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 593 -> 543 chez nous (max 2000), annonce, n.32
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 543 -> 493 chez nous (max 2000), annonce, n.33
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 493 -> 443 chez nous (max 2000), annonce, n.34
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 443 -> 393 chez nous (max 2000), annonce, n.35
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 393 -> 343 chez nous (max 2000), annonce, n.36
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 343 -> 293 chez nous (max 2000), annonce, n.37
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 293 -> 243 chez nous (max 2000), annonce, n.38
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 243 -> 193 chez nous (max 2000), annonce, n.39
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 193 -> 143 chez nous (max 2000), annonce, n.40
+[botw-coop] animation ennemi : 3c8a1e17 "ForceRepair" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 "Damage_Last" laissee a notre IA (coup recu chez nous)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo712_3, personnage retire)
+[botw-coop] drapeau change : n.7163 hachage=2b707a3c 0 -> 1
+[botw-coop] animation ennemi : 3c8a1e17 "Damage_Last_Loop" laissee a notre IA (coup recu chez nous)
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J1 (bail n.5)
+[botw-coop] repas : soin de 12 quarts recu du joueur 2, vie 48 -> 60
+[botw-coop] repas : soin de 12 quarts recu du joueur 2, vie 60 -> 72
+[botw-coop] acteur distant : de nouveau affiche apres 484 images (dernier evenement Demo712_3)
+[botw-coop] drapeau change : n.22762 hachage=8a1ea8ee 1 -> 0
+[botw-coop] repas : soin de 12 quarts recu du joueur 2, vie 72 -> 80
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J2 (bail n.6)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, on suit la copie de l'autre joueur (nous a 16.2 m, J2 a 6.8 m)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 ramene vers la copie de J2, ecart 1.29 m (rc=2), n.3300
+[botw-coop] animation ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 rejoue "Wait_From_DemoEnd" creneau 0 (annonce par J2), n.27
+[botw-coop] animation ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 rejoue "Wait" creneau 0 (annonce par J2), n.28
+[botw-coop] animation ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 rejoue "Attack_Cross" creneau 0 (annonce par J2), n.29
+[botw-coop] animation ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 rejoue "Wait" creneau 0 (annonce par J2), n.30
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J1 (bail n.7)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, notre copie fait foi (nous a 15.1 m, J2 a 17.0 m)
+[botw-coop] repas : soin de 12 quarts recu du joueur 2, vie 49 -> 61
+[botw-coop] repas : soin de 12 quarts recu du joueur 2, vie 61 -> 73
+[botw-coop] repas : soin de 12 quarts recu du joueur 2, vie 73 -> 80
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 2000 -> 1950 (annonce par l'autre joueur), n.10
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1950 -> 1900 (annonce par l'autre joueur), n.11
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1900 -> 1850 (annonce par l'autre joueur), n.12
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1850 -> 1800 (annonce par l'autre joueur), n.13
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1800 -> 1750 (annonce par l'autre joueur), n.14
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1750 -> 1700 (annonce par l'autre joueur), n.15
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1700 -> 1650 (annonce par l'autre joueur), n.16
+[botw-coop] acteur : Enemy_SiteBoss_Lsword_Castle             hash=1a4839f9 etat=1 pos=(-255.93, 294.68, -1057.18) dist=15.1
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J2 (bail n.8)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, on suit la copie de l'autre joueur (nous a 15.1 m, J2 a 11.6 m)
+
+## J2 : 10 baisses de vie constatees chez nous (575 points), 8 baux annonces
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J1 (bail n.1)
+[botw-coop] position ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17, on suit la copie de l'autre joueur (nous a 10.6 m, J1 a 11.4 m)
+[botw-coop] drapeau change : n.22762 hachage=8a1ea8ee 0 -> 1
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait_From_DemoEnd" creneau 0 (annonce par J1), n.1
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_From_DemoEnd" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] acteur : Enemy_SiteBoss_Spear_Castle              hash=3c8a1e17 etat=1 pos=(-254.39, 293.99, -1061.13) dist=11.0
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait" creneau 0 (annonce par J1), n.2
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Wait_Down" creneau 0 (annonce par J1), n.3
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Attack_Straight" creneau 0 (annonce par J1), n.4
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J2 (bail n.2)
+[botw-coop] position ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17, notre copie fait foi (nous a 11.0 m, J1 a 13.4 m)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_Down" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Straight" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_Down" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Straight" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_Down" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 2000 -> 1950 chez nous (max 2000), annonce, n.1
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "SmallDamage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1950 -> 1875 chez nous (max 2000), annonce, n.2
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Throw" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1875 -> 1800 (annonce par l'autre joueur), n.1
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1800 -> 1750 chez nous (max 2000), annonce, n.3
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J1 (bail n.3)
+[botw-coop] position ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17, on suit la copie de l'autre joueur (nous a 22.3 m, J1 a 36.2 m)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1750 -> 1700 chez nous (max 2000), annonce, n.4
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "DownWait" creneau 0 (annonce par J1), n.5
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "DownRecover" creneau 0 (annonce par J1), n.6
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1700 -> 1650 (annonce par l'autre joueur), n.2
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1650 -> 1600 chez nous (max 2000), annonce, n.5
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "Wait" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Disappear" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 "Warp_Disappear" laissee a notre IA (coup recu chez nous)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Warp_Disappear" creneau 0 (annonce par J1), n.7
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Appear" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Straight" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_Down" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Warp_Appear" creneau 0 (annonce par J1), n.8
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Straight" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (copie suivie)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_Down" (copie suivie)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 rejoue "Attack_Straight" creneau 0 (annonce par J1), n.9
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1600 -> 1550 (annonce par l'autre joueur), n.3
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1550 -> 1500 chez nous (max 2000), annonce, n.6
+[botw-coop] position ennemi : 3c8a1e17, le serveur donne la main a J2 (bail n.4)
+[botw-coop] position ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17, notre copie fait foi (nous a 12.5 m, J1 a 15.1 m)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Straight" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1500 -> 1450 chez nous (max 2000), annonce, n.7
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] repas : soin de 12 quarts recu du joueur 1, vie 12 -> 24
+[botw-coop] repas : soin de 12 quarts recu du joueur 1, vie 24 -> 36
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1450 -> 1375 (annonce par l'autre joueur), n.4
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait_Down" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "SmallDamage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1375 -> 1300 chez nous (max 2000), annonce, n.8
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Attack_Side" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1300 -> 1225 (annonce par l'autre joueur), n.5
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1225 -> 1175 chez nous (max 2000), annonce, n.9
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1175 -> 1125 (annonce par l'autre joueur), n.6
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1125 -> 1075 (annonce par l'autre joueur), n.7
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "BigDamage_Demo" (fait foi)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo712_3)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "BigDamage" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1075 -> 1000 chez nous (max 2000), annonce, n.10
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Turn" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Disappear" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Appear" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ChangeWaterLevel" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Turn" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Disappear" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Warp_Appear" (fait foi)
+[botw-coop] acteur distant : de nouveau affiche apres 1623 images (dernier evenement Demo712_3)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Chemical_Attack" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Throw_Ice_Bullet" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 1000 -> 978 (annonce par l'autre joueur), n.8
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 978 -> 963 (annonce par l'autre joueur), n.9
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 963 -> 948 (annonce par l'autre joueur), n.10
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 948 -> 933 (annonce par l'autre joueur), n.11
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 933 -> 918 (annonce par l'autre joueur), n.12
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 918 -> 903 (annonce par l'autre joueur), n.13
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 903 -> 888 (annonce par l'autre joueur), n.14
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 888 -> 873 (annonce par l'autre joueur), n.15
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 873 -> 858 (annonce par l'autre joueur), n.16
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 858 -> 843 (annonce par l'autre joueur), n.17
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 843 -> 828 (annonce par l'autre joueur), n.18
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 828 -> 813 (annonce par l'autre joueur), n.19
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 813 -> 798 (annonce par l'autre joueur), n.20
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 798 -> 783 (annonce par l'autre joueur), n.21
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 783 -> 768 (annonce par l'autre joueur), n.22
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 768 -> 753 (annonce par l'autre joueur), n.23
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 753 -> 738 (annonce par l'autre joueur), n.24
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 738 -> 723 (annonce par l'autre joueur), n.25
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 723 -> 708 (annonce par l'autre joueur), n.26
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 708 -> 693 (annonce par l'autre joueur), n.27
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 693 -> 643 (annonce par l'autre joueur), n.28
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 643 -> 593 (annonce par l'autre joueur), n.29
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 593 -> 543 (annonce par l'autre joueur), n.30
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 543 -> 493 (annonce par l'autre joueur), n.31
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 493 -> 443 (annonce par l'autre joueur), n.32
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 443 -> 393 (annonce par l'autre joueur), n.33
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 393 -> 343 (annonce par l'autre joueur), n.34
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 343 -> 293 (annonce par l'autre joueur), n.35
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 293 -> 243 (annonce par l'autre joueur), n.36
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 243 -> 193 (annonce par l'autre joueur), n.37
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 193 -> 143 (annonce par l'autre joueur), n.38
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 143 -> 93 (annonce par l'autre joueur), n.39
+[botw-coop] vie ennemi : Enemy_SiteBoss_Spear_Castle 3c8a1e17 93 -> 43 (annonce par l'autre joueur), n.40
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J1 (bail n.5)
+[botw-coop] repas : vie 11 -> 23, heure figee a 42.351 (menu) -> partage avec le partenaire
+[botw-coop] repas : vie 23 -> 35, heure figee a 42.351 (menu) -> partage avec le partenaire
+[botw-coop] repas : vie 35 -> 47, heure figee a 42.351 (menu) -> partage avec le partenaire
+[botw-coop] animation ennemi : 3c8a1e17 creneau 2 banque 0 "Damage_Last_Material" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "ForceRepair" (fait foi)
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Damage_Last" (fait foi)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo712_3, personnage retire)
+[botw-coop] drapeau change : n.7163 hachage=2b707a3c 0 -> 1
+[botw-coop] animation ennemi : 3c8a1e17 creneau 0 banque 0 "Damage_Last_Loop" (fait foi)
+[botw-coop] animation ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 rejoue "Attack_Cross" creneau 0 (annonce par J1), n.10
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, on suit la copie de l'autre joueur (nous a 9.5 m, J1 a 11.3 m)
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J2 (bail n.6)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, notre copie fait foi (nous a 6.8 m, J1 a 14.8 m)
+[botw-coop] animation ennemi : 1a4839f9 creneau 0 banque 0 "Wait_From_DemoEnd" (fait foi)
+[botw-coop] animation ennemi : 1a4839f9 creneau 3 banque 0 "Blade_Blue" (fait foi)
+[botw-coop] animation ennemi : 1a4839f9 creneau 2 banque 0 "Wait_Battle" (fait foi)
+[botw-coop] acteur distant : de nouveau affiche apres 483 images (dernier evenement Demo712_3)
+[botw-coop] drapeau change : n.22762 hachage=8a1ea8ee 1 -> 0
+[botw-coop] animation ennemi : 1a4839f9 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] animation ennemi : 1a4839f9 creneau 0 banque 0 "Attack_Cross" (fait foi)
+[botw-coop] animation ennemi : 1a4839f9 creneau 0 banque 0 "Wait" (fait foi)
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J1 (bail n.7)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, on suit la copie de l'autre joueur (nous a 17.4 m, J1 a 15.1 m)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 ramene vers la copie de J1, ecart 0.82 m (rc=2), n.600
+[botw-coop] animation ennemi : 1a4839f9 creneau 0 banque 0 "Warp_Disappear" (copie suivie)
+[botw-coop] repas : vie 18 -> 30, heure figee a 68.572 (menu) -> partage avec le partenaire
+[botw-coop] repas : vie 30 -> 42, heure figee a 68.572 (menu) -> partage avec le partenaire
+[botw-coop] repas : vie 42 -> 54, heure figee a 68.572 (menu) -> partage avec le partenaire
+[botw-coop] animation ennemi : 1a4839f9 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 2000 -> 1950 chez nous (max 2000), annonce, n.11
+[botw-coop] animation ennemi : 1a4839f9 creneau 2 banque 0 "Wait_Battle" (copie suivie)
+[botw-coop] animation ennemi : 1a4839f9 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1950 -> 1900 chez nous (max 2000), annonce, n.12
+[botw-coop] animation ennemi : 1a4839f9 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1900 -> 1850 chez nous (max 2000), annonce, n.13
+[botw-coop] animation ennemi : 1a4839f9 creneau 2 banque 0 "Damage" (copie suivie)
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1850 -> 1800 chez nous (max 2000), annonce, n.14
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1800 -> 1750 chez nous (max 2000), annonce, n.15
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1750 -> 1700 chez nous (max 2000), annonce, n.16
+[botw-coop] vie ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9 1700 -> 1650 chez nous (max 2000), annonce, n.17
+[botw-coop] position ennemi : 1a4839f9, le serveur donne la main a J2 (bail n.8)
+[botw-coop] position ennemi : Enemy_SiteBoss_Lsword_Castle 1a4839f9, notre copie fait foi (nous a 11.6 m, J1 a 15.1 m)
+

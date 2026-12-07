@@ -21,6 +21,8 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `chateau-saas-kosah-equipe` | chateau | avant-boss | prepared | oui | Chateau d'Hyrule, entree du sanctuaire interieur, inventaire de combat |
 | `ganon-entree-fleaux-arc` | chateau | avant-boss | prepared | non | Entree haute du Sanctuaire (zone BossRoom0) : Fleaux puis Ganon, 20 coeurs et fleches normales equipees |
 | `ganon-entree-fleaux-arcs` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire (zone BossRoom0) : Fleaux puis Ganon, 20 coeurs, 4 arcs et fleches normales equipees |
+| `ganon-fleau-eau-arcs` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de l'Eau d'abord (Fleau du Vent marque vaincu dans Medoh), 20 coeurs, 4 arcs |
+| `ganon-fleau-feu-arcs` | chateau | avant-boss | prepared | non | Entree haute du Sanctuaire : Fleau du Feu d'abord (Fleaux du Vent et de l'Eau marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
@@ -79,6 +81,51 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : CurrentHart: 16 -> 80.
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo (essai aim3) : les deux profils chargent l'entree de BossRoom0, le jeu lance le Fleau du vent ; combat a l'arc pilote (combat_aim) jusqu'a la mort du Fleau puis passage au Fleau de l'eau chez les deux joueurs. Point prepare : n'est pas une victoire naturelle. ([preuve](evidence/2026-12-07_fleau-eau-apres-fleau-vent_j1_eden.png))
+
+## ganon-fleau-eau-arcs
+
+- Entree haute du Sanctuaire : Fleau de l'Eau d'abord (Fleau du Vent marque vaincu dans Medoh), 20 coeurs, 4 arcs (prepared, chateau, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme ganon-entree-fleaux-arcs, avec Die_PGanonWind leve a la main : le chateau ne cree plus le Fleau du Vent et commence par celui de l'Eau. Le Fleau du Vent du chateau a ete vaincu en coop dans l'essai aim3 (NOTES 6.89), sans sauvegarde du jeu ensuite. Preparation, pas une progression naturelle.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `0dbe854e72496b5c8a77eff272af902b1999b0d4706acffcaeaad8a931befc6d`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 12 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `7e4c17a2cb9d41c3648aedfd0807c2c388903989a7ed7c22ffb98797a9f4b76e`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 16 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- Valide en jeu le 2026-12-07 : Essai aim5 : chargement dans le combat du Fleau de l'Eau chez les deux, combat mene a deux jusqu'a la mort (J1 40 coups, J2 10, dernier coup J1), drapeau 2b707a3c leve chez les deux, Fleau du Feu cree chez les deux. Point prepare, pas une progression naturelle. ([preuve](evidence/2026-12-07_fleau-eau_mort-coop_aim5.log))
+
+## ganon-fleau-feu-arcs
+
+- Entree haute du Sanctuaire : Fleau du Feu d'abord (Fleaux du Vent et de l'Eau marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs (prepared, chateau, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme ganon-fleau-eau-arcs, avec Die_PGanonWater leve aussi a la main : le chateau commence par le Fleau du Feu. Les Fleaux du Vent et de l'Eau du chateau ont ete vaincus en coop (essais aim3 et aim5), sans sauvegarde du jeu ensuite. Preparation, pas une progression naturelle.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `c886f8a63f4b8b23effc3bb61181d7d077034fc6f690524623f8c874b6a79f40`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 12 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `98fb455b84aba9db36e20117288a19c175c4ab8649f473d8d8a52bde8dbcd6b1`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 16 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 
 ## ganon-sanctum-20coeurs
 

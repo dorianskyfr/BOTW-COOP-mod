@@ -117,6 +117,12 @@ namespace coop::enemy_life {
             SeqBox                      m_Seq[SeqSlots];   /* sequences demarrees par notre copie (fait foi), par creneau */
             std::atomic<std::uint64_t>  m_HurtFrame { 0 }; /* derniere baisse de vie due a notre joueur */
             std::uint32_t               m_SeqSent[SeqSlots] = {}; /* fil du jeu seulement : nombre deja annonce */
+            /* Derniere sequence demandee par notre IA et refusee pendant qu'on suivait (mode 2), par creneau.
+               Certaines actions attendent la fin de leur propre sequence : le Fleau du Feu, dont la disparition
+               (Warp_Disappear) avait ete refusee chez le suiveur, restait invisible et fige pour de bon, meme apres
+               avoir repris la main (essai aim5, 2026-12-07). On la rejoue quand notre copie reprend la main. */
+            SeqBox                      m_Blocked[SeqSlots];
+            std::uint32_t               m_BlockedPlayed[SeqSlots] = {}; /* fil du jeu seulement */
         };
         constexpr int MaxTracked = 32;
         Tracked s_Tracked[MaxTracked];
@@ -173,10 +179,34 @@ namespace coop::enemy_life {
             t->m_Hash.store(hash, std::memory_order_relaxed);
             t->m_Following.store(following, std::memory_order_relaxed);
             t->m_SeenFrame.store(frame, std::memory_order_relaxed);
-            for (int s = 0; s < SeqSlots; s++)
+            for (int s = 0; s < SeqSlots; s++) {
                 t->m_SeqSent[s] = t->m_Seq[s].Count();
+                t->m_BlockedPlayed[s] = t->m_Blocked[s].Count();
+            }
             t->m_List.store(list, std::memory_order_release);
             return t;
+        }
+
+        std::uint32_t s_BlockedReplays = 0;
+
+        /* Fil du jeu, au moment ou notre copie reprend la main : joue la derniere sequence que notre IA avait
+           demandee pendant qu'on suivait (refusee alors), et l'annonce comme toute sequence de la copie qui fait foi. */
+        void ReplayBlocked(const coop::game::ActorInfo& info, Tracked* t, int slot) {
+            char name[sizeof(SeqMsg::m_Name)] = {};
+            std::uint32_t count = 0;
+            if (t->m_Blocked[slot].Count() == t->m_BlockedPlayed[slot] || !t->m_Blocked[slot].Read(name, count))
+                return;
+            t->m_BlockedPlayed[slot] = count;
+            if (name[0] == '\0')
+                return;
+            s_ReplayList.store(t->m_List.load(std::memory_order_relaxed), std::memory_order_release);
+            const bool ok = coop::game::PlayActorSequence(info.m_Actor, name, slot);
+            s_ReplayList.store(0, std::memory_order_release);
+            if (ok)
+                t->m_Seq[slot].Write(name); /* annoncee a l'autre joueur, qui suit desormais */
+            if (s_BlockedReplays++ < 100)
+                Logging.Log("[botw-coop] animation ennemi : %s %08x reprend la main, rejoue sa demande refusee \"%s\" creneau %d%s",
+                    info.m_Name, info.m_HashId, name, slot, ok ? "" : " REFUSE");
         }
 
         /* Position des ennemis : reglages (choix, pas des mesures). */
@@ -541,7 +571,10 @@ namespace coop::enemy_life {
             const bool waitingForOwner = leased && e->m_LeaseOwner != localId && !fresh;
             if (coop::config::g_EnemyAnim != 0 && enemy) {
                 Tracked* t = Track(info.m_HashId, coop::game::GetActorASList(info.m_Actor), follow, s_Frames);
+                const bool takingOver = !follow && e->m_Following;
                 for (int s = 0; s < SeqSlots; s++) {
+                    if (takingOver)
+                        ReplayBlocked(info, t, s);
                     if (!follow) {
                         /* Notre copie fait foi : annoncer la derniere sequence demarree, s'il y en a une nouvelle.
                            File pleine ou ecriture en cours : on reessaie a l'image suivante (rien n'est marque
@@ -884,6 +917,7 @@ namespace coop::enemy_life {
                 return true;
             }
             s_SeqBlocked.fetch_add(1, std::memory_order_relaxed);
+            t->m_Blocked[slot].Write(name);
             return false;
         }
         return true;

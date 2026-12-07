@@ -65,10 +65,10 @@ def main():
             state = json.load(f)
 
     # Journal en ajout : meme convention de nom que run-pilot (<nom>_pilot.log, <nom>_game.txt).
+    # Pilot ouvre lui-meme son journal en ajout : le recopier ici le doublait a chaque appel (essai aim6,
+    # journal de plusieurs Go et MemoryError a la lecture).
     log_path = os.path.join(runs, f"{name}_pilot.log")
-    old = open(log_path, encoding="utf-8").read() if os.path.exists(log_path) else ""
     p = Pilot("127.0.0.1", 47800, log_path, int(state.get("pid", 0)))
-    p.log_file.write(old)
     if "cam" in state:
         p.cam_forward = complex(*state["cam"])
         p.handed = state.get("handed", 1)

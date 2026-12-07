@@ -70,6 +70,25 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1900000, enemy=b"E,d6e23967,0,0,-2500000,1800,2000")), now + 0.9)
         self.assertEqual(fighter.hits, 1)
 
+    def _bomb_phase_shots(self, anim):
+        """Seconde phase a la bombe (vie 900/2000 sous 0,5) : nombre de tirs pendant l'animation donnee."""
+        pad = Pad()
+        pad.enemy_anims["d6e23967"] = (anim, 10.0)
+        fighter = BowFighter(pad, options(bomb_below=0.5, bomb_mode="remote", bomb_anims=["BigFireBall"],
+                                          fire_anims=["Attack_Cross"], down_floor=0.0))
+        low = b"E,d6e23967,0,3000000,-2500000,900,2000"   # acteur releve 3 m au-dessus du sol
+        for i, now in enumerate((10.0, 10.4, 10.5, 10.6)):
+            fighter.update(Sample.parse(line(1000000 + 100000 * i, enemy=low)), now)
+        return fighter.shots
+
+    def test_bomb_phase_holds_fire_behind_barrier(self):
+        self.assertEqual(self._bomb_phase_shots("Attack_Tornado"), 0)
+        self.assertEqual(self._bomb_phase_shots("DownRecover"), 0)
+
+    def test_bomb_phase_fires_at_floor_when_stunned(self):
+        # Au sol (DownWait), le point vise est ramene a la hauteur du joueur : aligne sans bouger la camera.
+        self.assertEqual(self._bomb_phase_shots("DownWait"), 1)
+
     def test_teleport_resets_alignment(self):
         pad = Pad()
         fighter = BowFighter(pad, options())

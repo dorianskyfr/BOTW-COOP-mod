@@ -1251,6 +1251,57 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.91 Fléau de l'Eau vaincu à deux ; Fléau du Feu figé et invisible après un changement de main, corrigé ; seconde phase du Fléau du Feu à la bombe (2026-12-07, essais `aim5` et `aim6`, Eden) - [V] journaux et images, depuis des points préparés
+
+**Fléau de l'Eau** (`aim5`, point `ganon-fleau-eau-arcs`, `Die_PGanonWind` levé à la main) :
+- combat mené à deux par `combat_aim.py`, sans vie écrite par un outil ;
+- journaux du module : J1 constate 40 baisses de vie chez lui (1 407 points), J2 10 (575 points), et chaque coup est annoncé à l'autre ;
+- cinématique de mi-vie `Demo712_3` chez les deux, dernier coup de J1 (`Damage_Last` « laissée à notre IA ») ;
+- `IsHyruleCastlePGanonWaterDead` (`2b707a3c`) levé chez les deux, puis Fléau du Feu (`Enemy_SiteBoss_Lsword_Castle`, `1a4839f9`) créé chez les deux ;
+- pendant la cinématique de mort, les repas de J2 ont soigné J1 (repas partagé, +3 cœurs chacun).
+
+Le point `ganon-fleau-eau-arcs` est marqué validé dans la bibliothèque.
+
+**Défaut corrigé : Fléau figé et invisible.** Dans `aim5`, le Fléau du Feu est resté plusieurs minutes invisible : seule son épée était visible, sans aucune nouvelle animation. Aucun des deux joueurs ne pouvait le toucher, même après un nouveau changement de main.
+
+Cause : en mode 2, la copie suivie refuse les séquences demandées par sa propre IA. Celle de J2 avait demandé `Warp_Disappear`, qui lui a été refusé. Certaines actions de l'IA attendent pourtant la fin de leur propre séquence. Elle restait donc en attente pour toujours, et reprendre la main n'y changeait rien.
+
+Correction (`enemy_life.cpp`) :
+- le module garde, par créneau, la dernière séquence refusée à notre IA pendant qu'on suit ;
+- quand notre copie reprend la main, il la joue et l'annonce à l'autre joueur.
+
+Vérifié dans `aim6` : 4 changements de main dans le premier quart du combat, chacun suivi de « reprend la main, rejoue sa demande refusée » (`Attack_Straight`, `Wait`). Le Fléau est resté visible et animé chez les deux.
+
+**Seconde phase du Fléau du Feu.** À mi-vie, le Fléau s'entoure d'une sphère de feu et les flèches normales ne touchent plus. Les flèches explosives tirées dans la sphère n'ont rien donné : J1 a tiré ses 20 flèches explosives sans dégât relevé.
+
+Cycle relevé chez les deux joueurs (≈ 60 s) : `Warp_Disappear` → `Warp_Appear` → `Attack_Tornado` (≈ 20 s) → `BigFireBall` (≈ 9 s) → `Wait`.
+
+Une **bombe télécommandée** lancée pendant `BigFireBall` et détonée 1 s après le lancer l'étourdit au sol : `DownWait` pendant ≈ 12 s, puis `DownRecover`. Constaté deux fois, une bombe de J2 et une de J1, chacune avec 9 à 18 points de dégâts de bombe. Pendant `DownWait`, les flèches normales touchent.
+
+**Pilote.** Nouveautés de `combat_aim.py` :
+- changement d'arc avant la casse par la roue rapide (`--swap-after 18`) : arc tendu, DROITE maintenue, stick droit. Le changement par le menu tombait sur le mauvais onglet, car les onglets vides sont sautés ;
+- flèches à la roue (GAUCHE maintenue) ;
+- seconde phase à la bombe (`--bomb-below 0.5 --bomb-mode remote --bomb-detonate 1.0`) : une bombe par cycle `BigFireBall`, tir à l'arc seulement pendant `Down*` (sauf `DownRecover`) et les attaques de première phase.
+
+Nouvel outil `tools/rune_wheel.py` : choix d'une rune, d'une arme ou de flèches à la roue, avec capture de vérification.
+
+**Limites constatées.**
+- Les deux joueurs pilotés sont morts plusieurs fois dans les flammes de la seconde phase.
+- Après un Game Over, il faut tout refaire à la main : passer les conseils de jeu, choisir la rune et replacer le curseur du menu, dont la position varie d'un rechargement à l'autre.
+
+**Rechargement pendant le combat.**
+- J2 a eu un Game Over pendant que J1 combattait (Fléau à 1000/2000), puis a rechargé.
+- Après l'intro du château, J2 a reçu la vie du Fléau (« 2000 -> 1000 annoncé par l'autre joueur ») et a suivi la copie de J1.
+- Le sauvetage de J2 avait été refusé, car le précédent était trop récent.
+- Le cas inverse (J1 recharge pendant que J2 combat) s'est produit ensuite.
+
+**Défaut d'outil corrigé.** Pour garder les journaux de combat, `Pilot` ouvre maintenant son journal en ajout. Mais `drive.py` recopiait aussi l'ancien journal : `aim6_pilot.log` doublait à chaque appel. Il a atteint 10,5 Go, puis `drive.py` a échoué avec une `MemoryError`. `drive.py` ne recopie plus rien.
+
+Preuves :
+- `docs/evidence/2026-12-07_fleau-eau_mort-coop_aim5.log` ;
+- `…_fleau-feu-apres-fleau-eau_j1_eden.png` ;
+- `…_fleau-feu-invisible-fige_j1_eden.png` et `…_j2_eden.png`.
+
 ### 6.90 Game Over après la mort d'un Fléau du château : Fléau régénéré puis Fléau suivant (2026-12-07, essai `aim3`, Eden) - [V] journaux et image ; **défaut ouvert**
 
 Le jeu ne sauvegarde pas après la mort du Fléau du Vent. Au Game Over, chaque jeu recharge `coop/0`, dont l'ordre des événements est le suivant :

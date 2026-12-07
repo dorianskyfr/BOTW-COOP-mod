@@ -36,7 +36,9 @@ class Pilot:
         self.hp = {}             # joueur -> quarts de coeur (messages HP du relais)
         self.enemy_anims = {}    # cle hexa d'ennemi -> (animation, instant)
         self.carried = {}        # joueur -> {emplacement: (CRC32 hexa du Weapon_*, instant)} (messages WPN)
-        self.log_file = open(log_path, "w", encoding="utf-8")
+        # Ajout : relancer un pilote sur la meme session ne doit pas effacer le journal du combat precedent.
+        self.log_file = open(log_path, "a", encoding="utf-8")
+        self.log_file.write(f"--- demarrage {time.strftime('%Y-%m-%d %H:%M:%S')} ---\n")
         self.t0 = time.time()
         self.sock = socket.create_connection((host, port), timeout=10)
         self.my_id = None

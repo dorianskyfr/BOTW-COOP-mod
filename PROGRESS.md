@@ -7,6 +7,29 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-07 (Fléau de l'Eau vaincu à deux : vérifié en jeu, depuis un point préparé ; Fléau du Feu en cours).**
+
+Fléau de l'Eau, essai `aim5`, point préparé `ganon-fleau-eau-arcs` (`Die_PGanonWind` levé à la main) :
+- dégâts des deux joueurs : J1 40 baisses de vie constatées chez lui, J2 10 ;
+- cinématique de mi-vie chez les deux, puis dernier coup de J1 ;
+- `IsHyruleCastlePGanonWaterDead` levé chez les deux, puis Fléau du Feu créé chez les deux ;
+- pilotage par `combat_aim.py`, sans aucune vie écrite par un outil ; ce n'est pas une victoire naturelle.
+
+Le point `ganon-fleau-eau-arcs` est marqué validé.
+
+Fléau du Feu (`aim5`, puis `aim6` sur le nouveau point préparé `ganon-fleau-feu-arcs`, **non validé**) :
+- **Défaut corrigé.** Le Fléau restait invisible et figé chez les deux joueurs après un changement de main. La copie suivie avait refusé à sa propre IA la séquence `Warp_Disappear`, que cette IA attendait pour continuer. Le module rejoue désormais cette demande quand la copie reprend la main. Vérifié dans `aim6` : 4 changements de main, Fléau visible et animé.
+- **Première phase.** Elle est passée à deux en environ 2 minutes (J1 12 touches, J2 13).
+- **Seconde phase.** Une sphère de feu bloque les flèches. Une bombe télécommandée lancée pendant la grosse boule de feu (`BigFireBall`) étourdit le Fléau au sol (`DownWait`, ≈ 12 s), ce qui a été obtenu plusieurs fois. Pendant `DownWait`, le corps est au sol, sous la position relevée : le pilote vise maintenant le sol.
+- **État atteint.** Le Fléau est descendu à environ 500/2000, dont plus de 1 000 points de dégâts en seconde phase.
+- **Rechargements.** Les deux joueurs sont morts plusieurs fois dans les flammes. Chaque rechargement pendant le combat a resynchronisé la vie du Fléau chez le joueur revenu : « 2000 -> 1000, annoncé par l'autre joueur ».
+- **Essai arrêté**, car trop coûteux : après chaque Game Over, il faut repasser les conseils, choisir la rune et replacer le menu à la main. Prochain essai : un point préparé plus endurant.
+- **Défaut d'outil corrigé.** Le journal de `drive.py` doublait à chaque appel (10,5 Go).
+
+Détails : NOTES 6.91.
+
+[Fléau du Feu après celui de l'Eau](docs/evidence/2026-12-07_fleau-feu-apres-fleau-eau_j1_eden.png) · [Fléau figé et invisible, J2](docs/evidence/2026-12-07_fleau-feu-invisible-fige_j2_eden.png) · [sphère de seconde phase](docs/evidence/2026-12-07_fleau-feu-sphere-seconde-phase_j1_eden.png) · [Fléau étourdi au sol](docs/evidence/2026-12-07_fleau-feu-etourdi-au-sol_j2_eden.png) · [roue des runes](docs/evidence/2026-12-07_roue-des-runes-bombe_j1_eden.png) · [journaux du Fléau de l'Eau](docs/evidence/2026-12-07_fleau-eau_mort-coop_aim5.log)
+
 **2026-12-07 (Fléau du Vent vaincu à deux au château : vérifié en jeu, depuis un point préparé).** Essai `aim3`, Eden duo local, point préparé `ganon-entree-fleaux-arcs` (20 cœurs, 4 arcs et 200 flèches par joueur, drapeaux de progression naturels). Les deux joueurs sont pilotés par `tools/combat_aim.py`, un outil de développement qui n'envoie que des commandes de manette. La vie du Fléau n'a jamais été écrite par un outil. Ce n'est pas une victoire naturelle : l'inventaire est préparé et le pilotage automatique.
 
 Étapes validées, dans l'ordre demandé :
