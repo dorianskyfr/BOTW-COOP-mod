@@ -9,9 +9,15 @@ Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication 
 
 **2026-12-07 — Deuxième phase du Fléau de la Foudre atteinte à deux.** Sur deux instances Eden, depuis le point préparé `ganon-fleau-foudre-isolant`, J2 retire 700 PV en douze coups de mêlée et J1 retire 300 PV en cinq coups. Les deux parties passent de 2 000 à 1 000 PV et les piliers électriques apparaissent chez J1 et J2. Après la casse de sa première épée, J2 équipe l’arme à deux mains par la roue du jeu. Le pilote alterne l’appui et le relâchement de Y et s’approche avant de frapper. L’étourdissement par un pilier et le coup final restent à vérifier. [Journal](docs/evidence/2026-12-07_fleau-foudre_degats-melee_eden.log) · [J1](docs/evidence/2026-12-07_fleau-foudre_phase2_j1_eden.png) · [J2](docs/evidence/2026-12-07_fleau-foudre_phase2_j2_eden.png)
 
+Pendant les piliers, J1 relève J2 à 24 m. La vie de J2 remonte de 0 à 12 quarts de cœur. Une nouvelle chute pendant le délai de réanimation mène à l’écran de fin de partie. [Journal](docs/evidence/2026-12-07_fleau-foudre_degats-melee_eden.log) · [Capture de J2](docs/evidence/2026-12-07_fleau-foudre_game-over_j2_eden.png)
+
+Polaris surligne un pilier en jaune chez J1. Le pilote envoie A et le module observe l’appui, qui dure 486 ms sur un essai. La prise du pilier et l’étourdissement restent à obtenir. [Capture de la visée](docs/evidence/2026-12-07_fleau-foudre_polaris_j1_eden.png)
+
 **Rechargement et arrivée tardive — tests automatisés.** Le relais ne met plus en mémoire les PV des quatre Fléaux du château et de la Bête du Fléau. Les annonces en direct restent au format v7. Une demande `STATE` après rechargement dans la même carte, ou à l’arrivée d’un joueur, exclut désormais ces PV. Relais 264/264. La présence effective de chaque joueur au moment du coup final reste à traiter.
 
 **Vah Ruta — reprise préparée `ruta-apres-gardien-j1`.** Les deux copies reprennent à l’entrée avec trois terminaux restants. Le drapeau natif du Gardien est à 1 dans la sauvegarde de J1, établie après son combat, et à 0 dans celle de J2. Les empreintes des copies et des sources concordent. La grille de la grande roue reste à jouer avec ces copies. [Point de reprise](docs/CHECKPOINTS.md#ruta-apres-gardien-j1)
+
+**Vérifications de cette reprise.** 264 essais du relais, 44 des transactions, 26 des règles de partage, 17 des pilotes, 16 du pilote de combat, 2 de la bibliothèque de reprises et 3 contrôles C++. Les 42 copies de sauvegardes de la bibliothèque passent le contrôle SHA-256. Les modules de développement et de production compilent. `nm` confirme la présence de la télémétrie de combat dans le premier et son absence dans le second. L’installation sur deux profils avec un launcher RC3 reste à vérifier.
 
 **2026-12-07 (Fléau du Feu vaincu à deux : vérifié en jeu, depuis un point préparé ; défaut 6.90 corrigé).**
 

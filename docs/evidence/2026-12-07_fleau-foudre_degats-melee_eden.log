@@ -75,3 +75,11 @@ Les trois drapeaux prealables et les inventaires sont prepares ; aucune ecriture
 [aim9e, J2]
   290.9s combat : animation Chemical_Attack a 9.8 m (vie 1000)
   324.4s combat : animation Chemical_Attack a 9.7 m (vie 1000)
+
+[Eden J2, phase des piliers]
+[botw-coop] sauvetage : Link releve par le partenaire (J1 a 24 m), vie 0 -> 12 quarts (n.1)
+[botw-coop] sauvetage : refuse (sauvetage trop recent, distance 26 m, vie du partenaire 20 quarts, -1 inconnue) -> Game Over
+
+[Polaris, releve de commande de J1]
+    0.0s A observe : seq=22360, appui=103 ms, relachement=485.5, rune=(1, 0, -1, 0), vie=None
+Pilier surligne en jaune a l ecran. Aucun transport du pilier ni degat apres 1000 PV confirme.
