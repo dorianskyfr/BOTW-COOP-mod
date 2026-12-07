@@ -47,6 +47,14 @@ class Actor:
 
 
 @dataclass(frozen=True)
+class Enemy:
+    key: int
+    position: tuple
+    life: int
+    max_life: int
+
+
+@dataclass(frozen=True)
 class Sample:
     us: int
     visit: int
@@ -62,6 +70,8 @@ class Sample:
     press: tuple = ()
     # Etat de Cryonis lu dans le jeu : (visee de rune, visee Cryonis, marqueur 0-4, brisable), -1 si inconnu.
     cryonis: tuple = (-1, -1, -1, -1)
+    # Mode combat (hors approche de Ruta) : ennemis proches, voir tools/combat_aim.py.
+    enemies: tuple = ()
 
     @classmethod
     def parse(cls, line):
@@ -83,7 +93,14 @@ class Sample:
             actors = []
             press = ()
             cryonis = (-1, -1, -1, -1)
+            enemies = []
             for record in fields[24:]:
+                if record.startswith(b"E,"):
+                    values = record.split(b",")
+                    if len(values) != 7:
+                        return None
+                    enemies.append(Enemy(int(values[1], 16), fixed(values[2:5]), int(values[5]), int(values[6])))
+                    continue
                 if record.startswith(b"P,"):
                     press = tuple(map(int, record.split(b",")[1:]))
                     if len(press) != 4:
@@ -99,7 +116,7 @@ class Sample:
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
-                       cryonis)
+                       cryonis, tuple(enemies))
         except (ValueError, OverflowError):
             return None
 

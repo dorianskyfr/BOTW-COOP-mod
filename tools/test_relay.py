@@ -1412,8 +1412,27 @@ def main():
         rest(1.2)
         line = b.expect("EOWN 1 cafe0001")
         check("arbitre : bail rappele chaque seconde", line == f"EOWN 1 cafe0001 {n3} MainField", line)
+        # Essai aim2 : pas de passage de main pendant une teleportation du proprietaire (Fleau reste invisible).
+        a.send("EAS cafe0001 Warp_Disappear 0")
+        rest(1.6)
+        a.send("EDST cafe0001 20.0")
+        b.send("EDST cafe0001 5.0")
+        b.pump(0.4)
+        check("arbitre : main gardee pendant « Warp_Disappear » du proprietaire, meme 15 m plus loin",
+              not [l for l in b.take("EOWN 2 cafe0001")], str(b.lines))
+        a.send("EAS cafe0001 Warp_Appear 0")
+        b.pump(0.2)
+        a.send("EDST cafe0001 20.0")
+        b.send("EDST cafe0001 5.0")
+        line = b.expect("EOWN 2 cafe0001 ")
+        check("arbitre : apres la reapparition, le plus proche prend la main", int(line.split()[3]) > n3, line)
+        rest(1.6)
+        a.send("EDST cafe0001 5.0")
+        b.send("EDST cafe0001 20.0")
+        b.expect("EOWN 1 cafe0001 ")
         a.take("EOWN")
         b.take("EOWN")
+        b.take("EAS")   # annonces de teleportation retransmises (verifiees plus bas pour les noms invalides)
         # NOTES 6.11 : distances calculees par le serveur (position des joueurs, position de l'ennemi annoncee par
         # son proprietaire). B annonce 40 m (copie en retard), mais sa position le met a 10 m, contre 30 m pour A.
         a.send("MTX 1 0 0 30 0 1 0 0 0 0 1 0 0 MainField")

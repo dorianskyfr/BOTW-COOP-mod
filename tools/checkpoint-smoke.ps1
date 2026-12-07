@@ -1,4 +1,4 @@
-# Outil de developpement (jamais distribue) : charge un point de reprise de la bibliotheque
+﻿# Outil de developpement (jamais distribue) : charge un point de reprise de la bibliotheque
 # (tools/checkpoint_lib.py) dans deux instances Eden locales et capture le resultat.
 #
 #   powershell -NoProfile -File tools\checkpoint-smoke.ps1 -Id medoh-depart-equipe
@@ -12,7 +12,8 @@ param(
     [string]$Name = 'lib',
     [string]$Dir1 = 't_lib_1',
     [string]$Dir2 = 't_lib_2',
-    [int]$LoadSeconds = 75
+    [int]$LoadSeconds = 75,
+    [string]$RelayArgs = ''
 )
 $ErrorActionPreference = 'Stop'
 $project = Split-Path -Parent $PSScriptRoot
@@ -28,7 +29,7 @@ if ($LASTEXITCODE -ne 0) { throw "installation J1 impossible" }
 & $python tools\checkpoint_lib.py install --id $Id --player 2 --dir $Dir2 --replace
 if ($LASTEXITCODE -ne 0) { throw "installation J2 impossible" }
 
-& powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-live.ps1') -Name $Name -Dir $Dir1 -Dir2 $Dir2 -Emu eden -Screen 1 -NoBuild -Defines '-DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA'
+& powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-live.ps1') -Name $Name -Dir $Dir1 -Dir2 $Dir2 -Emu eden -Screen 1 -NoBuild -Defines '-DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA' -RelayArgs $RelayArgs
 if ($LASTEXITCODE -ne 0) { throw "lancement impossible" }
 Start-Sleep -Seconds 30
 

@@ -33,6 +33,9 @@ class Pilot:
     def __init__(self, host, port, log_path, game_pid=0):
         self.game_pid = game_pid
         self.target = 0          # identifiant du joueur pilote (0 = tous)
+        self.hp = {}             # joueur -> quarts de coeur (messages HP du relais)
+        self.enemy_anims = {}    # cle hexa d'ennemi -> (animation, instant)
+        self.carried = {}        # joueur -> {emplacement: (CRC32 hexa du Weapon_*, instant)} (messages WPN)
         self.log_file = open(log_path, "w", encoding="utf-8")
         self.t0 = time.time()
         self.sock = socket.create_connection((host, port), timeout=10)
@@ -190,6 +193,18 @@ class Pilot:
                         self.world_time = float(parts[2])
                 elif len(parts) >= 2 and parts[0] == "HELLO":
                     self.my_id = int(parts[1])
+                elif len(parts) >= 4 and parts[0] == "HP":
+                    # HP <joueur> <vie> <vie maximale> (quarts de coeur, net_probe.cpp)
+                    with self.lock:
+                        self.hp[int(parts[1])] = (int(parts[2]), int(parts[3]))
+                elif len(parts) >= 4 and parts[0] == "WPN":
+                    # WPN <joueur> <emplacement> <CRC32 du Weapon_*> <matrice> : objets portes, 10 par seconde
+                    with self.lock:
+                        self.carried.setdefault(int(parts[1]), {})[int(parts[2])] = (parts[3], time.monotonic())
+                elif len(parts) >= 5 and parts[0] == "EAS" and parts[4] == "0":
+                    # EAS <joueur> <ennemi> <sequence> <creneau> : derniere animation annoncee
+                    with self.lock:
+                        self.enemy_anims[parts[2]] = (parts[3], time.monotonic())
         self.alive = False
 
     def subscribe_ruta(self):

@@ -124,6 +124,96 @@ namespace coop::ruta_telemetry {
             return false;
         }
 
+        /*
+         * Mode combat (hors approche de Ruta) : ennemis proches pour le pilote de visee generique
+         * (tools/combat_aim.py). Enregistrement « E,<cle>,x,y,z,vie,viemax » : cle = hachage de carte
+         * (0 pour un ennemi cree en jeu : adresse tronquee), position du corps principal quand elle se
+         * lit (Fleaux et Ganon flottent au-dessus de la base de l'acteur), sinon celle de l'acteur.
+         * Lecture seule : aucune vie n'est ecrite.
+         */
+        struct EnemySeen {
+            std::uint32_t m_Key = 0;
+            float m_Pos[3] = {};
+            float m_Dist2 = 0.0f;
+            int m_Life = -1, m_MaxLife = -1;
+        };
+        struct EnemyScan {
+            float m_Player[3] = {};
+            EnemySeen m_Seen[16];
+            int m_Count = 0;
+        };
+        constexpr float EnemyRadius = 120.0f;
+
+        bool CollectEnemy(const coop::game::ActorInfo& info, void* context) {
+            if (info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0
+                    || coop::game::GetActorState(info.m_Actor) != 1)
+                return false;
+            auto& scan = *static_cast<EnemyScan*>(context);
+            float pos[3] = {info.m_Pos[0], info.m_Pos[1], info.m_Pos[2]};
+            for (float value : pos)
+                if (!std::isfinite(value) || std::fabs(value) >= 10000.0f)
+                    return false;
+            const float dx = pos[0] - scan.m_Player[0], dy = pos[1] - scan.m_Player[1], dz = pos[2] - scan.m_Player[2];
+            const float d2 = dx * dx + dy * dy + dz * dz;
+            if (d2 > EnemyRadius * EnemyRadius)
+                return false;
+            std::uintptr_t body = 0;
+            float mtx[12];
+            if (Read(info.m_Actor + 0x190, body) && body != 0 && coop::game::GetBodyTransform(body, mtx)
+                    && std::isfinite(mtx[3]) && std::isfinite(mtx[7]) && std::isfinite(mtx[11])
+                    && std::fabs(mtx[3] - pos[0]) < 30.0f && std::fabs(mtx[7] - pos[1]) < 30.0f
+                    && std::fabs(mtx[11] - pos[2]) < 30.0f) {
+                pos[0] = mtx[3];
+                pos[1] = mtx[7];
+                pos[2] = mtx[11];
+            }
+            EnemySeen seen;
+            seen.m_Key = info.m_HashId != 0 ? info.m_HashId : static_cast<std::uint32_t>(info.m_Actor);
+            std::memcpy(seen.m_Pos, pos, sizeof(pos));
+            seen.m_Dist2 = d2;
+            std::uintptr_t lifePtr = 0;
+            if (!coop::game::GetEnemyLife(info.m_Actor, seen.m_Life, seen.m_MaxLife, lifePtr))
+                seen.m_Life = seen.m_MaxLife = -1;
+            if (scan.m_Count < 16) {
+                scan.m_Seen[scan.m_Count++] = seen;
+            } else {
+                /* Plein : remplace le plus eloigne s'il l'est davantage. */
+                int far = 0;
+                for (int i = 1; i < 16; ++i)
+                    if (scan.m_Seen[i].m_Dist2 > scan.m_Seen[far].m_Dist2)
+                        far = i;
+                if (scan.m_Seen[far].m_Dist2 > d2)
+                    scan.m_Seen[far] = seen;
+            }
+            return false;
+        }
+
+        void AppendEnemies(Line& line, const float player[3]) {
+            static EnemyScan scan;
+            scan = EnemyScan {};
+            std::memcpy(scan.m_Player, player, sizeof(scan.m_Player));
+            coop::game::ForEachListedActor(CollectEnemy, &scan);
+            /* Du plus proche au plus eloigne, tant que la ligne a de la place. */
+            for (int i = 0; i < scan.m_Count; ++i)
+                for (int j = i + 1; j < scan.m_Count; ++j)
+                    if (scan.m_Seen[j].m_Dist2 < scan.m_Seen[i].m_Dist2) {
+                        const EnemySeen t = scan.m_Seen[i];
+                        scan.m_Seen[i] = scan.m_Seen[j];
+                        scan.m_Seen[j] = t;
+                    }
+            for (int i = 0; i < scan.m_Count; ++i) {
+                if (sizeof(line.m_Text) - line.m_Size < 72)
+                    break;
+                const EnemySeen& e = scan.m_Seen[i];
+                line.Append(" E");
+                line.Write(e.m_Key, ',', 16);
+                for (float value : e.m_Pos)
+                    line.Float(value, ',');
+                line.Write(e.m_Life, ',');
+                line.Write(e.m_MaxLife, ',');
+            }
+        }
+
         constexpr std::uint32_t Crc32(const char* name) {
             std::uint32_t crc = 0xffffffff;
             for (; *name != '\0'; ++name) {
@@ -217,10 +307,7 @@ namespace coop::ruta_telemetry {
         const bool approach = std::strcmp(stage.m_Key, "MainField") == 0
             && player.m_Pos[0] >= 3450.0f && player.m_Pos[0] <= 3890.0f
             && player.m_Pos[2] >= -390.0f && player.m_Pos[2] <= 10.0f;
-        const bool interior = std::strcmp(stage.m_Key, "MainFieldDungeon/RemainsWater") == 0;
-        if (!approach && !interior)
-            return;
-
+        /* Hors de Ruta : mode combat (ennemis proches, voir AppendEnemies). */
         constexpr std::uint32_t WeakFlags[] = {Crc32("Water_Relic_BreakWeakPoint1"), Crc32("Water_Relic_BreakWeakPoint2"),
             Crc32("Water_Relic_BreakWeakPoint3"), Crc32("Water_Relic_BreakWeakPoint4")};
         unsigned broken = 0;
@@ -263,6 +350,8 @@ namespace coop::ruta_telemetry {
         line.Write(cryonis.m_CanShatter, ',');
         if (approach)
             coop::game::ForEachListedActor(Collect, &line);
+        else
+            AppendEnemies(line, player.m_Pos);
         line.Put('\n');
         g_Latest.Store(line);
     }

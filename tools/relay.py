@@ -137,6 +137,8 @@ ENCOUNTER_FRESH = 3.0  # s : presence d'un joueur dans une rencontre commune (EN
 LEASE_HOLD = 1.5      # s : un bail donne reste au moins ce temps a son proprietaire s'il donne des nouvelles
                       # (NOTES 6.10 : Gardien volant, la main changeait plusieurs fois par seconde)
 MAX_LEASES = 4096     # borne de memoire (un client ne peut pas la faire grossir sans fin)
+LEASE_WARP_HOLD = 20.0  # s : main gardee apres « Warp_Disappear » du proprietaire, jusqu'a l'animation suivante
+                        # (essai aim2 : reapparition 6 a 17 s plus tard)
 STATE_INTERVAL = 0.25
 STATE_BATCH = 100
 STATE_SAVE_TICKS = 20
@@ -596,9 +598,10 @@ def main():
     leases = {}  # (carte, hachage) -> Lease
 
     class Lease:
-        __slots__ = ("owner", "epoch", "reports", "since", "enemy", "enemy_at")
+        __slots__ = ("owner", "epoch", "reports", "since", "enemy", "enemy_at", "warp_at")
 
         def __init__(self):
+            self.warp_at = None  # debut de la teleportation annoncee par le proprietaire (EAS Warp_Disappear)
             self.owner = None
             self.epoch = 0
             self.reports = {}  # joueur -> (distance, instant)
@@ -640,6 +643,10 @@ def main():
         # pas, la main changeait plusieurs fois par seconde. Le proprietaire a jour la garde LEASE_HOLD secondes.
         current = owner in fresh and lease.since >= players[owner].scene_since
         held = current and now - lease.since < LEASE_HOLD
+        # Essai aim2 (Fleau du vent, chateau) : la main passee pendant une teleportation laissait le Fleau
+        # invisible chez les deux joueurs (la copie qui suivait avait rejoue « Warp_Disappear » sans que son IA
+        # soit en teleportation, et ne reapparaissait jamais). Pas de passage avant la reapparition.
+        held = held or (current and lease.warp_at is not None and now - lease.warp_at < LEASE_WARP_HOLD)
         if not current or (not held and best != owner and fresh[best] < fresh[owner] - LEASE_MARGIN):
             # Numero pris dans un compteur commun a tous les ennemis : un ennemi oublie puis revu repart plus
             # haut, jamais a 1 (sinon le plugin, qui ignore un bail plus ancien, le refusait ; relecture Codex).
@@ -675,6 +682,16 @@ def main():
         if enemy is not None and lease.owner in (None, client.pid):
             lease.enemy, lease.enemy_at = enemy, now
         lease_decide(key, lease, now)
+
+    def lease_animation(client, h, sequence, now):
+        """EAS du proprietaire : une teleportation commencee garde la main jusqu'a la reapparition."""
+        lease = leases.get((client.scene, h))
+        if lease is None or lease.owner != client.pid:
+            return
+        if sequence.startswith("Warp_Disappear"):
+            lease.warp_at = now
+        elif lease.warp_at is not None and not sequence.startswith("Warp_Disappear"):
+            lease.warp_at = None
 
     # Un envoi peut deconnecter un client trop lent (send -> drop), qui retire alors ses distances et des
     # baux pendant qu'on les parcourt : chaque bail est revu seulement s'il existe encore, et les retraits
@@ -1160,6 +1177,7 @@ def main():
                         if client.drot <= 20 or client.drot % 100 == 0:
                             log(f"joueur {client.pid} : inclinaison de Creature divine n.{client.drot} = {payload}")
                     elif parts[0] == "EAS":
+                        lease_animation(client, int(parts[1], 16), parts[2], time.monotonic())
                         client.eas = getattr(client, "eas", 0) + 1
                         if client.eas <= 20 or client.eas % 200 == 0:
                             log(f"joueur {client.pid} : animation d'ennemi n.{client.eas} = {payload}")
