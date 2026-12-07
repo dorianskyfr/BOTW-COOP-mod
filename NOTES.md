@@ -1251,6 +1251,75 @@ But : obtenir une mort decidee par le jeu sans piloter un combat (la sauvegarde 
   - un bloc fissuré cassé à la bombe, puis retiré chez l'autre.
 - Preuve : `docs/evidence/2026-11-24_boule-electrique_eb1.log`.
 
+### 6.90 Game Over après la mort d'un Fléau du château : Fléau régénéré puis Fléau suivant (2026-12-07, essai `aim3`, Eden) - [V] journaux et image ; **défaut ouvert**
+
+Le jeu ne sauvegarde pas après la mort du Fléau du Vent. Au Game Over, chaque jeu recharge `coop/0`, dont l'ordre des événements est le suivant :
+
+1. Le flux `HyruleCastle` relance l'intro et lève `LastBossCurseGanonWindGenerateFlag` (`0f1d1862`), ce qui crée le Fléau du Vent.
+2. La synchronisation réapplique `IsHyruleCastlePGanonWindDead` (`9f4122f3`), car le Fléau a été tué à deux et la progression partagée le garde.
+3. Le jeu lève `LastBossCurseGanonWaterGenerateFlag` (`8a1ea8ee`) et crée le Fléau de l'Eau.
+
+Conséquence : l'acteur `Enemy_SiteBoss_Bow_Castle` déjà créé reste en place. J2 voit les deux Fléaux à la fois ; J1 seulement celui du Vent au moment du relevé.
+
+Le partage lui-même est juste, puisque les deux joueurs étaient présents lors de la mort. Le défaut est l'ordre : l'état partagé arrive après le début du flux.
+
+Pistes à étudier :
+- retenir le flux `HyruleCastle` jusqu'à la fin de la resynchronisation des drapeaux au chargement ;
+- ou retirer un Fléau dont le drapeau `IsHyruleCastlePGanon*Dead` est levé.
+
+[Capture J2](docs/evidence/2026-12-07_reprise-game-over_fleau-eau-chez-j2_eden.png) · [Journaux](docs/evidence/2026-12-07_fleau-vent_mort-coop_aim3.log)
+
+### 6.89 Fléau du Vent du château vaincu à deux ; pilote de combat à l'arc ; main gardee pendant les téléportations (2026-12-07, essais `aim1` à `aim3`, Eden) - [V] image et journaux, depuis un point préparé
+
+**Pilote** (`tools/combat_aim.py`, outil de développement, jamais distribué). Il reprend `ruta_aim.py` avec des relevés `E,clé,x,y,z,vie,max` (ennemis à moins de 120 m, les 16 plus proches, position du corps) ajoutés à la télémétrie `COOP_TEST_RUTA` hors de Ruta.
+
+Visée :
+- Projection à l'écran par la matrice de vue.
+- Anticipation par la vitesse lissée.
+- Téléportation reconnue par un saut de plus de 6 m, ou par l'animation `Warp_Disappear` annoncée (EAS) depuis moins de 3 s. L'annonce suivante peut manquer : le blocage restait 30 s alors que la cible était visible.
+- Tir après plusieurs relevés alignés (écart ≤ 0,025 écran).
+
+**Caméra arc bandé, mesurée** (`tools/camera_rate.py`, Eden, 12 à 14 FPS) :
+
+| Débattement s | 0,22 | 0,40 | 0,60 | 0,80 | 1,00 |
+|---|---|---|---|---|---|
+| Vitesse (rad/s) | 0,02 | 0,076 | 0,17 | 0,29 | 0,48 |
+
+La vitesse suit environ 0,48·s². La commande inverse cette courbe pour tourner à 3 × erreur rad/s. Avec l'ancienne commande linéaire relevée à 0,22, l'écart vertical restait à −0,1 pendant 20 s et aucun tir ne partait.
+
+**Menu** (+ en jeu) :
+- Le menu rouvre le dernier écran, parfois « Système ». L, L puis R ramène à l'Inventaire, sur l'onglet et le curseur précédents.
+- Dans un onglet, GAUCHE en colonne 1 mène à la colonne 5 de l'onglet précédent, DROITE en colonne 5 à la colonne 1 de l'onglet suivant. Matériaux → Arcs : 1 + 5 + 5 appuis.
+- A, A sur un fruit le mange ; B, B ferme la fenêtre de l'objet puis le menu. Un + final laissait le menu ouvert si un « Manger » était perdu.
+- `remote_pad_aim.hpp` : arc tendu, une commande sans `GUARD` déclenche d'abord l'annulation (ZR+B, 350 ms) et est avalée. Il faut attendre 0,8 s après le relâchement avant le +.
+
+**Arc cassé.** L'arc disparaît des objets portés (`WPN`, CRC32 `Weapon_Bow_*`). Le `Weapon_Bow_033` à 2000 dure 20 tirs. Le point `ganon-entree-fleaux-arcs` donne 4 arcs par joueur.
+
+**Touches selon la distance** (`aim2`, tirs réels seulement) : 12 sur 51 entre 30 et 35 m, aucune en dessous de 25 m. Le point visé (position du corps) est probablement trop bas ; il est relevé de 0,8 m.
+
+**Fléau invisible.** Dans `aim2`, le relais a passé la main 5 fois pendant une téléportation. En mode `enemy_anim=2`, la copie qui suit bloque les animations de sa propre IA et rejoue celles du propriétaire, dont `Warp_Disappear`. Devenue propriétaire, son IA n'était pas en téléportation et ne jouait jamais `Warp_Appear`. Le Fléau est resté invisible 6 minutes chez les deux joueurs, la vie figée à 370.
+
+Correctif (`relay.py`, `lease_animation`) : après un `Warp_Disappear` du propriétaire, la main est gardée jusqu'à l'animation suivante, au plus 20 s. Essai automatique ajouté : 259/259. Dans `aim3`, il y a eu 3 passages de main, aucun pendant une téléportation, et le Fléau n'a plus disparu.
+
+**`aim3`, bilan**, du point préparé à la mort en environ 7 minutes :
+
+| | J1 | J2 |
+|---|---|---|
+| Tirs (Vent) | 75 | 42 |
+| Touches avec une flèche en vol | 29 | 26 |
+| Changements d'arc | 3 | 3 |
+
+- Plusieurs soins, avec le repas partagé vu (+3 cœurs chez l'autre).
+- Cinématique `Demo712_0` à la demi-vie chez les deux.
+- Dernier coup : flèche n° 75 de J1, 67 → 0 « chez nous », puis 0 reçu par J2.
+- Fléau de l'Eau `3c8a1e17` créé chez les deux, position et animations suivies.
+
+Une baisse simultanée peut être comptée par les deux pilotes : l'attribution vient seulement de la flèche en vol, le jeu ne dit pas qui a touché.
+
+**Non fait** : bouclier, œil visé à part (attaque `Attack_Eye`), obstacles de l'arène, combat du Fléau de l'Eau (aucun pilote lancé, les deux joueurs sont morts).
+
+[Journaux](docs/evidence/2026-12-07_fleau-vent_mort-coop_aim3.log) · [Premier tir touché](docs/evidence/2026-12-07_fleau-vent_premier-tir-touche_j2_eden.png) · [Carquois vide de J1 (aim1)](docs/evidence/2026-12-07_fleau-vent_carquois-vide_j1_eden.png) · [Demi-vie](docs/evidence/2026-12-07_fleau-vent_cinematique-demi-vie_j1_eden.png) · [Fléau invisible](docs/evidence/2026-12-07_fleau-vent_invisible-apres-passage-de-main_j1_eden.png) · [Fléau de l'Eau ensuite, J1](docs/evidence/2026-12-07_fleau-eau-apres-fleau-vent_j1_eden.png) · [J2](docs/evidence/2026-12-07_fleau-eau-apres-fleau-vent_j2_eden.png)
+
 ### 6.88 Points de sauvegarde engagés, annexe de transfert et demande de sauvegarde (2026-12-06, Eden) - [V] journaux
 
 `saves.cpp` suit `OpenFile` en écriture de `save:/coop/<N>/game_data.sav`, `WriteFile`, `CloseFile` et le retour de `nn::fs::CommitSaveData("save")` (appel du jeu à `main+0xe906f8`). Les demandes de sauvegarde `main+0x1152054` et `+0x11520d4` ont la forme `bool f(SaveMgr*, int dossier)` (désassemblées : 0 si `+0x38` est non nul, sinon `+0x38 = 2`, dossier en `+0x148`, commande 2 au fil). Le plugin y fige les marqueurs, écrit l’annexe `coop_tx.txt` à la fermeture du fichier, avant le commit natif, et envoie la réconciliation au relais après le commit ou au chargement. Mesure : une sauvegarde manuelle compte 1 027 248 octets, égal au fichier écrit. Le profil durable `save:/coop/profile.id` est créé une fois, par le fil de la première copie. [Journal](docs/evidence/2026-12-06_points-engages_eden.log) · [Contrat](docs/TRANSACTIONS_OBJETS.md)

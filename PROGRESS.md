@@ -7,6 +7,43 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-07 (Fléau du Vent vaincu à deux au château : vérifié en jeu, depuis un point préparé).** Essai `aim3`, Eden duo local, point préparé `ganon-entree-fleaux-arcs` (20 cœurs, 4 arcs et 200 flèches par joueur, drapeaux de progression naturels). Les deux joueurs sont pilotés par `tools/combat_aim.py`, un outil de développement qui n'envoie que des commandes de manette. La vie du Fléau n'a jamais été écrite par un outil. Ce n'est pas une victoire naturelle : l'inventaire est préparé et le pilotage automatique.
+
+Étapes validées, dans l'ordre demandé :
+- **premier dégât réel** : essai `aim1`, J2 touche au premier tir aligné (2000 → 1925) ;
+- **dégâts transmis au partenaire** : chaque baisse est annoncée et appliquée chez l'autre (`annonce par l'autre joueur`) ;
+- **participation des deux joueurs** : dans `aim3`, J1 compte 29 touches et J2 26, chacun avec une flèche en vol au moment de la baisse ;
+- **changements d'autorité** : 3 passages de main ;
+- **changement de phase** : la cinématique de demi-vie `Demo712_0` est jouée chez les deux joueurs, depuis la vie synchronisée ;
+- **dernier coup individuel** : la flèche n° 75 de J1, seule en vol, fait passer la vie de 67 à 0 chez J1 ; J2 reçoit 0 par synchronisation ;
+- **mort du Fléau** chez les deux joueurs ;
+- **transition** vers le Fléau de l'Eau (`Enemy_SiteBoss_Spear_Castle` `3c8a1e17`) chez les deux, avec la position et les animations suivies.
+
+Durée : environ 7 minutes, de 2000 à 0. Soins (durian, par le menu) et trois changements d'arc par joueur sont faits en plein combat.
+
+Le repas partagé (`MEAL`) est aussi vu en combat : les durians mangés par J2 rendent 3 cœurs à J1.
+
+Après la mort du Fléau du Vent, le jeu ne sauvegarde pas. Les deux joueurs, laissés sans pilote, meurent face au Fléau de l'Eau. Le Game Over recharge le point : le Fléau du Vent est régénéré, puis l'état partagé réapplique `IsHyruleCastlePGanonWindDead` et le jeu crée le Fléau de l'Eau. J2 voit alors les deux Fléaux à la fois. Défaut ouvert, voir NOTES 6.90.
+
+Défauts trouvés et corrigés pendant ces essais :
+- Le relais passait la main pendant une téléportation. La copie qui suivait avait rejoué `Warp_Disappear` sans que son IA soit en téléportation, et le Fléau restait invisible chez les deux joueurs (essai `aim2`, 6 minutes). Correctif : le relais ne passe pas la main avant la réapparition (259/259 essais du relais).
+- Les arcs se cassaient au bout de 20 tirs (un seul arc par joueur).
+
+[Fléau de l'Eau après le Vent, J1](docs/evidence/2026-12-07_fleau-eau-apres-fleau-vent_j1_eden.png) · [J2](docs/evidence/2026-12-07_fleau-eau-apres-fleau-vent_j2_eden.png) · [premier tir touché](docs/evidence/2026-12-07_fleau-vent_premier-tir-touche_j2_eden.png) · [cinématique de demi-vie](docs/evidence/2026-12-07_fleau-vent_cinematique-demi-vie_j1_eden.png) · [Fléau invisible après un passage de main](docs/evidence/2026-12-07_fleau-vent_invisible-apres-passage-de-main_j1_eden.png) · [journaux](docs/evidence/2026-12-07_fleau-vent_mort-coop_aim3.log)
+
+**2026-12-07 (pilotage du combat à l'arc : méthode).** Les 59 tirs sans dégâts de l'essai précédent avaient deux causes. Le carquois équipé de J1 était vide (flèches électriques à 0). Et le verrouillage visait sans connaître la caméra.
+
+`combat_aim.py` reprend la méthode de `ruta_aim.py` :
+- la télémétrie de développement (`COOP_TEST_RUTA`) envoie la matrice de vue, la position du joueur et les ennemis proches avec leur vie lue (`E,clé,x,y,z,vie,max`) ;
+- la cible est projetée à l'écran et anticipée ; une téléportation est détectée par un saut de plus de 6 m ou par l'animation `Warp_*` ;
+- le tir part seulement après plusieurs relevés alignés.
+
+La caméra arc bandé tourne à environ 0,48·s² rad/s pour un débattement s du stick (`tools/camera_rate.py`). L'ancien plancher de 0,22 ne donnait que 0,02 rad/s, et la visée n'arrivait jamais à temps. La commande inverse maintenant cette courbe.
+
+Survie : soin par le menu (+, L, L, R pour revenir à l'Inventaire, puis A, A sur le fruit) et fermeture par B, B. Arc cassé : il disparaît des objets portés (`WPN`), et le premier arc restant est équipé par le menu. Esquive : course latérale pendant une attaque, sous un seuil de vie.
+
+Pas encore fait : bouclier, points faibles visés à part (l'œil), obstacles. 23 tests unitaires sans émulateur.
+
 **2026-12-07 (Fléaux du château, vrai combat à deux, non gagné).** Le point préparé `ganon-entree-fleaux-20coeurs` place les deux joueurs à l'entrée haute du Sanctuaire, dans la zone `BossRoom0` (position de `Demo_WarpPlayerToDestination` du flux `HyruleCastle`). Aucune Créature n'est libérée et les drapeaux de progression sont naturels.
 
 Ce qui se passe au chargement, vu à l'image chez les deux joueurs :
