@@ -5,6 +5,7 @@
 ## Ce qui a déjà été vu en jeu
 
 - Essais Eden `bc4` et `bf1` (novembre) : les deux jeux sont allés jusqu’au scellement de Ganon. Les quatre Fléaux du château, Ganon Fléau et la Bête sont morts chez les deux joueurs, **après une mise à zéro de leur vie par l’outil d’essai**. La transition vers la plaine, l’arc de lumière et la cinématique du scellement sont documentés. [bc4](evidence/2026-11-19_boss-chateau_bc4.log) · [bf1](evidence/2026-11-21_ganon-bete-du-fleau_bf1.log) · NOTES §1895.
+- Le 7 décembre, le Vent, l’Eau et le Feu ont été vaincus au château à la manette dans deux instances Eden lancées depuis des points préparés. La Foudre a reçu douze coups de J2 et cinq coups de J1 dans `aim9`. Les deux copies passent de 2 000 à 1 000 PV et lancent la phase des piliers électriques. Les variantes du château suivent les annonces de PV `LIFE` et le bail de position du relais. Les variantes des Créatures utilisent les rencontres communes décrites ci-dessous. [Journal Foudre](evidence/2026-12-07_fleau-foudre_degats-melee_eden.log)
 - Non vérifié : combat aux points faibles avec les commandes du jeu, générique complet, sauvegarde étoilée, reprise de l’aventure après la fin, interruptions (mort, déconnexion, rechargement, un seul joueur au Sanctum).
 
 ## Points de reprise contrôlés le 2026-12-06
@@ -30,6 +31,7 @@
 - Un ennemi de quête partage les nouveaux dégâts entre joueurs ayant chacun le même acteur actif à moins de 60 m, sur la même carte. Le relais change de tentative dès que la composition du groupe change. Il vérifie la visite de chaque joueur avant d’expédier un message différé. Le plugin écarte les messages qui ont traversé un chargement ou une reconnexion.
 - Les dégâts reçus attendent la fin de la cinématique si la tentative et l’acteur restent actifs. Un acteur remplacé ou une vie restaurée ouvre une nouvelle tentative. Le dernier PV reste à retirer avec une attaque locale pour laisser le jeu déclencher sa transition. Les animations restent locales pour les ennemis protégés.
 - Les quatre Fléaux des Créatures suivent ces règles sur leurs cartes respectives. Les variantes des cartes avec et sans fusion de la malice déclarent le même placement de chaque Fléau. Les drapeaux de retrait de ces placements sont écartés même si une ancienne liste les met au groupe 2. La libération de la Créature reste une progression partagée.
+- Les PV des Fléaux du château et de la Bête ne sont plus renvoyés dans l’état complet du relais. Les messages `LIFE` en direct sont transmis aux joueurs de la même carte. La présence active dans la même arène et le dernier coup individuel restent à contrôler.
 
 ### Déplacements et animations pendant un combat
 

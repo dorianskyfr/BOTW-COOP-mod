@@ -1,0 +1,77 @@
+BOTW Coop, 2026-12-07. Journal de developpement, extrait des journaux locaux.
+Eden 0.2.1, BOTW 1.9.0, deux instances jetables t_lib_1 et t_lib_2.
+aim8 : point prepare ganon-fleau-foudre-fees. Premier tir de chaque joueur a 2000 PV.
+aim9 : point prepare ganon-fleau-foudre-isolant. Coups appliques avec la manette du jeu.
+Les trois drapeaux prealables et les inventaires sont prepares ; aucune ecriture de la vie du boss par le pilote.
+
+[aim8_combat1.log]
+   28.4s combat : tir n.1 sur f0201e89 (Wait) a 19.7 m, vie 2000, ecran (+0.005, +0.013), vitesse (-0.0, +0.0)
+
+[aim8_combat2.log]
+   28.0s combat : tir n.1 sur f0201e89 (Wait) a 19.9 m, vie 2000, ecran (+0.007, +0.009), vitesse (-0.0, +0.0)
+
+[aim9_relay.log]
+20:22:43.363 joueur 2 : vie d'ennemi n.1 = f0201e89 1942
+20:22:54.977 joueur 2 : vie d'ennemi n.2 = f0201e89 1884
+20:22:55.916 joueur 2 : vie d'ennemi n.3 = f0201e89 1826
+20:22:57.373 joueur 2 : vie d'ennemi n.4 = f0201e89 1768
+20:23:06.194 joueur 2 : vie d'ennemi n.5 = f0201e89 1710
+20:23:07.132 joueur 2 : vie d'ennemi n.6 = f0201e89 1652
+20:23:08.478 joueur 2 : vie d'ennemi n.7 = f0201e89 1594
+20:23:15.939 joueur 2 : vie d'ennemi n.8 = f0201e89 1536
+20:23:16.873 joueur 2 : vie d'ennemi n.9 = f0201e89 1478
+20:23:18.221 joueur 2 : vie d'ennemi n.10 = f0201e89 1420
+20:29:05.928 joueur 2 : objet porte 0 = 7a6598a4 (position -0.153 1.443 -0.192)
+20:33:22.504 joueur 2 : vie d'ennemi n.11 = f0201e89 1360
+20:33:24.808 joueur 2 : vie d'ennemi n.12 = f0201e89 1300
+20:37:35.352 joueur 1 : vie d'ennemi n.1 = f0201e89 1240
+20:37:54.144 joueur 1 : vie d'ennemi n.2 = f0201e89 1180
+20:37:56.424 joueur 1 : vie d'ennemi n.3 = f0201e89 1120
+20:38:00.661 joueur 1 : vie d'ennemi n.4 = f0201e89 1060
+20:38:02.947 joueur 1 : vie d'ennemi n.5 = f0201e89 1000
+
+[Eden J1]
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 2000 -> 1942 (annonce par l'autre joueur), n.1
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1942 -> 1884 (annonce par l'autre joueur), n.2
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1884 -> 1826 (annonce par l'autre joueur), n.3
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1826 -> 1768 (annonce par l'autre joueur), n.4
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1768 -> 1710 (annonce par l'autre joueur), n.5
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1710 -> 1652 (annonce par l'autre joueur), n.6
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1652 -> 1594 (annonce par l'autre joueur), n.7
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1594 -> 1536 (annonce par l'autre joueur), n.8
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1536 -> 1478 (annonce par l'autre joueur), n.9
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1478 -> 1420 (annonce par l'autre joueur), n.10
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1420 -> 1360 (annonce par l'autre joueur), n.11
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1360 -> 1300 (annonce par l'autre joueur), n.12
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1300 -> 1240 chez nous (max 2000), annonce, n.1
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1240 -> 1180 chez nous (max 2000), annonce, n.2
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1180 -> 1120 chez nous (max 2000), annonce, n.3
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1120 -> 1060 chez nous (max 2000), annonce, n.4
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1060 -> 1000 chez nous (max 2000), annonce, n.5
+
+[aim9e, J1]
+  137.5s combat : animation Chemical_Attack a 10.0 m (vie 1000)
+  171.0s combat : animation Chemical_Attack a 9.9 m (vie 1000)
+
+[Eden J2]
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 2000 -> 1942 chez nous (max 2000), annonce, n.1
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1942 -> 1884 chez nous (max 2000), annonce, n.2
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1884 -> 1826 chez nous (max 2000), annonce, n.3
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1826 -> 1768 chez nous (max 2000), annonce, n.4
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1768 -> 1710 chez nous (max 2000), annonce, n.5
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1710 -> 1652 chez nous (max 2000), annonce, n.6
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1652 -> 1594 chez nous (max 2000), annonce, n.7
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1594 -> 1536 chez nous (max 2000), annonce, n.8
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1536 -> 1478 chez nous (max 2000), annonce, n.9
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1478 -> 1420 chez nous (max 2000), annonce, n.10
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1420 -> 1360 chez nous (max 2000), annonce, n.11
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1360 -> 1300 chez nous (max 2000), annonce, n.12
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1300 -> 1240 (annonce par l'autre joueur), n.1
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1240 -> 1180 (annonce par l'autre joueur), n.2
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1180 -> 1120 (annonce par l'autre joueur), n.3
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1120 -> 1060 (annonce par l'autre joueur), n.4
+[botw-coop] vie ennemi : Enemy_SiteBoss_Sword_Castle f0201e89 1060 -> 1000 (annonce par l'autre joueur), n.5
+
+[aim9e, J2]
+  290.9s combat : animation Chemical_Attack a 9.8 m (vie 1000)
+  324.4s combat : animation Chemical_Attack a 9.7 m (vie 1000)

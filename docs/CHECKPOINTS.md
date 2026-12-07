@@ -10,6 +10,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | Id | Cible | Etape | Nature | Valide en jeu | Titre |
 |---|---|---|---|---|---|
 | `ruta-interieur-debut` | ruta | interieur | natural | oui | Ruta, entree de la creature, aucun terminal active |
+| `ruta-apres-gardien-j1` | ruta | avant-mecanisme | prepared | non | Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 |
 | `ruta-t2-equipe` | ruta | avant-mecanisme | prepared | non | Ruta, deux terminaux, inventaire de combat prepare |
 | `ruta-t2-naturel` | ruta | avant-mecanisme | natural | non | Ruta, deux terminaux actives, avant la grande roue |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
@@ -24,6 +25,8 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-fleau-eau-arcs` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de l'Eau d'abord (Fleau du Vent marque vaincu dans Medoh), 20 coeurs, 4 arcs |
 | `ganon-fleau-feu-arcs` | chateau | avant-boss | prepared | non | Entree haute du Sanctuaire : Fleau du Feu d'abord (Fleaux du Vent et de l'Eau marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs |
 | `ganon-fleau-feu-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau du Feu d'abord, 20 coeurs, 4 arcs, 5 fees et vivres |
+| `ganon-fleau-foudre-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre (trois autres Fleaux marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs, 5 fees et vivres |
+| `ganon-fleau-foudre-isolant` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre, tenue isolante complete portee, 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
@@ -152,6 +155,58 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:30 Item_Mushroom_N:20 Item_Fruit_A:20 Animal_Insect_F:5.
 - Valide en jeu le 2026-12-07 : Essai aim7 : chargement dans le combat du Fleau du Feu chez les deux, combat mene a deux jusqu'a la mort (J1 891 points, J2 1109), seconde phase par bombe telecommandee, dernier coup J1, drapeau 6624f816 leve chez les deux, Fleau de la Foudre cree chez les deux. Point prepare (fees, vivres), pas une progression naturelle. ([preuve](evidence/2026-12-07_fleau-feu_mort-coop_aim7.log))
 
+## ganon-fleau-foudre-fees
+
+- Entree haute du Sanctuaire : Fleau de la Foudre (trois autres Fleaux marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs, 5 fees et vivres (prepared, chateau, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme ganon-fleau-feu-fees, avec Die_PGanonFire leve aussi a la main : le chateau commence par le Fleau de la Foudre. Les Fleaux du Vent, de l'Eau et du Feu du chateau ont ete vaincus en coop (essais aim3, aim5, aim7), sans sauvegarde du jeu ensuite. Preparation, pas une progression naturelle.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `81a52d3118f0b33cc321d7b564dd481b2545ec05278845a0a5bee17fb1380dac`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 12 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : Die_PGanonFire: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:30 Item_Mushroom_N:20 Item_Fruit_A:20 Animal_Insect_F:5.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `84bdd28b7bc4b5289f2991a90e92c04a0f5c0e33ba5a1e42047206dd434eaca9`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 16 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : Die_PGanonFire: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:30 Item_Mushroom_N:20 Item_Fruit_A:20 Animal_Insect_F:5.
+- Valide en jeu le 2026-12-07 : aim8 : chargement chez les deux joueurs et ouverture du combat, premiers tirs a 2000 PV ([preuve](evidence/2026-12-07_fleau-foudre_degats-melee_eden.log))
+
+## ganon-fleau-foudre-isolant
+
+- Entree haute du Sanctuaire : Fleau de la Foudre, tenue isolante complete portee, 20 coeurs, 4 arcs, 5 fees et vivres (prepared, chateau, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Comme ganon-fleau-foudre-fees, avec la tenue isolante (Armor_106_Head/Upper/Lower, protection electrique) portee par les deux joueurs : essai aim8, les decharges du Fleau de la Foudre font lacher l'arc. Equipement ajoute a la main ; Die_PGanonWind/Water/Fire leves a la main. Preparation, pas une progression naturelle.
+- **J1** : source `build/eden/t_ruta_roue_reprise_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `f8c13c5ea6079836...`), copie SHA-256 `3da433e614db4de6bba84e6dd071fdc0fcd986ac46b97b2ce5b4bfd443c3f76e`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3549.26, 317.38, -393.43] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 12 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : Die_PGanonFire: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Armor_106_Head:0:e Armor_106_Upper:0:e Armor_106_Lower:0:e Item_Fruit_D:30 Item_Mushroom_N:20 Item_Fruit_A:20 Animal_Insect_F:5.
+- **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `a2a31b7801f2a189...`), copie SHA-256 `3d2cbb341b0c5b17df247594b60d0853a9915dd1750abd85567aaac8f98f24d1`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-253.9, 294.6, -1049.5].
+  Changement : MaxHartValue: 16 -> 80.
+  Changement : CurrentHart: 16 -> 80.
+  Changement : Die_PGanonWind: 0 -> 1.
+  Changement : Die_PGanonWater: 0 -> 1.
+  Changement : Die_PGanonFire: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow:20 Weapon_Shield_003:2300:e Armor_106_Head:0:e Armor_106_Upper:0:e Armor_106_Lower:0:e Item_Fruit_D:30 Item_Mushroom_N:20 Item_Fruit_A:20 Animal_Insect_F:5.
+- Valide en jeu le 2026-12-07 : aim9 : chargement chez les deux joueurs, PV partages de 2000 a 1000 sous leurs coups, apparition des piliers de la deuxieme phase chez J1 et J2 ; victoire a verifier ([preuve](evidence/2026-12-07_fleau-foudre_degats-melee_eden.log))
+
 ## ganon-sanctum-20coeurs
 
 - Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares (prepared, ganon, avant-boss), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -274,6 +329,17 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/G-3 [1652.0, 431.0, -1968.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Armor_011_Head:0:e Armor_011_Upper:0:e Armor_011_Lower:0:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent a la mine du Sud (1652; 430; -1968) en armure ignifugee, aucun feu, J2 garde 4 coeurs. Sans cette armure (ancien point retire), J2 brulait : docs/evidence/2026-12-07_checkpoint-rudania-sans-protection_j2-brule_eden.png. Horloges differentes entre instances (02:35 / 02:45). ([preuve](evidence/2026-12-07_checkpoint-rudania-depart-ignifuge_j2_eden.png))
+
+## ruta-apres-gardien-j1
+
+- Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 (prepared, ruta, avant-mecanisme), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Copies intactes de deux points equipes de ruta_equipe_c1. Inventaire de depart prepare, victoire de J1 obtenue a la manette. Les deux reprises sont a l entree, avec trois terminaux restants. Drapeau du Gardien 304e22a6 a 1 chez J1 et 0 chez J2. Le Gardien chez J2 doit etre verifie apres redemarrage du relais. La grille de la grande roue reste a jouer.
+- **J1** : source `build/eden/t_ruta_equipe_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `4a3a098f7fcbaf3f...`), copie SHA-256 `4a3a098f7fcbaf3f33f7afad2ba2e73d04d7fe46496ae7654c7b5063ea156a4f`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 10/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100 (equipe), Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Bow_014 2000 (equipe), NormalArrow 30, ElectricArrow 1 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_ruta_equipe_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `d4393a8eae6ada89...`), copie SHA-256 `d4393a8eae6ada895b885a2bd01738d0733d00d8a100b818ab906c81bc970f3f`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
 
 ## ruta-interieur-debut
 

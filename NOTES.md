@@ -1302,6 +1302,11 @@ Preuves :
 - `…_fleau-feu-apres-fleau-eau_j1_eden.png` ;
 - `…_fleau-feu-invisible-fige_j1_eden.png` et `…_j2_eden.png`.
 
+### 6.93 Premiers dégâts de mêlée contre le Fléau de la Foudre et isolation des PV au rechargement
+
+- [V en jeu] `aim9` utilise le point préparé `ganon-fleau-foudre-isolant` et les deux profils jetables `t_lib_1/2` sous Eden. J2 porte dix coups de 58 PV avec l’épée à une main. Après sa casse, il sélectionne l’arme à deux mains (`Weapon_Lsword_054`) via la roue et porte deux coups de 60 PV. J1 porte cinq coups de 60 PV à son tour. Les dix-sept baisses natives, de 2 000 à 1 000 PV, passent dans les deux sens. Le bail de position change plusieurs fois. Les deux jeux entrent dans la phase `Chemical_Attack` et affichent les piliers `SiteBossSwordIronPile`. [Journal et provenance](docs/evidence/2026-12-07_fleau-foudre_degats-melee_eden.log)
+- [V par tests] La valeur `LIFE 0` d’un Fléau du château ou de la Bête déclenche la mort s’il est actif à la réception. Le relais exclut désormais leur vie du rattrapage `STATE`, y compris un rechargement sur la même carte. Le relais garde le v7 et retransmet les PV en direct. Les PV rejouables des ennemis ordinaires restent couverts. La présence du joueur dans l’arène au moment du coup fatal reste à contrôler en jeu.
+
 ### 6.92 Fléau du Feu vaincu à deux ; correction du Fléau régénéré après un Game Over (NOTES 6.90) vérifiée (2026-12-07, essai `aim7`, Eden) - [V] journaux et images, depuis un point préparé
 
 **Fléau du Feu.** Essai `aim7`, point préparé `ganon-fleau-feu-fees` : celui de `ganon-fleau-feu-arcs`, plus 5 fées et davantage de vivres par joueur. Le combat a duré environ 22 minutes, sans aucune vie écrite par un outil :

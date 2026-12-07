@@ -238,8 +238,10 @@ def cmd_make(args):
         raise SystemExit("un point natural ne peut pas etre modifie")
     if args.kind == "relocated" and (edited or not moved):
         raise SystemExit("relocated : seule la position change ; utiliser --kind prepared")
-    if args.kind == "prepared" and not (moved or edited):
-        raise SystemExit("prepared sans changement : utiliser natural")
+    if args.prepared_source and (args.kind != "prepared" or not args.note.strip()):
+        raise SystemExit("--prepared-source demande --kind prepared et une note de provenance")
+    if args.kind == "prepared" and not (moved or edited or args.prepared_source):
+        raise SystemExit("prepared sans changement : decrire la preparation d'origine avec --prepared-source et --note")
     entry = {"title": args.title, "target": args.target, "stage": args.stage, "kind": args.kind, "note": args.note,
              "created": datetime.date.today().isoformat(), "game": GAME_VERSION}
     try:
@@ -317,6 +319,7 @@ def main():
     mk.add_argument("--target", required=True, choices=TARGETS)
     mk.add_argument("--stage", required=True, choices=STAGES)
     mk.add_argument("--kind", required=True, choices=("natural", "relocated", "prepared"))
+    mk.add_argument("--prepared-source", action="store_true", help="conserve la nature prepared d'un point deja prepare")
     mk.add_argument("--j1", required=True)
     mk.add_argument("--j2", required=True)
     mk.add_argument("--pos", nargs=3, type=float)

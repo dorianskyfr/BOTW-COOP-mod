@@ -3,8 +3,9 @@
 import argparse
 import unittest
 import zlib
+from unittest import mock
 
-from combat_aim import CAMERA_RATE, BowFighter, carries_bow, move_stick, rate_stick
+from combat_aim import CAMERA_RATE, X_BUTTON, Y_BUTTON, ZL, BowFighter, carries_bow, move_stick, rate_stick
 from ruta_aim import FIRE, GUARD, MARKER, ZR, Sample
 
 # Camera a l'origine regardant vers -z (matrice de vue identite), fovy 0,9 rad, aspect 16/9.
@@ -117,6 +118,80 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1000000)), 10.0)
         fighter.update(Sample.parse(line(1100000, enemy=b"E,d6e23967,0,0,-2500000,1900,2000")), 10.1)
         self.assertEqual(fighter.hits, 0)
+
+    def test_explicit_target_at_zero_releases_controls(self):
+        pad = Pad()
+        fighter = BowFighter(pad, options())
+        fighter.update(Sample.parse(line(1000000)), 10.0)
+        fighter.update(Sample.parse(line(1100000, enemy=b"E,d6e23967,0,0,-2500000,0,2000")), 10.1)
+        self.assertEqual(fighter.last_life, 0)
+        self.assertEqual(pad.commands[-1], 0)
+        self.assertFalse(fighter.drawn)
+        self.assertEqual(fighter.hits, 0)
+
+    def test_heal_without_effect_stops_menu_heals(self):
+        # Essai aim8 : curseur du menu hors des aliments, chaque « soin » retirait une armure.
+        pad = Pad()
+        pad.hp[1] = (20, 80)
+        fighter = BowFighter(pad, options(heal_below=0.4, heals=5, eat=1))
+        clock = [100.0]
+        with mock.patch("combat_aim.time.sleep"), mock.patch("combat_aim.time.monotonic", lambda: clock[0]):
+            fighter.update(Sample.parse(line(1000000)), 100.0)
+            self.assertEqual(fighter.heals, 1)
+            clock[0] = 107.0
+            fighter.update(Sample.parse(line(1100000)), 107.0)
+            clock[0] = 120.0
+            fighter.update(Sample.parse(line(1200000)), 120.0)
+        self.assertEqual(fighter.heals, 1)
+        self.assertTrue(fighter.heal_broken)
+
+    def test_melee_dodges_after_delay_then_strikes(self):
+        # Essai aim9 : fleches parees par le bouclier du Fleau de la Foudre ; esquive puis Y sur son attaque.
+        pad = Pad()
+        pad.enemy_anims["d6e23967"] = ("Attack", 10.0)
+        fighter = BowFighter(pad, options(keep=(0.0, 40.0), melee=True, melee_anims=["Attack"], dodge_kinds=["side"],
+                                          dodge_delays=[0.3], dodge_range=14.0, flurry=1.0))
+        near = b"E,d6e23967,0,0,-500000,2000,2000"
+        fighter.update(Sample.parse(line(1000000, enemy=near)), 10.1)
+        self.assertEqual(pad.commands[-1], ZL)                 # attente du delai, garde verrouillee
+        fighter.update(Sample.parse(line(1100000, enemy=near)), 10.5)
+        self.assertEqual(pad.commands[-1], ZL | X_BUTTON)      # saut de cote
+        fighter.update(Sample.parse(line(1200000, enemy=near)), 11.1)
+        self.assertEqual(pad.commands[-1], ZL)                 # s'approche sans lancer de coup a 5 m
+        close = b"E,d6e23967,0,0,-300000,2000,2000"
+        fighter.update(Sample.parse(line(1300000, enemy=close)), 11.2)
+        self.assertEqual(pad.commands[-1], ZL | Y_BUTTON)
+        fighter.update(Sample.parse(line(1400000, enemy=close)), 11.4)
+        self.assertEqual(pad.commands[-1], ZL)                 # relache Y, sans perdre le verrouillage
+        fighter.update(Sample.parse(line(1500000, enemy=b"E,d6e23967,0,0,-300000,1900,2000")), 11.7)
+        self.assertEqual(pad.commands[-1], ZL | Y_BUTTON)
+        self.assertEqual(fighter.melee_hits, 1)
+        self.assertFalse(fighter.drawn)
+
+    def test_strikes_as_soon_as_rebound_opens(self):
+        pad = Pad()
+        pad.enemy_anims["d6e23967"] = ("Rebound", 10.0)
+        fighter = BowFighter(pad, options(keep=(0.0, 40.0), melee=True, melee_anims=["Rebound"],
+                                          dodge_kinds=["strike"], dodge_delays=[0.0], dodge_range=14.0, flurry=1.0))
+        near = b"E,d6e23967,0,0,-300000,2000,2000"
+        for i, now in enumerate((10.1, 10.2, 10.3)):
+            fighter.update(Sample.parse(line(1000000 + i * 100000, enemy=near)), now)
+        self.assertEqual(pad.commands[-1], ZL | Y_BUTTON)
+
+    def test_teleport_cancels_the_melee_window(self):
+        pad = Pad()
+        pad.enemy_anims["d6e23967"] = ("Rebound", 10.0)
+        fighter = BowFighter(pad, options(keep=(0.0, 40.0), melee=True, melee_anims=["Rebound"],
+                                          dodge_kinds=["strike"], dodge_delays=[0.0], dodge_range=14.0, flurry=1.5))
+        near = b"E,d6e23967,0,0,-300000,2000,2000"
+        fighter.update(Sample.parse(line(1000000, enemy=near)), 10.1)
+        fighter.update(Sample.parse(line(1100000, enemy=near)), 10.2)
+        self.assertEqual(pad.commands[-1], ZL | Y_BUTTON)
+        far = b"E,d6e23967,0,0,-1500000,2000,2000"
+        fighter.update(Sample.parse(line(1200000, enemy=far)), 10.3)
+        fighter.update(Sample.parse(line(1300000, enemy=far)), 10.6)
+        self.assertEqual(fighter.flurry_until, 0.0)
+        self.assertEqual(pad.commands[-1], ZL)
 
     def test_too_far_moves_toward_target(self):
         pad = Pad()

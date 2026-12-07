@@ -29,6 +29,11 @@ from pilot import Pilot, STICK
 from ruta_aim import CAMERA_STICK, FIRE, GUARD, ZR, Sample, shaped
 
 WARP_JUMP = 6.0  # m entre deux releves (<0,2 s) : teleportation, l'anticipation repart de zero
+MELEE_WINDOW = 4.0  # s pendant lesquelles relever les variations de vie apres une ouverture
+MELEE_REACH = 3.5
+MELEE_PRESS = 0.18
+MELEE_RELEASE = 0.20
+ZL, X_BUTTON, Y_BUTTON, A_BUTTON = 0x100, 0x4, 0x8, 0x1
 
 
 # Vitesse de la camera arc bande (tools/camera_rate.py, essai aim2, Eden) : ~0,48 x s^2 rad/s pour un
@@ -98,12 +103,23 @@ class BowFighter:
         self.healed_at = -1e9
         self.bow_changes = 0
         self.bow_lost_at = None
-        self.material_column = getattr(args, "heal_column", 1)
         self.swaps = 0
         self.arrow_index = 0       # 0 : NormalArrow, 1 : BombArrow (roue des fleches)
         self.bombs = 0
         self.bomb_cycle = None     # instant de l'animation pendant laquelle la derniere bombe a ete lancee
         self.bow_shots = 0         # tirs depuis le dernier changement d'arc (Weapon_Bow_033 : 20 tirs)
+        # Corps a corps (--melee) : esquive ou parade pendant une attaque, puis Y (deluge si l'esquive est parfaite).
+        self.melee_cycle = None    # instant de l'animation d'attaque deja traitee
+        self.melee_tries = 0
+        self.melee_try = None      # (instant, type, delai, vie de la cible avant, vie du joueur avant)
+        self.melee_plan = None     # (instant d'execution, type, delai)
+        self.flurry_from = self.flurry_until = 0.0
+        self.swing_at = 0.0
+        self.swing_pressed = False
+        self.melee_stats = {}      # (type, delai) -> [essais, baisse de vie du boss, coups recus]
+        self.melee_hits = 0
+        self.melee_snap_at = None
+        self.seen_anim = None      # derniere animation journalisee (corps a corps : chronologie complete)
 
     def hold_and_capture(self, label):
         """Capture de la fenetre arc bande (verification a l'image du reticule et de la cible)."""
@@ -118,6 +134,17 @@ class BowFighter:
         while proc.poll() is None and time.monotonic() < end:
             self.pilot.pad(GUARD | ZR, ms=500)   # arc garde tendu pendant la capture
             time.sleep(0.35)
+        self.log(f"capture {out}")
+
+    def capture_async(self, label):
+        """Capture sans attente (corps a corps : les appuis continuent pendant la copie d'ecran)."""
+        pid = getattr(self.pilot, "game_pid", 0)
+        if not pid:
+            return
+        self.snaps += 1
+        out = self.pilot.log_file.name.rsplit(".log", 1)[0] + f"_{label}.png"
+        subprocess.Popen([sys.executable, str(Path(__file__).with_name("capture_dd.py")), str(pid), out, "1280"],
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         self.log(f"capture {out}")
 
     def press(self, button, count=1, gap=0.4):
@@ -139,22 +166,30 @@ class BowFighter:
             self.press(button, gap=0.9)
 
     def change_bow(self):
-        """Equipe le premier arc restant apres la casse de l'arc equipe (essai aim2 : 20 tirs par Weapon_Bow_033).
+        """Equipe un autre arc quand plus aucun arc n'est porte (arc casse, ou lache sous une decharge).
 
-        Depuis l'onglet Materiaux (colonne --heal-column), GAUCHE en colonne 1 passe a l'onglet precedent,
-        en colonne 5 : Armures, Boucliers puis Arcs. A, A (« Equiper ») sur la colonne 1, puis retour a la
-        colonne 1 des Materiaux par DROITE (15 appuis) et fermeture par B."""
+        Roue des arcs : ZR + DROITE maintenus, stick droit a droite, DROITE relachee. L'ancien passage
+        par le menu comptait les onglets ; il tombait sur le mauvais quand un onglet etait vide ou que le
+        curseur n'etait pas prepare (essais aim5, aim8 : « Equiper » sur une armure)."""
         self.bow_changes += 1
-        self.open_inventory()
-        self.press(0x1000, self.material_column + 10 + 4)   # GAUCHE : Arcs, colonne 1
-        self.press(0x1, gap=0.8)
-        self.press(0x1, gap=1.0)                             # « Equiper »
-        self.press(0x4000, 15)                               # DROITE : Materiaux, colonne 1
-        self.material_column = 1
-        self.press(0x2, 2, gap=0.9)
+        self.cancel()
+        self.aligned = 0
+        self.pilot.pad(0, ms=100)
+        time.sleep(0.5)
+        held = GUARD | ZR | 0x4000
+        end = time.monotonic() + 1.0
+        while time.monotonic() < end:
+            self.pilot.pad(held, ms=400)
+            time.sleep(0.2)
+        self.pilot.pad(held | CAMERA_STICK, lx=STICK, ly=0, ms=250)
+        time.sleep(0.3)
+        self.pilot.pad(held, ms=400)
+        time.sleep(0.3)
+        self.pilot.pad(GUARD, ms=200)
+        self.bow_shots = 0
         self.bow_lost_at = None
         self.wait_until = time.monotonic() + 1.0
-        self.log(f"arc casse : changement d'arc n.{self.bow_changes} par le menu")
+        self.log(f"plus d'arc porte : changement d'arc n.{self.bow_changes} a la roue (DROITE + stick)")
 
     def quick_swap(self):
         """Change d'arc avant la casse, sans menu : arc tendu, DROITE maintenue (roue des arcs), stick droit
@@ -231,9 +266,92 @@ class BowFighter:
             self.pilot.pad(0x2, ms=150)
             time.sleep(0.9)
         self.healed_at = time.monotonic()
+        self.heal_from = self.heal_peak = hp
         self.wait_until = self.healed_at + 0.3
         self.log(f"soin n.{self.heals} : vie {hp}/{self.hp_max} -> {self.pilot.hp.get(self.pilot.target, ('?',))[0]} "
                  "(message HP envoye une fois par seconde)")
+
+    def melee(self, sample, enemy, anim, anim_at, distance, now, hp):
+        """Corps a corps verrouille (ZL) : a chaque animation --melee-anims annoncee (EAS), esquive ou parade
+        apres un delai, puis Y repete pendant --flurry s (deluge si l'esquive est parfaite).
+
+        Les types (saut de cote, salto arriere, parade ou attaque directe) et les delais sont essayes tour
+        a tour. Une baisse de vie peut aussi venir du partenaire. Le relais journalise l'auteur de l'annonce."""
+        self.cancel()
+        if self.melee_try and now - self.melee_try[0] >= MELEE_WINDOW:
+            at, kind, delay, life0, hp0 = self.melee_try
+            dealt = life0 - enemy.life if enemy.life >= 0 else 0
+            hurt = hp is not None and hp0 is not None and hp < hp0
+            stats = self.melee_stats.setdefault((kind, delay), [0, 0, 0])
+            stats[0] += 1
+            stats[1] += dealt > 0
+            stats[2] += hurt
+            self.melee_try = None
+            self.log(f"bilan {kind} delai {delay:.2f} s : baisse {dealt}, coup recu {'oui' if hurt else 'non'} | "
+                     + " ".join(f"{k}@{d:.2f}={s[0]}/{s[1]}/{s[2]}" for (k, d), s in sorted(self.melee_stats.items())))
+        if now < self.flurry_until:
+            if now < self.flurry_from:
+                return
+            lx = ly = 0.0
+            if distance > 2.5:
+                px, _, pz = sample.player
+                lx, ly = move_stick(sample, enemy.position[0] - px, enemy.position[2] - pz)
+            if distance > MELEE_REACH:
+                self.swing_pressed = False
+                self.swing_at = now
+            elif now >= self.swing_at:
+                self.swing_pressed = not self.swing_pressed
+                self.swing_at = now + (MELEE_PRESS if self.swing_pressed else MELEE_RELEASE)
+            buttons = ZL | (Y_BUTTON if self.swing_pressed else 0)
+            self.pilot.pad(buttons, lx=lx * STICK, ly=ly * STICK, ms=120)
+            if self.melee_snap_at and now >= self.melee_snap_at and self.melee_try:
+                self.melee_snap_at = None
+                self.capture_async(f"{self.melee_try[1]}{self.melee_tries:02d}_{anim}_{distance:.0f}m")
+            return
+        if (self.melee_plan is None and anim in self.args.melee_anims and anim_at != self.melee_cycle
+                and now - anim_at < 1.5 and distance < self.args.dodge_range):
+            self.melee_cycle = anim_at
+            kinds, delays = self.args.dodge_kinds, self.args.dodge_delays
+            i = self.melee_tries
+            kind, delay = kinds[i % len(kinds)], delays[(i // len(kinds)) % len(delays)]
+            self.melee_tries += 1
+            self.melee_plan = (anim_at + delay, kind, delay)
+        if self.melee_plan is not None:
+            at, kind, delay = self.melee_plan
+            if now < at:
+                self.pilot.pad(ZL, ms=200)
+                return
+            if kind == "strike":
+                self.pilot.pad(ZL, ms=100)          # ouverture (rebond) : directement les coups
+            elif kind == "parry":
+                self.pilot.pad(ZL | A_BUTTON, ms=200)
+            elif kind == "back":
+                self.pilot.pad(ZL | X_BUTTON, lx=0, ly=-STICK, ms=200)
+            else:
+                side = 1 if self.melee_tries % 2 else -1
+                self.pilot.pad(ZL | X_BUTTON, lx=side * STICK, ly=0, ms=200)
+            self.melee_plan = None
+            self.melee_try = (now, kind, delay, enemy.life, hp)
+            self.flurry_from = now + (0.0 if kind == "strike" else 0.5)
+            self.flurry_until = min(self.flurry_from + self.args.flurry, now + MELEE_WINDOW)
+            self.swing_at = self.flurry_from
+            self.swing_pressed = False
+            self.melee_snap_at = now + 0.9 if self.snaps < self.args.snap else None
+            self.log(f"{kind} n.{self.melee_tries} pendant {anim} a {distance:.1f} m, {now - anim_at:.2f} s apres l'annonce")
+            return
+        # Verrouillage : camera tournee vers la cible, puis ZL maintenu (Link face a la cible, bouclier pret).
+        aim = sample.project(enemy.position)
+        if aim is None or aim[2] is None:
+            self.pilot.pad(CAMERA_STICK, lx=STICK, ly=0, ms=120)
+            return
+        yaw, pitch, screen = aim
+        if abs(screen[0]) > 0.35:
+            self.pilot.pad(CAMERA_STICK, lx=rate_stick(yaw, self.args.rate_gain) * STICK, ly=0, ms=100)
+            return
+        self.pilot.pad(ZL, ms=200)
+        if now - self.last_status > 3.0:
+            self.last_status = now
+            self.log(f"garde {anim} a {distance:.1f} m")
 
     def log(self, text):
         self.pilot.log(f"combat : {text}")
@@ -244,9 +362,9 @@ class BowFighter:
             self.drawn = False
 
     def pick(self, sample):
-        alive = [e for e in sample.enemies if e.life != 0]
         if self.target is not None:
-            return next((e for e in alive if e.key == self.target), None)
+            return next((enemy for enemy in sample.enemies if enemy.key == self.target), None)
+        alive = [e for e in sample.enemies if e.life != 0]
         if not alive:
             return None
         return min(alive, key=lambda e: math.dist(sample.player, e.position))
@@ -266,9 +384,19 @@ class BowFighter:
                 self.log("cible absente du releve")
             return
 
+        if enemy.life == 0:
+            self.cancel()
+            self.pilot.pad(0, ms=150)
+            self.last_life = 0
+            return
+
         # Vie et resultat du dernier tir.
         if self.last_life is not None and 0 <= enemy.life < self.last_life:
-            if self.pending is None:
+            if self.pending is None and self.melee_try and now - self.melee_try[0] < MELEE_WINDOW:
+                self.melee_hits += 1
+                self.log(f"BAISSE n.{self.melee_hits} pendant la fenetre de melee : vie {self.last_life} -> {enemy.life}/{enemy.max_life} "
+                         f"({self.melee_try[1]}, delai {self.melee_try[2]:.2f} s)")
+            elif self.pending is None:
                 # Baisse sans tir en vol : coup du partenaire (ou autre source), pas compte ici.
                 self.log(f"vie {self.last_life} -> {enemy.life}/{enemy.max_life} sans tir en vol (partenaire ?)")
             else:
@@ -300,6 +428,9 @@ class BowFighter:
         if warped:
             self.log(f"teleportation de {enemy.key:x} vers ({enemy.position[0]:.1f}, {enemy.position[1]:.1f}, {enemy.position[2]:.1f})")
             self.aligned = 0
+            self.melee_plan = None
+            self.flurry_until = 0.0
+            self.melee_snap_at = None
             self.wait_until = max(self.wait_until, now + 0.25)
         if now < self.wait_until:
             return
@@ -313,7 +444,18 @@ class BowFighter:
         # l'arc est relache et Link court de cote (perpendiculairement a la cible) pendant ~1 s.
         hp, self.hp_max = self.pilot.hp.get(self.pilot.target, (None, 0))
         if hp is not None and self.hp_max > 0:
+            heal_from = getattr(self, "heal_from", None)
+            if heal_from is not None:
+                self.heal_peak = max(self.heal_peak, hp)
+                if now - self.healed_at > 6:
+                    self.heal_from = None
+                    if self.heal_peak <= heal_from:
+                        # Curseur du menu pas sur un aliment : A agit sur autre chose (essai aim8 : armure
+                        # retiree). Plus aucun soin par le menu dans cet essai.
+                        self.heal_broken = True
+                        self.log(f"soin sans effet (vie {heal_from} -> {self.heal_peak}) : soins arretes, curseur a preparer")
             if (hp <= self.args.heal_below * self.hp_max and self.heals < self.args.heals
+                    and not getattr(self, "heal_broken", False)
                     and now - self.healed_at > 8):
                 self.heal(hp)
                 return
@@ -331,9 +473,12 @@ class BowFighter:
                 self.log(f"esquive pendant {anim} (vie {hp}/{self.hp_max})")
                 return
 
+        melee = getattr(self.args, "melee", False)
         # Arc casse : plus aucun arc dans les objets portes (WPN) depuis 3 s alors que le flux est vivant.
         alive, bow = carries_bow(getattr(self.pilot, "carried", {}).get(self.pilot.target, {}), now)
-        if alive and not bow:
+        if melee:
+            pass
+        elif alive and not bow:
             if self.bow_lost_at is None:
                 self.bow_lost_at = now
             elif now - self.bow_lost_at > 3.0 and self.bow_changes < self.args.bow_changes:
@@ -344,16 +489,23 @@ class BowFighter:
 
         # Position : rester entre keep[0] et keep[1] m, dans l'arene si elle est donnee.
         near, far = self.args.keep
-        move = None
+        return_to_arena = None
         if self.args.arena:
             cx, cz, radius = self.args.arena
             off = math.hypot(px - cx, pz - cz)
             if off > radius:
-                move = (cx - px, cz - pz)
-        if move is None and flat > far:
+                return_to_arena = (cx - px, cz - pz)
+        move = None
+        if flat > far:
             move = (enemy.position[0] - px, enemy.position[2] - pz)
-        elif move is None and flat < near:
+        elif flat < near:
             move = (px - enemy.position[0], pz - enemy.position[2])
+        if move is not None and melee and (self.melee_plan or now < self.flurry_until):
+            move = None   # esquive ou deluge en cours : ne pas les interrompre par un deplacement
+        if return_to_arena is not None:
+            self.melee_plan = None
+            self.flurry_until = 0.0
+            move = return_to_arena
         if move is not None:
             self.cancel()
             self.aligned = 0
@@ -364,6 +516,12 @@ class BowFighter:
                 self.log(f"placement : {flat:.1f} m de la cible, joueur ({px:.1f}, {pz:.1f})")
             return
 
+        if melee:
+            if (anim, anim_at) != self.seen_anim:
+                self.seen_anim = (anim, anim_at)
+                self.log(f"animation {anim} a {distance:.1f} m (vie {enemy.life})")
+            self.melee(sample, enemy, anim, anim_at, distance, now, hp)
+            return
         if self.shots >= self.args.shots:
             self.cancel()
             return
@@ -478,7 +636,7 @@ def main():
                      help="part de la vie sous laquelle manger (0 : jamais ; menu laisse sur un fruit)")
     cli.add_argument("--heals", type=int, default=6, help="nombre maximal de soins")
     cli.add_argument("--eat", type=int, default=3, help="objets manges par soin")
-    cli.add_argument("--heal-column", type=int, default=1, help="colonne du fruit dans l'onglet Materiaux (1 a 5)")
+    cli.add_argument("--heal-column", type=int, help=argparse.SUPPRESS)  # anciens scripts de reprise
     cli.add_argument("--bow-changes", type=int, default=3, help="changements d'arc maximum (arc casse ou roue)")
     cli.add_argument("--bomb-below", type=float, default=0.0,
                      help="part de la vie de la cible sous laquelle passer aux fleches explosives (0 : jamais)")
@@ -493,6 +651,16 @@ def main():
                      help="delais entre lancer et explosion, essayes tour a tour (s)")
     cli.add_argument("--swap-after", type=int, default=0,
                      help="tirs apres lesquels changer d'arc a la roue, avant la casse (0 : jamais)")
+    cli.add_argument("--melee", action="store_true",
+                     help="corps a corps verrouille (ZL) : esquive ou parade sur les attaques, puis Y")
+    cli.add_argument("--melee-anims", nargs="+", default=["Attack"],
+                     help="animations de la cible qui declenchent l'esquive ou la parade")
+    cli.add_argument("--dodge-kinds", nargs="+", choices=("side", "back", "parry", "strike"), default=["side", "back", "parry"],
+                     help="reactions essayees tour a tour")
+    cli.add_argument("--dodge-delays", type=float, nargs="+", default=[0.2, 0.5, 0.8],
+                     help="delais apres l'annonce de l'attaque (s), essayes tour a tour")
+    cli.add_argument("--dodge-range", type=float, default=14.0, help="distance maximale pour reagir a une attaque (m)")
+    cli.add_argument("--flurry", type=float, default=2.5, help="duree des appuis sur Y apres la reaction (s)")
     args = cli.parse_args()
     runs = Path(__file__).resolve().parents[1] / "build" / "runs"
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))

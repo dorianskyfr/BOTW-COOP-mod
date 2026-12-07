@@ -7,6 +7,12 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-07 — Deuxième phase du Fléau de la Foudre atteinte à deux.** Sur deux instances Eden, depuis le point préparé `ganon-fleau-foudre-isolant`, J2 retire 700 PV en douze coups de mêlée et J1 retire 300 PV en cinq coups. Les deux parties passent de 2 000 à 1 000 PV et les piliers électriques apparaissent chez J1 et J2. Après la casse de sa première épée, J2 équipe l’arme à deux mains par la roue du jeu. Le pilote alterne l’appui et le relâchement de Y et s’approche avant de frapper. L’étourdissement par un pilier et le coup final restent à vérifier. [Journal](docs/evidence/2026-12-07_fleau-foudre_degats-melee_eden.log) · [J1](docs/evidence/2026-12-07_fleau-foudre_phase2_j1_eden.png) · [J2](docs/evidence/2026-12-07_fleau-foudre_phase2_j2_eden.png)
+
+**Rechargement et arrivée tardive — tests automatisés.** Le relais ne met plus en mémoire les PV des quatre Fléaux du château et de la Bête du Fléau. Les annonces en direct restent au format v7. Une demande `STATE` après rechargement dans la même carte, ou à l’arrivée d’un joueur, exclut désormais ces PV. Relais 264/264. La présence effective de chaque joueur au moment du coup final reste à traiter.
+
+**Vah Ruta — reprise préparée `ruta-apres-gardien-j1`.** Les deux copies reprennent à l’entrée avec trois terminaux restants. Le drapeau natif du Gardien est à 1 dans la sauvegarde de J1, établie après son combat, et à 0 dans celle de J2. Les empreintes des copies et des sources concordent. La grille de la grande roue reste à jouer avec ces copies. [Point de reprise](docs/CHECKPOINTS.md#ruta-apres-gardien-j1)
+
 **2026-12-07 (Fléau du Feu vaincu à deux : vérifié en jeu, depuis un point préparé ; défaut 6.90 corrigé).**
 
 Fléau du Feu, essai `aim7`, point préparé `ganon-fleau-feu-fees` (5 fées et vivres par joueur) :
