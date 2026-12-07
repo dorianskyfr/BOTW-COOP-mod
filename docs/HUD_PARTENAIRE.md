@@ -1,4 +1,16 @@
-# HUD du partenaire : état et pistes
+# HUD du partenaire
+
+## Panneau Windows sous Eden
+
+Dans les paramètres du lanceur de développement, cocher « Eden : panneau partenaire » et garder le lanceur ouvert pendant la partie. Le panneau s’affiche à gauche de la mini-carte dans la fenêtre Eden active. Il donne le nombre de cœurs et le maximum, la distance à vol d’oiseau en mètres, le cap cardinal, la connexion et le statut de réanimation. « Réanimé » reste visible quelques secondes après un sauvetage.
+
+Dans `launcher.json`, `PartnerHudName` choisit le pseudonyme affiché par le premier profil et `PartnerHudSecondName` celui affiché par le deuxième profil en mode local. Sans réglage, le panneau utilise le numéro du joueur annoncé dans la session. Les pseudonymes restent des libellés locaux.
+
+Le lanceur réserve un port UDP sur `127.0.0.1` par fenêtre et indique ce port au module du profil. Le jeu envoie des instantanés au panneau avec les données coop déjà disponibles. Le panneau expire si les données s’arrêtent. Le protocole du relais reste en version 7. Le rendu Windows a été retenu après l’essai infructueux du texte de l’horloge. [Captures obtenues dans Ruta](evidence/2026-12-07_hud-partenaire_eden.md)
+
+L’intégration dans le layout natif, l’affichage au-dessus de Link et les pings restent ouverts. Le panneau Windows a été éprouvé sous Eden en mode fenêtré. Les autres modes d’affichage et Ryujinx restent à tester.
+
+## Historique du layout natif
 
 Étude en lecture seule du 2026-12-06 (GPT Plus, relue par l’agent principal). Les adresses sont des décalages depuis `main` 1.9.0 ; elles sont des pistes tant qu’aucun essai sous Eden ne les a validées.
 

@@ -5,6 +5,8 @@ Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, *
 
 ## Reprise gameplay du 2026-12-07
 
+- [V] Le panneau Windows reçoit des datagrammes de `status.cpp` via le fil réseau, sur un port de boucle locale par instance. `status.cpp` lit la scène de la pose distante avant de calculer le cap et la distance. La fermeture du menu laisse repartir le panneau. Le journal d’Eden écrit par blocs et provoquait des trous d’affichage dans le premier prototype. [Mesures et captures](docs/evidence/2026-12-07_hud-partenaire_eden.md)
+- [V] Le Gardien `304e22a6` met J1 à terre près de (−24,30 ; 30,03 ; −34,01), au seuil ouest de la salle. Le sauvetage coop à 84 m rend 12 quarts de cœur et le panneau de J2 indique « Réanimé ». Un nouveau coup survient pendant le délai de réanimation. [Preuves](docs/evidence/2026-12-07_hud-partenaire_eden.md)
 - [V] Le même parcours à deux dans Ruta dure entre 57,5 et 59,0 s sous Eden et Ryujinx avec les mêmes points coop et le même module de développement. Les fenêtres mesurées gardent une médiane d’intervalle proche de 33 ms. Le P95 atteint 38,65 ms chez Eden et 68,57 ms chez Ryujinx sur cet essai. [Méthode et mesures](docs/evidence/2026-12-07_ruta-parcours-eden-ryujinx.md)
 - [V] Le réglage haut de la trompe entraîne `DungeonRotateTagWaterChemical` (`ed9dd95f`) sur les deux profils Eden. Le terminal, la grille et la sphère sont suivis par les relevés d’acteurs. Quand J1 abaisse la trompe, la phase transmise cesse d’avancer et la position du terminal est la même dans les deux jeux. [Relevé](docs/evidence/2026-12-07_ruta-grande-roue_eden.log)
 
