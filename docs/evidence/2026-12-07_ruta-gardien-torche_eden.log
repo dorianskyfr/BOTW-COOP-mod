@@ -1,0 +1,70 @@
+﻿# Ruta, Gardien 304e22a6 (Enemy_Guardian_Mini_Junior_Dark), essai ruta_guard_c1 sous Eden, module de developpement (COOP_REMOTE_PAD, COOP_TEST_RUTA)
+# J1 recharge le point du 06/12 21:11 (entree de Ruta, 1 coeur), J2 le point du 06/12 21:12 (entree, 4 coeurs). Aucun point ecrit pendant l essai.
+# Inventaires releves a l ecran : une torche (2 d attaque) chez chacun, aucun arc ni bouclier ni repas ; J1 porte un Champi silencio.
+# Combat de J2 : script build/runs/guard_fight.py (verrouillage ZL, Y hors des etats AttackWait/Attack/Beam), commandes de manette uniquement.
+
+## Journal du script (J2)
+10:58:06 anim Wait
+10:58:06 anim Walk
+10:58:06 d=3.4 hp=12 vie=None anim=Walk coups=0 gardes=41
+10:58:08 d=5.7 hp=12 vie=None anim=Walk coups=0 gardes=41
+10:58:09 anim AttackWaitRight
+10:58:10 d=4.0 hp=12 vie=None anim=AttackWaitRight coups=0 gardes=56
+10:58:11 anim Wait
+10:58:11 anim Walk
+10:58:12 anim Turn
+10:58:12 anim Wait
+10:58:12 d=2.6 hp=12 vie=None anim=Wait coups=0 gardes=60
+10:58:12 anim Walk
+10:58:13 anim Turn
+10:58:13 vie ennemi 2 304e22a6 98 MainFieldDungeon/RemainsWater
+10:58:13 anim DamageColor
+10:58:14 anim Turn
+10:58:14 vie ennemi 2 304e22a6 96 MainFieldDungeon/RemainsWater
+10:58:14 anim DamageColor
+10:58:14 anim AttackWaitLeft
+10:58:14 anim Turn
+10:58:14 anim DamageColor
+10:58:14 d=2.6 hp=12 vie=96 anim=DamageColor coups=4 gardes=60
+10:58:14 vie ennemi 2 304e22a6 94 MainFieldDungeon/RemainsWater
+10:58:15 anim Turn
+10:58:15 anim AttackWaitRight
+10:58:15 anim DamageColor
+10:58:16 vie ennemi 2 304e22a6 92 MainFieldDungeon/RemainsWater
+10:58:16 d=3.5 hp=12 vie=92 anim=DamageColor coups=6 gardes=63
+10:58:17 anim Wait
+10:58:17 anim BeamSmall
+10:58:17 vie ennemi 2 304e22a6 90 MainFieldDungeon/RemainsWater
+10:58:17 anim DamageColor
+10:58:18 vie ennemi 2 304e22a6 88 MainFieldDungeon/RemainsWater
+10:58:18 vie ennemi 2 304e22a6 86 MainFieldDungeon/RemainsWater
+10:58:19 d=1.9 hp=12 vie=86 anim=DamageColor coups=13 gardes=64
+10:58:19 anim AttackWaitLeft
+10:58:19 anim Turn
+10:58:19 anim DamageColor
+10:58:19 vie ennemi 2 304e22a6 82 MainFieldDungeon/RemainsWater
+10:58:20 anim Turn
+10:58:21 d=2.3 hp=12 vie=82 anim=Turn coups=17 gardes=64
+10:58:21 anim AttackWaitLeft
+10:58:23 d=2.4 hp=12 vie=82 anim=AttackWaitLeft coups=17 gardes=84
+10:58:23 joueur a terre : attente
+10:59:13 fin coups=17 gardes=88 vie=82 hp={1: 4, 2: 0}
+
+## Relais : vie partagee du Gardien
+10:55:09.119 ennemi 09dc6fcf : la main passe a J2 (bail n.37 ; J1 27.9 m, J2 25.9 m, calculees par le serveur)
+10:55:10.357 ennemi dcf37c87 : la main passe a J2 (bail n.38 ; J1 31.5 m, J2 28.4 m, calculees par le serveur)
+10:55:31.281 ennemi ff1df746 : la main passe a J2 (bail n.39 ; J1 33.6 m, J2 31.6 m, calculees par le serveur)
+10:55:33.980 ennemi c3bdc08f : la main passe a J2 (bail n.40 ; J1 34.5 m, J2 32.4 m, calculees par le serveur)
+10:58:13.763 joueur 2 : vie d'ennemi n.1 = 304e22a6 98
+10:58:14.370 joueur 2 : vie d'ennemi n.2 = 304e22a6 96
+10:58:14.977 joueur 2 : vie d'ennemi n.3 = 304e22a6 94
+10:58:15.997 joueur 2 : vie d'ennemi n.4 = 304e22a6 92
+10:58:17.524 joueur 2 : vie d'ennemi n.5 = 304e22a6 90
+10:58:18.130 joueur 2 : vie d'ennemi n.6 = 304e22a6 88
+10:58:18.536 joueur 2 : vie d'ennemi n.7 = 304e22a6 86
+10:58:19.653 joueur 2 : vie d'ennemi n.8 = 304e22a6 82
+
+## Module de J2 : sauvetage
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] sauvetage : Link releve par le partenaire (J1 a 27 m), vie 0 -> 12 quarts (n.1)
+[botw-coop] sauvetage : refuse (sauvetage trop recent, distance 34 m, vie du partenaire 4 quarts, -1 inconnue) -> Game Over
