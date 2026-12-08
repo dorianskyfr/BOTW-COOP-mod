@@ -986,57 +986,70 @@ public sealed class Setup
                 Eden.ApplyImmediatePresent(edenData, _log);
             else
                 Eden.RestorePresent(edenData, _log);  // option retiree depuis un arret brutal
-            var eden = new Process
+            var startInfo = new ProcessStartInfo(exe, $"-g \"{s.BaseNsp}\"")
             {
-                StartInfo = new ProcessStartInfo(exe, $"-g \"{s.BaseNsp}\"")
-                {
-                    UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe),
-                },
-                EnableRaisingEvents = true,
+                UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe),
             };
-            if (s.EdenImmediatePresent)
-                eden.Exited += (_, _) =>
-                {
-                    try { Eden.RestorePresent(edenData, _log); }
-                    catch (Exception e) { _log("Réglage de présentation non remis : " + e.Message); }
-                };
-            StartWithPartnerHud(eden, s, edenData, who);
-            return eden;
+            void RestorePresent()
+            {
+                try { Eden.RestorePresent(edenData, _log); }
+                catch (Exception e) { _log("Réglage de présentation non remis : " + e.Message); }
+            }
+            return StartLoggedGame(startInfo, s, edenData, who, "eden", s.EdenImmediatePresent ? RestorePresent : null);
         }
         _log(who == null ? "Lancement de Ryujinx…" : $"Lancement de Ryujinx ({who})…");
         // Chemin complet : Ryujinx part de son propre dossier, et un chemin relatif introuvable le fait
         // retomber sur le dossier habituel de l'utilisateur (constate a l'essai du 2026-11-15).
         var args = rootDataDir == null ? $"\"{s.BaseNsp}\"" : $"--root-data-dir \"{Path.GetFullPath(rootDataDir)}\" \"{s.BaseNsp}\"";
-        // Journal de Ryujinx (et du mod) dans le dossier de travail : ryujinx.log, ryujinx-joueur2.log...
-        var logName = who == null || who == "joueur 1" ? "ryujinx.log" : $"ryujinx-{who.Replace(' ', '-')}.log";
+        var ryujinx = new ProcessStartInfo(s.RyujinxExe, args)
+        {
+            UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(s.RyujinxExe),
+        };
+        return StartLoggedGame(ryujinx, s, s.RyujinxDataDir(rootDataDir), who, "ryujinx");
+    }
+
+    Process StartLoggedGame(ProcessStartInfo startInfo, Settings s, string dataDir, string who, string name, Action onExit = null)
+    {
+        // Eden attend des descripteurs de sortie valides même depuis le lanceur WinForms sans console.
+        startInfo.RedirectStandardOutput = true;
+        startInfo.RedirectStandardError = true;
+        var logName = who == null || who == "joueur 1" ? $"{name}.log" : $"{name}-{who.Replace(' ', '-')}.log";
         var writer = new StreamWriter(new FileStream(Path.Combine(Work, logName), FileMode.Create, FileAccess.Write, FileShare.ReadWrite),
             new UTF8Encoding(false)) { AutoFlush = true };
-        var p = new Process
-        {
-            StartInfo = new ProcessStartInfo(s.RyujinxExe, args)
-            {
-                UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(s.RyujinxExe),
-                RedirectStandardOutput = true, RedirectStandardError = true,
-            },
-            EnableRaisingEvents = true,
-        };
+        var p = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         var gate = new object();
+        int streams = 2;
         void Write(string line)
         {
-            if (line == null)
-                return;
             lock (gate)
             {
-                try { writer.WriteLine(line); } catch (ObjectDisposedException) { }
+                if (streams == 0)
+                    return;
+                if (line != null)
+                    writer.WriteLine(line);
+                else if (--streams == 0)
+                    writer.Dispose();
             }
         }
         p.OutputDataReceived += (_, e) => Write(e.Data);
         p.ErrorDataReceived += (_, e) => Write(e.Data);
-        p.Exited += (_, _) => { lock (gate) writer.Dispose(); };
-        try { StartWithPartnerHud(p, s, s.RyujinxDataDir(rootDataDir), who); }
-        catch { writer.Dispose(); throw; }
-        p.BeginOutputReadLine();
-        p.BeginErrorReadLine();
+        if (onExit != null)
+            p.Exited += (_, _) => onExit();
+        try
+        {
+            StartWithPartnerHud(p, s, dataDir, who);
+            p.BeginOutputReadLine();
+            p.BeginErrorReadLine();
+        }
+        catch
+        {
+            lock (gate)
+            {
+                streams = 0;
+                writer.Dispose();
+            }
+            throw;
+        }
         return p;
     }
 
