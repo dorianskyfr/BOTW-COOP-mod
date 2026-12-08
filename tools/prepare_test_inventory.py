@@ -80,6 +80,15 @@ def write(data, items, name_offs, val_offs, eq_offs):
     return bytes(out)
 
 
+def remove(items, name):
+    """Retire tous les exemplaires de name (points prepares : remplacer un equipement sans depasser la
+    capacite de la sacoche, par exemple 5 arcs). Rend le nombre retire."""
+    kept = [item for item in items if item[0] != name]
+    removed = len(items) - len(kept)
+    items[:] = kept
+    return removed
+
+
 def insert(items, name, value, equip):
     cat = category(name)
     if cat == 6:

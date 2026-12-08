@@ -45,3 +45,18 @@ class PreparedSourceTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "note de provenance"):
             self.run_make("--prepared-source")
         self.assertFalse(self.library.exists())
+
+
+class InventoryReplacementTests(unittest.TestCase):
+    def test_remove_then_insert_keeps_bow_pouch_within_capacity(self):
+        # Point Ganon a l'arc ancien : sacoche de 5 arcs pleine chez J1 (arc 014 + quatre arcs 033).
+        import prepare_test_inventory as pti
+        items = [["Weapon_Bow_014", 2000, 0], ["Weapon_Bow_033", 2000, 1], ["Weapon_Bow_033", 2000, 0],
+                 ["Weapon_Bow_033", 2000, 0], ["Weapon_Bow_033", 2000, 0], ["NormalArrow", 200, 1]]
+        self.assertEqual(pti.remove(items, "Weapon_Bow_033"), 4)
+        for equip in (True, False, False):
+            pti.insert(items, "Weapon_Bow_023", 12000, equip)
+        bows = [i for i in items if pti.category(i[0]) == 1]
+        self.assertEqual(len(bows), 4)
+        self.assertEqual([i[0] for i in bows if i[2]], ["Weapon_Bow_023"])   # un seul arc equipe
+        self.assertEqual(pti.remove(items, "Weapon_Bow_999"), 0)

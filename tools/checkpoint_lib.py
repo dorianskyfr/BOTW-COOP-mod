@@ -157,13 +157,17 @@ def build_slot(src_slot, dst_profile, args, player):
     for spec in args.flag + (args.j1_flag if player == 1 else args.j2_flag):
         changes.append(apply_flag(buf, spec))
     items = args.item + (args.j1_item if player == 1 else args.j2_item)
-    if items:
+    removals = getattr(args, "remove_item", [])
+    if items or removals:
         inv, n_offs, v_offs, e_offs = pti.read(bytes(buf))
+        for name in removals:
+            changes.append(f"objets retires : {name} x{pti.remove(inv, name)}")
         for spec in items:
             parts = spec.split(":")
             pti.insert(inv, parts[0], int(parts[1]), len(parts) > 2 and parts[2] == "e")
         buf = bytearray(pti.write(bytes(buf), inv, n_offs, v_offs, e_offs))
-        changes.append("objets ajoutes : " + " ".join(items))
+        if items:
+            changes.append("objets ajoutes : " + " ".join(items))
     out = os.path.join(coop, "0", "game_data.sav")
     with open(out, "wb") as destination:
         destination.write(buf)
@@ -335,7 +339,7 @@ def main():
     mk.add_argument("--j1-map")
     mk.add_argument("--j2-map")
     mk.add_argument("--angle", type=float)
-    for o in ("--flag", "--item", "--j1-item", "--j2-item", "--j1-flag", "--j2-flag"):
+    for o in ("--flag", "--item", "--j1-item", "--j2-item", "--j1-flag", "--j2-flag", "--remove-item"):
         mk.add_argument(o, action="append", default=[])
     mk.add_argument("--note", default="")
     ins = sub.add_parser("install")

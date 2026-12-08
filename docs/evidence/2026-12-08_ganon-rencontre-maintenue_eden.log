@@ -1,0 +1,51 @@
+Essais ganon09 et ganon10 - Ganon Fleau a deux sous Eden 0.2.1 (2026-12-08)
+==========================================================================
+
+Point de depart : point prepare ganon-bossroom0-prepare (docs/CHECKPOINTS.md), copie sur deux profils
+jetables. Prepare, pas une progression naturelle. Vie du boss jamais modifiee par un outil : chaque baisse
+vient d'une fleche tiree par le pilote de manette (tools/combat_aim.py) ou du partage de la rencontre commune.
+
+ganon09 (module de developpement avant la presence elargie)
+-----------------------------------------------------------
+relais :
+  09:15:51.210 rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+  09:15:54.524 rencontre 067c1183 fermee (tentative n.1)
+  -> fermeture 3 s apres l'ouverture, pendant les conseils de fin d'introduction (evenement en cours :
+     le plugin cessait d'annoncer la presence). Aucune autre fermeture ensuite.
+pilotes :
+  J1 : TOUCHE n.1  vie 8000 -> 7950 (21.7 m) ... TOUCHE n.18 vie 6700 -> 6650 (20.0 m)
+  J2 : TOUCHE n.1  vie 8000 -> 7950 (19.4 m) ... TOUCHE n.18 vie 6350 -> 6300 (28.3 m)
+  36 coups, 8000 -> 6300 PV dans les deux parties.
+Correctif : encounter_presence.hpp (entree a 60 m, maintien jusqu'a 160 m) et presence maintenue pendant
+un evenement pour un participant deja entre (encounters.cpp). Test : tools/test_encounter_presence.cpp.
+
+ganon10 (module avec le correctif)
+----------------------------------
+relais :
+  09:30:05.257 joueur 1 : present dans la rencontre 067c1183 (8000/8000 PV, MainField)
+  09:31:13.120 joueur 2 : present dans la rencontre 067c1183 (8000/8000 PV, MainField)
+  09:31:13.120 rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+  -> aucune fermeture jusqu'a l'arret de l'essai vers 09:56 (environ 25 minutes), conseils compris.
+pilotes (soins par le menu actifs) :
+  J1 : TOUCHE n.1  vie 8000 -> 7950 (19.8 m) ... TOUCHE n.56 vie 3770 -> 3720 (35.1 m), 13 soins
+  J2 : TOUCHE n.1  vie 8000 -> 7950 (19.6 m) ... TOUCHE n.51 vie 3700 -> 3650 (24.9 m), 20 soins
+  Les deux pilotes comptent aussi les baisses recues du partenaire comme TOUCHE.
+seconde phase :
+  vers 4000 PV, les deux jeux jouent Demo717_0 (EventFlow : GanonBgm_Start_LatterHalf, Demo717_0_Down,
+  Demo717_0_OnWall). Les coups de J1 font ensuite 15 PV. Captures ganon10_phase2_j1/j2 : Ganon entoure
+  d'une barriere orange chez J1. Plus aucune fleche ne touche pendant les six dernieres minutes ; la parade
+  du laser reste a piloter.
+
+Ecart de vie entre les deux parties (defaut ouvert)
+---------------------------------------------------
+  Vie finale lue par les pilotes : J1 3720, J2 3650.
+  J1 : 8000 - 3720 = 4280 PV retires, dont 1850 recus de J2 -> 2430 PV de coups propres.
+  J2 : 8000 - 3650 = 4350 PV retires, dont 2400 recus de J1 -> 1950 PV de coups propres.
+  Pertes : 30 PV de J1 vers J2 (un coup de 30 en seconde phase recu comme 15), 100 PV de J2 vers J1
+  (dont le dernier coup 3700 -> 3650, absent du journal de J1 85 s plus tard).
+  Le module et le relais n'ecrivaient aucune trace des envois de degats. Le module de developpement
+  compile depuis l'essai journalise maintenant chaque envoi, chaque degat recu ecarte, chaque baisse
+  absorbee pendant un evenement et chaque message perime ; le relais journalise chaque degat transmis
+  ou ecarte. Cause a etablir au prochain essai.
+
+Fichiers bruts : build/runs/ganon09_*, build/runs/ganon10_* (non versionnes, volumineux).

@@ -27,6 +27,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-fleau-feu-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau du Feu d'abord, 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-fleau-foudre-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre (trois autres Fleaux marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-fleau-foudre-isolant` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre, tenue isolante complete portee, 20 coeurs, 4 arcs, 5 fees et vivres |
+| `ganon-bossroom0-arc-ancien` | ganon | avant-boss | prepared | non | Entree haute du Sanctuaire devant Ganon, trois arcs anciens et 600 fleches |
 | `ganon-bossroom0-prepare` | ganon | avant-boss | prepared | oui | Entree haute du Sanctuaire, reprise independante devant Ganon |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
@@ -47,6 +48,21 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-147.4, 144.8, -1159.3].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent sur l'ascenseur du sanctuaire du chateau (-147; 143; -1159), acteurs DgnObj_EntranceElevatorSP/TerminalSP presents, les deux joueurs rejoignent le terminal (-155; -1159), J1 voit J2. Lizalfos et Gardiens a proximite. ([preuve](evidence/2026-12-07_checkpoint-chateau-saas-kosah_j1-voit-j2_eden.png))
+
+## ganon-bossroom0-arc-ancien
+
+- Entree haute du Sanctuaire devant Ganon, trois arcs anciens et 600 fleches (prepared, ganon, avant-boss), cree le 2026-12-08, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Copie de ganon-bossroom0-prepare. Les arcs de garde royal (20 tirs) sont remplaces a la main par trois arcs anciens (120 tirs, objet du jeu) et 400 fleches normales sont ajoutees : un combat complet contre Ganon (8000 PV) demande plus de tirs que le premier equipement. Les quatre Die_PGanon* restent prepares. Preparation, pas une progression naturelle.
+- **J1** : source `build/checkpoints/ganon-bossroom0-prepare/j1/01007EF00011E000/coop/0` (SHA-256 `f307c035efc7ab59...`), copie SHA-256 `e981fb75a2fddcf224bbe27e8f62f114feed492efbfdf7940b87358f1e810c5a`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_023 12000 (equipe), Weapon_Bow_023 12000, Weapon_Bow_023 12000, NormalArrow 600 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : objets retires : Weapon_Bow_033 x4.
+  Changement : objets ajoutes : Weapon_Bow_023:12000:e Weapon_Bow_023:12000 Weapon_Bow_023:12000 NormalArrow:400.
+- **J2** : source `build/checkpoints/ganon-bossroom0-prepare/j2/01007EF00011E000/coop/0` (SHA-256 `d27dccce1f5672aa...`), copie SHA-256 `39bccdf6c6b38c6b2d5720917e95950736cd7631d55a73fbfe46c995c641fb42`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_023 12000 (equipe), Weapon_Bow_023 12000, Weapon_Bow_023 12000, NormalArrow 600 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : objets retires : Weapon_Bow_033 x4.
+  Changement : objets ajoutes : Weapon_Bow_023:12000:e Weapon_Bow_023:12000 Weapon_Bow_023:12000 NormalArrow:400.
 
 ## ganon-bossroom0-prepare
 

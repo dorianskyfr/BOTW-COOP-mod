@@ -1,0 +1,42 @@
+Essais talk01 et talk02 - annonce des conversations de PNJ, Eden 0.2.1 (2026-12-08)
+==================================================================================
+
+Point de depart : point prepare medoh-depart-equipe (ecurie de la Piste des Piafs), deux profils
+jetables t_lib_1 / t_lib_2, module de developpement. Aucun evenement natif n'est rejoue chez le partenaire.
+
+talk01 (regle IsConversation limitee aux entrees « Talk »)
+---------------------------------------------------------
+J1 parle a Kanny (voyageur Npc_Road_005). Le jeu affiche sa conversation
+(2026-12-08_dialogue-kanny_j1_eden.png). Journal de J1 :
+  [botw-coop] evenement demande : Npc_Road_005 / Near -> accepte
+  [botw-coop] evenement demande : Npc_Road_005 / RetMSG_Taba_00 -> accepte
+-> aucune annonce : l'entree « RetMSG_Taba_00 » n'etait pas reconnue comme conversation.
+Correctif : releve des points d'entree des 497 flowcharts Event/Npc_*.sbeventpack de la RomFS 1.9.0
+(Talk : 484 PNJ ; MSG_<nom>_NN / RetMSG_<nom>_NN : voyageurs ; hello : 37 ; ClerkAsk : 29 marchands ;
+remarques ambiantes : Near, ..._Near, NearActorsTalk, MeetingNear). Regle elargie dans dialogue_rules.hpp,
+cas ajoutes a tools/test_dialogue_rules.cpp. Le libelle Npc_Road_005_Name existe dans ActorType/NPC.msbt.
+
+talk02 (module avec la regle elargie)
+-------------------------------------
+Pendant la fermeture des conseils (A repete), J2 engage la conversation avec Ponthos.
+Journal de J2 :
+  [botw-coop] evenement demande : Npc_RitoHatago003 / Talk -> accepte
+  [botw-coop] dialogue : Npc_RitoHatago003 / Talk annonce au partenaire
+Relais :
+  10:12:24.907 joueur 2 : conversation Npc_RitoHatago003 Talk
+  10:12:30.299 joueur 2 : conversation Npc_RitoHatago003 Talk
+  10:12:35.776 joueur 2 : conversation Npc_RitoHatago003 Talk
+  10:12:41.058 joueur 2 : conversation Npc_RitoHatago003 Talk
+  (quatre conversations : le script d'essai appuie sur A toutes les 2,5 s)
+Journal de J1 :
+  [botw-coop] dialogue du partenaire : J2 Npc_RitoHatago003 / Talk, bandeau « J2 parle à Ponthos (0 m) »
+  (deux fois ; les deux Link partent du meme point de la sauvegarde preparee, d'ou 0 m)
+Captures : 2026-12-08_dialogue-annonce_j1_eden.png (bandeau chez J1),
+           2026-12-08_dialogue-ponthos_j2_eden.png (invite « Talk » de Ponthos chez J2).
+
+Limites
+-------
+- Le sens J1 -> J2 et une entree de voyageur (RetMSG_*) annoncee n'ont pas ete vus en jeu : le pilote de
+  deplacement est reste bloque dans l'ecurie et Kanny etait reparti. La regle est couverte par les tests.
+- Seule l'annonce est faite : texte partage, mode spectateur, choix et invitation restent a faire.
+- Deux des quatre conversations ont produit un bandeau chez J1 ; l'ecart n'est pas explique.
