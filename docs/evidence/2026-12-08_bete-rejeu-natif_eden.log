@@ -1,0 +1,44 @@
+Bete du Fleau - essai bete-native-replay sous Eden 0.2.1 / BOTW 1.9.0, 2026-12-08
+Deux profils jetables t_bete_direct_1 et t_bete_direct_2, point prepare bete-ciblage-direct.
+Introduction lancee dans chaque copie. Arcs de lumiere choisis par la roue du jeu.
+Patch natif de developpement 6bf7745, relais indexe 2148111 et pilote cible 731992b.
+Pendant le combat, le pilote ne modifie ni vie ni drapeau. Module et ROM de test locaux.
+
+[Rencontres ouvertes depuis le relais, port 47801]
+21:42:56.911 rencontre 9b3e2eff ouverte (J1, J2), tentative n.1, vie 8
+21:43:46.409 rencontre 9b3e2eff fermee (tentative n.1)
+21:46:25.599 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+21:49:09.057 joueur 1 : oeil 00 sur 9b3e2eff, tentative n.2 -> J2
+
+[Tirs controles par la telemetrie du jeu]
+J2, premier contournement: 220.1s combat : 2735 releves, 0 tirs, 0 touches
+J2, --weak-index 0: 81.5s combat : tir n.1 sur 7ea00000 (?) a 20.1 m, vie 8, ecran (+0.011, -0.003), vitesse (-0.2, -0.4)
+J2, --weak-index 0: 83.2s combat : manque (tir n.1, 20.1 m, ecart (+0.011, -0.003))
+J2, --weak-index 0: 140.1s combat : 1002 releves, 1 tirs, 0 touches
+J1, --weak-index 0: 161.2s combat : tir n.1 sur 7ea00000 (?) a 17.8 m, vie 8, ecran (+0.008, -0.002), vitesse (-0.9, +0.1)
+J1, --weak-index 0: 161.5s combat : TOUCHE n.1 : vie 8 -> 7/8 (tir n.1, 17.8 m)
+J1, --weak-index 0: 161.6s combat : jeu : indice de point faible demande 1 fois, dernier 0 (tir en vol : non, vie 7/8)
+J1, --weak-index 0: 210.1s combat : 2631 releves, 1 tirs, 1 touches
+
+Position juste avant l'impact, J1 (-303.70, 126.85, 540.74), oeil 00 (-300.4, 132.6, 557.2).
+
+[Observations apres le vrai tir de J1, sans nouveau tir de J2]
+21:49:34 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
+21:49:37 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
+21:50:35 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
+21:51:45 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
+21:52:44 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
+21:53:05 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
+21:53:54 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
+21:54:52 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
+21:56:02 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
+J1: [botw-coop] rencontre : oeil local 00 retire (masque 00023ffe, tentative n.2)
+21:49:34 J2 ('0x828', ('0x828', '0x23fff'), 8, False)
+21:50:39 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
+21:51:38 J2 ('0x828', ('0x828', '0x23fff'), 8, False)
+21:52:48 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
+21:53:05 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
+21:53:46 J2 ('0x828', ('0x828', '0x23fff'), 8, False)
+21:54:56 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
+21:55:55 J2 ('0x210', ('0x210', '0x23ffe'), 7, False)
+J2: [botw-coop] rencontre : oeil distant 00 applique par DamageNN (8 -> 7, masque 00023ffe)
