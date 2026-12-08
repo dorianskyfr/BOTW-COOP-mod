@@ -728,16 +728,18 @@ def main():
     #   ENCD <joueur> <hachage> <tentative> <degats> <carte>    degats d'un joueur, pour cette tentative seulement
     #   ENCOFF 0 <hachage> <tentative> <carte>                  rencontre fermee (depart, mort, deconnexion)
     # Rien n'est garde pour un joueur absent ni rejoue a une tentative suivante.
+    beast_hash = 0x9b3e2eff
     encounters = {}  # (carte, hachage) -> Encounter
     encounter_attempt = [0]
 
     class Encounter:
-        __slots__ = ("present", "attempt", "members")
+        __slots__ = ("present", "attempt", "members", "beast_eyes")
 
         def __init__(self):
-            self.present = {}  # joueur -> (instant, vie, max)
+            self.present = {}  # joueur -> (instant, vie, max, masque de la Bete ou None)
             self.attempt = 0
             self.members = frozenset()
+            self.beast_eyes = None
 
     def encounter_members(key, enc, now):
         scene, _ = key
@@ -745,13 +747,11 @@ def main():
                 and enc.present[c.pid][0] >= c.scene_since and now - enc.present[c.pid][0] <= ENCOUNTER_FRESH]
 
     def encounter_progress(h, report):
-        _, life, maximum = report
+        _, life, maximum, eyes = report
         if h == 0x067c1183 and maximum == 8000:
             return maximum, life <= 4000
-        if h == 0x9b3e2eff:
-            # La vie egale ne prouve pas l'egalite des yeux detruits. Une vie differente
-            # suffit a constater un decalage de progression a l'admission.
-            return maximum, life
+        if h == beast_hash:
+            return maximum, life, eyes
         return maximum, None
 
     def encounter_update(key, enc, now):
@@ -775,6 +775,7 @@ def main():
             return
         previous, enc.members = enc.members, roster
         previous_attempt = enc.attempt
+        enc.beast_eyes = enc.present[members[0].pid][3] if roster else None
         if roster:
             encounter_attempt[0] += 1
             enc.attempt = encounter_attempt[0]
@@ -792,7 +793,7 @@ def main():
                     break
                 send(c, f"ENCON 0 {h:08x} {attempt} {baseline} {scene}\n", state_scene=scene)
 
-    def encounter_report(client, h, life, max_life, now):
+    def encounter_report(client, h, life, max_life, now, eyes=None):
         if client.pilot or not in_scene(client, client.scene, now):
             return
         key = (client.scene, h)
@@ -809,28 +810,37 @@ def main():
             enc = encounters[key] = Encounter()
         if client.pid not in enc.present:
             log(f"joueur {client.pid} : present dans la rencontre {h:08x} ({life}/{max_life} PV, {client.scene})")
-        enc.present[client.pid] = (now, life, max_life)
+        enc.present[client.pid] = (now, life, max_life, eyes)
         encounter_update(key, enc, now)
 
-    def encounter_damage(client, h, attempt, damage, now):
+    def encounter_damage(client, h, attempt, damage, now, eye=None):
         key = (client.scene, h)
         enc = encounters.get(key)
-        if enc is None or not (0 < damage < 10**8):
-            log(f"joueur {client.pid} : degats {damage} PV sur {h:08x} ecartes (rencontre inconnue)")
+        if enc is None or (eye is None and not 0 < damage < 10**8):
             return
         encounter_update(key, enc, now)
         if enc.attempt != attempt or (client.pid, client.scene_since) not in enc.members:
             log(f"joueur {client.pid} : degats {damage} PV sur {h:08x} ecartes "
                 f"(tentative {attempt}, en cours {enc.attempt}, membre {(client.pid, client.scene_since) in enc.members})")
             return
+        if eye is not None:
+            if h != beast_hash or not 0 <= eye < 17 or enc.beast_eyes is None or not enc.beast_eyes & (1 << eye):
+                return
+            enc.beast_eyes &= ~(1 << eye)
+            event = f"ENEYE {client.pid} {h:08x} {attempt} {eye} {client.scene}\n"
+        elif enc.beast_eyes is None:
+            event = f"ENCD {client.pid} {h:08x} {attempt} {damage} {client.scene}\n"
+        else:
+            return
         targets = []
         for c in list(clients.values()):
             if enc.attempt != attempt or (client.pid, client.scene_since) not in enc.members:
                 break
             if c is not client and c.sock in clients and (c.pid, c.scene_since) in enc.members:
-                send(c, f"ENCD {client.pid} {h:08x} {attempt} {damage} {client.scene}\n", scene_source=client)
+                send(c, event, scene_source=client)
                 targets.append(f"J{c.pid}")
-        log(f"joueur {client.pid} : degats {damage} PV sur {h:08x}, tentative n.{attempt} -> {', '.join(targets) or 'personne'}")
+        label = f"oeil {eye:02d}" if eye is not None else f"degats {damage} PV"
+        log(f"joueur {client.pid} : {label} sur {h:08x}, tentative n.{attempt} -> {', '.join(targets) or 'personne'}")
 
     def encounter_leave(client, now):
         for key, enc in list(encounters.items()):
@@ -841,7 +851,7 @@ def main():
         for key, enc in list(encounters.items()):
             if encounters.get(key) is not enc:
                 continue
-            for pid, (t, _, _) in list(enc.present.items()):
+            for pid, (t, *_progress) in list(enc.present.items()):
                 if now - t > ENCOUNTER_FRESH or not any(c.pid == pid for c in clients.values()):
                     enc.present.pop(pid, None)
             encounter_update(key, enc, now)
@@ -1068,7 +1078,17 @@ def main():
                     continue
                 elif ledger is not None and ledger.handle(client, parts):
                     continue
-                elif parts and parts[0] in ("ENC", "ENCD"):
+                elif parts and parts[0] == "ENB":
+                    if len(parts) != 6 or parts[5] != client.scene or parts[1] != "9b3e2eff":
+                        continue
+                    try:
+                        life, maximum = int(parts[2]), int(parts[3])
+                        eyes = int(parts[4], 16)
+                    except ValueError:
+                        continue
+                    if maximum == 8 and 0 < life <= maximum and 0 <= eyes <= 0x3ffff:
+                        encounter_report(client, beast_hash, life, maximum, time.monotonic(), eyes)
+                elif parts and parts[0] in ("ENC", "ENCD", "ENEYE"):
                     # Rencontre commune : presence ou degats (valeurs entieres bornees, hachage hexadecimal).
                     if len(parts) not in (4, 5) or (len(parts) == 5 and parts[4] != client.scene):
                         continue
@@ -1081,6 +1101,8 @@ def main():
                         continue
                     if parts[0] == "ENC":
                         encounter_report(client, h, a, b, time.monotonic())
+                    elif parts[0] == "ENEYE":
+                        encounter_damage(client, h, a, 1, time.monotonic(), eye=b)
                     else:
                         encounter_damage(client, h, a, b, time.monotonic())
                 elif parts == ["STATE"]:

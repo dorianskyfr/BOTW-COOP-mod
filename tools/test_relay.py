@@ -819,6 +819,63 @@ def encounter_progress_tests(check):
         relay.wait()
 
 
+def beast_eye_tests(check):
+    port = free_port()
+    relay = start_relay(port, None)
+    a = b = None
+    h = "9b3e2eff"
+    try:
+        a, b = Fake(port), Fake(port)
+        a.send(MTX)
+        b.send(MTX)
+        a.expect("MTX 2 ")
+        b.expect("MTX 1 ")
+        a.send(f"ENB {h} 8 8 23fff MainField")
+        b.send(f"ENC {h} 8 8 MainField\nHP 8 16")
+        a.expect("HP 2 ")
+        check("yeux : un module historique ne rejoint pas la tentative indexee", not a.take("ENCON "))
+
+        b.send(f"ENB {h} 8 8 23fff MainField")
+        attempt = a.expect("ENCON ").split()[3]
+        b.expect("ENCON ")
+        a.send(f"ENCD {h} {attempt} 5\nENEYE {h} {attempt} 17 MainField\nENEYE {h} {attempt} 0 MainField")
+        hit = b.expect("ENEYE ")
+        check("yeux : un index valide est transmis, les degats bruts et l'oeil final sont ignores",
+              hit.split()[2:5] == [h, attempt, "0"] and not b.take("ENCD "))
+
+        b.send(f"ENEYE {h} {attempt} 0 MainField\nENEYE {h} {attempt} 3 MainField\nHP 8 16")
+        second = a.expect("ENEYE ")
+        a.expect("HP 2 ")
+        check("yeux : deux coups sur le meme oeil comptent une fois et un autre oeil est conserve",
+              second.split()[2:5] == [h, attempt, "3"] and not a.take("ENEYE "))
+
+        b.close()
+        a.expect("ENCOFF ")
+        b = Fake(port)
+        b.send(MTX)
+        a.send(MTX)
+        a.expect("MTX 2 ")
+        b.expect("MTX 1 ")
+        a.send(f"ENB {h} 6 8 23ff6 MainField")
+        b.send(f"ENB {h} 6 8 23ff5 MainField\nHP 8 16")
+        a.expect("HP 2 ")
+        check("yeux : la meme vie avec des yeux differents laisse deux combats individuels", not a.take("ENCON "))
+        b.send(f"ENB {h} 6 8 23ff6 MainField")
+        new = a.expect("ENCON ").split()[3]
+        b.expect("ENCON ")
+        b.send(f"ENEYE {h} {attempt} 5 MainField\nENEYE {h} {new} 3 MainField\nENEYE {h} {new} 4 MainField")
+        hit = a.expect("ENEYE ")
+        check("yeux : nouvelle tentative, ni ancien impact ni oeil deja retire ne sont rejoues",
+              int(new) > int(attempt) and hit.split()[2:5] == [h, new, "4"])
+    finally:
+        if a is not None:
+            a.close()
+        if b is not None:
+            b.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_visit_tests(check):
     """Les dégâts en file et les tentatives suivent la visite de chaque participant."""
     port = free_port()
@@ -1888,6 +1945,7 @@ def main():
     encounter_tests(check)
     encounter_visit_tests(check)
     encounter_progress_tests(check)
+    beast_eye_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")
