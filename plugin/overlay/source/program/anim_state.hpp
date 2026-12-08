@@ -1,6 +1,7 @@
 #pragma once
 
 #include <atomic>
+#include <cstddef>
 #include <cstdint>
 
 /*
@@ -54,5 +55,14 @@ namespace coop::anim_state {
     /* Derniere action du joueur distant et compteur (fil reseau -> fil du jeu). */
     inline std::atomic<std::uint8_t> g_RemoteAction { 0 };
     inline std::atomic<std::uint32_t> g_RemoteActions { 0 };
+
+    /*
+     * Outil de developpement (telemetrie de combat) : derniere sequence du creneau 0 d'une liste
+     * surveillee, par exemple celle de Ganon pour reperer son laser (Attack_Eye_*) et sa chute.
+     * Lecture seule : la sequence est toujours jouee. Watch(0) arrete la surveillance.
+     */
+    void Watch(std::uintptr_t list);
+    /* Copie la derniere sequence vue et son numero (0 : aucune depuis Watch). Tout fil. */
+    std::uint32_t Watched(char* out, std::size_t cap);
 
 }

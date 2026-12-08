@@ -80,6 +80,8 @@ class Sample:
     # Mode combat (hors approche de Ruta) : ennemis proches, voir tools/combat_aim.py.
     enemies: tuple = ()
     metals: tuple = ()
+    # Derniere sequence d'animation du boss proche (cle, numero, nom), () si inconnue (champ S).
+    boss_seq: tuple = ()
 
     @classmethod
     def parse(cls, line):
@@ -103,7 +105,14 @@ class Sample:
             cryonis = (-1, -1, -1, -1)
             enemies = []
             metals = []
+            boss_seq = ()
             for record in fields[24:]:
+                if record.startswith(b"S,"):
+                    values = record.split(b",")
+                    if len(values) != 4:
+                        return None
+                    boss_seq = (int(values[1], 16), int(values[2]), values[3].decode("ascii"))
+                    continue
                 if record.startswith(b"E,"):
                     values = record.split(b",")
                     if len(values) != 7:
@@ -131,7 +140,7 @@ class Sample:
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
-                       cryonis, tuple(enemies), tuple(metals))
+                       cryonis, tuple(enemies), tuple(metals), boss_seq)
         except (ValueError, OverflowError):
             return None
 

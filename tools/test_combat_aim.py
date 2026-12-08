@@ -49,6 +49,26 @@ class CombatAimTests(unittest.TestCase):
         self.assertEqual(enemy.position, (0.0, 0.0, -25.0))
         self.assertEqual((enemy.life, enemy.max_life), (2000, 2000))
 
+    def test_parse_reads_boss_sequence(self):
+        sample = Sample.parse(line(1000000, enemy=b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,12,Attack_Eye_Start"))
+        self.assertEqual(len(sample.enemies), 1)
+        self.assertEqual(sample.boss_seq, (0x67c1183, 12, "Attack_Eye_Start"))
+        self.assertIsNone(Sample.parse(line(1000000, enemy=b"S,67c1183,12")))
+
+    def test_parries_laser_announced_by_boss_sequence(self):
+        """Laser de Ganon (champ S) : ZL tenu, A une fois sur deux ; plus de parade apres la fenetre."""
+        from combat_aim import A_BUTTON
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="67c1183", parry_anims=["Attack_Eye_Start"], parry_window=6.0))
+        boss = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,3,Attack_Eye_Start"
+        fighter.update(Sample.parse(line(1000000, enemy=boss)), 10.0)
+        fighter.update(Sample.parse(line(1100000, enemy=boss)), 10.2)
+        self.assertEqual(pad.commands[-2:], [ZL | A_BUTTON, ZL])
+        self.assertEqual(fighter.parries, 1)
+        self.assertEqual(pad.enemy_anims["067c1183"], ("Attack_Eye_Start", 10.0))
+        fighter.update(Sample.parse(line(1200000, enemy=boss)), 16.5)
+        self.assertNotIn(pad.commands[-1], (ZL, ZL | A_BUTTON))
+
     def test_malformed_enemy_record_rejects_sample(self):
         self.assertIsNone(Sample.parse(line(1000000, enemy=b"E,d6e23967,0,0")))
 

@@ -120,6 +120,11 @@ class BowFighter:
         self.melee_hits = 0
         self.melee_snap_at = None
         self.seen_anim = None      # derniere animation journalisee (corps a corps : chronologie complete)
+        # Parade (--parry-anims) : laser de Ganon (Attack_Eye_*), ZL tenu et A repete jusqu'a la fin du rayon.
+        self.boss_seq_count = None  # numero de la derniere sequence du boss lue (champ S de la telemetrie)
+        self.parry_cycle = None
+        self.parries = 0
+        self.parry_press = False
 
     def hold_and_capture(self, label):
         """Capture de la fenetre arc bande (verification a l'image du reticule et de la cible)."""
@@ -369,8 +374,32 @@ class BowFighter:
             return None
         return min(alive, key=lambda e: math.dist(sample.player, e.position))
 
+    def note_boss_seq(self, sample, now):
+        """Sequence du boss lue dans la telemetrie (S) : meme table que les annonces EAS des ennemis ordinaires.
+        Les boss proteges (Ganon, Fleaux) gardent leurs animations locales et n'ont pas d'annonce EAS."""
+        if not sample.boss_seq:
+            return
+        key, count, name = sample.boss_seq
+        if count != self.boss_seq_count:
+            self.boss_seq_count = count
+            self.pilot.enemy_anims[f"{key:08x}"] = (name, now)
+            self.log(f"animation du boss {key:x} : {name} (n.{count})")
+
+    def parry(self, anim, anim_at, distance, now):
+        """Laser : arc relache, ZL tenu (verrouillage et bouclier), A une fois sur deux a chaque releve
+        (~0,2 s) pendant --parry-window s apres le debut de l'animation."""
+        if self.parry_cycle != anim_at:
+            self.parry_cycle = anim_at
+            self.parries += 1
+            self.cancel()
+            self.aligned = 0
+            self.log(f"parade n.{self.parries} : {anim} a {distance:.1f} m")
+        self.parry_press = not self.parry_press
+        self.pilot.pad(ZL | (A_BUTTON if self.parry_press else 0), ms=150)
+
     def update(self, sample, now):
         previous, self.previous = self.previous, sample
+        self.note_boss_seq(sample, now)
         if sample.busy or not sample.view:
             self.cancel()
             self.aligned = 0
@@ -472,6 +501,11 @@ class BowFighter:
                 self.wait_until = now + 1.0
                 self.log(f"esquive pendant {anim} (vie {hp}/{self.hp_max})")
                 return
+
+        parry_anims = getattr(self.args, "parry_anims", ())
+        if anim in parry_anims and now - anim_at < getattr(self.args, "parry_window", 6.0):
+            self.parry(anim, anim_at, distance, now)
+            return
 
         melee = getattr(self.args, "melee", False)
         # Arc casse : plus aucun arc dans les objets portes (WPN) depuis 3 s alors que le flux est vivant.
@@ -661,6 +695,10 @@ def main():
                      help="delais apres l'annonce de l'attaque (s), essayes tour a tour")
     cli.add_argument("--dodge-range", type=float, default=14.0, help="distance maximale pour reagir a une attaque (m)")
     cli.add_argument("--flurry", type=float, default=2.5, help="duree des appuis sur Y apres la reaction (s)")
+    cli.add_argument("--parry-anims", nargs="*", default=[],
+                     help="animations du boss (champ S) pendant lesquelles parer : ZL tenu et A repete "
+                          "(Ganon : Attack_Eye_Start Attack_Eye_Start_Up Attack_Eye_Loop Attack_Eye_Loop_Up)")
+    cli.add_argument("--parry-window", type=float, default=6.0, help="duree maximale de la parade apres l'annonce (s)")
     args = cli.parse_args()
     runs = Path(__file__).resolve().parents[1] / "build" / "runs"
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))

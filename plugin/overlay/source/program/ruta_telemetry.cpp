@@ -2,6 +2,7 @@
 
 #if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
 
+#include "anim_state.hpp"
 #include "clock.hpp"
 #include "cutscene.hpp"
 #include "flags.hpp"
@@ -132,6 +133,7 @@ namespace coop::ruta_telemetry {
          * Lecture seule : aucune vie n'est ecrite.
          */
         struct EnemySeen {
+            std::uintptr_t m_Actor = 0;
             std::uint32_t m_Key = 0;
             float m_Pos[3] = {};
             float m_Dist2 = 0.0f;
@@ -219,6 +221,7 @@ namespace coop::ruta_telemetry {
                 pos[2] = mtx[11];
             }
             EnemySeen seen;
+            seen.m_Actor = info.m_Actor;
             seen.m_Key = info.m_HashId != 0 ? info.m_HashId : static_cast<std::uint32_t>(info.m_Actor);
             std::memcpy(seen.m_Pos, pos, sizeof(pos));
             seen.m_Dist2 = d2;
@@ -262,6 +265,22 @@ namespace coop::ruta_telemetry {
                     line.Float(value, ',');
                 line.Write(e.m_Life, ',');
                 line.Write(e.m_MaxLife, ',');
+            }
+            /* Sequence du creneau 0 de l'ennemi le plus robuste (le boss) : S,<cle>,<numero>,<nom>.
+               Le pilote y lit le laser de Ganon (Attack_Eye_*) et sa chute (Down_*). */
+            int boss = -1;
+            for (int i = 0; i < scan.m_Count; ++i)
+                if (scan.m_Seen[i].m_MaxLife >= 1000 && (boss < 0 || scan.m_Seen[i].m_MaxLife > scan.m_Seen[boss].m_MaxLife))
+                    boss = i;
+            coop::anim_state::Watch(boss >= 0 ? coop::game::GetActorASList(scan.m_Seen[boss].m_Actor) : 0);
+            char seq[48];
+            const auto count = coop::anim_state::Watched(seq, sizeof(seq));
+            if (boss >= 0 && count != 0 && sizeof(line.m_Text) - line.m_Size > 80) {
+                line.Append(" S");
+                line.Write(scan.m_Seen[boss].m_Key, ',', 16);
+                line.Write(count, ',');
+                line.Put(',');
+                line.Append(std::string_view(seq, std::strlen(seq)));
             }
         }
 

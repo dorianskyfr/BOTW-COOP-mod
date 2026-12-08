@@ -27,6 +27,26 @@ namespace coop::anim_state {
         std::atomic<std::uint8_t> s_Local { Ground };
         std::atomic<std::uint32_t> s_Seen { 0 };
 
+        /* Sequence surveillee : compteur pair au repos, impair pendant l'ecriture (lecteurs sans verrou). */
+        std::atomic<std::uintptr_t> s_WatchList { 0 };
+        std::atomic<std::uint32_t> s_WatchSeq { 0 };
+        std::atomic<std::uint32_t> s_WatchCount { 0 };
+        char s_WatchName[48] = {};
+        std::atomic_flag s_WatchLock = ATOMIC_FLAG_INIT;
+
+        void RecordWatched(const char* name) {
+            if (s_WatchLock.test_and_set(std::memory_order_acquire))
+                return; /* autre fil en train d'ecrire : la sequence suivante passera */
+            s_WatchSeq.fetch_add(1, std::memory_order_acq_rel);
+            std::size_t i = 0;
+            for (; i < sizeof(s_WatchName) - 1 && name[i] != '\0'; i++)
+                s_WatchName[i] = name[i];
+            s_WatchName[i] = '\0';
+            s_WatchCount.fetch_add(1, std::memory_order_relaxed);
+            s_WatchSeq.fetch_add(1, std::memory_order_release);
+            s_WatchLock.clear(std::memory_order_release);
+        }
+
         bool StartsWith(const char* s, const char* prefix) {
             return std::strncmp(s, prefix, std::strlen(prefix)) == 0;
         }
@@ -91,10 +111,12 @@ namespace coop::anim_state {
                     const std::uint8_t old = s_Local.exchange(c, std::memory_order_relaxed);
                     if (c != old && s_Seen.fetch_add(1, std::memory_order_relaxed) < 40)
                         Logging.Log("[botw-coop] animation locale : sequence \"%s\" -> etat %u", buf, c);
-                } else if (list != 0 && name != nullptr && name->m_Str != nullptr
-                           && !coop::enemy_life::OnSequenceStart(list, name->m_Str, slot, bank)) {
+                } else if (list != 0 && name != nullptr && name->m_Str != nullptr) {
+                    if (slot == 0 && list == s_WatchList.load(std::memory_order_relaxed))
+                        RecordWatched(name->m_Str);
                     /* Copie d'ennemi suivie : seule l'animation annoncee par l'autre joueur est jouee. */
-                    return;
+                    if (!coop::enemy_life::OnSequenceStart(list, name->m_Str, slot, bank))
+                        return;
                 }
                 Orig(list, a, b, name, slot, bank, flag);
             }
@@ -113,6 +135,36 @@ namespace coop::anim_state {
         const auto list = actor != 0 ? *reinterpret_cast<const std::uintptr_t*>(actor + Actor_ASList) : 0;
         s_PlayerList.store(list, std::memory_order_relaxed);
         coop::champion_fx::SetLocalActor(actor);
+    }
+
+    void Watch(std::uintptr_t list) {
+        if (s_WatchList.exchange(list, std::memory_order_relaxed) != list) {
+            while (s_WatchLock.test_and_set(std::memory_order_acquire)) { }
+            s_WatchSeq.fetch_add(1, std::memory_order_acq_rel);
+            s_WatchName[0] = '\0';
+            s_WatchCount.store(0, std::memory_order_relaxed);
+            s_WatchSeq.fetch_add(1, std::memory_order_release);
+            s_WatchLock.clear(std::memory_order_release);
+        }
+    }
+
+    std::uint32_t Watched(char* out, std::size_t cap) {
+        if (out == nullptr || cap == 0)
+            return 0;
+        for (int tries = 0; tries < 4; tries++) {
+            const auto before = s_WatchSeq.load(std::memory_order_acquire);
+            if (before & 1)
+                continue;
+            const auto count = s_WatchCount.load(std::memory_order_relaxed);
+            std::size_t i = 0;
+            for (; i + 1 < cap && i < sizeof(s_WatchName) - 1 && s_WatchName[i] != '\0'; i++)
+                out[i] = s_WatchName[i];
+            out[i] = '\0';
+            if (s_WatchSeq.load(std::memory_order_acquire) == before)
+                return count;
+        }
+        out[0] = '\0';
+        return 0;
     }
 
     std::uint8_t Local() {
