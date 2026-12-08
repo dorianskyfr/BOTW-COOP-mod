@@ -35,6 +35,7 @@ namespace coop::cutscene {
         char m_Event[48] = {};
         char m_Entry[48] = {};
         int  m_From = 0;
+        std::uint64_t m_Ms = 0; /* heure d'arrivee (fil reseau), locale : jamais transmise */
     };
 
     /* File a un producteur et un consommateur, sans verrou. */

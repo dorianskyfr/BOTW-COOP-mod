@@ -64,6 +64,31 @@ def carries_bow(carried, now, fresh=2.0):
     return bool(recent), any(crc in BOW_CRCS for crc in recent)
 
 
+def eye_normal(rot, point, center):
+    """Face d'un point faible : axe local (colonne de la rotation, lignes monde en 9 valeurs) le plus aligne avec
+    centre -> point, oriente vers l'exterieur. Rend (normale, indice d'axe, alignements) ou None."""
+    out = [p - c for p, c in zip(point, center)]
+    norm = math.hypot(*out)
+    if norm < 1e-3:
+        return None
+    out = [v / norm for v in out]
+    axes = [(rot[j], rot[3 + j], rot[6 + j]) for j in range(3)]
+    dots = [sum(a * o for a, o in zip(axis, out)) for axis in axes]
+    best = max(range(3), key=lambda j: abs(dots[j]))
+    sign = 1.0 if dots[best] >= 0 else -1.0
+    normal = tuple(sign * v for v in axes[best])
+    if math.hypot(normal[0], normal[2]) < 0.3:
+        return None   # oeil tourne vers le haut ou le bas : pas de direction au sol
+    return normal, best, dots
+
+
+def orbit_offset(step, alternate):
+    """Decalage d'orbite en pas : 0, 1, 2... ou, depuis la face, 0, +1, -1, +2, -2..."""
+    if not alternate:
+        return step
+    return (step + 1) // 2 * (1 if step % 2 else -1)
+
+
 def rate_stick(error, gain):
     """Debattement pour tourner a gain x erreur rad/s, en inversant la courbe quadratique du jeu."""
     wanted = min(abs(error) * gain, CAMERA_RATE)
@@ -636,6 +661,13 @@ class BowFighter:
             self.log(f"manque (tir n.{self.shots}, {self.pending[2]:.1f} m, ecart {self.pending[3]})")
             self.pending = None
 
+        # Bete : le jeu a demande l'indice d'un corps (fleche arrivee sur un corps de la Bete ?).
+        last_calls = getattr(self, "last_weak_calls", -1)
+        if sample.weak_calls >= 0 and last_calls >= 0 and sample.weak_calls > last_calls:
+            self.log(f"jeu : indice de point faible demande {sample.weak_calls - last_calls} fois, dernier {sample.weak_last} "
+                     f"(tir en vol : {'oui' if self.pending else 'non'}, vie {enemy.life}/{enemy.max_life})")
+        self.last_weak_calls = sample.weak_calls
+
         # Suivi : vitesse et teleportation.
         warped = False
         if sample.weak_mask != getattr(self, "last_weak_mask", -2):
@@ -662,6 +694,7 @@ class BowFighter:
                          f"{math.dist(weak.position, enemy.position):.1f} m de la cible, "
                          f"{math.dist(weak.position, sample.player):.1f} m du joueur, hauteur {weak.position[1] - sample.player[1]:+.1f} m")
             # On vise le point faible ; la vie suivie reste celle de la cible.
+            self.beast_center = enemy.position
             enemy = replace(weak, life=enemy.life, max_life=enemy.max_life)
         if self.track is not None:
             dt = (sample.us - self.track[0]) / 1e6
@@ -760,7 +793,48 @@ class BowFighter:
             if off > radius:
                 return_to_arena = (cx - px, cz - pz)
         move = None
-        if flat > far:
+        orbit = getattr(self.args, "orbit", 0.0) if enemy.key >= WEAK_KEY_BASE else 0.0
+        if orbit:
+            # Bete (--orbit) : tirer depuis un angle donne autour du point vise ; apres deux manques de suite,
+            # +orbit degres. Hypothese ganon16/17 : l'oeil n'est touchable que du cote ou il est tourne.
+            # ganon17 : deux touches sur le point 00 apres changement d'angle (pas de 60 degres depuis la position
+            # du joueur). Le centre de l'acteur de la Bete ne donne pas la face de l'oeil (essai suivant : aucune).
+            face = None
+            if getattr(self.args, "face", False):
+                rot = dict(sample.weak_rot).get(enemy.key - WEAK_KEY_BASE)
+                center = getattr(self, "beast_center", None)
+                if rot is not None and center is not None:
+                    face = eye_normal(rot, enemy.position, center)
+            if getattr(self, "orbit_key", None) != enemy.key:
+                self.orbit_key = enemy.key
+                self.orbit_step = 0
+                self.orbit_base = math.atan2(px - enemy.position[0], pz - enemy.position[2])
+                self.orbit_face = face is not None
+                if face is not None:
+                    # --face : partir de la face de l'oeil (axe local du corps le plus aligne avec centre -> point).
+                    normal, axis, dots = face
+                    self.orbit_base = math.atan2(normal[0], normal[2])
+                    self.log(f"face de l'oeil {enemy.key - WEAK_KEY_BASE:02d} : axe {axis}, normale "
+                             f"({normal[0]:+.2f}, {normal[1]:+.2f}, {normal[2]:+.2f}), alignements "
+                             f"{', '.join(f'{d:+.2f}' for d in dots)}")
+                self.orbit_progress = (now, math.inf)
+            if self.misses_in_row >= 2:
+                self.misses_in_row = 0
+                self.orbit_step += 1
+                self.orbit_progress = (now, math.inf)
+                self.log(f"orbite : pas {self.orbit_step} autour de {enemy.key - WEAK_KEY_BASE:02d}")
+            angle = self.orbit_base + orbit_offset(self.orbit_step, getattr(self, "orbit_face", False)) * math.radians(orbit)
+            radius = (near + far) / 2
+            spot = (enemy.position[0] + radius * math.sin(angle), enemy.position[2] + radius * math.cos(angle))
+            gap = math.hypot(spot[0] - px, spot[1] - pz)
+            since, best = self.orbit_progress
+            if gap < best - 2.0:
+                self.orbit_progress = (now, gap)
+            elif now - since > 8.0:
+                gap = 0.0   # bloque (patte, relief) : on tire d'ici jusqu'aux deux prochains manques
+            if gap > 4.0:
+                move = (spot[0] - px, spot[1] - pz)
+        elif flat > far:
             move = (enemy.position[0] - px, enemy.position[2] - pz)
         elif flat < near:
             move = (px - enemy.position[0], pz - enemy.position[2])
@@ -881,6 +955,12 @@ def main():
     cli.add_argument("--weak-near", type=float, default=0.0,
                      help="viser l'ennemi le plus proche situe a moins de N m de la cible (points faibles de la "
                           "Bete du Fleau) ; la vie suivie reste celle de la cible (0 : jamais)")
+    cli.add_argument("--orbit", type=float, default=0.0,
+                     help="Bete : apres deux manques de suite sur un point faible, tirer depuis un angle decale de N "
+                          "degres autour de lui, a mi-distance de --keep (0 : jamais)")
+    cli.add_argument("--face", action="store_true",
+                     help="Bete, avec --orbit : partir de la face de l'oeil (rotation du corps publiee dans K), puis "
+                          "alterner +N, -N, +2N... degres autour d'elle")
     cli.add_argument("--weak-unlit", action="store_true",
                      help="essai : viser un point faible publie (K) meme si aucun n'est annonce allume "
                           "(jamais le corps) ; la vie de la cible dit si la touche compte")

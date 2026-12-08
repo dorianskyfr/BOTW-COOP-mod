@@ -5,7 +5,7 @@ import unittest
 import zlib
 from unittest import mock
 
-from combat_aim import CAMERA_RATE, X_BUTTON, Y_BUTTON, ZL, BowFighter, carries_bow, move_stick, rate_stick
+from combat_aim import CAMERA_RATE, X_BUTTON, Y_BUTTON, ZL, BowFighter, carries_bow, eye_normal, move_stick, orbit_offset, rate_stick
 from ruta_aim import FIRE, GUARD, MARKER, ZR, Sample
 
 # Camera a l'origine regardant vers -z (matrice de vue identite), fovy 0,9 rad, aspect 16/9.
@@ -241,6 +241,26 @@ class CombatAimTests(unittest.TestCase):
         self.assertIsNotNone(sample)
         self.assertEqual([index for index, _ in sample.weak_points], [0, 4, 9])
         self.assertEqual(sample.weak_active, frozenset({0}))
+        self.assertEqual((sample.weak_calls, sample.weak_last), (-1, -1))
+        later = Sample.parse(base + b"Q,211,15,42,9 K,9,-2172,1367,5997,0")
+        self.assertIsNotNone(later)
+        self.assertEqual((later.weak_calls, later.weak_last), (42, 9))
+        rotated = Sample.parse(base + b"Q,211,15,42,9 K,9,-2172,1367,5997,1,0,0,100,0,100,0,-100,0,0")
+        self.assertIsNotNone(rotated)
+        self.assertEqual(rotated.weak_active, frozenset({9}))
+        self.assertEqual(rotated.weak_rot, ((9, (0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0)),))
+
+    def test_eye_normal_picks_outward_axis(self):
+        # La normale est l'axe local le plus aligne avec centre -> point, oriente vers l'exterieur.
+        rot = (0.0, 0.0, 1.0, 0.0, 1.0, 0.0, -1.0, 0.0, 0.0)   # colonnes : x=(0,0,-1), y=(0,1,0), z=(1,0,0)
+        normal, axis, dots = eye_normal(rot, (10.0, 5.0, 0.0), (0.0, 5.0, 0.0))
+        self.assertEqual(axis, 2)
+        self.assertEqual(normal, (1.0, 0.0, 0.0))
+        normal, axis, _ = eye_normal(rot, (0.0, 5.0, 10.0), (0.0, 5.0, 0.0))
+        self.assertEqual((axis, normal), (0, (-0.0, -0.0, 1.0)))
+        self.assertIsNone(eye_normal(rot, (0.0, 15.0, 0.0), (0.0, 5.0, 0.0)))   # oeil vers le haut
+        self.assertEqual([orbit_offset(s, True) for s in range(5)], [0, 1, -1, 2, -2])
+        self.assertEqual([orbit_offset(s, False) for s in range(3)], [0, 1, 2])
 
     def test_parse_reads_beast_weak_points(self):
         sample = Sample.parse(line(1000000, enemy=b"Q,80000004,3 K,2,0,0,-250 K,17,10,20,-300 E,9b3e2eff,0,0,-3000000,8,8"))

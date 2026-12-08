@@ -155,11 +155,51 @@ namespace coop::anim_state {
             }
         };
 
+#ifdef COOP_TEST_RUTA
+        /*
+         * Essai (ganon17) : getGanonBeastWeakPointIdxFromBody (main+0xbb1660 en 1.9.0, reconnue par sa comparaison a
+         * « WeakPointLast » et son calcul sur les deux derniers chiffres du nom). Le jeu l'appelle avec un corps de la
+         * Bete ; on compte les appels et l'indice rendu, pour savoir si une fleche atteint un corps WeakPoint.
+         * Lecture seule : le resultat du jeu est rendu tel quel.
+         */
+        constexpr std::uintptr_t WeakPointIdxFromBody = 0xbb1660;
+        std::atomic<std::uint32_t> s_WeakIdxCalls { 0 };
+        std::atomic<std::int32_t> s_WeakIdxLast { -1 };
+
+        HOOK_DEFINE_TRAMPOLINE(WeakPointIdxHook) {
+            static int Callback(std::uintptr_t self, std::uintptr_t body) {
+                const int index = Orig(self, body);
+                const auto calls = s_WeakIdxCalls.fetch_add(1, std::memory_order_relaxed) + 1;
+                const auto previous = s_WeakIdxLast.exchange(index, std::memory_order_relaxed);
+                /* Journal : les 40 premiers appels, puis a chaque changement d'indice, puis tous les 256. */
+                if (calls <= 40 || previous != index || (calls & 0xff) == 0)
+                    Logging.Log("[botw-coop] essai : indice de point faible demande par le jeu : %d (corps %lx, appel n.%u)", index,
+                        static_cast<unsigned long>(body), calls);
+                return index;
+            }
+        };
+#endif
     }
 
     void Install() {
         StartSequenceHook::InstallAtOffset(StartSequence);
         Logging.Log("[botw-coop] animation locale : crochet pose sur main+0x%lx", StartSequence);
+#ifdef COOP_TEST_RUTA
+        WeakPointIdxHook::InstallAtOffset(WeakPointIdxFromBody);
+        Logging.Log("[botw-coop] essai : crochet pose sur getGanonBeastWeakPointIdxFromBody main+0x%lx", WeakPointIdxFromBody);
+#endif
+    }
+
+    std::uint32_t WeakIndexCalls(std::int32_t* last) {
+#ifdef COOP_TEST_RUTA
+        if (last != nullptr)
+            *last = s_WeakIdxLast.load(std::memory_order_relaxed);
+        return s_WeakIdxCalls.load(std::memory_order_relaxed);
+#else
+        if (last != nullptr)
+            *last = -1;
+        return 0;
+#endif
     }
 
     void OnFrame() {

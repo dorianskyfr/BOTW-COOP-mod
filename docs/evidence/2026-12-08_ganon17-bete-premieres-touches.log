@@ -1,0 +1,47 @@
+Essai ganon17 (2026-12-08), deux instances Eden locales, sauvegarde preparee ganon-bossroom0-arc-ancien.
+Bete du Fleau 9b3e2eff : premieres touches par le pilote en orbite (--orbit 60), degats partages par ENCD.
+J2 : plantage d'Eden vers 17:14 (APPCRASH eden.exe c0000005, decalage 0x795cb6 ; derniere ligne du journal :
+HW.GPU <Error> Special puller engine method Yield not implemented ; 0 Unmapped) : emulateur, pas le module.
+
+===== relais =====
+16:43:15.710 rencontre 067c1183 fermee (tentative n.1)
+16:53:28.846 joueur 1 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:53:32.221 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:53:32.221 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+17:01:45.794 joueur 1 : degats 1 PV sur 9b3e2eff, tentative n.2 -> J2
+17:01:56.353 joueur 2 : degats 1 PV sur 9b3e2eff, tentative n.2 -> J1
+17:13:50.444 rencontre 9b3e2eff fermee (tentative n.2)
+17:14:26.052 joueur 2 deconnecte (erreur d'envoi [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant), 32831 positions recues, derniere 25 80
+===== J1 jeu =====
+[botw-coop] rencontre : 9b3e2eff commune, tentative n.2, vie signalee 8
+[botw-coop] rencontre : Enemy_GanonBeast 9b3e2eff coup local 1 PV (8 -> 7), tentative n.2, envoi
+[botw-coop] rencontre : Enemy_GanonBeast 9b3e2eff vie 7 -> 6 (degats du partenaire)
+[botw-coop] rencontre : 9b3e2eff individuelle, tentative n.2 terminee
+[botw-coop] carte : tampon du partenaire retire (partenaire absent) -> ok, bits relus 0x7628
+[botw-coop] net: J2 a quitte la session
+===== pilote ganon17_orbit1.log =====
+  277.1s combat : TOUCHE n.1 : vie 8 -> 7/8 (tir n.3, 19.2 m)
+  287.8s combat : vie 7 -> 6/8 sans tir en vol (partenaire ?)
+===== pilote ganon17_orbit2.log =====
+  279.4s combat : TOUCHE n.1 : vie 8 -> 7/8 (tir n.5, 20.1 m)
+  287.5s combat : TOUCHE n.2 : vie 7 -> 6/8 (tir n.6, 19.9 m)
+===== pilote ganon17_orbitb1.log =====
+  139.0s combat : orbite : pas 1 autour de 05
+  298.1s combat : orbite : pas 1 autour de 09
+===== pilote ganon17_orbitb2.log =====
+  292.8s combat : orbite : pas 1 autour de 03
+===== pilote ganon17_orbitc1.log =====
+   75.3s combat : soin sans effet (vie 34 -> 34) : nouvel essai au prochain seuil
+===== pilote ganon17_orbitc2.log =====
+===== pilote ganon17_orbitd1.log =====
+   12.4s combat : orbite : pas 1 autour de 09
+   33.5s combat : orbite : pas 2 autour de 09
+  138.9s combat : orbite : pas 1 autour de 05
+  164.6s combat : orbite : pas 2 autour de 05
+  279.0s combat : orbite : pas 1 autour de 09
+  301.6s combat : orbite : pas 2 autour de 09
+  405.7s combat : orbite : pas 1 autour de 05
+  431.1s combat : orbite : pas 2 autour de 05
+  543.8s combat : orbite : pas 1 autour de 09
+  566.3s combat : orbite : pas 2 autour de 09
+===== pilote ganon17_orbitd2.log =====

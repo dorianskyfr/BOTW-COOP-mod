@@ -156,7 +156,9 @@ namespace coop::ruta_telemetry {
         struct WeakScan {
             float m_Pos[19][3] = {};
             std::uintptr_t m_Body[19] = {};
+            float m_Rot[19][9] = {}; /* rotation 3x3 du corps (lignes de la matrice monde) */
             std::uint32_t m_Found = 0; /* bit par indice */
+            std::uint32_t m_HasRot = 0; /* bit par indice : m_Rot valide */
             int m_Logged = 0;
         };
 
@@ -192,8 +194,17 @@ namespace coop::ruta_telemetry {
             if (!coop::game::GetBodyPosition(body, pos))
                 return false;
             float mtx[12];
+            scan.m_HasRot &= ~(1u << index);
             if (coop::game::GetBodyTransform(body, mtx)) {
-                const float d = std::fabs(mtx[3] - pos[0]) + std::fabs(mtx[7] - pos[1]) + std::fabs(mtx[11] - pos[2]);
+                bool finite = true;
+                for (int r = 0; r < 3; ++r)
+                    for (int c = 0; c < 3; ++c) {
+                        scan.m_Rot[index][r * 3 + c] = mtx[r * 4 + c];
+                        finite = finite && std::isfinite(mtx[r * 4 + c]) && std::fabs(mtx[r * 4 + c]) <= 1.01f;
+                    }
+                if (finite)
+                    scan.m_HasRot |= 1u << index;
+                const float d =std::fabs(mtx[3] - pos[0]) + std::fabs(mtx[7] - pos[1]) + std::fabs(mtx[11] - pos[2]);
                 static int s_DiffLogs = 0;
                 if (d > 0.5f && s_DiffLogs < 40) {
                     ++s_DiffLogs;
@@ -356,6 +367,11 @@ namespace coop::ruta_telemetry {
                 line.Append(" Q");
                 line.Write(mask, ',', 16);
                 line.Write(events, ',');
+                /* Appels du jeu a getGanonBeastWeakPointIdxFromBody et dernier indice : une hausse apres un tir dit
+                   qu'une fleche a atteint un corps de la Bete. */
+                std::int32_t lastIndex = -1;
+                line.Write(coop::anim_state::WeakIndexCalls(&lastIndex), ',');
+                line.Write(lastIndex, ',');
                 std::uint32_t publish = mask & 0x1ffffu;
                 if (mask & 0x80000000u)
                     publish |= 1u << 17;
@@ -370,6 +386,11 @@ namespace coop::ruta_telemetry {
                         line.Write(static_cast<std::int64_t>(std::lround(value * 10.0f)), ',');
                     /* Bit 0x2 des drapeaux du corps : leve sur les points allumes (ganon16), a confirmer comme collision active. */
                     line.Write((coop::game::GetBodyFlags(weak.m_Body[i]) & 2) != 0 ? 1 : 0, ',');
+                    /* Points allumes seulement (3 a la fois) : rotation du corps en centiemes, lignes de la matrice,
+                       pour viser l'oeil de face (ganon17 : tirs alignes mais manques sous la plupart des angles). */
+                    if (mask != 0 && (weak.m_HasRot & (1u << i)) && sizeof(line.m_Text) - line.m_Size >= 160)
+                        for (float value : weak.m_Rot[i])
+                            line.Write(static_cast<std::int64_t>(std::lround(value * 100.0f)), ',');
                 }
             }
             /* Du plus proche au plus eloigne, tant que la ligne a de la place. */

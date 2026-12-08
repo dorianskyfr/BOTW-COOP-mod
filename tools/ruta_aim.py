@@ -91,6 +91,10 @@ class Sample:
     weak_events: int = 0
     weak_points: tuple = ()
     weak_active: frozenset = frozenset()
+    weak_calls: int = -1    # appels du jeu a getGanonBeastWeakPointIdxFromBody (-1 : module sans ce compteur)
+    weak_last: int = -1     # dernier indice rendu par le jeu
+    # Rotation 3x3 des points allumes (lignes de la matrice monde ; colonnes = axes locaux) : ((indice, 9 valeurs), ...).
+    weak_rot: tuple = ()
 
     @classmethod
     def parse(cls, line):
@@ -117,22 +121,29 @@ class Sample:
             boss_seq = ()
             frames = ()
             weak_mask, weak_events, weak_points, weak_active = -1, 0, [], set()
+            weak_calls, weak_last = -1, -1
+            weak_rot = []
             for record in fields[24:]:
                 if record.startswith(b"Q,"):
                     values = record.split(b",")
-                    if len(values) != 3:
+                    if len(values) not in (3, 5):   # 5 : + appels du jeu a l'indice de point faible, dernier indice
                         return None
                     weak_mask, weak_events = int(values[1], 16), int(values[2])
+                    if len(values) == 5:
+                        weak_calls, weak_last = int(values[3]), int(values[4])
                     continue
                 if record.startswith(b"K,") or (weak_mask >= 0 and record.startswith(b"W,")):
                     # Points faibles de la Bete : K, ou W apres un Q (premier module de ganon16, avant le
                     # renommage ; le W de Ruta n'est jamais precede d'un Q).
                     values = record.split(b",")
-                    if len(values) not in (5, 6):   # 6e valeur : bit actif du corps (module apres ganon16)
+                    # 6e valeur : bit actif du corps (module apres ganon16) ; 7e a 15e : rotation (apres ganon17)
+                    if len(values) not in (5, 6, 15):
                         return None
                     weak_points.append((int(values[1]), tuple(int(v) / 10.0 for v in values[2:5])))
-                    if len(values) == 6 and values[5] == b"1":
+                    if len(values) >= 6 and values[5] == b"1":
                         weak_active.add(int(values[1]))
+                    if len(values) == 15:
+                        weak_rot.append((int(values[1]), tuple(int(v) / 100.0 for v in values[6:15])))
                     continue
                 if record.startswith(b"F,"):
                     frames = tuple(map(int, record.split(b",")[1:]))
@@ -173,7 +184,7 @@ class Sample:
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
                        cryonis, tuple(enemies), tuple(metals), boss_seq, frames, weak_mask, weak_events,
-                       tuple(weak_points), frozenset(weak_active))
+                       tuple(weak_points), frozenset(weak_active), weak_calls, weak_last, tuple(weak_rot))
         except (ValueError, OverflowError):
             return None
 

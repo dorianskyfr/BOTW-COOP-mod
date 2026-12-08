@@ -17,9 +17,14 @@
 namespace coop::dialogue {
 
     namespace {
-        /* Un même événement redemandé dans ce délai n'est ni réannoncé ni réaffiché (le jeu redemande
-           parfois la même entrée en boucle tant qu'elle est refusée ; seules les acceptées passent ici). */
+        /* Un même événement redemandé dans ce délai n'est pas réannoncé (le jeu redemande parfois la même
+           entrée en boucle ; seules les acceptées passent ici). Fenêtre fixe depuis la dernière annonce :
+           une redemande refusée ne la prolonge pas. */
         constexpr std::uint64_t RepeatMs = 5000;
+        /* Réception : l'émetteur filtre déjà et TCP ne duplique rien. On ne fusionne que des copies
+           identiques reçues très près l'une de l'autre (talk02 : 4 annonces, 2 bandeaux, car les messages
+           arrivés pendant les conseils étaient dépilés ensemble puis rejetés par la fenêtre de 5 s). */
+        constexpr std::uint64_t ShownRepeatMs = 1000;
 
         struct Last {
             int m_From = -1;
@@ -30,15 +35,17 @@ namespace coop::dialogue {
         Last s_Sent, s_Shown;
         std::uint32_t s_Logs = 0;
 
-        bool Repeated(Last& last, int from, const char* flow, const char* entry) {
-            const auto now = coop::clock::NowMs();
+        bool Repeated(Last& last, int from, const char* flow, const char* entry, std::uint64_t windowMs,
+            std::uint64_t now) {
             const bool same = last.m_From == from && std::strcmp(last.m_Flow, flow) == 0 &&
-                std::strcmp(last.m_Entry, entry) == 0 && now - last.m_Ms < RepeatMs;
+                std::strcmp(last.m_Entry, entry) == 0 && now - last.m_Ms < windowMs;
+            if (same)
+                return true; /* la fenêtre part de la dernière annonce, pas de la dernière redemande */
             last.m_From = from;
             std::snprintf(last.m_Flow, sizeof(last.m_Flow), "%s", flow);
             std::snprintf(last.m_Entry, sizeof(last.m_Entry), "%s", entry);
             last.m_Ms = now;
-            return same;
+            return false;
         }
 
         /* Distance au partenaire d'après ses positions reçues, -1 s'il n'est pas en jeu. */
@@ -58,7 +65,7 @@ namespace coop::dialogue {
     void OnLocalEvent(const char* flow, const char* entry, bool accepted, bool replay) {
         if (!accepted || replay || coop::config::g_Dialogue == static_cast<unsigned>(Mode::Individual))
             return;
-        if (!IsConversation(flow, entry) || Repeated(s_Sent, 0, flow, entry))
+        if (!IsConversation(flow, entry) || Repeated(s_Sent, 0, flow, entry, RepeatMs, coop::clock::NowMs()))
             return;
         coop::cutscene::Demo talk;
         std::snprintf(talk.m_Event, sizeof(talk.m_Event), "%s", flow);
@@ -74,8 +81,15 @@ namespace coop::dialogue {
         for (int n = 0; n < 4 && g_Incoming.Pop(talk); n++) {
             if (coop::config::g_Dialogue == static_cast<unsigned>(Mode::Individual))
                 continue;
-            if (Repeated(s_Shown, talk.m_From, talk.m_Event, talk.m_Entry))
+            /* Heure d'arrivee, pas de depilement : des messages restes en file pendant un conseil
+               sortent ensemble mais sont arrives a des secondes d'intervalle. */
+            const auto arrived = talk.m_Ms != 0 ? talk.m_Ms : coop::clock::NowMs();
+            if (Repeated(s_Shown, talk.m_From, talk.m_Event, talk.m_Entry, ShownRepeatMs, arrived)) {
+                if (s_Logs++ < 80)
+                    Logging.Log("[botw-coop] dialogue du partenaire : J%d %s / %s, copie fusionnee", talk.m_From,
+                        talk.m_Event, talk.m_Entry);
                 continue;
+            }
             char npc[32], label[48], name[64];
             NpcLabel(talk.m_Event, talk.m_Entry, npc);
             /* Nom du PNJ dans la langue du jeu (ActorType/NPC, « <acteur>_Name »), sinon le nom d'acteur. */

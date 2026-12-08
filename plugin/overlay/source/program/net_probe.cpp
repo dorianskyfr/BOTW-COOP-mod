@@ -639,6 +639,7 @@ namespace coop::net_probe {
             } else if (coop::cutscene::Demo dm; std::sscanf(line, "DEMO %d %47s %47s", &dm.m_From, dm.m_Event, dm.m_Entry) == 3) {
                 coop::cutscene::g_Incoming.Push(dm);
             } else if (coop::cutscene::Demo tk; std::sscanf(line, "TALK %d %47s %47s", &tk.m_From, tk.m_Event, tk.m_Entry) == 3) {
+                tk.m_Ms = coop::clock::NowMs();
                 coop::dialogue::g_Incoming.Push(tk);
             } else if (coop::beast_rotate::Msg bm; std::sscanf(line, "DROT %d %x %f %x", &bm.m_From, &bm.m_Hash, &bm.m_Angle,
                            reinterpret_cast<unsigned*>(&bm.m_Mask)) >= 3) {
