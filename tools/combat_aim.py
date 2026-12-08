@@ -451,8 +451,11 @@ class BowFighter:
         Masque inconnu (-1) ou vide : aucun, pour ne pas tirer sur un point eteint ou sur le corps."""
         if sample.weak_mask <= 0 or not sample.weak_points:
             return []
+        selected = getattr(self.args, "weak_index", None)
         active = []
         for index, position in sample.weak_points:
+            if selected is not None and index != selected:
+                continue
             bit = 31 if index == 17 else index
             if index <= 17 and sample.weak_mask & (1 << bit):
                 active.append((index, position))
@@ -511,7 +514,7 @@ class BowFighter:
             if candidates:
                 index, position = min(candidates, key=cost_unlit)
                 return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
-        if target.key == BEAST_KEY and sample.weak_mask >= 0:
+        if target.key == BEAST_KEY and (sample.weak_mask >= 0 or getattr(self.args, "weak_index", None) is not None):
             if not active and sample.us - getattr(self, "weak_quiet_log", 0) > 5_000_000:
                 self.weak_quiet_log = sample.us
                 self.log(f"aucun point faible allume (masque {sample.weak_mask:08x}, {sample.weak_events} sequences) : pas de tir")
@@ -1066,7 +1069,10 @@ def main():
     cli.add_argument("--face", action="store_true",
                      help="Bete, avec --orbit : partir de la face de l'oeil (rotation du corps publiee dans K), puis "
                           "alterner +N, -N, +2N... degres autour d'elle")
-    cli.add_argument("--weak-unlit", action="store_true",
+    weak = cli.add_mutually_exclusive_group()
+    weak.add_argument("--weak-index", type=int, choices=range(18), metavar="N",
+                      help="Bete : attendre et viser uniquement le point faible N (0 a 17) tant qu'il est allume")
+    weak.add_argument("--weak-unlit", action="store_true",
                      help="essai : viser un point faible publie (K) meme si aucun n'est annonce allume "
                           "(jamais le corps) ; la vie de la cible dit si la touche compte")
     cli.add_argument("--duration", type=float, default=90.0)

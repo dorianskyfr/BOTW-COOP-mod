@@ -308,6 +308,19 @@ class CombatAimTests(unittest.TestCase):
         self.assertIn(GUARD, pad.commands)
         self.assertNotIn(GUARD | FIRE, pad.commands)
 
+    def test_beast_pilot_waits_for_the_selected_eye_and_cancels_when_it_closes(self):
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="9b3e2eff", weak_index=0))
+        bodies = b" K,0,0,0,-250 K,4,0,0,-250 E,9b3e2eff,0,0,-2500000,8,8"
+        fighter.update(Sample.parse(line(1000000, enemy=b"Q,10,1" + bodies)), 10.0)
+        self.assertFalse(fighter.drawn)
+        fighter.update(Sample.parse(line(1100000, enemy=b"Q,11,2" + bodies)), 10.4)
+        self.assertTrue(fighter.drawn)
+        self.assertEqual(fighter.weak_key, 0x7EA00000)
+        fighter.update(Sample.parse(line(1200000, enemy=b"Q,10,3" + bodies)), 10.8)
+        self.assertFalse(fighter.drawn)
+        self.assertEqual(fighter.shots, 0)
+
     def test_native_eyes_do_not_replace_another_selected_enemy(self):
         pad = Pad()
         fighter = BowFighter(pad, options(target="feedcafe"))
