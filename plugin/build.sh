@@ -31,6 +31,13 @@ SETTINGS="$WORK/source/program/setting.hpp"
 sed -i 's/constexpr size_t JitSize = 0x1000;/constexpr size_t JitSize = 0x2000;/' "$SETTINGS"
 grep -q 'constexpr size_t JitSize = 0x2000;' "$SETTINGS"
 
+# Conversions de nombres de la libc sous verrou (source/program/libc_lock.cpp) : newlib partage une seule
+# structure _reent entre le fil du jeu et le fil reseau (essai ganon13 : jeu fige apres corruption des
+# Bigint de dtoa). Les appels du module passent par les fonctions __wrap_*.
+COMMON_MK="$WORK/misc/mk/common.mk"
+sed -i -E 's/^(LDFLAGS[[:space:]]*:=.*-nostartfiles)$/\1 -Wl,--wrap=snprintf,--wrap=vsnprintf,--wrap=sscanf,--wrap=vsscanf/' "$COMMON_MK"
+grep -q -- '--wrap=vsscanf' "$COMMON_MK" || { echo "options --wrap non appliquees" >&2; exit 1; }
+
 # Le .npdm est genere depuis config.json : on y met le Title ID de BOTW.
 sed -i -E "s/\"title_id\": *\"0x[0-9a-fA-F]+\"/\"title_id\": \"0x${TITLE_ID}\"/" "$WORK/config.json"
 # npdmtool (switch-tools 1.13) attend les champs "program_id*" et non "title_id*"
