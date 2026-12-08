@@ -1050,6 +1050,14 @@ namespace coop::flags {
         for (const auto& boss : BeastBosses)
             if (boss.m_Placement == placementId && std::strcmp(boss.m_Scene, scene) == 0)
                 return true;
+        /* Bete du Fleau (Enemy_GanonBeast de la plaine) : absente de l'audit (aucun drapeau de quete ne la cree),
+           elle passait par le partage generique de position et d'animation. Essai ganon14 : la copie suivie se
+           voyait refuser ses propres sequences de points faibles (WeakPoint09On, SufferWait) et etait recalee
+           de 52 a 62 m sur une trajectoire scriptee. Comme Ganon : IA locale, rencontre commune, dernier coup
+           individuel (encounters.cpp). */
+        constexpr std::uint32_t CalamityBeast = 0x9b3e2eff;
+        if (placementId == CalamityBeast && std::strcmp(scene, "MainField") == 0)
+            return true;
         return false;
     }
 

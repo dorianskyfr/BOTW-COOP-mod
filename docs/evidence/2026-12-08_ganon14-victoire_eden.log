@@ -1,0 +1,74 @@
+Essai ganon14 : combat complet contre Ganon sur deux instances Eden locales (2026-12-08)
+==================================================================================
+
+Validation en jeu sur deux instances locales de la même machine (pas d'essai sur deux PC).
+Point de départ : sauvegarde préparée `ganon-bossroom0-arc-ancien` (copie de test, aucune
+sauvegarde personnelle touchée). Module de développement (COOP_REMOTE_PAD, COOP_TEST_RUTA)
+avec les enveloppes libc sous verrou (libc_lock.cpp). Les deux Link sont pilotés par
+tools/combat_aim.py : tirs à l'arc, soins par le menu, parade chronométrée en images
+(--parry-lead 2 3). La vie du boss n'est jamais modifiée par un outil : chaque point
+perdu vient d'une flèche, d'un rayon renvoyé ou d'un coup transmis par le relais.
+
+Chronologie (heure du relais)
+-----------------------------
+13:04:49.050  rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+13:07:01      démarrage des deux pilotes
+13:07:22.272  joueur 1 : dégâts 120 PV (rayon renvoyé) -> J2
+13:07:56.558  joueur 2 : dégâts 120 PV (rayon renvoyé) -> J1
+...           seconde phase (Demo717_0) dans les deux parties ; partenaire masqué
+              pendant l'événement puis réaffiché (J1 après 248 images, J2 après 412)
+13:22:34.376  joueur 2 : dégâts 104 PV sur 067c1183 -> J1 (dernier coup de J2 : rayon renvoyé,
+              suite Damage_Big_Up, vie de la cible à 0 au relevé 932,7 s)
+13:22:34.377  rencontre 067c1183 fermée (tentative n.1)
+J1            « Enemy_Ganon 067c1183 vie 104 -> 1 (dégâts du partenaire) »
+              « rencontre : 067c1183 individuelle, tentative n.1 terminée »
+              J1 garde 1 PV et doit porter son propre dernier coup : flèche n.190 à
+              959,1 s, vie de la cible à 0 à 960,3 s.
+13:23         cinématique de mort dans les deux parties (« masque (événement local,
+              dernier demandé HyruleCastle, personnage retiré) »)
+13:26-13:28   transition vers la plaine d'Hyrule (MainField) dans les deux parties,
+              présentation « Dark Beast Ganon » puis Zelda et le cheval.
+
+Parades du laser (verdict du pilote, puis suite de l'animation de Ganon)
+------------------------------------------------------------------------
+J1 : 9 cycles arrivés à la fin du laser. 7 renvois (6 Down_Start, 1 Damage_Big_Up) ;
+     2 échecs (suite Walk, rayon encaissé). Note : le pilote de l'essai classait
+     n.1 « raté » alors que Ganon tombe (Down_Start) ; le classement est corrigé
+     après l'essai (seules les pertes pendant Attack_Eye_End comptent).
+J2 : 7 cycles arrivés à la fin du laser, 7 renvois (5 Down_Start, 2 Damage_Big_Up).
+Total : 14 renvois sur 16 lasers parés.
+Coups de 120 PV dans les journaux du module : J1 7, J2 6. Chacun est transmis au
+partenaire par le relais (tentative n.1).
+
+Soins
+-----
+J1 : 10 soins réussis, 1 « sans effet » (779 s : vie 40 -> 40), réussi au nouvel essai.
+J2 : 12 soins réussis.
+
+Stabilité
+---------
+« Unmapped » dans eden_log.txt : 0 pour J1, 0 pour J2 sur ~25 min (ganon13, sans le
+verrou libc : 921 911 accès non mappés puis gel de J1). Aucun gel.
+
+Bête du Fléau (début)
+--------------------
+Dès la plaine, la synchronisation de position des ennemis prend Enemy_GanonBeast 9b3e2eff
+(bail du serveur J2 puis J1) et recale la copie suivie (« ramené vers la copie de J2,
+écart 61,79 m », puis J1 « écart 52,48 m » trois fois sans réduction). La copie suivie
+se voit aussi refuser ses propres séquences de points faibles (« reprend la main, rejoue
+sa demande refusée "WeakPoint09On" créneau 1 », « SufferWait »).
+Premier pilotage (13:31-13:46, combat_aim --target 9b3e2eff, sans soin) : vie lue 8/8,
+J2 tire 488 flèches sur le corps, 0 baisse de vie. Seuls les points faibles comptent.
+Les relevés E ne montrent que 9b3e2eff : l'acteur Enemy_GanonBeast_WeakPoint (RomFS)
+n'apparaît pas. J1 reste à 96,9 m sans approcher (placement à cheval sans effet).
+Correctif après l'essai : flags::IsQuestLocalEnemy classe 9b3e2eff sur MainField comme
+Ganon (IA locale, rencontre commune). Compilé (développement et production), à vérifier en jeu.
+docs/evidence/2026-12-08_ganon14-bete-corps_j2_eden.png : flèches de J2 sur le corps.
+
+Journaux et captures
+--------------------
+build/runs/ganon14_combat1.log, ganon14_combat2.log, ganon14_relay.log,
+build/eden/t_lib_1|2/user/log/eden_log.txt (non versionnés, volumineux).
+docs/evidence/2026-12-08_ganon14-mort_j1_eden.png       cinématique de mort de Ganon chez J1
+docs/evidence/2026-12-08_ganon14-bete-titre_j2_eden.png présentation « Dark Beast Ganon » chez J2
+docs/evidence/2026-12-08_ganon14-plaine_j1_eden.png     plaine d'Hyrule, Zelda et le cheval chez J1

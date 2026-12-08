@@ -413,7 +413,9 @@ class BowFighter:
         last_hit, last_parry = getattr(self, "frame_marks", (None, None))
         if last_hit is not None and hit != last_hit:
             self.log(f"perte de {amount} quarts (vie {life}) a l'image +{hit - start} de {anim}")
-            if anim in getattr(self.args, "parry_anims", ()):
+            # Seul le rayon compte : il touche pendant Attack_Eye_End. Une autre attaque pendant la charge
+            # (ganon14, parade n.1 de J1 : 8 quarts a l'image +18) ne dit rien de la parade.
+            if anim in getattr(self.args, "parry_anims", ()) and "_End" in anim:
                 self.parry_hit = True
         if last_parry is not None and parried != last_parry:
             self.log(f"A de parade a l'image +{parried - start} de {anim}")

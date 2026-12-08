@@ -1,0 +1,36 @@
+# Audit audio de BOTW Coop
+
+Étude du 2026-12-08, faite en lisant le code du module, `tools/build_puppet.py` et la documentation. Aucun son n’a encore été écouté ou enregistré en jeu : chaque point ci-dessous indique s’il vient du code ou d’un essai.
+
+## Ce que fait le module
+
+Le module ne contient aucun code audio. Il ne joue, ne coupe et ne transmet aucun son. Ce qu’un joueur entend dépend des acteurs présents dans sa partie et des liens sonores (SLink) que le jeu leur associe.
+
+| Élément partagé | Comment il apparaît chez le partenaire | Son attendu | Source |
+| --- | --- | --- | --- |
+| Link du partenaire | Pantin `CoopPlayer`, `CoopPlayer2` ou `CoopPlayerS` | **Aucun son propre** : l’ActorLink a `SlinkUser = Dummy`, et la clé `slink` est retirée de son ActorInfo | `build_puppet.py`, `actor_link()` et l’entrée d’ActorInfo |
+| Effets des Prodiges sur le pantin | ELink `Player_GameRom`, XLink `Player` | Effets visuels vérifiés en jeu ; leur son n’a pas été contrôlé | `build_puppet.py` (`player_fx=True`), NOTES |
+| Bombes du partenaire | Acteurs natifs `RemoteBomb*` créés localement | Sons natifs de la bombe et de l’explosion | `bombs.cpp` |
+| Piliers de Cryonis | Acteur natif `Obj_IceMakerBlock` | Sons natifs | `ice.cpp` |
+| Départs de feu | Acteur natif `FireRodLv1Fire` | Sons natifs | `fire.cpp` |
+| Ennemis et boss | IA locale dans chaque partie | Chaque jeu joue ses propres attaques ; les sons peuvent différer entre les deux parties | `FIN_DU_JEU.md`, essais Ganon |
+| Musique (BGM) | Locale | Chaque partie suit ses propres événements. Le passage de Ganon en seconde phase (`Demo717_0`, `GanonBgm_Start_LatterHalf`) arrive maintenant dans les deux parties au même seuil de vie partagé | NOTES 6.95 |
+| Cinématiques | Locales, jamais imposées au partenaire | Audio de la cinématique seulement chez le joueur qui la joue | `cutscene.cpp`, NOTES |
+| Bandeaux du module (dialogue annoncé, repas partagé, joueur en danger) | Message du jeu | Aucun son ajouté | `notify.cpp` |
+| HUD Windows du partenaire | Fenêtre séparée | Aucun son | lanceur |
+
+## Écarts à traiter
+
+1. **Partenaire muet.** Ses pas, ses attaques, son arc, sa paravoile et sa voix ne s’entendent pas. Piste : donner au pantin l’utilisateur SLink du vrai Link (`GameROMPlayer`). Comme pour l’ELink, l’ActorLink et l’ActorInfo devraient pointer vers le même utilisateur. Il faudra prévoir de la mémoire en plus (comme `CHAMPION_FX_HEAP_EXTRA`) et vérifier que les déclencheurs propres au joueur ne se répètent pas : voix de dégâts, alerte de vie basse, musique de danger. À essayer d’abord dans une variante de développement.
+2. **Sons d’ennemis différents d’une partie à l’autre.** C’est une conséquence directe de l’IA locale. Aucun correctif n’est prévu tant que les attaques ne sont pas partagées.
+3. **Effets des Prodiges.** Leur son reste à contrôler sur le pantin.
+
+## Vérification en jeu proposée
+
+Deux instances Eden sur la même machine mélangent leurs sons. Pour isoler l’écoute :
+
+1. Baisser à zéro le volume de l’instance J2 dans Eden, garder J1 audible.
+2. Enregistrer la sortie audio de Windows (capture en boucle WASAPI) pendant que J2 marche, attaque et lance une bombe à moins de 10 m de J1.
+3. Comparer avec un enregistrement où J2 reste immobile. Une différence doit apparaître pour les bombes (son natif attendu), et aucune pour les pas tant que l’écart n°1 n’est pas corrigé.
+
+Ces essais se font sur deux instances locales ; les écoutes sur deux PC reviennent au mainteneur.
