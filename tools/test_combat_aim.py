@@ -357,6 +357,11 @@ class CombatAimTests(unittest.TestCase):
         self.assertGreater(abs(plan.move[1]), 10)
         self.assertGreater(plan.gap, 80)
 
+    def test_beast_flank_goes_around_the_limb_far_from_the_body_center(self):
+        plan = plan_flank((30, 0, 0), (43, 7, 0), (0, 0, 0), 11, 19, 24, 0)
+        self.assertIsNotNone(plan.move)
+        self.assertGreater(abs(plan.move[1]), 6)
+
     def test_beast_flank_exits_the_body_instead_of_aiming_under_it(self):
         pad = Pad()
         motion = []

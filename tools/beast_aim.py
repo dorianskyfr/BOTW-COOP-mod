@@ -10,6 +10,26 @@ class Flank:
     move: tuple[float, float] | None
 
 
+def around_disk(player, goal, center, clearance):
+    """Prochain deplacement contournant un disque, ou None si le segment est libre."""
+    dx, dz = player[0] - center[0], player[1] - center[1]
+    move = (goal[0] - player[0], goal[1] - player[1])
+    gap2 = move[0] ** 2 + move[1] ** 2
+    distance = math.hypot(dx, dz)
+    if distance < clearance:
+        return (dx, dz) if distance >= 0.1 else move
+    closest = max(0.0, min(1.0, -(dx * move[0] + dz * move[1]) / gap2))
+    if math.hypot(dx + closest * move[0], dz + closest * move[1]) >= clearance:
+        return None
+
+    start = math.atan2(dz, dx)
+    end = math.atan2(goal[1] - center[1], goal[0] - center[0])
+    delta = math.remainder(end - start, math.tau)
+    around = start + max(-0.55, min(0.55, delta))
+    r = max(distance, clearance + 5.0)
+    return r * math.cos(around) - dx, r * math.sin(around) - dz
+
+
 def plan_flank(player, eye, body, near, far, shot_range, turn):
     """Chercher un poste de tir exterieur dans la fenetre de portee.
 
@@ -35,25 +55,12 @@ def plan_flank(player, eye, body, near, far, shot_range, turn):
     if gap < 0.1:
         return None
 
-    # Les yeux proches du milieu du corps demandent un petit rayon local ;
-    # un oeil sur une extremite ne doit pas faire grossir le disque sans borne.
+    # Le centre et les extremites peuvent chacun barrer le passage. Tester
+    # aussi le pied de l'oeil : celui-ci peut se trouver a plus de 40 m du centre.
+    ground = player[0], player[2]
     clearance = min(19.0, max(8.0, eye_radius * 0.7))
-    dx, dz = player[0] - body[0], player[2] - body[2]
-    distance = math.hypot(dx, dz)
-    if distance < clearance:
-        if distance < 0.1:
-            return Flank(gap, move)
-        return Flank(gap, (dx, dz))
-
-    closest = max(0.0, min(1.0, -(dx * move[0] + dz * move[1]) / (gap * gap)))
-    if math.hypot(dx + closest * move[0], dz + closest * move[1]) >= clearance:
-        return Flank(gap, move)
-
-    # La ligne vers le poste traverse le corps. Prendre un point intermediaire
-    # sur le cote, puis recalculer la route au prochain releve.
-    start = math.atan2(dz, dx)
-    end = math.atan2(goal[1] - body[2], goal[0] - body[0])
-    delta = math.remainder(end - start, math.tau)
-    around = start + max(-0.55, min(0.55, delta))
-    r = max(distance, clearance + 5.0)
-    return Flank(gap, (r * math.cos(around) - dx, r * math.sin(around) - dz))
+    bypass = around_disk(ground, goal, (body[0], body[2]), clearance)
+    if bypass is None:
+        limb_clearance = min(7.5, radius * 0.65)
+        bypass = around_disk(ground, goal, (eye[0], eye[2]), limb_clearance)
+    return Flank(gap, bypass if bypass is not None else move)
