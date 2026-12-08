@@ -57,6 +57,7 @@ CAMERA_RATE = 0.48
 
 
 # Arcs reconnus dans les messages WPN (CRC32 du nom d'acteur) : Weapon_Bow_001 a 099, plus les arcs nommes.
+LIGHT_BOW_CRC = "e2275888"  # Weapon_Bow_071
 BOW_CRCS = {format(zlib.crc32(name.encode()) & 0xFFFFFFFF, "08x")
             for name in [f"Weapon_Bow_{n:03d}" for n in range(1, 100)] + ["Weapon_Bow_071", "Weapon_Bow_072"]}
 
@@ -846,7 +847,11 @@ class BowFighter:
 
         melee = getattr(self.args, "melee", False)
         # Arc casse : plus aucun arc dans les objets portes (WPN) depuis 3 s alors que le flux est vivant.
-        alive, bow = carries_bow(getattr(self.pilot, "carried", {}).get(self.pilot.target, {}), now)
+        carried = getattr(self.pilot, "carried", {}).get(self.pilot.target, {})
+        alive, bow = carries_bow(carried, now)
+        flank = enemy.key in WEAK_KEYS and getattr(self.args, "beast_flank", False)
+        if flank:
+            bow = any(crc == LIGHT_BOW_CRC and now - at <= 2.0 for crc, at in carried.values())
         if melee:
             pass
         elif alive and not bow:
@@ -870,7 +875,6 @@ class BowFighter:
         within = getattr(self.args, "fire_within", 0.0) if enemy.key in WEAK_KEYS else 0.0
         out_of_range = within > 0 and distance > within
         orbit = getattr(self.args, "orbit", 0.0) if enemy.key in WEAK_KEYS else 0.0
-        flank = enemy.key in WEAK_KEYS and getattr(self.args, "beast_flank", False)
         clear_angle = True
         if flank:
             clear_angle, move = self.place_for_beast_eye(sample, enemy, now)
@@ -1008,6 +1012,13 @@ class BowFighter:
         if hold_fire:
             self.aligned = 0
         if self.aligned >= self.args.steady and (self.pending is None or now - self.pending[0] > 1.6):
+            if flank and not bow:
+                self.cancel()
+                self.aligned = 0
+                if now - self.last_log > 2.0:
+                    self.last_log = now
+                    self.log("tir refuse : arc de lumiere non confirme dans les objets portes")
+                return
             snap_anim = getattr(self.args, "snap_anim", None)
             make_snap = self.snaps < self.args.snap and (not snap_anim or anim.startswith(snap_anim))
             if make_snap and enemy.key not in WEAK_KEYS:

@@ -43,3 +43,17 @@ Pendant une transition locale, le releve de J1 devient indisponible et publie
 ffffffff/ffffffff au lieu de conserver les anciennes valeurs.
 Les donnees correspondent au boss a 8 PV. Aucun nouvel impact ne permet de
 comparer ici le retrait d'un bit aux degats recus sur l'autre instance.
+
+[Phase active dans bete-masques-degats]
+20:15:30.954, le nouveau relais ouvre la rencontre commune a 8 PV (J1, J2).
+J2 a 69.4 s et J1 a 65.2 s, logs par pilote :
+les yeux 00, 04 et 09 s'ouvrent et DamageNN vaut 00000211/00023fff.
+Le premier mot suit donc le masque d'activite dans cette phase. Le second
+reste fixe a 00023fff tant qu'aucun point de vie n'est perdu.
+J2 envoie trois commandes de tir a 13.9, 15.0 et 18.0 m, sans degat releve.
+Le passage bete-masques-patte contourne aussi le pied situe sous l'oeil et
+montre le motif lumineux au-dessus de Link dans 2026-12-08_bete-motif-oeil_j2.png.
+La capture asynchrone suit la commande : elle montre le placement, pas le reticule
+au moment du relachement. Les commandes de tir envoyees n'attestent pas le depart
+de la fleche. La telemetrie ne confirmait plus l'arc de lumiere porte a ce stade.
+Le pilote de contournement suspend desormais le tir en l'absence de cette confirmation.

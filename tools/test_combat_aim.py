@@ -384,6 +384,20 @@ class CombatAimTests(unittest.TestCase):
         self.assertIsNone(plan_flank((55, 0, 0), (40, 10, 0), (0, 0, 0), 10, 20, 24, 0).move)
         self.assertIsNone(plan_flank((55, 0, 0), (40, 23, 0), (0, 0, 0), 10, 20, 24, 0))
 
+    def test_beast_flank_waits_for_a_recent_light_bow_report(self):
+        for crc, age, allowed in (("ad66ce4f", 0.2, False), ("e2275888", 3.0, False),
+                                  ("e2275888", 0.2, True)):
+            with self.subTest(crc=crc, age=age):
+                pad = Pad()
+                pad.carried = {1: {0: (crc, 11.0 - age)}}
+                fighter = BowFighter(pad, options(target="9b3e2eff", beast_flank=True, steady=1,
+                                                  fire_within=24.0, drop=0, keep=(10.0, 20.0)))
+                state = b"Q,1,1 K,0,0,0,-150 E,9b3e2eff,0,0,-4500000,8,8"
+                fighter.update(Sample.parse(line(1000000, enemy=state)), 10.0)
+                fighter.update(Sample.parse(line(1100000, enemy=state)), 11.0)
+                self.assertEqual(fighter.shots, int(allowed))
+                self.assertEqual(GUARD | FIRE in pad.commands, allowed)
+
     def test_partner_damage_is_not_counted_as_own_hit(self):
         pad = Pad()
         fighter = BowFighter(pad, options())
