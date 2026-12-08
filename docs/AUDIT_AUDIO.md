@@ -54,3 +54,11 @@ python tools/record_wasapi.py build/runs/audio-j1-mouvement-j2.wav --seconds 12
 Le premier contrôle du périphérique a produit un WAV stéréo à 48 kHz contenant 48 000 trames pour une seconde. L’acquisition seule ne permet pas d’attribuer un son au pantin.
 
 Ces essais se font sur deux instances locales ; les écoutes sur deux PC reviennent au mainteneur.
+
+## Essai WASAPI sur deux instances Eden du 8 décembre
+
+Les deux profils de test utilisent les trois pantins `GameROMPlayer`. J1 reste immobile sur le Plateau. Sa sortie est active. J2 est muet dans sa configuration Eden. Le premier enregistrement de 21 s contient une plage de référence puis neuf secondes de commandes chez J2. Les positions locales et distantes confirment les déplacements à moins de 3 m et la création de `CoopPlayer` chez J1. Le pantin disparaît lorsque les positions se recouvrent puis réapparaît au passage suivant.
+
+Les deux WAV contiennent chacun 1 008 000 trames stéréo à 48 kHz. Durant le premier essai, le niveau mesuré pendant le déplacement recoupe celui du témoin immobile. Le second déplacement, perpendiculaire au premier, mène J2 hors de la plateforme : sa hauteur passe de 246,4 m à 181,1 m. Les prises confirment l’acquisition de la sortie et l’exécution des commandes en jeu. L’audibilité des pas reste indéterminée.
+
+Les prises locales sont `build/runs/audio-wasapi_pas-j2.wav` et `build/runs/audio-wasapi_pas-stable-j2.wav`. Pour reprendre, choisir un terrain plat avec les deux personnages initialement séparés de quelques mètres, puis comparer le même parcours avec `Dummy` et `GameROMPlayer` chez J1. Les enregistrements restent dans le dossier d’essais local.
