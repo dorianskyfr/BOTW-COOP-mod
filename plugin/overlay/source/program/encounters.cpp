@@ -1,5 +1,6 @@
 #include "encounters.hpp"
 
+#include "anim_state.hpp"
 #include "clock.hpp"
 #include "cutscene.hpp"
 #include "encounter_presence.hpp"
@@ -8,6 +9,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <cstdio>
 #include <cstring>
 
@@ -49,7 +51,8 @@ namespace coop::encounters {
             std::uint64_t m_Connection = 0;
         };
 
-        enum class Kind { Open, Close, Damage };
+        constexpr std::uint32_t BeastHash = 0x9b3e2effu;
+        enum class Kind { Open, Close, Damage, Eye };
 
         struct Incoming {
             Scope m_Scope;
@@ -74,6 +77,10 @@ namespace coop::encounters {
             int m_Pending = 0;
             std::uint64_t m_PresenceMs = 0;
             bool m_Closing = false;
+#ifdef COOP_TEST_RUTA
+            std::uint32_t m_RemainingEyes = 0xffffffffu;
+            std::uint32_t m_PendingEyes = 0;
+#endif
         };
 
         Queue<Incoming> s_In;
@@ -148,6 +155,11 @@ namespace coop::encounters {
                 encounter->m_Pending = 0;
                 encounter->m_LastLife = -1;
                 encounter->m_Closing = false;
+#ifdef COOP_TEST_RUTA
+                encounter->m_PendingEyes = 0;
+                if (msg.m_Hash == BeastHash)
+                    coop::anim_state::CancelBeastEyes();
+#endif
                 Logging.Log("[botw-coop] rencontre : %08x commune, tentative n.%u, vie signalee %d",
                     msg.m_Hash, msg.m_Attempt, msg.m_Value);
                 return;
@@ -164,15 +176,67 @@ namespace coop::encounters {
                 encounter->m_Closing = true;
                 Logging.Log("[botw-coop] rencontre : %08x individuelle, tentative n.%u terminee",
                     msg.m_Hash, msg.m_Attempt);
+            } else if (msg.m_Kind == Kind::Eye) {
+#ifdef COOP_TEST_RUTA
+                encounter->m_PendingEyes |= 1u << msg.m_Value;
+#endif
             } else {
                 encounter->m_Pending = std::min(LifeLimit, encounter->m_Pending + msg.m_Value);
             }
         }
+
+#ifdef COOP_TEST_RUTA
+        void UpdateBeast(Encounter& encounter, int life, int maximum) {
+            coop::anim_state::BeastEyeMasks masks;
+            if (maximum != 8 || !coop::anim_state::ReadBeastWeakPoints(encounter.m_Actor, masks)
+                || masks.m_AfterDamageB == 0xffffffffu) {
+                coop::anim_state::CancelBeastEyes();
+                return;
+            }
+
+            const auto remaining = masks.m_AfterDamageB;
+            if (!encounter.m_Closing && encounter.m_Attempt != 0 && encounter.m_RemainingEyes != 0xffffffffu) {
+                auto hits = encounter.m_RemainingEyes & ~remaining & ~masks.m_Replayed & 0x1ffffu;
+                while (hits != 0) {
+                    const auto eye = std::countr_zero(hits);
+                    const auto bit = 1u << eye;
+                    if (!Send("ENEYE %08x %u %d", BeastHash, encounter.m_Attempt, eye))
+                        return;
+                    encounter.m_RemainingEyes &= ~bit;
+                    hits &= ~bit;
+                    Logging.Log("[botw-coop] rencontre : oeil local %02d retire (masque %08x, tentative n.%u)",
+                        eye, remaining, encounter.m_Attempt);
+                }
+            }
+            encounter.m_RemainingEyes = remaining;
+            encounter.m_LastLife = life;
+
+            if ((!s_Busy || encounter.m_PresenceMs != 0) &&
+                (encounter.m_PresenceMs == 0 || s_Now - encounter.m_PresenceMs >= PresenceEveryMs) &&
+                Send("ENB %08x %d %d %x", BeastHash, life, maximum, remaining))
+                encounter.m_PresenceMs = s_Now;
+
+            encounter.m_PendingEyes &= remaining;
+            if (encounter.m_Closing || encounter.m_Attempt == 0 || life <= 1 || s_Busy) {
+                coop::anim_state::CancelBeastEyes();
+                if (encounter.m_Closing) {
+                    encounter.m_Attempt = 0;
+                    encounter.m_PendingEyes = 0;
+                    encounter.m_Closing = false;
+                }
+                return;
+            }
+            coop::anim_state::RequestBeastEyes(encounter.m_Actor, s_Scope.m_Stage, encounter.m_PendingEyes);
+        }
+#endif
     }
 
     void BeginPass(std::uint64_t stageRevision) {
         const Scope scope {stageRevision, s_Connection.load(std::memory_order_acquire)};
         if (!Current(s_Scope, scope)) {
+#ifdef COOP_TEST_RUTA
+            coop::anim_state::CancelBeastEyes();
+#endif
             for (auto& encounter : s_Table)
                 encounter = {};
             s_Scope = scope;
@@ -209,6 +273,13 @@ namespace coop::encounters {
         if (encounter == nullptr)
             return;
         if (!present) {
+#ifdef COOP_TEST_RUTA
+            if (info.m_HashId == BeastHash) {
+                coop::anim_state::CancelBeastEyes();
+                Leave(*encounter);
+                return;
+            }
+#endif
             /* Le coup fatal lance la cinematique de mort dans le meme passage (essai ganon15 : 50 PV -> 0 chez J1,
                Demo145 aussitot) : exiger « pas d'evenement » perdait ces derniers PV, et Ganon restait a 50 PV
                au lieu de 1 chez J2. Comme pour le seuil de mi-vie, la baisse finale est partagee meme pendant
@@ -225,12 +296,22 @@ namespace coop::encounters {
         if (encounter->m_Actor != 0 && (encounter->m_Actor != info.m_Actor || encounter->m_MaxLife != maxLife ||
                                       (encounter->m_Attempt != 0 && life > encounter->m_LastLife && encounter->m_LastLife >= 0))) {
             /* Un acteur remplacé ou une vie restaurée ouvre sa propre tentative. */
+#ifdef COOP_TEST_RUTA
+            if (info.m_HashId == BeastHash)
+                coop::anim_state::CancelBeastEyes();
+#endif
             Leave(*encounter);
             return;
         }
 
         encounter->m_Actor = info.m_Actor;
         encounter->m_MaxLife = maxLife;
+#ifdef COOP_TEST_RUTA
+        if (info.m_HashId == BeastHash) {
+            UpdateBeast(*encounter, life, maxLife);
+            return;
+        }
+#endif
         if (s_Busy) {
             /* Conseil ou dialogue pendant le combat : un participant garde sa presence (essai ganon09 :
                les conseils de fin d'introduction fermaient la tentative 3 s apres son ouverture). Un joueur
@@ -298,6 +379,11 @@ namespace coop::encounters {
             msg.m_Kind = Kind::Close;
             if (std::sscanf(line, "ENCOFF 0 %x %u %63s", &msg.m_Hash, &msg.m_Attempt, scene) != 3)
                 return true;
+        } else if (std::strncmp(line, "ENEYE ", 6) == 0) {
+            msg.m_Kind = Kind::Eye;
+            if (std::sscanf(line, "ENEYE %d %x %u %d %63s", &from, &msg.m_Hash, &msg.m_Attempt, &msg.m_Value, scene) != 5 ||
+                from <= 0 || msg.m_Hash != BeastHash || msg.m_Value < 0 || msg.m_Value >= 17)
+                return true;
         } else if (std::strncmp(line, "ENCD ", 5) == 0) {
             msg.m_Kind = Kind::Damage;
             if (std::sscanf(line, "ENCD %d %x %u %d %63s", &from, &msg.m_Hash, &msg.m_Attempt, &msg.m_Value, scene) != 5 ||
@@ -314,6 +400,9 @@ namespace coop::encounters {
     }
 
     void OnDisconnect() {
+#ifdef COOP_TEST_RUTA
+        coop::anim_state::CancelBeastEyes();
+#endif
         s_Connection.fetch_add(1, std::memory_order_release);
     }
 

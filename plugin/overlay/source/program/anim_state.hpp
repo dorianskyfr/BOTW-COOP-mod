@@ -76,9 +76,12 @@ namespace coop::anim_state {
         /* Masques prives dont DamageNN retire un bit. 0xffffffff = lecture indisponible. */
         std::uint32_t m_AfterDamageA = 0xffffffffu;
         std::uint32_t m_AfterDamageB = 0xffffffffu;
+        std::uint32_t m_Replayed = 0;
     };
     /* Releve natif recent de cet acteur dans la visite courante. Bit 17 = WeakPointLast. */
     bool ReadBeastWeakPoints(std::uintptr_t actor, BeastEyeMasks& masks);
+    void RequestBeastEyes(std::uintptr_t actor, std::uint64_t visit, std::uint32_t eyes);
+    void CancelBeastEyes();
 #endif
     /* Essai : appels du jeu a getGanonBeastWeakPointIdxFromBody et dernier indice rendu (module de developpement). */
     std::uint32_t WeakIndexCalls(std::int32_t* last = nullptr);

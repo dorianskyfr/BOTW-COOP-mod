@@ -1,6 +1,7 @@
 #include "anim_state.hpp"
 
 #include "champion_fx.hpp"
+#include "clock.hpp"
 #include "enemy_life.hpp"
 #include "game.hpp"
 
@@ -8,6 +9,7 @@
 #include <lib/log/logger_mgr.hpp>
 #include <lib/util/sys/modules.hpp>
 
+#include <bit>
 #include <cstring>
 
 namespace coop::anim_state {
@@ -192,6 +194,14 @@ namespace coop::anim_state {
         };
         std::atomic_flag s_BeastWeakPointsLock = ATOMIC_FLAG_INIT;
         BeastWeakPoints s_BeastWeakPoints;
+        struct BeastReplay {
+            std::uintptr_t m_Actor = 0;
+            std::uint64_t m_Visit = 0;
+            std::uint64_t m_Until = 0;
+            std::uint32_t m_Eyes = 0;
+        };
+        BeastReplay s_BeastReplay;
+        std::atomic<bool> s_BeastReplayEnabled { false };
 
         std::uint32_t ReadBeastDamageMask(std::uintptr_t slot) {
             /* main+0x6755f4 (DamageNN) prend la variable *slot et retire le bit a +8. */
@@ -204,18 +214,61 @@ namespace coop::anim_state {
             return bits <= 0x3ffffu ? bits : 0xffffffffu;
         }
 
+        BeastEyeMasks ReadBeastMasks(std::uintptr_t self) {
+            BeastEyeMasks masks;
+            masks.m_Active = *reinterpret_cast<const std::uint32_t*>(self + 0x80) & 0x3ffffu;
+            masks.m_AfterDamageA = ReadBeastDamageMask(*reinterpret_cast<const std::uintptr_t*>(self + 0x48));
+            masks.m_AfterDamageB = ReadBeastDamageMask(*reinterpret_cast<const std::uintptr_t*>(self + 0x50));
+            return masks;
+        }
+
         HOOK_DEFINE_TRAMPOLINE(BeastWeakAiHook) {
             static void Callback(std::uintptr_t self) {
                 Orig(self);
+                const auto actor = *reinterpret_cast<const std::uintptr_t*>(self + 8);
                 const auto visit = coop::game::ReadLoadedStage().m_Revision;
                 if (visit == 0 || s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire))
                     return;
-                BeastEyeMasks masks;
-                masks.m_Active = *reinterpret_cast<const std::uint32_t*>(self + 0x80) & 0x3ffffu;
-                masks.m_AfterDamageA = ReadBeastDamageMask(*reinterpret_cast<const std::uintptr_t*>(self + 0x48));
-                masks.m_AfterDamageB = ReadBeastDamageMask(*reinterpret_cast<const std::uintptr_t*>(self + 0x50));
-                s_BeastWeakPoints = {*reinterpret_cast<const std::uintptr_t*>(self + 8), visit, masks, Frames()};
+                const auto request = s_BeastReplay;
+                const auto previous = s_BeastWeakPoints;
                 s_BeastWeakPointsLock.clear(std::memory_order_release);
+
+                auto masks = ReadBeastMasks(self);
+                const bool valid = masks.m_AfterDamageB != 0xffffffffu;
+                auto replayed = previous.m_Actor == actor && previous.m_Visit == visit ? previous.m_Masks.m_Replayed : 0u;
+                if (valid)
+                    replayed &= ~masks.m_AfterDamageB;
+                const auto ready = request.m_Eyes & masks.m_Active & masks.m_AfterDamageA & masks.m_AfterDamageB;
+                if (valid && ready != 0 && request.m_Actor == actor && request.m_Visit == visit &&
+                    s_BeastReplayEnabled.load(std::memory_order_acquire) && coop::clock::NowMs() < request.m_Until) {
+                    int life = 0, maximum = 0;
+                    std::uintptr_t lifePtr = 0;
+                    if (coop::game::GetEnemyLife(actor, life, maximum, lifePtr) && maximum == 8 && life > 1) {
+                        const int index = std::countr_zero(ready);
+                        const auto bit = 1u << index;
+                        using DamageEye = void (*)(std::uintptr_t, int);
+                        const auto native = exl::util::GetMainModuleInfo().m_Total.m_Start + 0x6755f4;
+                        reinterpret_cast<DamageEye>(native)(self, index);
+                        masks = ReadBeastMasks(self);
+                        if (masks.m_AfterDamageB != 0xffffffffu && !(masks.m_AfterDamageB & bit)) {
+                            replayed |= bit;
+                            int after = 0;
+                            std::memcpy(&after, reinterpret_cast<const void*>(lifePtr), sizeof(after));
+                            if (after == life) {
+                                /* DamageNN retire l'oeil. Comptabiliser ce seul impact apres la confirmation native. */
+                                --after;
+                                std::memcpy(reinterpret_cast<void*>(lifePtr), &after, sizeof(after));
+                            }
+                            Logging.Log("[botw-coop] rencontre : oeil distant %02d applique par DamageNN (%d -> %d, masque %08x)",
+                                index, life, after, masks.m_AfterDamageB);
+                        }
+                    }
+                }
+                masks.m_Replayed = replayed;
+                if (!s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire)) {
+                    s_BeastWeakPoints = {actor, visit, masks, Frames()};
+                    s_BeastWeakPointsLock.clear(std::memory_order_release);
+                }
             }
         };
 #endif
@@ -243,6 +296,22 @@ namespace coop::anim_state {
             return false;
         masks = points.m_Masks;
         return true;
+    }
+
+    void RequestBeastEyes(std::uintptr_t actor, std::uint64_t visit, std::uint32_t eyes) {
+        if (eyes == 0) {
+            CancelBeastEyes();
+            return;
+        }
+        if (s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire))
+            return;
+        s_BeastReplay = {actor, visit, coop::clock::NowMs() + 500, eyes};
+        s_BeastReplayEnabled.store(true, std::memory_order_release);
+        s_BeastWeakPointsLock.clear(std::memory_order_release);
+    }
+
+    void CancelBeastEyes() {
+        s_BeastReplayEnabled.store(false, std::memory_order_release);
     }
 #endif
 
