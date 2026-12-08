@@ -351,8 +351,9 @@ namespace coop::ruta_telemetry {
                 coop::anim_state::Watch(coop::game::GetActorASList(scan.m_Beast));
                 std::uint32_t events = 0;
                 const auto animationMask = coop::anim_state::WeakMask(&events);
-                std::uint32_t bodyMask = 0;
-                const bool haveMask = coop::anim_state::ReadBeastWeakPoints(scan.m_Beast, bodyMask);
+                coop::anim_state::BeastEyeMasks masks;
+                const bool haveMask = coop::anim_state::ReadBeastWeakPoints(scan.m_Beast, masks);
+                const auto bodyMask = masks.m_Active;
                 /* Q conserve le bit 31 de ses premiers lecteurs pour le dernier oeil. */
                 const auto wireMask = (bodyMask & 0x1ffffu) | ((bodyMask & (1u << 17)) << 14);
                 static WeakScan weak;
@@ -360,17 +361,21 @@ namespace coop::ruta_telemetry {
                 coop::game::ForEachActorBody(scan.m_Beast, CollectWeakBody, &weak);
                 static std::uint32_t s_LastMask = 0xffffffffu;
                 const auto loggedMask = haveMask ? bodyMask : 0xffffffffu;
-                if (loggedMask != s_LastMask) {
+                static std::uint32_t s_LastAfterDamageA = 0xffffffffu, s_LastAfterDamageB = 0xffffffffu;
+                if (loggedMask != s_LastMask || masks.m_AfterDamageA != s_LastAfterDamageA ||
+                    masks.m_AfterDamageB != s_LastAfterDamageB) {
                     /* Diagnostic : drapeaux des corps quand le masque change (bit d'activite a identifier). */
                     s_LastMask = loggedMask;
+                    s_LastAfterDamageA = masks.m_AfterDamageA;
+                    s_LastAfterDamageB = masks.m_AfterDamageB;
                     char text[400];
                     int size = 0;
                     for (int i = 0; i < 19 && size < static_cast<int>(sizeof(text)) - 24; ++i)
                         if (weak.m_Found & (1u << i))
                             size += std::snprintf(text + size, sizeof(text) - size, " %d:%lx", i,
                                 static_cast<unsigned long>(coop::game::GetBodyFlags(weak.m_Body[i])));
-                    Logging.Log("[botw-coop] essai : points faibles masque IA %08x, sequences %08x, corps%s",
-                        loggedMask, animationMask, size > 0 ? text : " aucun");
+                    Logging.Log("[botw-coop] essai : points faibles masque IA %08x, sequences %08x, DamageNN %08x/%08x, corps%s",
+                        loggedMask, animationMask, masks.m_AfterDamageA, masks.m_AfterDamageB, size > 0 ? text : " aucun");
                 }
                 line.Append(" Q");
                 line.Write(wireMask, ',', 16);
@@ -380,6 +385,8 @@ namespace coop::ruta_telemetry {
                 std::int32_t lastIndex = -1;
                 line.Write(coop::anim_state::WeakIndexCalls(&lastIndex), ',');
                 line.Write(lastIndex, ',');
+                line.Write(masks.m_AfterDamageA, ',', 16);
+                line.Write(masks.m_AfterDamageB, ',', 16);
                 for (int i = 0; i < 19; ++i) {
                     if (!(bodyMask & weak.m_Found & (1u << i)) || sizeof(line.m_Text) - line.m_Size < 120)
                         continue;

@@ -95,6 +95,7 @@ class Sample:
     weak_last: int = -1     # dernier indice rendu par le jeu
     # Rotation 3x3 des points allumes (lignes de la matrice monde ; colonnes = axes locaux) : ((indice, 9 valeurs), ...).
     weak_rot: tuple = ()
+    weak_damage_masks: tuple = ()  # deux masques natifs observes par la routine DamageNN
 
     @classmethod
     def parse(cls, line):
@@ -123,14 +124,19 @@ class Sample:
             weak_mask, weak_events, weak_points, weak_active = -1, 0, [], set()
             weak_calls, weak_last = -1, -1
             weak_rot = []
+            weak_damage_masks = ()
             for record in fields[24:]:
                 if record.startswith(b"Q,"):
                     values = record.split(b",")
-                    if len(values) not in (3, 5):   # 5 : + appels du jeu a l'indice de point faible, dernier indice
+                    if len(values) not in (3, 5, 7):
                         return None
                     weak_mask, weak_events = int(values[1], 16), int(values[2])
-                    if len(values) == 5:
+                    if len(values) >= 5:
                         weak_calls, weak_last = int(values[3]), int(values[4])
+                    if len(values) == 7:
+                        weak_damage_masks = tuple(int(value, 16) for value in values[5:])
+                        if not all(0 <= value <= 0x3ffff or value == 0xffffffff for value in weak_damage_masks):
+                            return None
                     continue
                 if record.startswith(b"K,") or (weak_mask >= 0 and record.startswith(b"W,")):
                     # Points faibles de la Bete : K, ou W apres un Q (premier module de ganon16, avant le
@@ -184,7 +190,7 @@ class Sample:
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
                        cryonis, tuple(enemies), tuple(metals), boss_seq, frames, weak_mask, weak_events,
-                       tuple(weak_points), frozenset(weak_active), weak_calls, weak_last, tuple(weak_rot))
+                       tuple(weak_points), frozenset(weak_active), weak_calls, weak_last, tuple(weak_rot), weak_damage_masks)
         except (ValueError, OverflowError):
             return None
 

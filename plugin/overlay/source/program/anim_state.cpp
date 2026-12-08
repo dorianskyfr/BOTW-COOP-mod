@@ -187,11 +187,22 @@ namespace coop::anim_state {
         struct BeastWeakPoints {
             std::uintptr_t m_Actor = 0;
             std::uint64_t m_Visit = 0;
-            std::uint32_t m_Mask = 0;
+            BeastEyeMasks m_Masks;
             std::uint32_t m_Frame = 0;
         };
         std::atomic_flag s_BeastWeakPointsLock = ATOMIC_FLAG_INIT;
         BeastWeakPoints s_BeastWeakPoints;
+
+        std::uint32_t ReadBeastDamageMask(std::uintptr_t slot) {
+            /* main+0x6755f4 (DamageNN) prend la variable *slot et retire le bit a +8. */
+            if (!coop::game::CanReadMemory(slot, sizeof(std::uintptr_t)))
+                return 0xffffffffu;
+            const auto variable = *reinterpret_cast<const std::uintptr_t*>(slot);
+            if (!coop::game::CanReadMemory(variable, 8 + sizeof(std::uint32_t)))
+                return 0xffffffffu;
+            const auto bits = *reinterpret_cast<const std::uint32_t*>(variable + 8);
+            return bits <= 0x3ffffu ? bits : 0xffffffffu;
+        }
 
         HOOK_DEFINE_TRAMPOLINE(BeastWeakAiHook) {
             static void Callback(std::uintptr_t self) {
@@ -199,10 +210,11 @@ namespace coop::anim_state {
                 const auto visit = coop::game::ReadLoadedStage().m_Revision;
                 if (visit == 0 || s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire))
                     return;
-                s_BeastWeakPoints = {
-                    *reinterpret_cast<const std::uintptr_t*>(self + 8), visit,
-                    *reinterpret_cast<const std::uint32_t*>(self + 0x80) & 0x3ffffu, Frames()
-                };
+                BeastEyeMasks masks;
+                masks.m_Active = *reinterpret_cast<const std::uint32_t*>(self + 0x80) & 0x3ffffu;
+                masks.m_AfterDamageA = ReadBeastDamageMask(*reinterpret_cast<const std::uintptr_t*>(self + 0x48));
+                masks.m_AfterDamageB = ReadBeastDamageMask(*reinterpret_cast<const std::uintptr_t*>(self + 0x50));
+                s_BeastWeakPoints = {*reinterpret_cast<const std::uintptr_t*>(self + 8), visit, masks, Frames()};
                 s_BeastWeakPointsLock.clear(std::memory_order_release);
             }
         };
@@ -221,7 +233,7 @@ namespace coop::anim_state {
     }
 
 #ifdef COOP_TEST_RUTA
-    bool ReadBeastWeakPoints(std::uintptr_t actor, std::uint32_t& mask) {
+    bool ReadBeastWeakPoints(std::uintptr_t actor, BeastEyeMasks& masks) {
         if (s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire))
             return false;
         const auto points = s_BeastWeakPoints;
@@ -229,7 +241,7 @@ namespace coop::anim_state {
         if (points.m_Visit == 0 || points.m_Visit != coop::game::ReadLoadedStage().m_Revision
             || points.m_Actor != actor || Frames() - points.m_Frame > 45)
             return false;
-        mask = points.m_Mask;
+        masks = points.m_Masks;
         return true;
     }
 #endif

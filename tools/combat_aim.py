@@ -26,6 +26,7 @@ import sys
 import time
 import zlib
 
+from beast_aim import plan_flank
 from pilot import Pilot, STICK
 from ruta_aim import CAMERA_STICK, FIRE, GUARD, ZR, Enemy, Sample, shaped
 
@@ -125,6 +126,10 @@ class BowFighter:
         self.target = int(args.target, 16) if args.target else None
         self.weak_near = getattr(args, "weak_near", 0.0) or 0.0
         self.weak_unlit = bool(getattr(args, "weak_unlit", False))
+        self.last_damage_masks = ()
+        self.flank_key = None
+        self.flank_sector = 0
+        self.flank_progress = (0.0, math.inf)
         self.weak_key = None
         self.previous = None
         self.track = None          # (us, position) du dernier releve de la cible
@@ -466,12 +471,23 @@ class BowFighter:
                              if math.hypot(near, item[1][1] - sample.player[1]) <= within]
                 if reachable:
                     active = reachable
-        if active and getattr(self.args, "orbit", 0.0):
+        flank = getattr(self.args, "beast_flank", False)
+        if active and (getattr(self.args, "orbit", 0.0) or flank):
             # Garder le point vise tant qu'il reste allume et atteignable pour stabiliser le placement.
             current = self.weak_key
             for index, position in active:
                 if current is not None and WEAK_KEY_BASE + index == current:
                     return Enemy(current, position, target.life, target.max_life)
+            if flank:
+                near, far = self.args.keep
+                options = []
+                for item in active:
+                    plan = plan_flank(sample.player, item[1], target.position, near, far, self.args.fire_within, 0)
+                    if plan is not None:
+                        options.append((plan.gap, item))
+                if options:
+                    index, position = min(options)[1]
+                    return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
             index, position = min(active, key=lambda item: math.dist(sample.player, item[1]))
             return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
         if active:
@@ -506,6 +522,32 @@ class BowFighter:
         if not near:
             return None
         return min(near, key=lambda e: math.dist(sample.player, e.position))
+
+    def place_for_beast_eye(self, sample, enemy, now):
+        offset = (0, 40, -40, 65, -65)
+        if self.flank_key != enemy.key:
+            self.flank_key = enemy.key
+            self.flank_sector = 0
+            self.flank_progress = (now, math.inf)
+        if self.misses_in_row:
+            self.misses_in_row = 0
+            self.flank_sector += 1
+            self.flank_progress = (now, math.inf)
+        near, far = self.args.keep
+        turn = offset[self.flank_sector % len(offset)]
+        plan = plan_flank(sample.player, enemy.position, self.beast_center, near, far, self.args.fire_within, turn)
+        if plan is None:
+            return False, None
+        if plan.move is None:
+            return True, None
+        since, best = self.flank_progress
+        if plan.gap < best - 1.5:
+            self.flank_progress = (now, plan.gap)
+        elif now - since > 8.0:
+            self.flank_sector += 1
+            self.flank_progress = (now, math.inf)
+            self.log(f"contournement : changement de secteur pour l'oeil {enemy.key - WEAK_KEY_BASE:02d}")
+        return False, plan.move
 
     def pick(self, sample):
         if self.target is not None:
@@ -688,6 +730,11 @@ class BowFighter:
             self.log(f"jeu : indice de point faible demande {sample.weak_calls - last_calls} fois, dernier {sample.weak_last} "
                      f"(tir en vol : {'oui' if self.pending else 'non'}, vie {enemy.life}/{enemy.max_life})")
         self.last_weak_calls = sample.weak_calls
+        if sample.weak_damage_masks != self.last_damage_masks:
+            self.last_damage_masks = sample.weak_damage_masks
+            if self.last_damage_masks and enemy.key == BEAST_KEY:
+                first, second = self.last_damage_masks
+                self.log(f"masques natifs DamageNN {first:08x}/{second:08x}, vie {enemy.life}/{enemy.max_life}")
 
         # Suivi : vitesse et teleportation.
         warped = False
@@ -823,7 +870,11 @@ class BowFighter:
         within = getattr(self.args, "fire_within", 0.0) if enemy.key in WEAK_KEYS else 0.0
         out_of_range = within > 0 and distance > within
         orbit = getattr(self.args, "orbit", 0.0) if enemy.key in WEAK_KEYS else 0.0
-        if orbit:
+        flank = enemy.key in WEAK_KEYS and getattr(self.args, "beast_flank", False)
+        clear_angle = True
+        if flank:
+            clear_angle, move = self.place_for_beast_eye(sample, enemy, now)
+        elif orbit:
             # Bete (--orbit) : tirer depuis un angle donne autour du point vise ; apres deux manques de suite,
             # +orbit degres. Hypothese ganon16/17 : l'oeil n'est touchable que du cote ou il est tourne.
             # ganon17 : deux touches sur le point 00 apres changement d'angle (pas de 60 degres depuis la position
@@ -867,7 +918,7 @@ class BowFighter:
             move = (enemy.position[0] - px, enemy.position[2] - pz)
         elif flat < near:
             move = (px - enemy.position[0], pz - enemy.position[2])
-        if out_of_range and flat > 8.0:
+        if out_of_range and flat > 8.0 and not flank:
             # Aucune touche au-dela de 25 m dans ganon16-18. Se rapprocher du point lui-meme, y compris en hauteur.
             move = (enemy.position[0] - px, enemy.position[2] - pz)
         if move is not None and melee and (self.melee_plan or now < self.flurry_until):
@@ -892,7 +943,7 @@ class BowFighter:
                 self.log(f"animation {anim} a {distance:.1f} m (vie {enemy.life})")
             self.melee(sample, enemy, anim, anim_at, distance, now, hp)
             return
-        if self.shots >= self.args.shots or out_of_range:
+        if self.shots >= self.args.shots or out_of_range or not clear_angle:
             self.cancel()
             self.aligned = 0
             return
@@ -958,9 +1009,14 @@ class BowFighter:
             self.aligned = 0
         if self.aligned >= self.args.steady and (self.pending is None or now - self.pending[0] > 1.6):
             snap_anim = getattr(self.args, "snap_anim", None)
-            if self.snaps < self.args.snap and (not snap_anim or anim.startswith(snap_anim)):
+            make_snap = self.snaps < self.args.snap and (not snap_anim or anim.startswith(snap_anim))
+            if make_snap and enemy.key not in WEAK_KEYS:
                 self.hold_and_capture(f"tir{self.shots + 1:02d}_ecran{screen[0]:+.3f}_{screen[1]:+.3f}")
             self.pilot.pad(GUARD | FIRE, ms=300)
+            if make_snap and enemy.key in WEAK_KEYS:
+                # Ne pas attendre la capture alors que l'oeil peut se fermer.
+                self.capture_async(f"tir{self.shots + 1:02d}_oeil{enemy.key - WEAK_KEY_BASE:02d}")
+                self.snaps += 1
             self.drawn = False
             self.shots += 1
             self.bow_shots += 1
@@ -994,6 +1050,8 @@ def main():
     cli.add_argument("--fire-within", type=float, default=25.0,
                      help="Bete : ne tirer sur un point faible qu'a moins de N m, sinon s'en approcher "
                           "(0 : sans limite)")
+    cli.add_argument("--beast-flank", action="store_true",
+                     help="Bete : chercher un angle exterieur et contourner le corps avant de viser")
     cli.add_argument("--face", action="store_true",
                      help="Bete, avec --orbit : partir de la face de l'oeil (rotation du corps publiee dans K), puis "
                           "alterner +N, -N, +2N... degres autour d'elle")

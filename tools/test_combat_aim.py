@@ -5,6 +5,7 @@ import unittest
 import zlib
 from unittest import mock
 
+from beast_aim import plan_flank
 from combat_aim import CAMERA_RATE, X_BUTTON, Y_BUTTON, ZL, BowFighter, carries_bow, eye_normal, move_stick, orbit_offset, rate_stick
 from ruta_aim import FIRE, GUARD, MARKER, ZR, Sample
 
@@ -220,6 +221,13 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1900000, enemy=b"E,9b3e2eff,2000000,0,-3000000,7,8" + weak)), now + 1.4)
         self.assertEqual(fighter.hits, 1)
 
+    def test_parse_distinguishes_damage_masks_from_active_eyes(self):
+        sample = Sample.parse(line(1000000, enemy=b"Q,211,4,13,3,3fff7,ffffffff K,0,0,0,-250"))
+        self.assertEqual(sample.weak_mask, 0x211)
+        self.assertEqual(sample.weak_last, 3)
+        self.assertEqual(sample.weak_damage_masks, (0x3fff7, 0xffffffff))
+        self.assertIsNone(Sample.parse(line(1000000, enemy=b"Q,0,4,13,3,40000,0")))
+
     def test_parse_reads_beast_weak_points_written_as_w_after_q(self):
         # Ligne reelle de ganon16 (J1) : le module d'alors ecrivait W au lieu de K apres Q.
         line = (b"RUTA 1 28834960001 1 -1 -1 0 0 -21828134 13269212 99141613 1 95993 177777 -99867 0 5144 "
@@ -342,6 +350,34 @@ class CombatAimTests(unittest.TestCase):
         self.assertEqual(fighter.weak_key, 0x7EA00005)
         fighter.update(Sample.parse(line(1100000, enemy=b"Q,820,2 K,11,220,60,-260" + high_eye + beast)), 10.1)
         self.assertEqual(fighter.weak_key, 0x7EA0000B)
+
+    def test_beast_flank_goes_around_body_to_reach_the_other_side(self):
+        plan = plan_flank((-30, 0, 0), (40, 10, 0), (0, 0, 0), 10, 20, 24, 0)
+        self.assertIsNotNone(plan.move)
+        self.assertGreater(abs(plan.move[1]), 10)
+        self.assertGreater(plan.gap, 80)
+
+    def test_beast_flank_exits_the_body_instead_of_aiming_under_it(self):
+        pad = Pad()
+        motion = []
+        pad.pad = lambda buttons, **kwargs: motion.append((buttons, kwargs))
+        fighter = BowFighter(pad, options(target="9b3e2eff", beast_flank=True, fire_within=24.0, keep=(10.0, 20.0)))
+        sample = Sample.parse(line(1000000, enemy=b"Q,1,1 K,0,160,50,0 E,9b3e2eff,0,0,0,8,8"))
+        fighter.update(sample, 10.0)
+        self.assertFalse(fighter.drawn)
+        self.assertEqual(len(motion), 1)
+        self.assertGreater(motion[0][1]["lx"], 0)
+
+    def test_beast_flank_selects_the_closer_firing_position(self):
+        fighter = BowFighter(Pad(), options(target="9b3e2eff", beast_flank=True, fire_within=24.0, keep=(10.0, 20.0)))
+        sample = Sample.parse(line(1000000, enemy=b"Q,9,1 K,0,50,5,0 K,3,-250,200,0 E,9b3e2eff,0,0,0,8,8",
+                                   player=b"-1000000 0 0"))
+        pick = fighter.weak_point(sample, sample.enemies[0])
+        self.assertEqual(pick.key, 0x7EA00003)
+
+    def test_beast_flank_stops_in_a_firing_position_and_checks_vertical_range(self):
+        self.assertIsNone(plan_flank((55, 0, 0), (40, 10, 0), (0, 0, 0), 10, 20, 24, 0).move)
+        self.assertIsNone(plan_flank((55, 0, 0), (40, 23, 0), (0, 0, 0), 10, 20, 24, 0))
 
     def test_partner_damage_is_not_counted_as_own_hit(self):
         pad = Pad()
