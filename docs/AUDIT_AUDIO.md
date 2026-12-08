@@ -25,6 +25,16 @@ Le module ne contient aucun code audio. Il ne joue, ne coupe et ne transmet aucu
 2. **Sons d’ennemis différents d’une partie à l’autre.** C’est une conséquence directe de l’IA locale. Aucun correctif n’est prévu tant que les attaques ne sont pas partagées.
 3. **Effets des Prodiges.** Leur son reste à contrôler sur le pantin.
 
+## Variante de développement
+
+Le générateur accepte `--experimental-player-audio` pour `CoopPlayer`, `CoopPlayer2` et `CoopPlayerS`. Le paramètre `SlinkUser` et l’entrée `slink` reprennent la valeur native `GameROMPlayer`. Le tas réserve au minimum les 1 594 312 octets du vrai Link. Les équipements et les autres acteurs conservent leurs références d’origine.
+
+```powershell
+& 'build/venv/Scripts/python.exe' -I tools/build_puppet.py build/romfs-1.9.0 build/audio-puppet-slink --experimental-player-audio
+```
+
+J’ai généré et relu les deux variantes à partir de la RomFS locale 1.9.0. Les 1 183 fichiers générés avec les options habituelles sont identiques octet pour octet à ceux du générateur précédent. Dans la variante audio, seules les trois entrées du pantin et leur pack portent la nouvelle référence. L’audibilité, l’atténuation et les éventuels sons personnels répétés restent à vérifier par une capture en jeu.
+
 ## Vérification en jeu proposée
 
 Deux instances Eden sur la même machine mélangent leurs sons. Pour isoler l’écoute :

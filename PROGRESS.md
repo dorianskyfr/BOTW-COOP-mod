@@ -11,6 +11,8 @@ Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication 
 
 Le module de développement relève désormais les deux masques natifs modifiés par `DamageNN`, ainsi que les yeux actifs et le dernier indice touché. Après un nouveau chargement sur deux profils, les deux instances lisent `00000000/00023fff` à 8 PV. Leur évolution lors d’une nouvelle touche reste à mesurer. Le relais v7 rapproche des joueurs à la même phase de Ganon, ou aux mêmes PV de la Bête. Les membres déjà engagés conservent leur tentative si leurs annonces de PV arrivent à des instants différents. Les tests de sockets couvrent la reconnexion avec 8 000 et 116 PV, ainsi que l’isolement des anciens dégâts. [Détails de la fin de jeu](docs/FIN_DU_JEU.md)
 
+Une variante expérimentale charge le SLink natif de Link sur les trois formes du pantin. Les 1 183 sorties du générateur par défaut sont identiques à celles du précédent générateur. L’audio reste à mesurer en jeu. [Audit audio](docs/AUDIT_AUDIO.md)
+
 **Vérifications de cette reprise.** 270 essais du relais et 136 tests Python passent. Les sept fichiers de contrôle C++ et les modules de développement et de production compilent. Les 48 empreintes des 24 points de reprise concordent.
 
 **2026-12-08 — Bête du Fléau et reprise après déconnexion.** Dans `ganon18`, les profils rouvrent leur rencontre après l’arrêt d’Eden chez J1. J2 conserve sa tentative, reçoit un coup qui laisse Ganon à 1 PV, puis le termine avec les commandes du jeu. J1 rejoint la Bête plus tard, après sa propre victoire. Deux flèches de J2 font passer la Bête de 8 à 6 PV chez les deux joueurs. La concordance des yeux détruits reste à vérifier. [Journal ganon18](docs/evidence/2026-12-08_ganon18-bete-et-reconnexion.log)

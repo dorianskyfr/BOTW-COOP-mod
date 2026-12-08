@@ -18,6 +18,7 @@ Sortie (dossier romfs du mod, hors git) :
 
 Usage : build\\venv\\Scripts\\python.exe -I tools\\build_puppet.py build\\romfs-1.9.0 build\\deploy\\romfs
 """
+import argparse
 import os
 import struct
 import sys
@@ -126,14 +127,15 @@ def aslist_size(romfs, table, ours_len):
     return max(base, -(-base * ours_len // pause_len) + 1024)
 
 
-def actor_link(template, model_user, as_user=NAME, player_fx=False):
+def actor_link(template, model_user, as_user=NAME, player_fx=False, *, slink_user="Dummy"):
     pio = oead.aamp.ParameterIO.from_binary(template)
     lt = pio.objects["LinkTarget"]
-    for key in ("PhysicsUser", "AttentionUser", "ChemicalUser", "ElinkUser", "SlinkUser", "XlinkUser"):
+    for key in ("PhysicsUser", "AttentionUser", "ChemicalUser", "ElinkUser", "XlinkUser"):
         lt.params[key] = oead.aamp.Parameter("Dummy")  # chaine simple, type des champs de l'ActorLink du jeu
     if player_fx:
         lt.params["ElinkUser"] = oead.aamp.Parameter("Player_GameRom")
         lt.params["XlinkUser"] = oead.aamp.Parameter("Player")
+    lt.params["SlinkUser"] = oead.aamp.Parameter(slink_user)
     lt.params["ModelUser"] = oead.aamp.Parameter(model_user)
     lt.params["ASUser"] = oead.aamp.Parameter(as_user)  # par defaut, les sequences du pantin (pieces d'armure)
     lt.params["ActorScale"] = oead.aamp.Parameter(1.0)
@@ -307,7 +309,14 @@ def insert_actor(actors, hashes, entry):
     return pos, crc
 
 
-def main(romfs, out):
+def main(romfs, out, *, experimental_player_audio=False):
+    data = open(os.path.join(romfs, "Actor", "ActorInfo.product.sbyml"), "rb").read()
+    info = oead.byml.from_binary(oead.yaz0.decompress(data) if data[:4] == b"Yaz0" else data)
+    actors, hashes = list(info["Actors"]), list(info["Hashes"])
+    by_name = {str(a["name"]): a for a in actors}
+    game_player = by_name["GameROMPlayer"]
+    slink_user = str(game_player["slink"]) if experimental_player_audio else "Dummy"
+    audio_heap = int(game_player["instSize"]) if experimental_player_audio else 0
     monk = read_sarc(os.path.join(romfs, "Actor", "Pack", "Npc_DungeonPriest001.sbactorpack"))
     link = read_sarc(os.path.join(romfs, "Actor", "Pack", "PauseMenuPlayer.sbactorpack"))
     monk_files = {f.name: bytes(f.data) for f in monk.get_files()}
@@ -324,7 +333,7 @@ def main(romfs, out):
             common[name] = monk_files[name]
 
     files = dict(common)
-    files[f"Actor/ActorLink/{NAME}.bxml"] = actor_link(monk_link, NAME, player_fx=True)
+    files[f"Actor/ActorLink/{NAME}.bxml"] = actor_link(monk_link, NAME, player_fx=True, slink_user=slink_user)
     files[f"Actor/ModelList/{NAME}.bmodellist"] = link_files["Actor/ModelList/PauseMenuPlayer.bmodellist"]
     pack = write_pack(out, NAME, files)
     # Copies du pantin (NOTES 5.55) : quand le jeu refuse CoopPlayer pour toute la session (etat 3
@@ -333,7 +342,7 @@ def main(romfs, out):
     variant_packs = {}
     for variant in PUPPET_VARIANTS:
         vfiles = dict(common)
-        vfiles[f"Actor/ActorLink/{variant}.bxml"] = actor_link(monk_link, variant, player_fx=True)
+        vfiles[f"Actor/ActorLink/{variant}.bxml"] = actor_link(monk_link, variant, player_fx=True, slink_user=slink_user)
         vfiles[f"Actor/ModelList/{variant}.bmodellist"] = link_files["Actor/ModelList/PauseMenuPlayer.bmodellist"]
         variant_packs[variant] = write_pack(out, variant, vfiles)
 
@@ -389,10 +398,6 @@ def main(romfs, out):
         print(f"ATTENTION : modeles absents de {romfs}\\Model, pas de teintures pour : {sorted(no_model)}")
 
     # ActorInfo : entree du moine, avec le modele de Link et un tas plus grand ; tri par CRC32 du nom.
-    data = open(os.path.join(romfs, "Actor", "ActorInfo.product.sbyml"), "rb").read()
-    info = oead.byml.from_binary(oead.yaz0.decompress(data) if data[:4] == b"Yaz0" else data)
-    actors, hashes = list(info["Actors"]), list(info["Hashes"])
-    by_name = {str(a["name"]): a for a in actors}
     monk_entry = by_name["Npc_DungeonPriest001"]
     link_entry = by_name["PauseMenuPlayer"]
     entry = oead.byml.Hash({k: v for k, v in monk_entry.items()})
@@ -410,13 +415,15 @@ def main(romfs, out):
     puppet = oead.byml.Hash({k: v for k, v in entry.items()})
     # L'ActorLink et l'ActorInfo doivent tous deux désigner l'utilisateur ELink du vrai Link.
     for k in ("elink", "xlink"):
-        puppet[k] = by_name["GameROMPlayer"][k]
-    puppet["instSize"] = oead.S32(INST_SIZE + CHAMPION_FX_HEAP_EXTRA)
+        puppet[k] = game_player[k]
+    if experimental_player_audio:
+        puppet["slink"] = slink_user
+    puppet["instSize"] = oead.S32(max(INST_SIZE + CHAMPION_FX_HEAP_EXTRA, audio_heap))
     pos, crc = insert_actor(actors, hashes, puppet)
     for variant, inst in PUPPET_VARIANTS.items():
         ventry = oead.byml.Hash({k: v for k, v in puppet.items()})
         ventry["name"] = variant
-        ventry["instSize"] = oead.S32(inst + CHAMPION_FX_HEAP_EXTRA)
+        ventry["instSize"] = oead.S32(max(inst + CHAMPION_FX_HEAP_EXTRA, audio_heap))
         insert_actor(actors, hashes, ventry)
     # Pieces d'armure et armes : meme entree, avec l'archive de modeles et le modele principal de la piece.
     for gear, (piece, model, _) in gear_packs.items():
@@ -507,7 +514,10 @@ def main(romfs, out):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3:
-        print(__doc__)
-        sys.exit(2)
-    sys.exit(main(sys.argv[1], sys.argv[2]))
+    parser = argparse.ArgumentParser(description="Construit localement les acteurs du mod.")
+    parser.add_argument("romfs")
+    parser.add_argument("out")
+    parser.add_argument("--experimental-player-audio", action="store_true",
+                        help="assigne le SLink natif de Link aux pantins dans un profil de developpement")
+    args = parser.parse_args()
+    sys.exit(main(args.romfs, args.out, experimental_player_audio=args.experimental_player_audio))
