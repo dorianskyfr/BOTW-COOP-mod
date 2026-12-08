@@ -772,29 +772,28 @@ def encounter_progress_tests(check):
     try:
         a, b = Fake(port), Fake(port)
         for c in (a, b):
-            c.send(MTX)
-        a.expect("MTX 2 ")
-        b.expect("MTX 1 ")
+            c.send(f"{MTX}\nSTATE")
+            c.expect("STATEEND")
         a.send(f"ENC {ganon} 116 8000\nENC {beast} 6 8")
         b.send(f"ENC {ganon} 4000 8000\nENC {beast} 6 8")
         old_g = a.expect(f"ENCON 0 {ganon} ").split()[3]
         old_b = a.expect(f"ENCON 0 {beast} ").split()[3]
         b.expect(f"ENCON 0 {ganon} ")
         b.expect(f"ENCON 0 {beast} ")
+        departed = b.pid
         b.close()
         check("reconnexion boss : départ clôt les deux tentatives",
               a.expect(f"ENCOFF 0 {ganon} ").split()[3] == old_g and a.expect(f"ENCOFF 0 {beast} ").split()[3] == old_b)
 
+        a.expect(f"BYE {departed}")
         b = Fake(port)
-        a.send(MTX)
-        b.send(MTX)
-        a.expect("MTX 2 ")
-        b.expect("MTX 1 ")
+        b.send(f"{MTX}\nSTATE")
+        b.expect("STATEEND")
         a.send(f"ENC {ganon} 116 8000\nENC {beast} 6 8")
         b.send(f"ENC {ganon} 8000 8000\nENC {beast} 8 8\nHP 8 16")
-        a.expect("HP 2 ")
+        a.expect(f"HP {b.pid} ")
         a.send(f"ENCD {ganon} {old_g} 115\nENCD {beast} {old_b} 5\nHP 8 16")
-        b.expect("HP 1 ")
+        b.expect(f"HP {a.pid} ")
         check("reconnexion boss : 8000 contre 116 et 8 contre 6 restent individuels",
               not any(c.take("ENCON ") or c.take("ENCD ") for c in (a, b)))
 
@@ -826,13 +825,13 @@ def beast_eye_tests(check):
     h = "9b3e2eff"
     try:
         a, b = Fake(port), Fake(port)
-        a.send(MTX)
-        b.send(MTX)
-        a.expect("MTX 2 ")
-        b.expect("MTX 1 ")
+        a.send(f"{MTX}\nSTATE")
+        a.expect("STATEEND")
+        b.send(f"{MTX}\nSTATE")
+        b.expect("STATEEND")
         a.send(f"ENB {h} 8 8 23fff MainField")
         b.send(f"ENC {h} 8 8 MainField\nHP 8 16")
-        a.expect("HP 2 ")
+        a.expect(f"HP {b.pid} ")
         check("yeux : un module historique ne rejoint pas la tentative indexee", not a.take("ENCON "))
 
         b.send(f"ENB {h} 8 8 23fff MainField")
@@ -845,20 +844,20 @@ def beast_eye_tests(check):
 
         b.send(f"ENEYE {h} {attempt} 0 MainField\nENEYE {h} {attempt} 3 MainField\nHP 8 16")
         second = a.expect("ENEYE ")
-        a.expect("HP 2 ")
+        a.expect(f"HP {b.pid} ")
         check("yeux : deux coups sur le meme oeil comptent une fois et un autre oeil est conserve",
               second.split()[2:5] == [h, attempt, "3"] and not a.take("ENEYE "))
 
+        departed = b.pid
         b.close()
         a.expect("ENCOFF ")
+        a.expect(f"BYE {departed}")
         b = Fake(port)
-        b.send(MTX)
-        a.send(MTX)
-        a.expect("MTX 2 ")
-        b.expect("MTX 1 ")
+        b.send(f"{MTX}\nSTATE")
+        b.expect("STATEEND")
         a.send(f"ENB {h} 6 8 23ff6 MainField")
         b.send(f"ENB {h} 6 8 23ff5 MainField\nHP 8 16")
-        a.expect("HP 2 ")
+        a.expect(f"HP {b.pid} ")
         check("yeux : la meme vie avec des yeux differents laisse deux combats individuels", not a.take("ENCON "))
         b.send(f"ENB {h} 6 8 23ff6 MainField")
         new = a.expect("ENCON ").split()[3]
