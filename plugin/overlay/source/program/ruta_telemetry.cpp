@@ -7,6 +7,7 @@
 #include "cutscene.hpp"
 #include "flags.hpp"
 #include "game.hpp"
+#include <lib/log/logger_mgr.hpp>
 #include <lib/util/sys/modules.hpp>
 
 #include <charconv>
@@ -198,11 +199,39 @@ namespace coop::ruta_telemetry {
         }
 
         bool CollectEnemy(const coop::game::ActorInfo& info, void* context) {
-            if (info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0
-                    || coop::game::GetActorState(info.m_Actor) != 1)
+            if (info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0)
+                return false;
+            /* Points faibles de la Bete (Enemy_GanonBeast_WeakPoint) : absents des releves de ganon14.
+               Leur position d'acteur peut rester a l'origine pendant que le corps suit la Bete : on prend
+               alors le corps sans exiger qu'il soit a moins de 30 m de l'acteur, et on journalise les
+               premiers vus (etat, acteur, corps) pour savoir ce qui les ecartait. */
+            const bool beastWeakPoint = std::strcmp(info.m_Name, "Enemy_GanonBeast_WeakPoint") == 0;
+            const int state = coop::game::GetActorState(info.m_Actor);
+            std::uintptr_t body = 0;
+            float mtx[12];
+            const bool haveBody = Read(info.m_Actor + 0x190, body) && body != 0 && coop::game::GetBodyTransform(body, mtx)
+                && std::isfinite(mtx[3]) && std::isfinite(mtx[7]) && std::isfinite(mtx[11]);
+            if (beastWeakPoint) {
+                static std::uint32_t s_WeakLogs = 0;
+                if (s_WeakLogs < 24) {
+                    ++s_WeakLogs;
+                    Logging.Log("[botw-coop] essai : point faible %lx etat %d acteur (%.1f, %.1f, %.1f) corps %s (%.1f, %.1f, %.1f)",
+                        static_cast<unsigned long>(info.m_Actor), state, static_cast<double>(info.m_Pos[0]),
+                        static_cast<double>(info.m_Pos[1]), static_cast<double>(info.m_Pos[2]), haveBody ? "lu" : "absent",
+                        haveBody ? static_cast<double>(mtx[3]) : 0.0, haveBody ? static_cast<double>(mtx[7]) : 0.0,
+                        haveBody ? static_cast<double>(mtx[11]) : 0.0);
+                }
+            }
+            if (state != 1)
                 return false;
             auto& scan = *static_cast<EnemyScan*>(context);
             float pos[3] = {info.m_Pos[0], info.m_Pos[1], info.m_Pos[2]};
+            if (haveBody && (beastWeakPoint || (std::fabs(mtx[3] - pos[0]) < 30.0f && std::fabs(mtx[7] - pos[1]) < 30.0f
+                    && std::fabs(mtx[11] - pos[2]) < 30.0f))) {
+                pos[0] = mtx[3];
+                pos[1] = mtx[7];
+                pos[2] = mtx[11];
+            }
             for (float value : pos)
                 if (!std::isfinite(value) || std::fabs(value) >= 10000.0f)
                     return false;
@@ -210,16 +239,6 @@ namespace coop::ruta_telemetry {
             const float d2 = dx * dx + dy * dy + dz * dz;
             if (d2 > EnemyRadius * EnemyRadius)
                 return false;
-            std::uintptr_t body = 0;
-            float mtx[12];
-            if (Read(info.m_Actor + 0x190, body) && body != 0 && coop::game::GetBodyTransform(body, mtx)
-                    && std::isfinite(mtx[3]) && std::isfinite(mtx[7]) && std::isfinite(mtx[11])
-                    && std::fabs(mtx[3] - pos[0]) < 30.0f && std::fabs(mtx[7] - pos[1]) < 30.0f
-                    && std::fabs(mtx[11] - pos[2]) < 30.0f) {
-                pos[0] = mtx[3];
-                pos[1] = mtx[7];
-                pos[2] = mtx[11];
-            }
             EnemySeen seen;
             seen.m_Actor = info.m_Actor;
             seen.m_Key = info.m_HashId != 0 ? info.m_HashId : static_cast<std::uint32_t>(info.m_Actor);

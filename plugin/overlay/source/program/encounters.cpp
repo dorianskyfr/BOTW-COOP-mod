@@ -209,7 +209,11 @@ namespace coop::encounters {
         if (encounter == nullptr)
             return;
         if (!present) {
-            if (sampled && !s_Busy && encounter->m_Actor == info.m_Actor && encounter->m_MaxLife == maxLife
+            /* Le coup fatal lance la cinematique de mort dans le meme passage (essai ganon15 : 50 PV -> 0 chez J1,
+               Demo145 aussitot) : exiger « pas d'evenement » perdait ces derniers PV, et Ganon restait a 50 PV
+               au lieu de 1 chez J2. Comme pour le seuil de mi-vie, la baisse finale est partagee meme pendant
+               un evenement. */
+            if (sampled && encounter->m_Actor == info.m_Actor && encounter->m_MaxLife == maxLife
                 && encounter->m_Attempt != 0 && !encounter->m_Closing && encounter->m_LastLife > 0) {
                 if (!Send("ENCD %08x %u %d", info.m_HashId, encounter->m_Attempt, encounter->m_LastLife))
                     return;

@@ -205,6 +205,21 @@ class CombatAimTests(unittest.TestCase):
         self.assertEqual(carries_bow({0: (sword, 9.5), 1: (bow, 9.6)}, 10.0), (True, True))
         self.assertEqual(carries_bow({0: (sword, 9.5), 1: (bow, 5.0)}, 10.0), (True, False))   # arc casse
 
+    def test_weak_point_is_aimed_and_target_life_counts_hit(self):
+        """Bete du Fleau : le point faible (autre cle, pres de la cible) est vise ; la touche se lit sur la
+        vie de la cible. La cible elle-meme est hors de l'axe : sans point faible, pas de tir aligne."""
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="9b3e2eff", weak_near=40.0))
+        beast = b"E,9b3e2eff,2000000,0,-3000000,8,8"          # 20 m a droite : loin du reticule
+        weak = b" E,1234abcd,0,0,-2500000,-1,-1"               # droit devant
+        now = 10.0
+        for i in range(3):
+            fighter.update(Sample.parse(line(1000000 + 100000 * i, enemy=beast + weak)), now + 0.4 * (i > 0) + 0.1 * i)
+        self.assertEqual(fighter.weak_key, 0x1234abcd)
+        self.assertEqual(fighter.shots, 1)
+        fighter.update(Sample.parse(line(1900000, enemy=b"E,9b3e2eff,2000000,0,-3000000,7,8" + weak)), now + 1.4)
+        self.assertEqual(fighter.hits, 1)
+
     def test_partner_damage_is_not_counted_as_own_hit(self):
         pad = Pad()
         fighter = BowFighter(pad, options())

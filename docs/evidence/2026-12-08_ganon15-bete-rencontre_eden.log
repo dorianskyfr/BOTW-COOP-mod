@@ -1,0 +1,55 @@
+Essai ganon15 : Ganon puis la Bête du Fléau sur deux instances Eden locales (2026-12-08)
+=====================================================================================
+
+Validation en jeu sur deux instances locales de la même machine. Point de départ :
+sauvegarde préparée `ganon-bossroom0-arc-ancien` (copie de test). Module de développement
+compilé à 14:06 : verrou libc, Bête classée comme ennemi de quête (flags.cpp), relevé de
+diagnostic des points faibles (ruta_telemetry.cpp). La vie des boss n'est jamais écrite
+par un outil.
+
+Ganon
+-----
+14:15:31.652  rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+              Demo717_0 (seconde phase) dans les deux parties.
+14:40:19.064  rencontre 067c1183 fermée (tentative n.1) : flèche de J1, 50 -> 0 dans sa partie.
+J2            « vie 116 -> 50 (dégâts du partenaire) », puis « 067c1183 individuelle,
+              tentative n.1 terminée ». Les 50 derniers PV de J1 ne sont PAS arrivés :
+              le coup fatal lance la cinématique dans le même passage, et encounters.cpp
+              n'envoyait pas la baisse finale pendant un événement. J2 finit seul Ganon
+              (vie de la cible à 0 à 761,5 s de son pilote, ~12 min plus tard).
+              Correctif après l'essai (encounters.cpp) : la baisse finale est partagée
+              même pendant un événement. Compilé, à vérifier en jeu.
+Parades (verdict du pilote) : J1 14 renvois sur 18 ; J2 6 sur 19 (1 sur 8 seul en
+seconde phase, après la fin de la rencontre). Coups de 120 PV dans le module : J1 12, J2 2.
+
+Soins par le menu
+-----------------
+J2, pilote d'origine : 30 soins, 14 « sans effet », chacun suivi d'une réussite. Les
+échecs ne consomment pas de Durian (capture soin24 : 18 sur 30 après 24 essais).
+La seule différence du nouvel essai était 0,6 s d'attente après l'ouverture du menu.
+Correctif du pilote : attente de 0,6 s toujours. J2, pilote corrigé (14:36:10) :
+30 soins, 0 sans effet. J1 (pilote d'origine) : 12 soins, 0 sans effet.
+J2 est descendu à 2/80 quand le plafond de 30 soins a été atteint ; le pilote a été
+relancé (commandes de manette seulement).
+
+Bête du Fléau
+-------------
+14:47:40.391  joueur 1 : présent dans la rencontre 9b3e2eff (8/8 PV, MainField)
+14:57:05.884  rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+Aucune ligne « position ennemi » ni « animation ennemi » pour 9b3e2eff dans les deux
+journaux d'Eden (ganon14 : recalage de 52 à 62 m et séquences refusées).
+Aucune ligne « point faible » : Enemy_GanonBeast_WeakPoint n'apparaît pas dans la liste
+des acteurs pendant ~10 min de combat. La RomFS place les points faibles dans la
+physique de la Bête (corps WeakPoint00 à WeakPoint16, WeakPointLast, WeakPoint_EyeLid).
+Son programme d'IA règle chaque coup à 1 point (SetAllOneDamageDCCallback) : la vie de 8
+compte les coups sur les points faibles. Le pilote vise encore la base de l'acteur :
+il faudra lire ces corps pour finir la Bête.
+
+Stabilité : « Unmapped » 0 chez J1 et 0 chez J2 (~55 min).
+Bandeau à corriger : « Repas partagé par le joueur 2 : +0,00 cœurs » quand le partenaire
+est déjà au maximum.
+
+Captures
+--------
+docs/evidence/2026-12-08_ganon15-bete-rencontre_j2_eden.png  J2 face à la Bête, rencontre commune ouverte
+build/runs/ganon15_* (journaux des pilotes et du relais, non versionnés)

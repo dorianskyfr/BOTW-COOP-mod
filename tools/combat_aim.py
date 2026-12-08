@@ -17,6 +17,7 @@ Seules des commandes de manette sont envoyees ; aucune vie n'est ecrite.
 """
 
 import argparse
+from dataclasses import replace
 import json
 import math
 from pathlib import Path
@@ -90,6 +91,8 @@ class BowFighter:
         self.pilot = pilot
         self.args = args
         self.target = int(args.target, 16) if args.target else None
+        self.weak_near = getattr(args, "weak_near", 0.0) or 0.0
+        self.weak_key = None
         self.previous = None
         self.track = None          # (us, position) du dernier releve de la cible
         self.velocity = (0.0, 0.0, 0.0)
@@ -266,9 +269,12 @@ class BowFighter:
         (essai aim2 : Materiaux, Durian royal, 3 coeurs). La vie est relue apres coup (message HP)."""
         self.heals += 1
         self.open_inventory()
+        # Fin du changement de page (R vers l'Inventaire) avant A. Sans cette attente, que seul le nouvel
+        # essai avait, un soin sur deux restait sans effet : ganon15, J2, 15 echecs sur 30, toujours suivis
+        # d'une reussite, et aucun Durian consomme par les echecs (30 -> 18 apres 24 essais).
+        time.sleep(0.6)
         if getattr(self, "heal_failures", 0) > 0:
-            # Nouvel essai apres un soin sans effet (ganon12, ganon13 : vie restee a 40/80) : ecran du menu.
-            time.sleep(0.6)
+            # Nouvel essai apres un soin sans effet : ecran du menu.
             self.capture_async(f"soin{self.heals:02d}_menu")
         for _ in range(self.args.eat):
             self.pilot.pad(0x1, ms=150)          # A : menu de l'objet
@@ -375,6 +381,18 @@ class BowFighter:
         if self.drawn:
             self.pilot.pad(GUARD | FIRE, ms=250)   # relache la fleche (annuler par B ferait rouler/lacher)
             self.drawn = False
+
+    def weak_point(self, sample, target):
+        """Bete du Fleau : la vie ne baisse que sur ses points faibles, publies comme ennemis a part
+        (cle = adresse tronquee). On prend le plus proche du joueur parmi ceux a moins de --weak-near m
+        de la cible."""
+        if self.weak_near <= 0:
+            return None
+        near = [e for e in sample.enemies
+                if e.key != target.key and math.dist(e.position, target.position) <= self.weak_near]
+        if not near:
+            return None
+        return min(near, key=lambda e: math.dist(sample.player, e.position))
 
     def pick(self, sample):
         if self.target is not None:
@@ -545,6 +563,14 @@ class BowFighter:
 
         # Suivi : vitesse et teleportation.
         warped = False
+        weak = self.weak_point(sample, enemy)
+        if weak is not None:
+            if weak.key != self.weak_key:
+                self.weak_key = weak.key
+                self.log(f"point faible {weak.key:x} a {math.dist(weak.position, enemy.position):.1f} m de la cible, "
+                         f"{math.dist(weak.position, sample.player):.1f} m du joueur")
+            # On vise le point faible ; la vie suivie reste celle de la cible.
+            enemy = replace(weak, life=enemy.life, max_life=enemy.max_life)
         if self.track is not None:
             dt = (sample.us - self.track[0]) / 1e6
             if 0 < dt <= 0.25:
@@ -760,6 +786,9 @@ def main():
     cli.add_argument("session")
     cli.add_argument("player", type=int, choices=(1, 2))
     cli.add_argument("--target", help="cle hexadecimale de l'ennemi (defaut : le plus proche)")
+    cli.add_argument("--weak-near", type=float, default=0.0,
+                     help="viser l'ennemi le plus proche situe a moins de N m de la cible (points faibles de la "
+                          "Bete du Fleau) ; la vie suivie reste celle de la cible (0 : jamais)")
     cli.add_argument("--duration", type=float, default=90.0)
     cli.add_argument("--shots", type=int, default=20)
     cli.add_argument("--arena", type=float, nargs=3, metavar=("CX", "CZ", "R"))
