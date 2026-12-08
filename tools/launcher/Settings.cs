@@ -50,6 +50,11 @@ public sealed class Settings
     public int PartnerHudX { get; set; } = 52;
     public int PartnerHudY { get; set; } = 80;
     public int PartnerHudOpacity { get; set; } = 91;
+    /// <summary>
+    /// Conversations de PNJ (ligne dialogue= de botw-coop.txt) : 0 individuelles, 1 invitation, 2 partagees.
+    /// Premiere etape du module : en 1 et 2, le partenaire voit a quel PNJ l'autre parle.
+    /// </summary>
+    public int DialogueMode { get; set; } = 2;
     /// <summary>Empreinte des fichiers du jeu et de la version des scripts ayant servi a la generation.</summary>
     public string GeneratedKey { get; set; } = "";
 

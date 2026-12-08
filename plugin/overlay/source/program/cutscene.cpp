@@ -2,6 +2,7 @@
 
 #include "clock.hpp"
 #include "config.hpp"
+#include "dialogue.hpp"
 #include "game.hpp"
 #include "notify.hpp"
 #include "session.hpp"
@@ -164,6 +165,8 @@ namespace coop::cutscene {
                 if (named && s_Logs.fetch_add(1, std::memory_order_relaxed) < 80)
                     Logging.Log("[botw-coop] evenement demande : %s / %s -> %s%s", d.m_Event, d.m_Entry[0] ? d.m_Entry : "-",
                         ok ? "accepte" : "refuse", replay ? " (rejeu)" : "");
+                if (named)
+                    coop::dialogue::OnLocalEvent(d.m_Event, d.m_Entry, ok, replay);
                 bool tool = false;
 #ifdef COOP_REMOTE_PAD
                 tool = s_ToolDemo.exchange(false);

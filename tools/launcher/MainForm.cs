@@ -306,6 +306,9 @@ public sealed class MainForm : Form
         var x = Percentage(_s.PartnerHudX, 0, 100);
         var y = Percentage(_s.PartnerHudY, 0, 100);
         var opacity = Percentage(_s.PartnerHudOpacity, 40, 100);
+        var dialogue = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
+        dialogue.Items.AddRange(new object[] { "Individuels", "Invitation à rejoindre", "Partagés automatiquement" });
+        dialogue.SelectedIndex = Math.Clamp(_s.DialogueMode, 0, 2);
         Add("Afficher en jeu", enabled);
         Add("Alias affiché chez J1", alias1);
         Add("Alias affiché chez J2", alias2);
@@ -315,6 +318,7 @@ public sealed class MainForm : Form
         Add("Position horizontale (%)", x);
         Add("Position verticale (%)", y);
         Add("Opacité (%)", opacity);
+        Add("Dialogues des PNJ", dialogue);
 
         var accept = new Button { Text = "Enregistrer", DialogResult = DialogResult.OK };
         var cancel = new Button { Text = "Annuler", DialogResult = DialogResult.Cancel };
@@ -334,6 +338,7 @@ public sealed class MainForm : Form
         _s.PartnerHudX = (int)x.Value;
         _s.PartnerHudY = (int)y.Value;
         _s.PartnerHudOpacity = (int)opacity.Value;
+        _s.DialogueMode = dialogue.SelectedIndex;
         _s.Save();
     }
 

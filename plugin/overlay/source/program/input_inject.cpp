@@ -19,6 +19,7 @@
 #include "clock.hpp"
 #include "beast_rotate.hpp"
 #include "cutscene.hpp"
+#include "dialogue.hpp"
 #include "dynsym.hpp"
 #include "enemy_life.hpp"
 #include "flags.hpp"
@@ -260,6 +261,7 @@ namespace coop::input_inject {
                 coop::enemy_life::OnFrame();
                 COOP_PART(Enemies);
                 coop::cutscene::OnFrame();
+                coop::dialogue::OnFrame();
                 COOP_PART(Cutscenes);
                 coop::beast_rotate::OnFrame();
                 COOP_PART(Beast);

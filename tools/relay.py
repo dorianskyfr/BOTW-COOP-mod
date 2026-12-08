@@ -183,6 +183,9 @@ def auth_digest(challenge, password):
 #         retransmise telle quelle : le Link du partenaire la joue.
 #   DEMO : cinematique demarree chez un joueur (evenement, point d'entree), retransmise telle quelle ;
 #          l'autre la rejoue s'il est proche, sinon il voit un bandeau.
+#   TALK : conversation de PNJ engagee chez un joueur (flowchart, point d'entree), retransmise telle quelle ;
+#          l'autre voit un bandeau, aucun evenement n'est rejoue chez lui (dialogue.cpp). Jamais gardee dans
+#          l'etat. Un plugin plus ancien l'ignore (pas de changement de version).
 #   DROT : inclinaison d'une Creature divine (HashId de l'acteur DungeonRotateTag*, angle en radians),
 #          retransmise telle quelle ; l'autre fait pivoter sa Creature jusqu'a cet angle. Un plugin plus
 #          ancien ignore cette ligne (pas de changement de version).
@@ -196,8 +199,8 @@ def auth_digest(challenge, password):
 #   BOMB : bombe de la tablette (emplacement 0 ronde / 1 cube, type 0 aucune .. 4, numero de la bombe chez
 #          l'emetteur, matrice 3x4 monde, 1 si la bombe explose, cle de la scene), retransmise dans la meme scene.
 STATE_FIELDS = {"MTX": 14, "POS": 3, "TIME": 3, "FLAG": 2, "FLAGR": 2, "LIFE": 2, "EMTX": 14, "HP": 2, "GEAR": 3,
-                "WPN": 14, "SAVED": 1, "GIFT": 2, "MEAL": 1, "EAS": 2, "DEMO": 2, "ACT": 1, "DROT": 2, "EDST": 2,
-                "GDRP": 6, "GPCK": 2, "BOMB": 17, "FIRE": 5, "ICE": 16, "ICEX": 4, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1, "HROT": 4}
+                "WPN": 14, "SAVED": 1, "GIFT": 2, "MEAL": 1, "EAS": 2, "DEMO": 2, "TALK": 2, "ACT": 1, "DROT": 2,
+                "EDST": 2, "GDRP": 6, "GPCK": 2, "BOMB": 17, "FIRE": 5, "ICE": 16, "ICEX": 4, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1, "HROT": 4}
 #   KAGO : Revali (1), Urbosa (2), bouclier de Daruk (3 = éteint, 4..6 = 1..3 charges).
 #   SWAI : interrupteur a IA On/Off (cristal, cible, minuterie ; HashId hexadecimal, 1 actif / 0 inactif, version
 #          entiere > 0 = numero de changement x 256 + joueur auteur ; plugin switch_ai.hpp, NOTES 6.35), retransmis tel
@@ -233,7 +236,7 @@ OPTIONAL_EXTRA = {"TIME": 2, "GIFT": 2, "EAS": 1, "DROT": 1, "GDRP": 2, "GPCK": 
 # n nom d'acteur, d entier decimal, s scene. Une ligne dont une valeur ne correspond pas est ignoree.
 FIELD_KINDS = {"MTX": "f" * 12 + "ds", "POS": "fff", "TIME": "fiifi", "FLAG": "xi", "FLAGR": "xi", "LIFE": "xi",
                "EMTX": "x" + "f" * 13, "HP": "ii", "GEAR": "xxx", "WPN": "ix" + "f" * 12, "SAVED": "i",
-               "GIFT": "nixi", "MEAL": "i", "EAS": "xni", "DEMO": "nn", "ACT": "i", "DROT": "xfx", "EDST": "xf",
+               "GIFT": "nixi", "MEAL": "i", "EAS": "xni", "DEMO": "nn", "TALK": "nn", "ACT": "i", "DROT": "xfx", "EDST": "xf",
                "GDRP": "xnfffixi", "GPCK": "xii", "BOMB": "iii" + "f" * 12 + "is", "FIRE": "ifffs",
                "ICE": "iii" + "f" * 12 + "s", "ICEX": "iiis", "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i", "HROT": "xffs"}
 
@@ -790,15 +793,21 @@ def main():
         key = (client.scene, h)
         enc = encounters.get(key)
         if enc is None or not (0 < damage < 10**8):
+            log(f"joueur {client.pid} : degats {damage} PV sur {h:08x} ecartes (rencontre inconnue)")
             return
         encounter_update(key, enc, now)
         if enc.attempt != attempt or (client.pid, client.scene_since) not in enc.members:
+            log(f"joueur {client.pid} : degats {damage} PV sur {h:08x} ecartes "
+                f"(tentative {attempt}, en cours {enc.attempt}, membre {(client.pid, client.scene_since) in enc.members})")
             return
+        targets = []
         for c in list(clients.values()):
             if enc.attempt != attempt or (client.pid, client.scene_since) not in enc.members:
                 break
             if c is not client and c.sock in clients and (c.pid, c.scene_since) in enc.members:
                 send(c, f"ENCD {client.pid} {h:08x} {attempt} {damage} {client.scene}\n", scene_source=client)
+                targets.append(f"J{c.pid}")
+        log(f"joueur {client.pid} : degats {damage} PV sur {h:08x}, tentative n.{attempt} -> {', '.join(targets) or 'personne'}")
 
     def encounter_leave(client, now):
         for key, enc in list(encounters.items()):
@@ -1187,6 +1196,8 @@ def main():
                         lease_report(client, int(parts[1], 16), float(parts[2]), time.monotonic())
                     elif parts[0] == "DEMO":
                         log(f"joueur {client.pid} : cinematique {payload}")
+                    elif parts[0] == "TALK":
+                        log(f"joueur {client.pid} : conversation {payload}")
                     elif parts[0] == "DROT":
                         client.drot = getattr(client, "drot", 0) + 1
                         if client.drot <= 20 or client.drot % 100 == 0:

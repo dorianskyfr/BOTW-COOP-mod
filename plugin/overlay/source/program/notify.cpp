@@ -80,8 +80,13 @@ namespace coop::notify {
             return s != nullptr && s->m_Str != nullptr && std::strcmp(s->m_Str, text) == 0;
         }
 
+        /* Vtable des SafeString du jeu, relevee au premier appel de getMessage (LookupMessage s'en sert). */
+        std::atomic<std::uintptr_t> s_SafeStringVtable { 0 };
+
         HOOK_DEFINE_TRAMPOLINE(GetMessageHook) {
             static int Callback(const SafeString* file, const SafeString* label, MessageString* out) {
+                if (file != nullptr && s_SafeStringVtable.load(std::memory_order_relaxed) == 0)
+                    s_SafeStringVtable.store(file->m_Vtable, std::memory_order_relaxed);
                 if (out != nullptr && coop::clock::NowMs() < s_OverrideUntil.load(std::memory_order_relaxed)
                     && Is(label, "0028") && Is(file, "LayoutMsg/MainScreen_00")) {
                     out->m_Text = s_Text;
@@ -98,6 +103,42 @@ namespace coop::notify {
         GetMessageHook::InstallAtOffset(GetMessage);
         s_Installed = true;
         Logging.Log("[botw-coop] messages : crochet pose sur main+0x%lx", GetMessage);
+    }
+
+    bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap) {
+        if (out == nullptr || cap == 0)
+            return false;
+        out[0] = '\0';
+        const auto vtable = s_SafeStringVtable.load(std::memory_order_relaxed);
+        if (!s_Installed || vtable == 0 || file == nullptr || label == nullptr)
+            return false;
+        const SafeString f {vtable, file}, l {vtable, label};
+        MessageString text {nullptr, 0};
+        if (GetMessageHook::Orig(&f, &l, &text) != 0 || text.m_Text == nullptr || text.m_Length == 0 ||
+            text.m_Length > 64 || !coop::game::CanReadMemory(reinterpret_cast<std::uintptr_t>(text.m_Text), text.m_Length * 2))
+            return false;
+        /* UTF-16 -> UTF-8 (plan multilingue de base ; les balises de controle du texte, < 0x20, sont omises). */
+        std::size_t n = 0;
+        for (std::uint32_t i = 0; i < text.m_Length; i++) {
+            const std::uint32_t c = text.m_Text[i];
+            if (c < 0x20)
+                continue;
+            const std::size_t need = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+            if (n + need >= cap)
+                break;
+            if (need == 1) {
+                out[n++] = static_cast<char>(c);
+            } else if (need == 2) {
+                out[n++] = static_cast<char>(0xc0 | (c >> 6));
+                out[n++] = static_cast<char>(0x80 | (c & 0x3f));
+            } else {
+                out[n++] = static_cast<char>(0xe0 | (c >> 12));
+                out[n++] = static_cast<char>(0x80 | ((c >> 6) & 0x3f));
+                out[n++] = static_cast<char>(0x80 | (c & 0x3f));
+            }
+        }
+        out[n] = '\0';
+        return n > 0;
     }
 
     void Post(const char* text) {

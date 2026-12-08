@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstddef>
+
 /*
  * Messages a l'ecran dans le bandeau d'information du jeu (celui de « L'Epee de legende est
  * retournee dans la foret »). Methode d'apres botw-coop (docs/reverse-engineering.md,
@@ -13,6 +15,11 @@ namespace coop::notify {
 
     /* Pose le crochet (au demarrage, version 1.9.0 seulement). */
     void Install();
+
+    /* Texte d'un message du jeu (fichier sans extension, ex. « ActorType/NPC », libelle « Npc_Kakariko005_Name »)
+       dans la langue du jeu, en UTF-8. Fil du jeu ; faux tant que getMessage n'a pas ete appele une fois par le
+       jeu (vtable des SafeString inconnue) ou si le libelle n'existe pas. */
+    bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap);
 
     /* Met un message en file (UTF-8, tronque a 46 caracteres). Tout fil. */
     void Post(const char* text);

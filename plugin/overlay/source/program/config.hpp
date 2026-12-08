@@ -19,6 +19,7 @@
  *   vanish=0                     coupe le partage des objets detruits (actif par defaut)
  *   enemy_anim=0|1|2             animations des ennemis (voir g_EnemyAnim)
  *   cutscene=0                   coupe les cinematiques partagees ; cutscene_range=<metres> (50 par defaut)
+ *   dialogue=0|1|2               conversations de PNJ : individuelles, invitation, partagees (2 par defaut)
  *   beast_rotate=0               coupe le partage de l'inclinaison des Creatures divines
  *   partner_range=<metres>       distance de creation du Link du partenaire (250 par defaut)
  *   cutscene_tp=0                le partenaire trop loin ne rejoint pas le joueur pour une cinematique
@@ -74,6 +75,11 @@ namespace coop::config {
     /* Cinematiques partagees (cutscene.cpp, NOTES 5.58) : rejouees chez le partenaire a moins de
        g_CutsceneRangeM metres (choix, pas une mesure), sinon un bandeau. */
     inline bool g_Cutscene = true;
+
+    /* Conversations de PNJ (dialogue.cpp) : 0 individuelles (rien n'est annonce), 1 invitation, 2 partagees.
+       Premiere etape (1 et 2) : le partenaire voit dans le bandeau a quel PNJ l'autre parle ; aucun evenement
+       natif n'est rejoue chez lui. dialogue=<0|1|2> dans botw-coop.txt, ecrit par le lanceur. */
+    inline unsigned g_Dialogue = 2;
 
     /* Inclinaison des Creatures divines partagee (beast_rotate.cpp, NOTES 5.84). beast_rotate=0 la coupe. */
     inline bool g_BeastRotate = true;

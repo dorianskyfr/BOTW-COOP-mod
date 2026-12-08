@@ -17,6 +17,7 @@
 #include "config.hpp"
 #include "beast_rotate.hpp"
 #include "cutscene.hpp"
+#include "dialogue.hpp"
 #include "enemy_life.hpp"
 #include "flags.hpp"
 #include "clock.hpp"
@@ -637,6 +638,8 @@ namespace coop::net_probe {
                     coop::champion_fx::ReceiveShield(fx - coop::champion_fx::ShieldCode);
             } else if (coop::cutscene::Demo dm; std::sscanf(line, "DEMO %d %47s %47s", &dm.m_From, dm.m_Event, dm.m_Entry) == 3) {
                 coop::cutscene::g_Incoming.Push(dm);
+            } else if (coop::cutscene::Demo tk; std::sscanf(line, "TALK %d %47s %47s", &tk.m_From, tk.m_Event, tk.m_Entry) == 3) {
+                coop::dialogue::g_Incoming.Push(tk);
             } else if (coop::beast_rotate::Msg bm; std::sscanf(line, "DROT %d %x %f %x", &bm.m_From, &bm.m_Hash, &bm.m_Angle,
                            reinterpret_cast<unsigned*>(&bm.m_Mask)) >= 3) {
                 /* 4e valeur facultative : drapeaux d'etat (bits) ; absente = inconnue (-1). Au-dela de 8 bits : ignoree. */
@@ -1378,6 +1381,10 @@ namespace coop::net_probe {
                     for (int n = 0; n < 4 && used + 112 < sizeof(posBuf) && coop::cutscene::g_Outgoing.Pop(dm); n++)
                         used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
                             "DEMO %s %s\n", dm.m_Event, dm.m_Entry[0] ? dm.m_Entry : dm.m_Event));
+                    /* Conversations de PNJ engagees chez nous (TALK, facultatif : un ancien module l'ignore). */
+                    for (int n = 0; n < 4 && used + 112 < sizeof(posBuf) && coop::dialogue::g_Outgoing.Pop(dm); n++)
+                        used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
+                            "TALK %s %s\n", dm.m_Event, dm.m_Entry));
                     /* Inclinaison des Creatures divines (DROT). */
                     coop::beast_rotate::Msg bm;
                     for (int n = 0; n < 4 && used + 48 < sizeof(posBuf) && coop::beast_rotate::g_Outgoing.Pop(bm); n++)

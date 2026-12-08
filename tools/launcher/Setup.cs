@@ -1067,7 +1067,9 @@ public sealed class Setup
             {
                 var lines = File.ReadAllLines(config).Where(line =>
                     !line.StartsWith("desktop_hud_port=", StringComparison.Ordinal)
-                    && !line.StartsWith("nickname_hex=", StringComparison.Ordinal)).ToList();
+                    && !line.StartsWith("nickname_hex=", StringComparison.Ordinal)
+                    && !line.StartsWith("dialogue=", StringComparison.Ordinal)).ToList();
+                lines.Add($"dialogue={Math.Clamp(settings.DialogueMode, 0, 2)}");
                 if (enableHud)
                 {
                     receiver = new UdpClient(new IPEndPoint(IPAddress.Loopback, 0));
