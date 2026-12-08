@@ -1,0 +1,33 @@
+2026-12-08, Eden 0.2.1 / BOTW 1.9.0, deux profils de test.
+Depart de ganon18 : point prepare ganon-bossroom0-arc-ancien.
+
+[Ganon, interruption puis reprise]
+17:39:33.050 rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+17:50:20.377 rencontre 067c1183 fermee (tentative n.1)
+L'instance Eden de J1 s'est arretee. La cause de l'arret reste indeterminee.
+18:06:27.231 joueur 1 : present dans la rencontre 067c1183 (8000/8000 PV, MainField)
+18:06:27.231 rencontre 067c1183 ouverte (J2, J1), tentative n.2, vie 116
+J2 lit encore 116 PV a l'ouverture, alors que le jeu de J1 est reparti a 8000.
+Puis J2 recoit un coup du partenaire : Enemy_Ganon 067c1183 vie 50 -> 1.
+J2 termine Ganon a la manette et atteint le dialogue de l'Arc de lumiere.
+J1 termine sa propre victoire plus tard. Chaque jeu rejoint sa propre Bete.
+
+[Premiere partie de la Bete]
+18:23:33.248 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+18:38:20.092 joueur 1 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+18:38:20.093 rencontre 9b3e2eff ouverte (J2, J1), tentative n.3, vie 8
+18:45:08.590 joueur 2 : degats 1 PV sur 9b3e2eff, tentative n.3 -> J1
+18:59:10.896 joueur 2 : degats 1 PV sur 9b3e2eff, tentative n.3 -> J1
+J1 : Enemy_GanonBeast 9b3e2eff vie 8 -> 7 (degats du partenaire)
+J1 : Enemy_GanonBeast 9b3e2eff vie 7 -> 6 (degats du partenaire)
+J2 : tir n.21 sur 7ea00000 a 14.8 m ; touche 7 -> 6 ; dernier indice natif 0.
+
+Reprise des pilotes sur ce meme module, ganon18-portee : 230 s par joueur.
+J1 : 1534 releves, 0 tir. J2 : 1390 releves, 2 tirs a 22.5 et 22.4 m, 0 touche.
+Avec les anciennes annonces d'animation, plusieurs fenetres gardent Q=0 pendant un cycle de la Bete.
+L'illustration ganon18_ov3 montre aussi le repere 00 sur une patte et le symbole jaune plus a droite.
+Deux copies a 6/8. La concordance des yeux detruits et la fin restent ouvertes.
+
+[Repas, J1 a pleine vie]
+repas : soin de 12 quarts recu du joueur 2, vie 80 -> 80
+messages : "Repas du joueur 2 : vie déjà pleine"

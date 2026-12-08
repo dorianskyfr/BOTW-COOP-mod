@@ -31,7 +31,26 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-bossroom0-prepare` | ganon | avant-boss | prepared | oui | Entree haute du Sanctuaire, reprise independante devant Ganon |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
+| `bete-ciblage-direct` | bete | avant-boss | prepared | oui | Plaine de la Bete du Fleau, point de test des yeux |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
+
+## bete-ciblage-direct
+
+- Plaine de la Bete du Fleau, point de test des yeux (prepared, bete, avant-boss), cree le 2026-12-08, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Copies au sol pour viser les yeux. Apparition et arc prepares. Vie des boss et fin de jeu intactes. La transition et la remise par Zelda exigent leur propre essai.
+- **J1** : source `build/checkpoints/ganon-bossroom0-arc-ancien/j1/01007EF00011E000/coop/0` (SHA-256 `e981fb75a2fddcf2...`), copie SHA-256 `5b3cf720e18ef40270e94a090bbac0773f08343ccd7763c7095d2526bd25d663`.
+  Carte MainField/E-5 [-239.19, 125.69, 536.44], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_071 10000 (equipe), NormalArrow 600 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/E-3 [-253.9, 294.6, -1049.5] -> MainField/E-5 [-239.193, 125.686, 536.439].
+  Changement : LastBossGanonBeastGenerateFlag: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Bow_071:10000:e.
+- **J2** : source `build/checkpoints/ganon-bossroom0-arc-ancien/j2/01007EF00011E000/coop/0` (SHA-256 `39bccdf6c6b38c6b...`), copie SHA-256 `4013bb6ccec1434b84ca196158578c5a04bc45007b20cab8677d9e39f9317655`.
+  Carte MainField/E-5 [-231.39, 125.75, 535.89], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_071 10000 (equipe), NormalArrow 600 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/E-3 [-253.9, 294.6, -1049.5] -> MainField/E-5 [-231.387, 125.753, 535.886].
+  Changement : LastBossGanonBeastGenerateFlag: 0 -> 1.
+  Changement : objets ajoutes : Weapon_Bow_071:10000:e.
+- Valide en jeu le 2026-12-08 : Charge sur deux profils Eden. La Bete apparait a huit PV et ouvre une rencontre commune. Le point valide la presence du boss. Les yeux restent a activer. ([preuve](evidence/2026-12-08_bete-reprise-directe_j1.png))
 
 ## chateau-saas-kosah-equipe
 

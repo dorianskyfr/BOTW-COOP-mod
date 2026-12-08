@@ -1,0 +1,47 @@
+2026-12-08, Eden 0.2.1 / BOTW 1.9.0, deux profils de test.
+Point prepare bete-ciblage-direct : positions dans la plaine, arc de lumiere dans les inventaires,
+LastBossGanonBeastGenerateFlag a 1. La vie et les drapeaux de victoire des boss restent intacts dans les copies.
+Les empreintes des deux points sources concordent avant et apres la preparation.
+
+La Bete est visible dans chaque jeu. Les deux captures montrent sa jauge a pleine vie.
+19:10:08.279 joueur 1 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+19:11:27.239 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+19:11:27.240 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+
+Depuis la copie de J2, le nouveau crochet lit le masque natif 00000000, puis les releves expirent
+par moments (ffffffff dans le journal de diagnostic). Dans les deux cas, Q contient 0 et ne donne
+aucun corps a viser. La jauge de la Bete ne descend pas dans cet essai.
+La tentative de rejoindre l'arc place dans la plaine a pied s'arrete en (-239.11, 126.34, 501.22).
+Le point valide le chargement direct de l'acteur et l'ouverture de la rencontre.
+
+[Initialisation separee, bete-ready]
+Le meme point est recharge avec le module de developpement compile avec
+COOP_TEST_DEMO_EVENT=HyruleCastle et COOP_TEST_DEMO_ENTRY=BeastGanonBattleReady.
+Le pilote demande cette entree locale aux deux jeux par la commande existante de test des scenes.
+J1 et J2 acceptent HyruleCastle / BeastGanonBattleReady. Chaque jeu montre son introduction.
+Captures : 2026-12-08_bete-introduction-preparee_j1.png et 2026-12-08_bete-introduction-preparee_j2.png.
+Cet essai isole l'introduction et le ciblage. Le parcours de Ganon a la Bete est documente separement dans ganon18.
+
+J1 a cheval : z 392.9 -> 443.7. J2 a cheval : z 392.6 -> 443.6. Approches en environ 8 s.
+Le relais rouvre la rencontre 9b3e2eff a 19:20:42.704 (J1, J2, tentative n.3, vie 8).
+J1 et J2 lisent chacun le masque IA 00000000 puis 00000211 : 00, 04 et 09.
+A 48.3 s, le pilote de J1 choisit 04, a 20.0 m et 19.0 m plus haut.
+A 47.7 s, le pilote de J2 choisit 09, a 50.2 m et 9.4 m plus haut.
+A 80.7 s, J1 tire sur 04 a 15.0 m, ecart ecran (+0.002, +0.015). Ce tir ne retire aucun PV.
+Les champs K proviennent des corps physiques. Le masque Q revient a zero chez les deux joueurs
+pendant Recover ; le pilote cesse de viser les yeux. Le premier essai s'arrete a 8 PV chez chacun.
+
+[Deuxieme passage, meme combat]
+J1 et J2 lisent ensuite 00000828 : 03, 05 et 11. La vie est encore a 8 des deux cotes.
+J1 tire 2 fois sur 05 (19.3 m et 18.0 m), J2 tire 1 fois (17.6 m). Aucun degat.
+La capture avant le premier tir, 2026-12-08_bete-oeil-masque_j1.png, montre Link sous la Bete.
+Le pilote place le point pres du reticule, mais le corps du boss masque le motif jaune.
+Le masque d'activation pendant une phase ne donne pas une liste des yeux deja detruits.
+
+[Troisieme passage, choix d'un oeil plus bas]
+Avec la selection selon la portee et la distance minimale au sol, les deux pilotes choisissent
+03 plutot que 05 (hauteur +12.2 m chez J1 et +12.5 m chez J2 au moment du choix).
+Les deux joueurs atteignent une position a 17-18 m de l'oeil. Chacun envoie 3 commandes de tir.
+Aucun degat de la Bete n'est releve. La capture 2026-12-08_bete-oeil03_j1.png montre que
+le corps masque encore l'oeil malgre un ecart de projection inferieur a 0.02 sur chaque axe.
+La portee et la projection ne suffisent donc pas a valider un trajet libre pour la fleche.
