@@ -32,6 +32,7 @@ from ruta_aim import CAMERA_STICK, FIRE, GUARD, ZR, Enemy, Sample, shaped
 # Bete du Fleau : cle synthetique d'un point faible (base + indice du corps) et absence volontaire de cible.
 BEAST_KEY = 0x9B3E2EFF
 WEAK_KEY_BASE = 0x7EA00000
+WEAK_KEYS = range(WEAK_KEY_BASE, WEAK_KEY_BASE + 18)
 NO_SHOT = object()
 
 SPUR_DISTANCE = 100.0  # m : au-dela, eperon (A) pendant l'approche de la Bete
@@ -412,7 +413,7 @@ class BowFighter:
     def cancel(self):
         if self.drawn:
             # Le module annule l'armement de la Bete avec ZR+B. FIRE libererait une fleche, meme hors cible.
-            beast = self.target == BEAST_KEY or (self.weak_key is not None and self.weak_key >= WEAK_KEY_BASE)
+            beast = self.target == BEAST_KEY or self.weak_key in WEAK_KEYS
             self.pilot.pad(GUARD if beast else GUARD | FIRE, ms=250)
             self.drawn = False
 
@@ -455,11 +456,19 @@ class BowFighter:
         """Bete du Fleau : la vie ne baisse que sur ses points faibles (8 coups d'un point chacun).
         Avec les champs Q/K du module : le point allume le plus proche de l'axe de la camera (moins de
         rotation), a egalite le plus proche du joueur. Sinon, --weak-near : ennemi publie a part pres de la cible."""
-        active = self.active_weak_points(sample)
+        active = self.active_weak_points(sample) if target.key == BEAST_KEY else []
+        if active:
+            within = getattr(self.args, "fire_within", 0.0)
+            if within > 0:
+                # Ne pas coller le joueur sous un oeil qui reste hors de portee meme a la distance minimale.
+                near = self.args.keep[0]
+                reachable = [item for item in active
+                             if math.hypot(near, item[1][1] - sample.player[1]) <= within]
+                if reachable:
+                    active = reachable
         if active and getattr(self.args, "orbit", 0.0):
-            # Orbite : garder le point vise tant qu'il est allume (ganon18 : la camera qui tourne faisait passer
-            # de 00 a 04, a 60 m, en plein placement) ; sinon le plus proche du joueur.
-            current = getattr(self, "weak_key", None)
+            # Garder le point vise tant qu'il reste allume et atteignable pour stabiliser le placement.
+            current = self.weak_key
             for index, position in active:
                 if current is not None and WEAK_KEY_BASE + index == current:
                     return Enemy(current, position, target.life, target.max_life)
@@ -474,7 +483,7 @@ class BowFighter:
                 return (inactive, off_axis, math.dist(sample.player, item[1]))
             index, position = min(active, key=cost)
             return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
-        if self.weak_unlit and sample.weak_points and target.life > 0:
+        if target.key == BEAST_KEY and self.weak_unlit and sample.weak_points and target.life > 0:
             # Essai explicite (--weak-unlit) : aucun point publie comme allume ; on vise quand meme un corps
             # WeakPointNN (jamais le corps de la Bete) pour savoir si le jeu compte la touche (vie 8 -> 7).
             def cost_unlit(item):
@@ -501,7 +510,7 @@ class BowFighter:
     def pick(self, sample):
         if self.target is not None:
             found = next((enemy for enemy in sample.enemies if enemy.key == self.target), None)
-            if found is None and sample.weak_points and self.weak_near > 0:
+            if found is None and self.target == BEAST_KEY and sample.weak_points and self.weak_near > 0:
                 # Bete au-dela du rayon des ennemis publies (120 m) : ses points faibles (K) restent publies
                 # a toute distance. Cible provisoire a leur centre pour l'approche ; vie inconnue (-1),
                 # donc aucune touche n'est comptee tant que l'ennemi n'est pas publie.
@@ -706,8 +715,8 @@ class BowFighter:
                 self.track = None
                 self.velocity = (0.0, 0.0, 0.0)
                 name = (f"WeakPoint{weak.key - WEAK_KEY_BASE:02d}" if weak.key - WEAK_KEY_BASE < 17 else "WeakPointLast") \
-                    if weak.key >= WEAK_KEY_BASE else f"{weak.key:x}"
-                active = (weak.key - WEAK_KEY_BASE) in sample.weak_active if weak.key >= WEAK_KEY_BASE else False
+                    if weak.key in WEAK_KEYS else f"{weak.key:x}"
+                active = (weak.key - WEAK_KEY_BASE) in sample.weak_active if weak.key in WEAK_KEYS else False
                 self.log(f"point faible vise : {name}{' (corps actif)' if active else ''} a "
                          f"{math.dist(weak.position, enemy.position):.1f} m de la cible, "
                          f"{math.dist(weak.position, sample.player):.1f} m du joueur, hauteur {weak.position[1] - sample.player[1]:+.1f} m")
@@ -811,9 +820,9 @@ class BowFighter:
             if off > radius:
                 return_to_arena = (cx - px, cz - pz)
         move = None
-        within = getattr(self.args, "fire_within", 0.0) if enemy.key >= WEAK_KEY_BASE else 0.0
+        within = getattr(self.args, "fire_within", 0.0) if enemy.key in WEAK_KEYS else 0.0
         out_of_range = within > 0 and distance > within
-        orbit = getattr(self.args, "orbit", 0.0) if enemy.key >= WEAK_KEY_BASE else 0.0
+        orbit = getattr(self.args, "orbit", 0.0) if enemy.key in WEAK_KEYS else 0.0
         if orbit:
             # Bete (--orbit) : tirer depuis un angle donne autour du point vise ; apres deux manques de suite,
             # +orbit degres. Hypothese ganon16/17 : l'oeil n'est touchable que du cote ou il est tourne.

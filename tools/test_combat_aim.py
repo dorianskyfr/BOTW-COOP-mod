@@ -300,6 +300,16 @@ class CombatAimTests(unittest.TestCase):
         self.assertIn(GUARD, pad.commands)
         self.assertNotIn(GUARD | FIRE, pad.commands)
 
+    def test_native_eyes_do_not_replace_another_selected_enemy(self):
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="feedcafe"))
+        sample = Sample.parse(line(1000000, enemy=b"Q,4,1 K,2,0,0,-250 E,feedcafe,0,0,-1800000,5,5"))
+        fighter.update(sample, 10.0)
+        self.assertIsNone(fighter.weak_key)
+        self.assertTrue(fighter.drawn)
+        fighter.cancel()
+        self.assertIn(GUARD | FIRE, pad.commands)
+
     def test_beast_will_not_aim_at_its_body_when_telemetry_has_no_weak_points(self):
         pad = Pad()
         fighter = BowFighter(pad, options(target="9b3e2eff"))
@@ -323,6 +333,15 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1000000, enemy=beast)), 10.0)
         self.assertFalse(fighter.drawn)
         self.assertNotIn(GUARD | ZR, pad.commands)
+
+    def test_beast_orbit_switches_from_a_high_eye_when_a_lower_one_is_reachable(self):
+        fighter = BowFighter(Pad(), options(target="9b3e2eff", orbit=45.0, fire_within=20.0, keep=(10.0, 18.0)))
+        beast = b" E,9b3e2eff,0,0,-2600000,8,8"
+        high_eye = b" K,5,0,185,-10"
+        fighter.update(Sample.parse(line(1000000, enemy=b"Q,20,1" + high_eye + beast)), 10.0)
+        self.assertEqual(fighter.weak_key, 0x7EA00005)
+        fighter.update(Sample.parse(line(1100000, enemy=b"Q,820,2 K,11,220,60,-260" + high_eye + beast)), 10.1)
+        self.assertEqual(fighter.weak_key, 0x7EA0000B)
 
     def test_partner_damage_is_not_counted_as_own_hit(self):
         pad = Pad()
