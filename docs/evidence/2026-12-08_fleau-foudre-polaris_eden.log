@@ -1,0 +1,16 @@
+2026-12-08, foudre08, deux profils Eden 0.2.1, BOTW 1.9.0.
+Point de depart prepare : ganon-fleau-foudre-isolant. Commandes natives de combat.
+J2 porte 18 coups de 58 PV. La vie part de 2 000 PV et descend a 956 PV.
+
+Extraits du relais (foudre08_relay.log)
+08:12:32.667 joueur 2 : vie d'ennemi n.18 = f0201e89 956
+08:15:44.653 joueur 1 : animation d'ennemi n.2 = f0201e89 Chemical_Attack 0
+08:16:06.313 joueur 1 : animation d'ennemi n.3 = f0201e89 Chemical_Attack_End 0
+08:16:25.074 joueur 1 : animation d'ennemi n.6 = f0201e89 Chemical_Attack 0
+08:16:50.883 ennemi f0201e89 : la main passe a J2 (bail n.11 ; J1 12.4 m, J2 9.5 m, calculees par le serveur)
+
+Capture de J1 : 2026-12-08_fleau-foudre_polaris_j1.png (pilier et eclair, Polaris actif).
+Le journal d'acteurs reste a 105 780 735 octets a partir de 08:16:03.
+Les mesures de pose et les animations du boss recues par le relais continuent.
+La lecture du corps physique du pilier est installee dans le module de developpement suivant.
+La prise, l'etourdissement et le dernier coup restent a verifier.

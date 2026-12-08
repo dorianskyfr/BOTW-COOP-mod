@@ -1,0 +1,51 @@
+BOTW Coop 1.0.0-rc.3, candidate locale fabriquee le 2026-12-08 depuis 36dafbb.
+BOTW 1.9.0, Eden 0.2.1, profils de test jetables.
+
+[Fabrication et controle]
+botw-coop-mod.zip     ace8eb72bcdddd2992296a3093f262939f8979c2327cc2f56f20c0db347f7203
+BotwCoopLauncher.exe e799a0815c299b38bfeb2b0364f926b17a6111c37487ebfef4f2cc9507c75949
+launcher.json        144f33b2195391634c87921d72ac481d3a4c4feaf4dc3c6e4a7d0a7be30e6c53
+subsdk9              7c51e4ca74899f4fe38266a8aea74b6450909a4a11383955c68d657782f4e836
+Version du lanceur 1.0.0, version du mod v1.0.0-rc.3.
+12 entrees attendues dans le ZIP, controle integral et verification de SHA256SUMS.
+L'archive contient le module, VERSION et les scripts de generation, du relais et du journal.
+Controle nm du binaire de production : aucun symbole de telemetrie de combat,
+DebugWeakenAll, DebugHurtNearest, DebugHurtSelf ou DebugLift.
+Les archives RC1 et RC2 restent en place. Leurs empreintes correspondent au suivi de la RC1
+et au fichier SHA256SUMS de la RC2 conservee sur disque.
+
+[Installation et retour arriere]
+Le lanceur compile dans la candidate installe le module au SHA-256 attendu dans t_rc3_release_duo.
+Un second profil de test independant execute RC2 -> RC3 -> RC2 avec le lanceur RC3.
+RC2 initiale  v1.0.0-rc.2 1a782d3fb1ebe431eaa898a9357a2dc2b3a8cecd6dabd63d61a4668381462fdf
+RC3 installee v1.0.0-rc.3 7c51e4ca74899f4fe38266a8aea74b6450909a4a11383955c68d657782f4e836
+RC2 restauree v1.0.0-rc.2 1a782d3fb1ebe431eaa898a9357a2dc2b3a8cecd6dabd63d61a4668381462fdf
+Les trois fichiers du point solo et qt-config.ini gardent leur SHA-256 apres l'aller-retour.
+Mise a jour observee depuis les archives locales.
+
+[Duo local, Vah Ruta, module de production]
+Lanceur compile : demarrage du relais et des deux processus Eden avec le correctif 9dfb115.
+Presentation Immediate desactivee pour l'essai : ecran noir chez les deux sous cette configuration d'affichage avec l'option activee.
+Identites distinctes et durables 706ca31c (J1) et 9278b4cd (J2).
+Le panneau montre le pseudo du partenaire et ses coeurs sur chaque fenetre. La boussole et l'horloge restent visibles.
+Sauvegardes manuelles natives, premiere revision coop chez les deux.
+Commandes de jeu envoyees par la fonction TAS d'Eden, module de production identique au ZIP.
+08:34:08 J1 propose un Champi silencio (Item_Mushroom_J x1), transfert 9167ae6207e7f5008334d33f1deda191.
+08:34:33 Le point de J1 rev. 2 confirme le debit, etat ESCROW.
+08:34:55 J2 accepte, etat ASSIGNED. Bandeau de reception visible chez J2.
+08:35:17 Le point de J2 rev. 2 confirme le credit, etat DELIVERED.
+Le journal SQLite indique donneur 706ca31c, receveur 9278b4cd, rev. 2/2, 0 depot et 0 divergence.
+Sauvegardes : marqueur D chez J1 et C chez J2 pour le meme transfert.
+08:36 Fermeture d'Eden sur les deux profils, puis relance avec Jouer dans le lanceur RC3.
+08:37 Les memes identites se reconnectent. Les deux joueurs choisissent leur point coop depuis Continuer.
+08:38 Les deux Link reapparaissent dans Ruta. Le journal conserve DELIVERED et enregistre le solde de D.
+Lecture de game_data.sav : J1 0 Champi silencio, J2 2. Avant l'echange, chacun en possedait 1.
+Les trois fichiers du point solo d'origine gardent leur SHA-256 chez J1 et dans la copie de J2.
+Captures : 2026-12-08_rc3_hud_j1.png et 2026-12-08_rc3_hud_j2.png.
+
+[Verifications hors jeu]
+264 relais, 44 transactions, 26 regles de partage, 17 pilotes, 16 pilote de combat,
+2 bibliotheque de reprises, 7 Polaris, 3 controles C++ : 379 controles reussis.
+Modules de developpement et de production compiles. Lanceur .NET Release sans erreur ni avertissement.
+Ce scenario sur deux profils Eden couvre le HUD, la sauvegarde, une transaction et la reprise.
+Endurance, parcours principal complet et essai de la candidate sous Ryujinx restent a couvrir.
