@@ -27,7 +27,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-fleau-feu-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau du Feu d'abord, 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-fleau-foudre-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre (trois autres Fleaux marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-fleau-foudre-isolant` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre, tenue isolante complete portee, 20 coeurs, 4 arcs, 5 fees et vivres |
-| `ganon-bossroom0-prepare` | ganon | avant-boss | prepared | non | Entree haute du Sanctuaire, reprise independante devant Ganon |
+| `ganon-bossroom0-prepare` | ganon | avant-boss | prepared | oui | Entree haute du Sanctuaire, reprise independante devant Ganon |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
@@ -60,6 +60,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
   Changement : Die_PGanonElectric: 0 -> 1.
+- Valide en jeu le 2026-12-08 : Charge sur deux profils Eden. Le jeu declenche BossRoom0 puis la cinematique native de Ganon chez les deux joueurs. ([preuve](evidence/2026-12-08_ganon-intro_j1_eden.png))
 
 ## ganon-entree-fleaux-arc
 
