@@ -763,6 +763,62 @@ def encounter_tests(check):
         relay.wait()
 
 
+def encounter_progress_tests(check):
+    """Un retour hors phase reste individuel et la nouvelle tentative ne rejoue rien."""
+    port = free_port()
+    relay = start_relay(port, None)
+    a = b = None
+    ganon, beast = "067c1183", "9b3e2eff"
+    try:
+        a, b = Fake(port), Fake(port)
+        for c in (a, b):
+            c.send(MTX)
+        a.expect("MTX 2 ")
+        b.expect("MTX 1 ")
+        a.send(f"ENC {ganon} 116 8000\nENC {beast} 6 8")
+        b.send(f"ENC {ganon} 4000 8000\nENC {beast} 6 8")
+        old_g = a.expect(f"ENCON 0 {ganon} ").split()[3]
+        old_b = a.expect(f"ENCON 0 {beast} ").split()[3]
+        b.expect(f"ENCON 0 {ganon} ")
+        b.expect(f"ENCON 0 {beast} ")
+        b.close()
+        check("reconnexion boss : départ clôt les deux tentatives",
+              a.expect(f"ENCOFF 0 {ganon} ").split()[3] == old_g and a.expect(f"ENCOFF 0 {beast} ").split()[3] == old_b)
+
+        b = Fake(port)
+        a.send(MTX)
+        b.send(MTX)
+        a.expect("MTX 2 ")
+        b.expect("MTX 1 ")
+        a.send(f"ENC {ganon} 116 8000\nENC {beast} 6 8")
+        b.send(f"ENC {ganon} 8000 8000\nENC {beast} 8 8\nHP 8 16")
+        a.expect("HP 2 ")
+        a.send(f"ENCD {ganon} {old_g} 115\nENCD {beast} {old_b} 5\nHP 8 16")
+        b.expect("HP 1 ")
+        check("reconnexion boss : 8000 contre 116 et 8 contre 6 restent individuels",
+              not any(c.take("ENCON ") or c.take("ENCD ") for c in (a, b)))
+
+        b.send(f"ENC {ganon} 4000 8000\nENC {beast} 6 8")
+        new_g = a.expect(f"ENCON 0 {ganon} ").split()[3]
+        new_b = a.expect(f"ENCON 0 {beast} ").split()[3]
+        b.expect(f"ENCON 0 {ganon} ")
+        b.expect(f"ENCON 0 {beast} ")
+        check("reconnexion boss : la progression locale ouvre de nouvelles tentatives",
+              int(new_g) > int(old_g) and int(new_b) > int(old_b))
+
+        a.send(f"ENC {beast} 5 8\nENCD {beast} {old_b} 5\nENCD {beast} {new_b} 1")
+        damage = b.expect("ENCD ")
+        check("reconnexion boss : le décalage d'une annonce garde le nouveau coup et écarte l'ancien",
+              damage.split()[2:5] == [beast, new_b, "1"] and not b.take("ENCOFF "))
+    finally:
+        if a is not None:
+            a.close()
+        if b is not None:
+            b.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_visit_tests(check):
     """Les dégâts en file et les tentatives suivent la visite de chaque participant."""
     port = free_port()
@@ -1831,6 +1887,7 @@ def main():
     nickname_tests(check)
     encounter_tests(check)
     encounter_visit_tests(check)
+    encounter_progress_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")

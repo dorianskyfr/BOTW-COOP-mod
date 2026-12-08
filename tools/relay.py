@@ -744,9 +744,32 @@ def main():
         return [c for c in clients.values() if not c.pilot and c.pid in enc.present and in_scene(c, scene, now)
                 and enc.present[c.pid][0] >= c.scene_since and now - enc.present[c.pid][0] <= ENCOUNTER_FRESH]
 
+    def encounter_progress(h, report):
+        _, life, maximum = report
+        if h == 0x067c1183 and maximum == 8000:
+            return maximum, life <= 4000
+        if h == 0x9b3e2eff:
+            # La vie egale ne prouve pas l'egalite des yeux detruits. Une vie differente
+            # suffit a constater un decalage de progression a l'admission.
+            return maximum, life
+        return maximum, None
+
     def encounter_update(key, enc, now):
         scene, h = key
-        members = encounter_members(key, enc, now)
+        available = encounter_members(key, enc, now)
+        groups = {}
+        for c in available:
+            progress = encounter_progress(h, enc.present[c.pid])
+            groups.setdefault(progress, []).append(c)
+        members = [c for c in available if (c.pid, c.scene_since) in enc.members]
+        if len(members) >= 2:
+            # Un seuil de phase ou un coup peut etre releve une trame plus tard chez
+            # le partenaire. On controle l'admission sans interrompre ces membres.
+            progress = {encounter_progress(h, enc.present[c.pid]) for c in members}
+            if len(progress) == 1:
+                members = groups[next(iter(progress))]
+        else:
+            members = max(groups.values(), key=len, default=[])
         roster = frozenset((c.pid, c.scene_since) for c in members) if len(members) >= 2 else frozenset()
         if roster == enc.members:
             return
