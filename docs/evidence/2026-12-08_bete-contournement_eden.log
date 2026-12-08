@@ -57,3 +57,22 @@ La capture asynchrone suit la commande : elle montre le placement, pas le reticu
 au moment du relachement. Les commandes de tir envoyees n'attestent pas le depart
 de la fleche. La telemetrie ne confirmait plus l'arc de lumiere porte a ce stade.
 Le pilote de contournement suspend desormais le tir en l'absence de cette confirmation.
+
+[Arc confirme, impact natif et divergence des etats]
+La roue des arcs permet de reequiper l'Arc de lumiere dans les deux copies.
+Le CRC WPN e2275888 confirme Weapon_Bow_071 dans les deux jeux.
+Capture de la roue chez J1 : 2026-12-08_bete-arc-lumiere_j1.png.
+Capture de l'arc charge apres une commande chez J2 : 2026-12-08_bete-arc-lumiere_j2.png.
+
+bete-arc-confirme, deuxieme tir de J2 a 22.0 s, 14.7 m de l'oeil 00.
+J2 (-261.84, 128.42, 617.08), oeil (-252.0, 132.6, 606.9), distance au sol 14.16 m.
+Le jeu baisse de 8 a 7 PV. Il signale ensuite le corps d'indice 0 et retire
+son bit du masque d'activation et du second masque, 00023fff -> 00023ffe.
+20:19:59.991 relais : joueur 2, degats 1 PV sur 9b3e2eff, tentative n.1 -> J1.
+J1 : Enemy_GanonBeast 9b3e2eff vie 8 -> 7 (degats du partenaire).
+Le second masque chez J1 reste a 00023fff lors de la reception. Aucun indice
+local n'est annonce a cet instant. La vie seule ne suffit pas a reproduire
+le retrait du bit de l'oeil touche dans la partie du receveur.
+Cycle suivant de J1, 66.0 s : masque actif 00000011 (yeux 00 et 04),
+second masque 00023fff et vie 7/8. L'oeil 00 est donc redevenu actif
+chez J1 apres que le meme oeil a ete retire du second masque chez J2.
