@@ -2,6 +2,7 @@
 
 #include "clock.hpp"
 #include "cutscene.hpp"
+#include "encounter_presence.hpp"
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
 
@@ -39,7 +40,6 @@ namespace coop::encounters {
             std::atomic<std::uint32_t> m_Head { 0 }, m_Tail { 0 };
         };
 
-        constexpr float PresenceRadius = 60.0f;
         constexpr std::uint64_t PresenceEveryMs = 1000;
         constexpr std::uint64_t PresenceLifetimeMs = 3000;
         constexpr int LifeLimit = 100000000;
@@ -85,6 +85,16 @@ namespace coop::encounters {
         float s_Player[3] = {};
         bool s_HavePlayer = false;
         bool s_Busy = false;
+        /* Journal des dégâts envoyés, écartés ou absorbés (essai ganon10 : 30 et 100 PV d'écart entre les
+           deux parties à mi-combat de Ganon, sans trace du chemin qui les a perdus). */
+        std::atomic<std::uint32_t> s_DamageLogs { 0 };
+        constexpr std::uint32_t DamageLogLimit = 1500;
+
+        template <typename... Args>
+        void LogDamage(const char* format, Args... args) {
+            if (s_DamageLogs.fetch_add(1, std::memory_order_relaxed) < DamageLogLimit)
+                Logging.Log(format, args...);
+        }
 
         bool Current(Scope message, Scope current) {
             return message.m_Stage != 0 && message.m_Stage == current.m_Stage &&
@@ -125,8 +135,12 @@ namespace coop::encounters {
         void Handle(const Incoming& msg) {
             auto* encounter = Find(msg.m_Hash, false);
             if (encounter == nullptr || encounter->m_PresenceMs == 0 ||
-                s_Now - encounter->m_PresenceMs > PresenceLifetimeMs)
+                s_Now - encounter->m_PresenceMs > PresenceLifetimeMs) {
+                if (msg.m_Kind == Kind::Damage)
+                    LogDamage("[botw-coop] rencontre : %08x degats recus %d PV ecartes (presence locale %s)",
+                        msg.m_Hash, msg.m_Value, encounter == nullptr ? "absente" : "perimee");
                 return;
+            }
             if (msg.m_Kind == Kind::Open) {
                 if (encounter->m_Attempt == msg.m_Attempt)
                     return;
@@ -138,8 +152,13 @@ namespace coop::encounters {
                     msg.m_Hash, msg.m_Attempt, msg.m_Value);
                 return;
             }
-            if (encounter->m_Attempt != msg.m_Attempt || encounter->m_Closing)
+            if (encounter->m_Attempt != msg.m_Attempt || encounter->m_Closing) {
+                if (msg.m_Kind == Kind::Damage)
+                    LogDamage("[botw-coop] rencontre : %08x degats recus %d PV ecartes (tentative %u, locale %u%s)",
+                        msg.m_Hash, msg.m_Value, msg.m_Attempt, encounter->m_Attempt,
+                        encounter->m_Closing ? ", en fermeture" : "");
                 return;
+            }
             if (msg.m_Kind == Kind::Close) {
                 /* Les dégâts déjà reçus dans la tentative précèdent sa fermeture. */
                 encounter->m_Closing = true;
@@ -177,7 +196,10 @@ namespace coop::encounters {
             return;
 
         const float dx = info.m_Pos[0] - s_Player[0], dy = info.m_Pos[1] - s_Player[1], dz = info.m_Pos[2] - s_Player[2];
-        const bool near = dx * dx + dy * dy + dz * dz < PresenceRadius * PresenceRadius;
+        const Encounter* known = Find(info.m_HashId, false);
+        const bool member = known != nullptr && known->m_PresenceMs != 0 &&
+            s_Now - known->m_PresenceMs <= PresenceLifetimeMs;
+        const bool near = InRange(dx * dx + dy * dy + dz * dz, member);
         int life = 0, maxLife = 0;
         std::uintptr_t lifePtr = 0;
         const bool sampled = near && coop::game::GetEnemyLife(info.m_Actor, life, maxLife, lifePtr)
@@ -206,6 +228,15 @@ namespace coop::encounters {
         encounter->m_Actor = info.m_Actor;
         encounter->m_MaxLife = maxLife;
         if (s_Busy) {
+            /* Conseil ou dialogue pendant le combat : un participant garde sa presence (essai ganon09 :
+               les conseils de fin d'introduction fermaient la tentative 3 s apres son ouverture). Un joueur
+               qui n'est pas encore entre ne rejoint pas pendant un evenement. */
+            if (member && s_Now - encounter->m_PresenceMs >= PresenceEveryMs &&
+                Send("ENC %08x %d %d", info.m_HashId, life, maxLife))
+                encounter->m_PresenceMs = s_Now;
+            if (encounter->m_Attempt != 0 && encounter->m_LastLife > life)
+                LogDamage("[botw-coop] rencontre : %s %08x baisse de %d PV pendant un evenement (%d -> %d), non partagee",
+                    info.m_Name, info.m_HashId, encounter->m_LastLife - life, encounter->m_LastLife, life);
             encounter->m_LastLife = life;
             return;
         }
@@ -222,9 +253,12 @@ namespace coop::encounters {
         if (encounter->m_Attempt == 0)
             return;
 
-        if (!encounter->m_Closing && encounter->m_LastLife > life &&
-            !Send("ENCD %08x %u %d", info.m_HashId, encounter->m_Attempt, encounter->m_LastLife - life))
-            return;
+        if (!encounter->m_Closing && encounter->m_LastLife > life) {
+            if (!Send("ENCD %08x %u %d", info.m_HashId, encounter->m_Attempt, encounter->m_LastLife - life))
+                return;
+            LogDamage("[botw-coop] rencontre : %s %08x coup local %d PV (%d -> %d), tentative n.%u, envoi",
+                info.m_Name, info.m_HashId, encounter->m_LastLife - life, encounter->m_LastLife, life, encounter->m_Attempt);
+        }
         if (encounter->m_Pending > 0 && life > 1) {
             /* Le dernier coup et sa transition restent au jeu local. */
             const int target = std::max(1, life - encounter->m_Pending);
@@ -277,8 +311,12 @@ namespace coop::encounters {
         const auto now = coop::clock::NowMs();
         Outgoing msg;
         while (s_Out.Pop(msg)) {
-            if (!Current(msg.m_Scope, scope) || now - msg.m_WrittenMs >= PresenceLifetimeMs)
+            if (!Current(msg.m_Scope, scope) || now - msg.m_WrittenMs >= PresenceLifetimeMs) {
+                if (std::strncmp(msg.m_Text, "ENCD ", 5) == 0)
+                    LogDamage("[botw-coop] rencontre : \"%s\" non envoye (%s)", msg.m_Text,
+                        Current(msg.m_Scope, scope) ? "trop ancien" : "carte ou connexion changee");
                 continue;
+            }
             const int size = std::snprintf(out, cap, "%s %s\n", msg.m_Text, stage.m_Key);
             return size > 0 && static_cast<std::size_t>(size) < cap;
         }
