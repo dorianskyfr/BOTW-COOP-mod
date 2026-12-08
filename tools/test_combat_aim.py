@@ -220,6 +220,53 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1900000, enemy=b"E,9b3e2eff,2000000,0,-3000000,7,8" + weak)), now + 1.4)
         self.assertEqual(fighter.hits, 1)
 
+    def test_parse_reads_beast_weak_points_written_as_w_after_q(self):
+        # Ligne reelle de ganon16 (J1) : le module d'alors ecrivait W au lieu de K apres Q.
+        line = (b"RUTA 1 28834960001 1 -1 -1 0 0 -21828134 13269212 99141613 1 95993 177777 -99867 0 5144 "
+                b"-26899801 359 99755 6974 -20036476 -5132 6983 -99623 96280139 P,6764,27988140536,27988263543,"
+                b"27988292375 C,0,0,-1,0 F,26654,26523,15685,8,48,16602 Q,211,15 W,0,-2335,1325,5178 "
+                b"W,4,-2560,1374,5681 W,9,-2172,1367,5997")
+        sample = Sample.parse(line)
+        self.assertIsNotNone(sample)
+        self.assertEqual(sample.weak_mask, 0x211)
+        self.assertEqual(sample.weak_events, 15)
+        self.assertEqual([index for index, _ in sample.weak_points], [0, 4, 9])
+        self.assertEqual(sample.weak_points[0][1], (-233.5, 132.5, 517.8))
+        self.assertEqual(sample.actors, ())
+
+    def test_parse_reads_active_bit_of_weak_points(self):
+        base = (b"RUTA 1 28834960001 1 -1 -1 0 0 -21828134 13269212 99141613 1 95993 177777 -99867 0 5144 "
+                b"-26899801 359 99755 6974 -20036476 -5132 6983 -99623 96280139 ")
+        sample = Sample.parse(base + b"Q,211,15 K,0,-2335,1325,5178,1 K,4,-2560,1374,5681,0 K,9,-2172,1367,5997")
+        self.assertIsNotNone(sample)
+        self.assertEqual([index for index, _ in sample.weak_points], [0, 4, 9])
+        self.assertEqual(sample.weak_active, frozenset({0}))
+
+    def test_parse_reads_beast_weak_points(self):
+        sample = Sample.parse(line(1000000, enemy=b"Q,80000004,3 K,2,0,0,-250 K,17,10,20,-300 E,9b3e2eff,0,0,-3000000,8,8"))
+        self.assertEqual((sample.weak_mask, sample.weak_events), (0x80000004, 3))
+        self.assertEqual(sample.weak_points, ((2, (0.0, 0.0, -25.0)), (17, (1.0, 2.0, -30.0))))
+        self.assertIsNone(Sample.parse(line(1000000, enemy=b"Q,4")))
+
+    def test_beast_aims_lit_weak_point_and_never_the_body(self):
+        """Point allume (bit 2) droit devant : vise et tire ; la touche se lit sur la vie de la Bete (8 -> 7).
+        Masque vide : arc relache, aucun tir sur le corps."""
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="9b3e2eff", weak_near=40.0))
+        lit = b"Q,4,1 K,2,0,0,-250 K,5,200,0,-300 E,9b3e2eff,2000000,0,-3000000,8,8"
+        for i in range(3):
+            fighter.update(Sample.parse(line(1000000 + 100000 * i, enemy=lit)), 10.0 + 0.4 * (i > 0) + 0.1 * i)
+        self.assertEqual(fighter.weak_key, 0x7EA00002)
+        self.assertEqual(fighter.shots, 1)
+        fighter.update(Sample.parse(line(1900000, enemy=lit.replace(b",8,8", b",7,8"))), 11.4)
+        self.assertEqual(fighter.hits, 1)
+
+        idle = BowFighter(Pad(), options(target="9b3e2eff", weak_near=40.0))
+        dark = b"Q,0,4 K,2,0,0,-250 E,9b3e2eff,0,0,-2500000,8,8"   # corps droit devant, aucun point allume
+        for i in range(4):
+            idle.update(Sample.parse(line(1000000 + 100000 * i, enemy=dark)), 10.0 + 0.4 * i)
+        self.assertEqual(idle.shots, 0)
+
     def test_partner_damage_is_not_counted_as_own_hit(self):
         pad = Pad()
         fighter = BowFighter(pad, options())

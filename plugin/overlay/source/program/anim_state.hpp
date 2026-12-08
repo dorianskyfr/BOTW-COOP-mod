@@ -67,5 +67,8 @@ namespace coop::anim_state {
     std::uint32_t Watched(char* out, std::size_t cap, std::uint32_t* startFrame = nullptr);
     /* Nombre d'images du jeu vues par OnFrame (horloge des essais chronometres en images). */
     std::uint32_t Frames();
+    /* Points faibles allumes de la liste surveillee (Bete du Fleau) : bit n = WeakPointNN, bit 31 = WeakPointLast.
+       events (facultatif) recoit le nombre de sequences On/Off vues. Remis a 0 quand la liste surveillee change. */
+    std::uint32_t WeakMask(std::uint32_t* events = nullptr);
 
 }

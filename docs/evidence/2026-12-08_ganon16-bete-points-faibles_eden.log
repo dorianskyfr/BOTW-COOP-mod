@@ -1,0 +1,120 @@
+# ganon16 : Bete du Fleau, telemetrie des points faibles (module dev 15:22, enregistrements W apres Q)
+# Verifie : noms Havok a hkpRigidBody+0xb0, 19 corps trouves, masque On/Off par groupes de 3, bit 0x2 des drapeaux sur les points allumes.
+# Non obtenu : aucune touche (vie 8/8 des deux cotes apres ~30 fleches de lumiere sur points allumes) ; positions de corps inactifs confondues.
+
+## J1
+[botw-coop] physique : nom Havok des corps a hkpRigidBody+0xb0 ("WeakPoint00")
+[botw-coop] essai : corps de la Bete 21b55bdd80 "WeakPoint00" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55be320 "WeakPoint01" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55be8c0 "WeakPoint02" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55bef00 "WeakPoint03" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55bf4a0 "WeakPoint04" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55bfa40 "WeakPoint05" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c0080 "WeakPoint06" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c0680 "WeakPoint07" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c0cc0 "WeakPoint08" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c1300 "WeakPoint09" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c18a0 "WeakPoint10" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c1ee0 "WeakPoint11" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c24e0 "WeakPoint12" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c2ae0 "WeakPoint13" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c3170 "WeakPoint14" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c3800 "WeakPoint15" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c3e90 "WeakPoint16" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c4490 "WeakPointLast" drapeaux 400199
+[botw-coop] essai : corps de la Bete 21b55c4a30 "WeakPoint_EyeLid" drapeaux 400199
+[botw-coop] essai : points faibles masque 00000000, corps 0:400199 1:400199 2:400199 3:400199 4:400199 5:400199 6:400199 7:400199 8:400199 9:400199 10:400199 11:400199 12:400199 13:400199 14:400199 15:400199 16:400199 17:400199 18:400199
+[botw-coop] essai : point faible "WeakPoint00On" (creneau 1), masque 00000000 -> 00000001
+[botw-coop] essai : point faible "WeakPoint04On" (creneau 1), masque 00000001 -> 00000011
+[botw-coop] essai : point faible "WeakPoint09On" (creneau 1), masque 00000011 -> 00000211
+[botw-coop] essai : points faibles masque 00000211, corps 0:400199 1:400199 2:400199 3:400199 4:400199 5:400199 6:400199 7:400199 8:400199 9:400199 10:400199 11:400199 12:400199 13:400199 14:400199 15:400199 16:400199 17:400199 18:400199
+[botw-coop] essai : point faible "WeakPoint00Off" (creneau 1), masque 00000211 -> 00000210
+[botw-coop] essai : point faible "WeakPoint04Off" (creneau 1), masque 00000210 -> 00000200
+[botw-coop] essai : point faible "WeakPoint09Off" (creneau 1), masque 00000200 -> 00000000
+...
+[botw-coop] essai : point faible "WeakPoint00On" (creneau 1), masque 00000000 -> 00000001
+[botw-coop] essai : point faible "WeakPoint04On" (creneau 1), masque 00000001 -> 00000011
+[botw-coop] essai : point faible "WeakPoint09On" (creneau 1), masque 00000011 -> 00000211
+[botw-coop] essai : points faibles masque 00000211, corps 0:400199 1:400199 2:400199 3:400199 4:400199 5:400199 6:400199 7:400199 8:400199 9:400199 10:400199 11:400199 12:400199 13:400199 14:400199 15:400199 16:400199 17:400199 18:400199
+[botw-coop] essai : point faible "WeakPoint00Off" (creneau 1), masque 00000211 -> 00000210
+[botw-coop] essai : point faible "WeakPoint04Off" (creneau 1), masque 00000210 -> 00000200
+[botw-coop] essai : point faible "WeakPoint09Off" (creneau 1), masque 00000200 -> 00000000
+[botw-coop] essai : points faibles masque 00000000, corps 0:400199 1:400199 2:400199 3:400199 4:400199 5:400199 6:400199 7:400199 8:400199 9:400199 10:400199 11:400199 12:400199 13:400199 14:400199 15:400199 16:400199 17:400199 18:400199
+
+## J2
+[botw-coop] physique : nom Havok des corps a hkpRigidBody+0xb0 ("WeakPoint00")
+[botw-coop] essai : corps de la Bete 21b53f4d80 "WeakPoint00" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f5320 "WeakPoint01" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f58c0 "WeakPoint02" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f5f00 "WeakPoint03" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f64a0 "WeakPoint04" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f6a40 "WeakPoint05" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f7080 "WeakPoint06" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f7680 "WeakPoint07" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f7cc0 "WeakPoint08" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f8300 "WeakPoint09" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f88a0 "WeakPoint10" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f8ee0 "WeakPoint11" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f94e0 "WeakPoint12" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53f9ae0 "WeakPoint13" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53fa170 "WeakPoint14" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53fa800 "WeakPoint15" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53fae90 "WeakPoint16" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53fb490 "WeakPointLast" drapeaux 4a0199
+[botw-coop] essai : corps de la Bete 21b53fba30 "WeakPoint_EyeLid" drapeaux 4a0199
+[botw-coop] essai : points faibles masque 00000000, corps 0:4a0199 1:4a0199 2:4a0199 3:4a0199 4:4a0199 5:4a0199 6:4a0199 7:4a0199 8:4a0199 9:4a0199 10:4a0199 11:4a0199 12:4a0199 13:4a0199 14:4a0199 15:4a0199 16:4a0199 17:4a0199 18:4a0199
+[botw-coop] essai : point faible "WeakPoint00On" (creneau 1), masque 00000000 -> 00000001
+[botw-coop] essai : point faible "WeakPoint04On" (creneau 1), masque 00000001 -> 00000011
+[botw-coop] essai : point faible "WeakPoint09On" (creneau 1), masque 00000011 -> 00000211
+[botw-coop] essai : points faibles masque 00000211, corps 0:400199 1:400199 2:400199 3:400199 4:400199 5:400199 6:400199 7:400199 8:400199 9:400199 10:400199 11:400199 12:400199 13:400199 14:400199 15:400199 16:400199 17:400199 18:400199
+[botw-coop] essai : point faible "WeakPoint00Off" (creneau 1), masque 00000211 -> 00000210
+[botw-coop] essai : point faible "WeakPoint04Off" (creneau 1), masque 00000210 -> 00000200
+[botw-coop] essai : point faible "WeakPoint09Off" (creneau 1), masque 00000200 -> 00000000
+...
+[botw-coop] essai : point faible "WeakPoint09On" (creneau 1), masque 00000011 -> 00000211
+[botw-coop] essai : points faibles masque 00000211, corps 0:400199 1:400199 2:400199 3:400199 4:400199 5:400199 6:400199 7:400199 8:400199 9:400199 10:400199 11:400199 12:400199 13:400199 14:400199 15:400199 16:400199 17:400199 18:400199
+[botw-coop] essai : point faible "WeakPoint00Off" (creneau 1), masque 00000211 -> 00000210
+[botw-coop] essai : point faible "WeakPoint04Off" (creneau 1), masque 00000210 -> 00000200
+[botw-coop] essai : point faible "WeakPoint09Off" (creneau 1), masque 00000200 -> 00000000
+[botw-coop] essai : point faible "WeakPoint00On" (creneau 1), masque 00000000 -> 00000001
+[botw-coop] essai : point faible "WeakPoint04On" (creneau 1), masque 00000001 -> 00000011
+[botw-coop] essai : point faible "WeakPoint09On" (creneau 1), masque 00000011 -> 00000211
+
+## releve brut J1 (relais, RUTA)
+RUTA 1 28834960001 1 -1 -1 0 0 -21828134 13269212 99141613 1 95993 177777 -99867 0 5144 -26899801 359 99755 6974 -20036476 -5132 6983 -99623 96280139 P,6764,27988140536,27988263543,27988292375 C,0,0,-1,0 F,26654,26523,15685,8,48,16602 Q,211,15 W,0,-2335,1325,5178 W,4,-2560,1374,5681 W,9,-2172,1367,5997
+
+## J1 pilote (arc de lumiere equipe)
+  208.2s combat : tir n.25 sur 7ea00009 (?) a 40.2 m, vie 8, ecran (-0.004, -0.029), vitesse (+0.0, -0.0)
+  209.9s combat : manque (tir n.25, 40.2 m, ecart (-0.004, -0.029))
+  210.7s combat : tir n.26 sur 7ea00009 (?) a 39.6 m, vie 8, ecran (+0.000, -0.001), vitesse (-0.0, +0.0)
+  212.4s combat : manque (tir n.26, 39.6 m, ecart (+0.000, -0.001))
+  214.3s combat : tir n.27 sur 7ea00009 (?) a 39.9 m, vie 8, ecran (-0.003, +0.001), vitesse (+0.0, -0.0)
+  216.0s combat : manque (tir n.27, 39.9 m, ecart (-0.003, +0.001))
+  216.9s combat : tir n.28 sur 7ea00009 (?) a 39.4 m, vie 8, ecran (-0.003, +0.025), vitesse (-0.0, +0.2)
+  218.6s combat : manque (tir n.28, 39.4 m, ecart (-0.003, +0.025))
+  218.8s combat : tir n.29 sur 7ea00009 (?) a 39.4 m, vie 8, ecran (-0.000, +0.005), vitesse (-0.0, +0.0)
+  220.5s combat : manque (tir n.29, 39.4 m, ecart (-0.000, +0.005))
+
+## J1 pilote, suite
+   99.6s combat : manque (tir n.10, 39.3 m, ecart (+0.003, -0.004))
+   99.6s combat : tir n.11 sur 7ea00009 (?) a 39.3 m, vie 8, ecran (+0.002, +0.004), vitesse (+0.1, +0.0)
+  101.3s combat : manque (tir n.11, 39.3 m, ecart (+0.002, +0.004))
+  103.1s combat : tir n.12 sur 7ea00009 (?) a 39.8 m, vie 8, ecran (+0.000, +0.004), vitesse (+0.4, -0.0)
+  104.8s combat : manque (tir n.12, 39.8 m, ecart (+0.000, +0.004))
+  106.0s combat : tir n.13 sur 7ea00009 (?) a 39.4 m, vie 8, ecran (-0.004, -0.012), vitesse (-0.4, +0.1)
+  107.7s combat : manque (tir n.13, 39.4 m, ecart (-0.004, -0.012))
+  109.8s combat : tir n.14 sur 7ea00009 (?) a 40.0 m, vie 8, ecran (-0.009, -0.010), vitesse (-0.2, -0.1)
+  110.2s combat : points faibles allumes : aucun (masque 00000000, 60 sequences, vie de la cible 8/8)
+  111.5s combat : manque (tir n.14, 40.0 m, ecart (-0.009, -0.010))
+
+## J2 pilote
+  136.0s combat : manque (tir n.10, 39.1 m, ecart (-0.011, -0.005))
+  136.0s combat : tir n.11 sur 7ea00009 (?) a 39.1 m, vie 8, ecran (+0.002, +0.002), vitesse (-0.0, -0.0)
+  137.7s combat : manque (tir n.11, 39.1 m, ecart (+0.002, +0.002))
+  139.3s combat : tir n.12 sur 7ea00009 (?) a 39.8 m, vie 8, ecran (+0.001, -0.005), vitesse (+0.2, -0.0)
+  141.0s combat : manque (tir n.12, 39.8 m, ecart (+0.001, -0.005))
+  142.4s combat : tir n.13 sur 7ea00009 (?) a 39.1 m, vie 8, ecran (-0.004, -0.002), vitesse (-0.2, -0.1)
+  144.1s combat : manque (tir n.13, 39.1 m, ecart (-0.004, -0.002))
+  144.1s combat : tir n.14 sur 7ea00009 (?) a 39.3 m, vie 8, ecran (+0.016, +0.029), vitesse (+0.4, -0.0)
+  145.8s combat : manque (tir n.14, 39.3 m, ecart (+0.016, +0.029))
+  146.4s combat : points faibles allumes : aucun (masque 00000000, 42 sequences, vie de la cible 8/8)

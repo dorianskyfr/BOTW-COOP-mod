@@ -80,6 +80,28 @@ namespace coop::notify {
             return s != nullptr && s->m_Str != nullptr && std::strcmp(s->m_Str, text) == 0;
         }
 
+#ifdef COOP_TEST_RUTA
+        /* Dernier texte de dialogue journalise (fil du jeu ; getMessage est appele depuis l'interface). */
+        char s_LastDialogue[160];
+        std::uint32_t s_DialogueLogs = 0;
+
+        void NoteDialogueMessage(const char* file, const char* label) {
+            char key[160];
+            std::size_t n = 0;
+            for (const char* p = file; *p != 0 && n + 2 < sizeof(key); p++)
+                key[n++] = *p;
+            key[n++] = ':';
+            for (const char* p = label; *p != 0 && n + 1 < sizeof(key); p++)
+                key[n++] = *p;
+            key[n] = '\0';
+            if (std::strcmp(key, s_LastDialogue) == 0 || s_DialogueLogs >= 2000)
+                return;
+            std::memcpy(s_LastDialogue, key, n + 1);
+            s_DialogueLogs++;
+            Logging.Log("[botw-coop] essai : message de dialogue %s (n.%u)", key, s_DialogueLogs);
+        }
+#endif
+
         /* Vtable des SafeString du jeu, relevee au premier appel de getMessage (LookupMessage s'en sert). */
         std::atomic<std::uintptr_t> s_SafeStringVtable { 0 };
 
@@ -93,6 +115,13 @@ namespace coop::notify {
                     out->m_Length = s_TextLen;
                     return 0;
                 }
+#ifdef COOP_TEST_RUTA
+                /* Essai (dialogues, etape 2) : les repliques des PNJ passent-elles par getMessage ?
+                   Journal du fichier et du libelle des textes EventFlowMsg/, sans repetition immediate. */
+                if (file != nullptr && file->m_Str != nullptr && label != nullptr && label->m_Str != nullptr
+                    && std::strncmp(file->m_Str, "EventFlowMsg/", 13) == 0)
+                    NoteDialogueMessage(file->m_Str, label->m_Str);
+#endif
                 return Orig(file, label, out);
             }
         };

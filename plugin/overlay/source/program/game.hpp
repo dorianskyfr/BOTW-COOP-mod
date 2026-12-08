@@ -200,10 +200,17 @@ namespace coop::game {
     int SetActorBodyTransform(std::uintptr_t actor, const float mtx[12]);
     /* Premier corps dynamique de l'acteur autre que le principal (ex. le bouton d'un interrupteur), 0 sinon (NOTES 6.27). */
     std::uintptr_t FindActorDynamicBody(std::uintptr_t actor);
+    /* Corps physiques de l'acteur avec leur nom Havok (ex. WeakPoint00 de la Bete du Fleau ; nom vide s'il ne se lit
+       pas). fn(corps, nom, user) ; arret si fn renvoie true. Renvoie le nombre de corps vus. Fil du jeu. */
+    int ForEachActorBody(std::uintptr_t actor, bool (*fn)(std::uintptr_t body, const char* name, void* user), void* user);
+    /* Mot de drapeaux d'un ksys::phys::RigidBody (mFlags, +0x68 d'apres physRigidBody.h), -1 s'il ne se lit pas. */
+    std::int64_t GetBodyFlags(std::uintptr_t body);
     /* Etat du SwitchStep dans l'IA du jeu : 1 enfonce, 0 relache, -1 si l'IA n'est pas disponible. */
     int GetSwitchStepPressed(std::uintptr_t actor);
     /* Matrice monde d'un corps / placement d'un corps (MotionAccessor). false si le corps n'est pas valide. Fil du jeu. */
     bool GetBodyTransform(std::uintptr_t body, float out[12]);
+    /* Position monde d'un corps par le chemin du jeu (RigidBody::getPosition). Fil du jeu. */
+    bool GetBodyPosition(std::uintptr_t body, float out[3]);
     bool SetBodyTransform(std::uintptr_t body, const float mtx[12]);
     /* Type de mouvement du corps principal : 0 Dynamic, 1 Fixed, 2 Keyframed, 3 Unknown ; -1 sans corps (NOTES 6.23). */
     int GetActorMotionType(std::uintptr_t actor);

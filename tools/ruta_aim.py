@@ -85,6 +85,12 @@ class Sample:
     # Horloge en images (champ F) : (image, debut de la sequence du boss, image et montant de la derniere
     # perte de vie du joueur, vie en quarts, image du dernier A de parade chronometree), () si absent.
     frames: tuple = ()
+    # Bete du Fleau (champs Q et K) : masque des points faibles allumes (bit n = WeakPointNN, bit 31 = Last),
+    # nombre de sequences On/Off vues, et positions {indice: (x, y, z)} en metres (0..16, 17 Last, 18 EyeLid).
+    weak_mask: int = -1
+    weak_events: int = 0
+    weak_points: tuple = ()
+    weak_active: frozenset = frozenset()
 
     @classmethod
     def parse(cls, line):
@@ -110,7 +116,24 @@ class Sample:
             metals = []
             boss_seq = ()
             frames = ()
+            weak_mask, weak_events, weak_points, weak_active = -1, 0, [], set()
             for record in fields[24:]:
+                if record.startswith(b"Q,"):
+                    values = record.split(b",")
+                    if len(values) != 3:
+                        return None
+                    weak_mask, weak_events = int(values[1], 16), int(values[2])
+                    continue
+                if record.startswith(b"K,") or (weak_mask >= 0 and record.startswith(b"W,")):
+                    # Points faibles de la Bete : K, ou W apres un Q (premier module de ganon16, avant le
+                    # renommage ; le W de Ruta n'est jamais precede d'un Q).
+                    values = record.split(b",")
+                    if len(values) not in (5, 6):   # 6e valeur : bit actif du corps (module apres ganon16)
+                        return None
+                    weak_points.append((int(values[1]), tuple(int(v) / 10.0 for v in values[2:5])))
+                    if len(values) == 6 and values[5] == b"1":
+                        weak_active.add(int(values[1]))
+                    continue
                 if record.startswith(b"F,"):
                     frames = tuple(map(int, record.split(b",")[1:]))
                     if len(frames) != 6:
@@ -149,7 +172,8 @@ class Sample:
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
-                       cryonis, tuple(enemies), tuple(metals), boss_seq, frames)
+                       cryonis, tuple(enemies), tuple(metals), boss_seq, frames, weak_mask, weak_events,
+                       tuple(weak_points), frozenset(weak_active))
         except (ValueError, OverflowError):
             return None
 

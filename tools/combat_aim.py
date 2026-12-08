@@ -27,8 +27,13 @@ import time
 import zlib
 
 from pilot import Pilot, STICK
-from ruta_aim import CAMERA_STICK, FIRE, GUARD, ZR, Sample, shaped
+from ruta_aim import CAMERA_STICK, FIRE, GUARD, ZR, Enemy, Sample, shaped
 
+# Bete du Fleau : cle synthetique d'un point faible (base + indice du corps) et absence volontaire de cible.
+WEAK_KEY_BASE = 0x7EA00000
+NO_SHOT = object()
+
+SPUR_DISTANCE = 100.0  # m : au-dela, eperon (A) pendant l'approche de la Bete
 WARP_JUMP = 6.0  # m entre deux releves (<0,2 s) : teleportation, l'anticipation repart de zero
 MELEE_WINDOW = 4.0  # s pendant lesquelles relever les variations de vie apres une ouverture
 MELEE_REACH = 3.5
@@ -92,6 +97,7 @@ class BowFighter:
         self.args = args
         self.target = int(args.target, 16) if args.target else None
         self.weak_near = getattr(args, "weak_near", 0.0) or 0.0
+        self.weak_unlit = bool(getattr(args, "weak_unlit", False))
         self.weak_key = None
         self.previous = None
         self.track = None          # (us, position) du dernier releve de la cible
@@ -382,10 +388,71 @@ class BowFighter:
             self.pilot.pad(GUARD | FIRE, ms=250)   # relache la fleche (annuler par B ferait rouler/lacher)
             self.drawn = False
 
+    def spur(self, flat, now):
+        """A (eperon) toutes les 1,5 s quand la cible est loin : a cheval, la monture accelere ; a pied, A ne
+        fait rien sans objet ni PNJ a portee. Seulement pour la Bete (--weak-near), cible lointaine."""
+        if self.weak_near <= 0 or flat <= SPUR_DISTANCE or now - getattr(self, "last_spur", 0.0) < 1.5:
+            return 0
+        self.last_spur = now
+        return A_BUTTON
+
+    def approach(self, sample, enemy, now):
+        """Se rapprocher de la cible au-dela de --keep MAX, sans viser (aucun point faible allume)."""
+        px, pz = sample.player[0], sample.player[2]
+        dx, dz = enemy.position[0] - px, enemy.position[2] - pz
+        flat = math.hypot(dx, dz)
+        if flat <= self.args.keep[1]:
+            self.pilot.pad(0, ms=150)
+            return False
+        lx, ly = move_stick(sample, dx, dz)
+        self.pilot.pad(self.spur(flat, now), lx=lx * STICK, ly=ly * STICK, ms=250)
+        if now - self.last_log > 2:
+            self.last_log = now
+            self.log(f"approche : {flat:.1f} m de la cible, joueur ({px:.1f}, {pz:.1f})")
+        return True
+
+    def active_weak_points(self, sample):
+        """Points faibles allumes de la Bete d'apres le module (champs Q et K) : [(indice, position)].
+        Masque inconnu (-1) ou vide : aucun, pour ne pas tirer sur un point eteint ou sur le corps."""
+        if sample.weak_mask <= 0 or not sample.weak_points:
+            return []
+        active = []
+        for index, position in sample.weak_points:
+            bit = 31 if index == 17 else index
+            if index <= 17 and sample.weak_mask & (1 << bit):
+                active.append((index, position))
+        return active
+
     def weak_point(self, sample, target):
-        """Bete du Fleau : la vie ne baisse que sur ses points faibles, publies comme ennemis a part
-        (cle = adresse tronquee). On prend le plus proche du joueur parmi ceux a moins de --weak-near m
-        de la cible."""
+        """Bete du Fleau : la vie ne baisse que sur ses points faibles (8 coups d'un point chacun).
+        Avec les champs Q/K du module : le point allume le plus proche de l'axe de la camera (moins de
+        rotation), a egalite le plus proche du joueur. Sinon, --weak-near : ennemi publie a part pres de la cible."""
+        active = self.active_weak_points(sample)
+        if active:
+            def cost(item):
+                projected = sample.project(item[1])
+                off_axis = math.hypot(projected[0], projected[1]) if projected else 10.0   # angles lacet/tangage
+                # Corps actif (bit 0x2, module apres ganon16) d'abord : l'oeil allume n'est peut-etre touchable qu'ouvert.
+                inactive = bool(sample.weak_active) and item[0] not in sample.weak_active
+                return (inactive, off_axis, math.dist(sample.player, item[1]))
+            index, position = min(active, key=cost)
+            return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
+        if self.weak_unlit and sample.weak_points and target.life > 0:
+            # Essai explicite (--weak-unlit) : aucun point publie comme allume ; on vise quand meme un corps
+            # WeakPointNN (jamais le corps de la Bete) pour savoir si le jeu compte la touche (vie 8 -> 7).
+            def cost_unlit(item):
+                projected = sample.project(item[1])
+                off_axis = math.hypot(projected[0], projected[1]) if projected else 10.0
+                return (off_axis, math.dist(sample.player, item[1]))
+            candidates = [item for item in sample.weak_points if item[0] <= 17]
+            if candidates:
+                index, position = min(candidates, key=cost_unlit)
+                return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
+        if sample.weak_mask >= 0 and self.weak_near > 0:
+            if not active and sample.us - getattr(self, "weak_quiet_log", 0) > 5_000_000:
+                self.weak_quiet_log = sample.us
+                self.log(f"aucun point faible allume (masque {sample.weak_mask:08x}, {sample.weak_events} sequences) : pas de tir")
+            return NO_SHOT
         if self.weak_near <= 0:
             return None
         near = [e for e in sample.enemies
@@ -396,7 +463,15 @@ class BowFighter:
 
     def pick(self, sample):
         if self.target is not None:
-            return next((enemy for enemy in sample.enemies if enemy.key == self.target), None)
+            found = next((enemy for enemy in sample.enemies if enemy.key == self.target), None)
+            if found is None and sample.weak_points and self.weak_near > 0:
+                # Bete au-dela du rayon des ennemis publies (120 m) : ses points faibles (K) restent publies
+                # a toute distance. Cible provisoire a leur centre pour l'approche ; vie inconnue (-1),
+                # donc aucune touche n'est comptee tant que l'ennemi n'est pas publie.
+                points = [position for _, position in sample.weak_points]
+                center = tuple(sum(axis) / len(points) for axis in zip(*points))
+                found = Enemy(self.target, center, -1, -1)
+            return found
         alive = [e for e in sample.enemies if e.life != 0]
         if not alive:
             return None
@@ -563,12 +638,29 @@ class BowFighter:
 
         # Suivi : vitesse et teleportation.
         warped = False
+        if sample.weak_mask != getattr(self, "last_weak_mask", -2):
+            if sample.weak_mask >= 0:
+                lit = [("Last" if i == 31 else f"{i:02d}") for i in range(32) if sample.weak_mask & (1 << i)]
+                self.log(f"points faibles allumes : {', '.join(lit) or 'aucun'} (masque {sample.weak_mask:08x}, "
+                         f"{sample.weak_events} sequences, vie de la cible {enemy.life}/{enemy.max_life})")
+            self.last_weak_mask = sample.weak_mask
         weak = self.weak_point(sample, enemy)
+        if weak is NO_SHOT:
+            # Bete publiee mais aucun point faible allume : arc relache, pas de fleche sur le corps ;
+            # on continue de s'approcher (ganon16 : J1 restait a 390 m sans bouger).
+            self.cancel()
+            self.aligned = 0
+            self.approach(sample, enemy, now)
+            return
         if weak is not None:
             if weak.key != self.weak_key:
                 self.weak_key = weak.key
-                self.log(f"point faible {weak.key:x} a {math.dist(weak.position, enemy.position):.1f} m de la cible, "
-                         f"{math.dist(weak.position, sample.player):.1f} m du joueur")
+                name = (f"WeakPoint{weak.key - WEAK_KEY_BASE:02d}" if weak.key - WEAK_KEY_BASE < 17 else "WeakPointLast") \
+                    if weak.key >= WEAK_KEY_BASE else f"{weak.key:x}"
+                active = (weak.key - WEAK_KEY_BASE) in sample.weak_active if weak.key >= WEAK_KEY_BASE else False
+                self.log(f"point faible vise : {name}{' (corps actif)' if active else ''} a "
+                         f"{math.dist(weak.position, enemy.position):.1f} m de la cible, "
+                         f"{math.dist(weak.position, sample.player):.1f} m du joueur, hauteur {weak.position[1] - sample.player[1]:+.1f} m")
             # On vise le point faible ; la vie suivie reste celle de la cible.
             enemy = replace(weak, life=enemy.life, max_life=enemy.max_life)
         if self.track is not None:
@@ -682,7 +774,7 @@ class BowFighter:
             self.cancel()
             self.aligned = 0
             lx, ly = move_stick(sample, *move)
-            self.pilot.pad(0, lx=lx * STICK, ly=ly * STICK, ms=250)
+            self.pilot.pad(self.spur(flat, now), lx=lx * STICK, ly=ly * STICK, ms=250)
             if now - self.last_log > 2:
                 self.last_log = now
                 self.log(f"placement : {flat:.1f} m de la cible, joueur ({px:.1f}, {pz:.1f})")
@@ -789,6 +881,9 @@ def main():
     cli.add_argument("--weak-near", type=float, default=0.0,
                      help="viser l'ennemi le plus proche situe a moins de N m de la cible (points faibles de la "
                           "Bete du Fleau) ; la vie suivie reste celle de la cible (0 : jamais)")
+    cli.add_argument("--weak-unlit", action="store_true",
+                     help="essai : viser un point faible publie (K) meme si aucun n'est annonce allume "
+                          "(jamais le corps) ; la vie de la cible dit si la touche compte")
     cli.add_argument("--duration", type=float, default=90.0)
     cli.add_argument("--shots", type=int, default=20)
     cli.add_argument("--arena", type=float, nargs=3, metavar=("CX", "CZ", "R"))

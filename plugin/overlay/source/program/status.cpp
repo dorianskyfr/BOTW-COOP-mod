@@ -96,8 +96,12 @@ namespace coop::status {
                 Logging.Log("[botw-coop] repas : soin de %d quarts recu du joueur %d, vie %d -> %d", incoming, g_MealFrom.load(), life,
                     healed);
                 char msg[64];
-                std::snprintf(msg, sizeof(msg), "Repas partagé par le joueur %d : +%d,%02d cœurs", g_MealFrom.load(),
-                    (healed - life) / 4, ((healed - life) % 4) * 25);
+                /* Vie deja pleine : pas de « +0,00 cœurs » (essai ganon14), on le dit simplement. */
+                if (healed == life)
+                    std::snprintf(msg, sizeof(msg), "Repas du joueur %d : vie déjà pleine", g_MealFrom.load());
+                else
+                    std::snprintf(msg, sizeof(msg), "Repas partagé par le joueur %d : +%d,%02d cœurs", g_MealFrom.load(),
+                        (healed - life) / 4, ((healed - life) % 4) * 25);
                 coop::notify::Post(msg);
                 life = healed;
                 s_MealPrevLife = healed; /* ce soin n'est pas un repas a renvoyer */

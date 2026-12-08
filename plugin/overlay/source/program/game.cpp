@@ -1520,6 +1520,104 @@ namespace coop::game {
         return 0;
     }
 
+    /*
+     * Nom Havok d'un corps : RigidBody::mHkBody (+0x78 : IDisposer 0x20, vtable RigidBase, sead::CriticalSection 0x40,
+     * mFlags, mMotionFlags, mContactMask ; coherent avec mMotionAccessor a +0xb8 deja utilise) -> hkpWorldObject::m_name
+     * (hkStringPtr : pointeur dont le bit 0 marque la possession). L'offset de m_name dans hkpWorldObject depend de la
+     * taille de hkpLinkedCollidable : il est cherche une fois, sur un nom qui commence par « WeakPoint » (corps de la
+     * Bete du Fleau, Physics/GanonBeast.bphysics), puis garde. Avant cela, chaque corps est cherche (outil de dev).
+     */
+    namespace {
+        std::uintptr_t s_HkNameOffset = 0;
+
+        bool IsBodyNameAt(std::uintptr_t p) {
+            if (p < 0x10000 || (p & 0xffff000000000000ull) != 0)
+                return false;
+            /* Une seule requete memoire : 64 octets lisibles, sinon 16 (fin de region). */
+            const int limit = IsReadable(p, 64) ? 63 : (IsReadable(p, 16) ? 15 : 0);
+            if (limit == 0)
+                return false;
+            const auto* s = reinterpret_cast<const char*>(p);
+            int n = 0;
+            for (; n < limit; n++) {
+                const char c = s[n];
+                if (c == '\0')
+                    break;
+                if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_'))
+                    return false;
+            }
+            return n >= 3 && n < limit;
+        }
+
+        const char* BodyHavokName(std::uintptr_t body) {
+            const auto hk = Peek<std::uintptr_t>(body + 0x78);
+            if (!LooksLikeHeapPtr(hk) || !IsReadable(hk, 0x180))
+                return nullptr;
+            if (s_HkNameOffset != 0) {
+                const auto p = Peek<std::uintptr_t>(hk + s_HkNameOffset) & ~std::uintptr_t { 1 };
+                return IsBodyNameAt(p) ? reinterpret_cast<const char*>(p) : nullptr;
+            }
+            for (std::uintptr_t off = 0x20; off < 0x180; off += 8) {
+                const auto p = Peek<std::uintptr_t>(hk + off) & ~std::uintptr_t { 1 };
+                if (!IsBodyNameAt(p))
+                    continue;
+                const auto* name = reinterpret_cast<const char*>(p);
+                if (std::strncmp(name, "WeakPoint", 9) == 0) {
+                    s_HkNameOffset = off;
+                    Logging.Log("[botw-coop] physique : nom Havok des corps a hkpRigidBody+0x%lx (\"%s\")",
+                        static_cast<unsigned long>(off), name);
+                }
+                return name;
+            }
+            return nullptr;
+        }
+    }
+
+    int ForEachActorBody(std::uintptr_t actor, bool (*fn)(std::uintptr_t body, const char* name, void* user), void* user) {
+        if (actor == 0 || fn == nullptr || !CanReadMemory(actor + 0x578, 8))
+            return 0;
+        const auto physics = Peek<std::uintptr_t>(actor + 0x578);
+        if (!LooksLikeHeapPtr(physics) || !IsReadable(physics, 0x50))
+            return 0;
+        const int sets = Peek<std::int32_t>(physics + 0x40);
+        const auto setArray = Peek<std::uintptr_t>(physics + 0x48);
+        if (sets <= 0 || sets > 16 || !LooksLikeHeapPtr(setArray) || !IsReadable(setArray, 8ull * sets))
+            return 0;
+        int seen = 0;
+        for (int i = 0; i < sets; i++) {
+            const auto set = Peek<std::uintptr_t>(setArray + 8ull * i);
+            if (!LooksLikeHeapPtr(set) || !IsReadable(set, 0x90))
+                continue;
+            /* RigidBodySet::mRigidBodies (sead::PtrArray) : cherche comme dans FindActorDynamicBody, jusqu'a 128 corps. */
+            for (std::size_t off = 0; off + 0x10 <= 0x80; off += 8) {
+                const int n = Peek<std::int32_t>(set + off), cap = Peek<std::int32_t>(set + off + 4);
+                const auto arr = Peek<std::uintptr_t>(set + off + 8);
+                if (n <= 0 || n > 128 || cap < n || cap > 512 || !LooksLikeHeapPtr(arr) || !IsReadable(arr, 8ull * n))
+                    continue;
+                bool all = true;
+                for (int k = 0; k < n && all; k++)
+                    all = BodyAccessor(Peek<std::uintptr_t>(arr + 8ull * k), true) != 0;
+                if (!all)
+                    continue;
+                for (int k = 0; k < n; k++) {
+                    const auto body = Peek<std::uintptr_t>(arr + 8ull * k);
+                    const char* name = BodyHavokName(body);
+                    seen++;
+                    if (fn(body, name != nullptr ? name : "", user))
+                        return seen;
+                }
+                break;
+            }
+        }
+        return seen;
+    }
+
+    std::int64_t GetBodyFlags(std::uintptr_t body) {
+        if (BodyAccessor(body, true) == 0)
+            return -1;
+        return Peek<std::uint32_t>(body + 0x68);
+    }
+
     /* Matrice monde d'un corps (MotionAccessor::getTransform, 7e virtuelle apres les 2 de SEAD_RTTI_BASE :
        physMotionAccessor.h). false si le corps n'est pas valide. */
     bool GetBodyTransform(std::uintptr_t body, float out[12]) {
@@ -1533,6 +1631,21 @@ namespace coop::game {
             return false;
         reinterpret_cast<void (*)(std::uintptr_t, float*)>(fn)(accessor, out);
         return true;
+    }
+
+    /* Position monde d'un corps (MotionAccessor, 5e virtuelle : c'est le chemin de RigidBody::getPosition,
+       main+0x12d3e88 en 1.9.0, qu'appelle getGanonBeastWeakPointPos, main+0xbb17e0). false si le corps n'est pas valide. */
+    bool GetBodyPosition(std::uintptr_t body, float out[3]) {
+        const auto accessor = BodyAccessor(body, true);
+        if (accessor == 0)
+            return false;
+        const auto vtable = Peek<std::uintptr_t>(accessor);
+        const auto fn = Peek<std::uintptr_t>(vtable + 4 * sizeof(std::uintptr_t));
+        const auto& info = exl::util::GetMainModuleInfo();
+        if (fn < info.m_Text.m_Start || fn >= info.m_Text.m_Start + info.m_Text.m_Size)
+            return false;
+        reinterpret_cast<void (*)(std::uintptr_t, float*)>(fn)(accessor, out);
+        return std::isfinite(out[0]) && std::isfinite(out[1]) && std::isfinite(out[2]);
     }
 
     /* Place un corps (MotionAccessor::setTransform, comme SetActorBodyTransform). false si le corps n'est pas valide. */

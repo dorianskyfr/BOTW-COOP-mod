@@ -1,0 +1,58 @@
+# ganon16 (Eden, deux instances locales, sauvegarde preparee ganon-bossroom0-arc-ancien) : coup fatal de Ganon
+# Correctif encounters.cpp (7dbc98f) : le dernier coup envoye apres la fermeture de la rencontre ramene le partenaire a 1 PV.
+
+## relais
+15:30:46.089 joueur 1 : present dans la rencontre 067c1183 (8000/8000 PV, MainField)
+15:31:07.835 joueur 2 : present dans la rencontre 067c1183 (8000/8000 PV, MainField)
+15:31:07.835 rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+15:45:13.988 rencontre 067c1183 fermee (tentative n.1)
+15:53:13.621 joueur 1 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+15:56:09.321 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:04:46.893 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:05:04.291 joueur 1 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:05:04.291 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+16:05:49.530 rencontre 9b3e2eff fermee (tentative n.2)
+16:07:14.380 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:07:14.381 rencontre 9b3e2eff ouverte (J1, J2), tentative n.3, vie 8
+
+## J1 : 8 dernieres lignes de rencontre
+[botw-coop] rencontre : Enemy_Ganon 067c1183 coup local 66 PV (272 -> 206), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_Ganon 067c1183 coup local 66 PV (206 -> 140), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_Ganon 067c1183 vie 140 -> 20 (degats du partenaire)
+[botw-coop] rencontre : 067c1183 individuelle, tentative n.1 terminee
+[botw-coop] rencontre : Enemy_Ganon 067c1183 vie 20 -> 1 (degats du partenaire)
+[botw-coop] rencontre : 9b3e2eff commune, tentative n.2, vie signalee 8
+[botw-coop] rencontre : 9b3e2eff individuelle, tentative n.2 terminee
+[botw-coop] rencontre : 9b3e2eff commune, tentative n.3, vie signalee 8
+
+## J2 : 8 dernieres lignes de rencontre
+[botw-coop] rencontre : Enemy_Ganon 067c1183 vie 536 -> 470 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Ganon 067c1183 coup local 132 PV (470 -> 338), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_Ganon 067c1183 vie 338 -> 272 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Ganon 067c1183 vie 272 -> 206 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Ganon 067c1183 vie 206 -> 140 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Ganon 067c1183 coup local 120 PV (140 -> 20), tentative n.1, envoi
+[botw-coop] rencontre : 9b3e2eff commune, tentative n.2, vie signalee 8
+[botw-coop] rencontre : 9b3e2eff commune, tentative n.3, vie signalee 8
+
+## J1 pilote : fin
+  740.5s combat : tir n.131 sur 67c1183 (Power) a 27.7 m, vie 140, ecran (-0.000, -0.000), vitesse (-0.0, +0.0)
+  743.8s combat : vie 140 -> 20/8000 sans tir en vol (partenaire ?)
+  747.5s combat : vie 20 -> 1/8000 sans tir en vol (partenaire ?)
+  751.3s combat : tir n.132 sur 67c1183 (Walk) a 23.9 m, vie 1, ecran (+0.010, -0.001), vitesse (-2.3, +2.2)
+  760.8s combat : A de parade a l'image +2 de Attack_Eye_End
+  763.1s combat : parade n.12 (3 image(s) avant l'impact prevu) : REUSSIE ?, suite Down_End
+  763.1s combat : vie de la cible a 0
+  763.1s combat : 4856 releves, 132 tirs, 50 touches
+# Lecture : chez J1, le coup fatal de J2 (20 -> 0) arrive apres la fermeture de la rencontre et laisse Ganon a 1 PV ;
+# J1 l'acheve lui-meme 13 s plus tard par une parade du laser (laser renvoye, Down_End). Aucune vie forcee.
+# Les deux jeux enchainent ensuite chacun leur cinematique (personnage distant masque pour evenement local),
+# puis la Bete du Fleau apparait chez les deux (dialogue Bow of Light simultane, rencontre 9b3e2eff commune).
+
+## J2 pilote : fin
+  736.8s combat : vie 206 -> 140/8000 sans tir en vol (partenaire ?)
+  743.0s combat : vie 140 -> 20/8000 sans tir en vol (partenaire ?)
+  744.3s combat : tir n.159 sur 67c1183 (Down_Start) a 30.6 m, vie 20, ecran (-0.000, -0.002), vitesse (+0.0, -0.0)
+  746.0s combat : tir n.160 sur 67c1183 (Down_Start) a 30.6 m, vie 20, ecran (+0.004, +0.013), vitesse (+0.0, -0.0)
+  746.6s combat : vie de la cible a 0
+  746.6s combat : 4608 releves, 160 tirs, 60 touches

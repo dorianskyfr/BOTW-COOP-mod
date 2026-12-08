@@ -12,6 +12,7 @@
 
 #include <charconv>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <string_view>
 
@@ -144,8 +145,70 @@ namespace coop::ruta_telemetry {
             float m_Player[3] = {};
             EnemySeen m_Seen[16];
             int m_Count = 0;
+            std::uintptr_t m_Beast = 0; /* Enemy_GanonBeast, a toute distance */
         };
         constexpr float EnemyRadius = 120.0f;
+
+        /*
+         * Points faibles de la Bete du Fleau : corps de sa physique (Physics/GanonBeast.bphysics) nommes WeakPoint00 a
+         * WeakPoint16, WeakPointLast, WeakPoint_EyeLid. Indice publie : 0..16, 17 (Last), 18 (EyeLid).
+         */
+        struct WeakScan {
+            float m_Pos[19][3] = {};
+            std::uintptr_t m_Body[19] = {};
+            std::uint32_t m_Found = 0; /* bit par indice */
+            int m_Logged = 0;
+        };
+
+        int WeakIndex(const char* name) {
+            if (std::strncmp(name, "WeakPoint", 9) != 0)
+                return -1;
+            const char* rest = name + 9;
+            if (std::strcmp(rest, "Last") == 0)
+                return 17;
+            if (std::strcmp(rest, "_EyeLid") == 0)
+                return 18;
+            if (rest[0] >= '0' && rest[0] <= '9' && rest[1] >= '0' && rest[1] <= '9' && rest[2] == '\0') {
+                const int n = (rest[0] - '0') * 10 + (rest[1] - '0');
+                return n <= 16 ? n : -1;
+            }
+            return -1;
+        }
+
+        bool CollectWeakBody(std::uintptr_t body, const char* name, void* user) {
+            auto& scan = *static_cast<WeakScan*>(user);
+            static int s_NameLogs = 0;
+            if (s_NameLogs < 80) {
+                ++s_NameLogs;
+                Logging.Log("[botw-coop] essai : corps de la Bete %lx \"%s\" drapeaux %lx", static_cast<unsigned long>(body), name,
+                    static_cast<unsigned long>(coop::game::GetBodyFlags(body)));
+            }
+            const int index = WeakIndex(name);
+            if (index < 0)
+                return false;
+            /* Position par le chemin du jeu (getGanonBeastWeakPointPos -> RigidBody::getPosition, ganon16 : aucune
+               touche en visant la matrice). La matrice reste lue pour comparer les deux lectures dans le journal. */
+            float pos[3];
+            if (!coop::game::GetBodyPosition(body, pos))
+                return false;
+            float mtx[12];
+            if (coop::game::GetBodyTransform(body, mtx)) {
+                const float d = std::fabs(mtx[3] - pos[0]) + std::fabs(mtx[7] - pos[1]) + std::fabs(mtx[11] - pos[2]);
+                static int s_DiffLogs = 0;
+                if (d > 0.5f && s_DiffLogs < 40) {
+                    ++s_DiffLogs;
+                    Logging.Log("[botw-coop] essai : point faible %d position (%.1f, %.1f, %.1f), matrice (%.1f, %.1f, %.1f)", index,
+                        static_cast<double>(pos[0]), static_cast<double>(pos[1]), static_cast<double>(pos[2]),
+                        static_cast<double>(mtx[3]), static_cast<double>(mtx[7]), static_cast<double>(mtx[11]));
+                }
+            }
+            scan.m_Pos[index][0] = pos[0];
+            scan.m_Pos[index][1] = pos[1];
+            scan.m_Pos[index][2] = pos[2];
+            scan.m_Body[index] = body;
+            scan.m_Found |= 1u << index;
+            return false;
+        }
 
         /* Polaris : seules les pièces métalliques reconnues, près du joueur.
            L'identité de l'acteur reste stable pendant la prise et la montée du corps. */
@@ -225,6 +288,8 @@ namespace coop::ruta_telemetry {
             if (state != 1)
                 return false;
             auto& scan = *static_cast<EnemyScan*>(context);
+            if (std::strcmp(info.m_Name, "Enemy_GanonBeast") == 0)
+                scan.m_Beast = info.m_Actor; /* surveillee des l'apparition (ses premiers points faibles s'allument loin) */
             float pos[3] = {info.m_Pos[0], info.m_Pos[1], info.m_Pos[2]};
             if (haveBody && (beastWeakPoint || (std::fabs(mtx[3] - pos[0]) < 30.0f && std::fabs(mtx[7] - pos[1]) < 30.0f
                     && std::fabs(mtx[11] - pos[2]) < 30.0f))) {
@@ -266,6 +331,47 @@ namespace coop::ruta_telemetry {
             scan = EnemyScan {};
             std::memcpy(scan.m_Player, player, sizeof(scan.m_Player));
             coop::game::ForEachListedActor(CollectEnemy, &scan);
+            /* Bete du Fleau : Q,<masque des points faibles allumes>,<sequences On/Off vues>, puis K,<indice>,x,y,z
+               (decimetres, monde) pour les points allumes, ou pour tous si aucun n'a encore ete vu s'allumer.
+               Ecrits avant les ennemis pour garder la place dans la ligne. */
+            if (scan.m_Beast != 0) {
+                coop::anim_state::Watch(coop::game::GetActorASList(scan.m_Beast));
+                std::uint32_t events = 0;
+                const auto mask = coop::anim_state::WeakMask(&events);
+                static WeakScan weak;
+                weak.m_Found = 0;
+                coop::game::ForEachActorBody(scan.m_Beast, CollectWeakBody, &weak);
+                static std::uint32_t s_LastMask = 0xffffffffu;
+                if (mask != s_LastMask) {
+                    /* Diagnostic : drapeaux des corps quand le masque change (bit d'activite a identifier). */
+                    s_LastMask = mask;
+                    char text[400];
+                    int size = 0;
+                    for (int i = 0; i < 19 && size < static_cast<int>(sizeof(text)) - 24; ++i)
+                        if (weak.m_Found & (1u << i))
+                            size += std::snprintf(text + size, sizeof(text) - size, " %d:%lx", i,
+                                static_cast<unsigned long>(coop::game::GetBodyFlags(weak.m_Body[i])));
+                    Logging.Log("[botw-coop] essai : points faibles masque %08x, corps%s", mask, size > 0 ? text : " aucun");
+                }
+                line.Append(" Q");
+                line.Write(mask, ',', 16);
+                line.Write(events, ',');
+                std::uint32_t publish = mask & 0x1ffffu;
+                if (mask & 0x80000000u)
+                    publish |= 1u << 17;
+                if (mask == 0)
+                    publish = weak.m_Found;
+                for (int i = 0; i < 19; ++i) {
+                    if (!(publish & weak.m_Found & (1u << i)) || sizeof(line.m_Text) - line.m_Size < 120)
+                        continue;
+                    line.Append(" K");
+                    line.Write(i, ',');
+                    for (float value : weak.m_Pos[i])
+                        line.Write(static_cast<std::int64_t>(std::lround(value * 10.0f)), ',');
+                    /* Bit 0x2 des drapeaux du corps : leve sur les points allumes (ganon16), a confirmer comme collision active. */
+                    line.Write((coop::game::GetBodyFlags(weak.m_Body[i]) & 2) != 0 ? 1 : 0, ',');
+                }
+            }
             /* Du plus proche au plus eloigne, tant que la ligne a de la place. */
             for (int i = 0; i < scan.m_Count; ++i)
                 for (int j = i + 1; j < scan.m_Count; ++j)
@@ -291,7 +397,12 @@ namespace coop::ruta_telemetry {
             for (int i = 0; i < scan.m_Count; ++i)
                 if (scan.m_Seen[i].m_MaxLife >= 1000 && (boss < 0 || scan.m_Seen[i].m_MaxLife > scan.m_Seen[boss].m_MaxLife))
                     boss = i;
-            coop::anim_state::Watch(boss >= 0 ? coop::game::GetActorASList(scan.m_Seen[boss].m_Actor) : 0);
+            if (scan.m_Beast == 0)
+                coop::anim_state::Watch(boss >= 0 ? coop::game::GetActorASList(scan.m_Seen[boss].m_Actor) : 0);
+            else
+                for (int i = 0; i < scan.m_Count; ++i)
+                    if (scan.m_Seen[i].m_Actor == scan.m_Beast)
+                        boss = i; /* S : sequences du creneau 0 de la Bete */
             char seq[48];
             const auto count = coop::anim_state::Watched(seq, sizeof(seq));
             if (boss >= 0 && count != 0 && sizeof(line.m_Text) - line.m_Size > 80) {

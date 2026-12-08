@@ -55,6 +55,31 @@ namespace coop::anim_state {
             return std::strncmp(s, prefix, std::strlen(prefix)) == 0;
         }
 
+        /* Points faibles de la Bete du Fleau (ASList GanonBeast : WeakPoint00On..WeakPoint11Off, WeakPointLastOn/Off,
+           tous hors du creneau 0) : bit n allume par WeakPointNNOn, eteint par WeakPointNNOff ; bit 31 pour Last. */
+        std::atomic<std::uint32_t> s_WeakMask { 0 };
+        std::atomic<std::uint32_t> s_WeakEvents { 0 };
+
+        void NoteWeakPoint(const char* name, int slot) {
+            const char* rest = name + 9; /* apres « WeakPoint » */
+            int bit = -1;
+            if (StartsWith(rest, "Last"))
+                bit = 31, rest += 4;
+            else if (rest[0] >= '0' && rest[0] <= '9' && rest[1] >= '0' && rest[1] <= '9')
+                bit = (rest[0] - '0') * 10 + (rest[1] - '0'), rest += 2;
+            if (bit < 0 || bit > 31)
+                return;
+            const bool on = std::strcmp(rest, "On") == 0, off = std::strcmp(rest, "Off") == 0;
+            if (!on && !off)
+                return;
+            const std::uint32_t mask = 1u << bit;
+            const auto before = on ? s_WeakMask.fetch_or(mask, std::memory_order_relaxed)
+                                   : s_WeakMask.fetch_and(~mask, std::memory_order_relaxed);
+            s_WeakEvents.fetch_add(1, std::memory_order_relaxed);
+            Logging.Log("[botw-coop] essai : point faible \"%s\" (creneau %d), masque %08x -> %08x", name, slot,
+                before, on ? (before | mask) : (before & ~mask));
+        }
+
         /* Classement d'une sequence du creneau 0 du joueur (noms de l'ASList « Player »). */
         std::uint8_t Classify(const char* n) {
             if (std::strcmp(n, "ClimbWait") == 0)
@@ -116,8 +141,12 @@ namespace coop::anim_state {
                     if (c != old && s_Seen.fetch_add(1, std::memory_order_relaxed) < 40)
                         Logging.Log("[botw-coop] animation locale : sequence \"%s\" -> etat %u", buf, c);
                 } else if (list != 0 && name != nullptr && name->m_Str != nullptr) {
-                    if (slot == 0 && list == s_WatchList.load(std::memory_order_relaxed))
-                        RecordWatched(name->m_Str);
+                    if (list == s_WatchList.load(std::memory_order_relaxed)) {
+                        if (slot == 0)
+                            RecordWatched(name->m_Str);
+                        else if (StartsWith(name->m_Str, "WeakPoint"))
+                            NoteWeakPoint(name->m_Str, slot);
+                    }
                     /* Copie d'ennemi suivie : seule l'animation annoncee par l'autre joueur est jouee. */
                     if (!coop::enemy_life::OnSequenceStart(list, name->m_Str, slot, bank))
                         return;
@@ -148,6 +177,7 @@ namespace coop::anim_state {
             s_WatchSeq.fetch_add(1, std::memory_order_acq_rel);
             s_WatchName[0] = '\0';
             s_WatchCount.store(0, std::memory_order_relaxed);
+            s_WeakMask.store(0, std::memory_order_relaxed);
             s_WatchSeq.fetch_add(1, std::memory_order_release);
             s_WatchLock.clear(std::memory_order_release);
         }
@@ -178,6 +208,12 @@ namespace coop::anim_state {
 
     std::uint32_t Frames() {
         return s_Frames.load(std::memory_order_relaxed);
+    }
+
+    std::uint32_t WeakMask(std::uint32_t* events) {
+        if (events != nullptr)
+            *events = s_WeakEvents.load(std::memory_order_relaxed);
+        return s_WeakMask.load(std::memory_order_relaxed);
     }
 
     std::uint8_t Local() {
