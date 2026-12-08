@@ -1,0 +1,45 @@
+2026-12-08, Eden 0.2.1 / BOTW 1.9.0, deux profils de test issus de bete-ciblage-direct.
+
+[Relecture de ganon18, horloge du module en secondes]
+Les deux degats emis par J2 correspondent a deux indices natifs distincts.
+38833.5 s, WeakPoint03, vie 8 -> 7.
+J2 (-170.7, 128.7, 594.9), oeil (-173.0, 139.7, 581.6).
+Distance au sol 13.5 m, ecart de hauteur 11.0 m, distance au tir 17.4 m.
+39675.8 s, WeakPoint00, vie 7 -> 6.
+J2 (-152.7, 128.1, 532.3), oeil (-155.3, 134.9, 519.4).
+Distance au sol 13.1 m, ecart de hauteur 6.8 m, distance au tir 14.8 m.
+Le joueur est du cote exterieur du vecteur centre -> oeil pour les deux tirs.
+J1 passe de 8 a 7 PV alors que son masque d'activite reste 00000211.
+Dans le meme intervalle, J2 passe de 00000828 a 00000820 et le jeu signale l'indice 03.
+Le masque d'activite et l'indice du dernier contact ne suffisent pas pour conclure a la destruction
+du meme oeil sur J1. Ils sont sensibles au cote et au moment de l'animation.
+
+[Reprise preparee bete-visibilite, pilote --beast-flank]
+L'entree native HyruleCastle / BeastGanonBattleReady est demandee localement apres fermeture
+des tutoriels. J1 et J2 acceptent. Les deux parties chargent le boss a 8 PV.
+J1 a cheval arrive a (-255.63, 130.37, 443.71) par les commandes du jeu.
+J2 selectionne WeakPoint00 a 64.1 s, fait le tour par le cote et arrive en position
+de visee a environ 13-16 m, avant la fermeture du masque actif a 110.1 s.
+J2 : 1 212 releves en 180 s, 0 tir, 0 touche. La Bete reste a 8 PV.
+J1 : 284 releves en 180 s, 0 tir, 0 touche. Les releves cessent apres environ 36 s.
+Le journal d'Eden pour J1 signale d'abord des methodes du puller GPU non prises en charge,
+puis des assertions dans video_core/memory_manager.cpp:255. Le relais recoit encore des poses
+identiques au meme endroit. L'origine du defaut reste a isoler.
+La capture 2026-12-08_bete-contournement_j2.png montre le volume du boss pendant le placement.
+
+[Lecture native 1.9.0]
+main+0x6755f4 compose Damage%02d, puis retire le bit de l'indice dans deux
+variables de l'IA. Les emplacements sont *(action+0x48) et *(action+0x50),
+puis le mot a +8 dans chacune des variables. Le module de developpement publie
+les deux mots dans Q, avec ffffffff si la lecture est indisponible.
+Les lectures sont liees au meme acteur et a la meme visite que le masque actif.
+Aucune ecriture du pilote dans la vie ou les drapeaux du boss.
+
+[Nouveau module de developpement, bete-masques-degats]
+Deux nouveaux chargements du point prepare confirment la lecture des deux mots.
+J1, journal du jeu : masque actif 00000000, DamageNN 00000000/00023fff.
+J2, journal du jeu : masque actif 00000000, DamageNN 00000000/00023fff.
+Pendant une transition locale, le releve de J1 devient indisponible et publie
+ffffffff/ffffffff au lieu de conserver les anciennes valeurs.
+Les donnees correspondent au boss a 8 PV. Aucun nouvel impact ne permet de
+comparer ici le retrait d'un bit aux degats recus sur l'autre instance.
