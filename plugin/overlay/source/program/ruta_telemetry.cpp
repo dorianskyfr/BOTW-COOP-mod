@@ -342,43 +342,44 @@ namespace coop::ruta_telemetry {
             scan = EnemyScan {};
             std::memcpy(scan.m_Player, player, sizeof(scan.m_Player));
             coop::game::ForEachListedActor(CollectEnemy, &scan);
-            /* Bete du Fleau : Q,<masque des points faibles allumes>,<sequences On/Off vues>, puis K,<indice>,x,y,z
-               (decimetres, monde) pour les points allumes, ou pour tous si aucun n'a encore ete vu s'allumer.
+            /* Bete du Fleau : Q,<masque natif des points faibles allumes>,<sequences On/Off vues>, puis K,<indice>,x,y,z
+               (decimetres, monde) pour les points retenus par l'IA dans la visite courante.
                Ecrits avant les ennemis pour garder la place dans la ligne. */
             if (scan.m_Beast != 0) {
                 coop::anim_state::Watch(coop::game::GetActorASList(scan.m_Beast));
                 std::uint32_t events = 0;
-                const auto mask = coop::anim_state::WeakMask(&events);
+                const auto animationMask = coop::anim_state::WeakMask(&events);
+                std::uint32_t bodyMask = 0;
+                const bool haveMask = coop::anim_state::ReadBeastWeakPoints(scan.m_Beast, bodyMask);
+                /* Q conserve le bit 31 de ses premiers lecteurs pour le dernier oeil. */
+                const auto wireMask = (bodyMask & 0x1ffffu) | ((bodyMask & (1u << 17)) << 14);
                 static WeakScan weak;
                 weak.m_Found = 0;
                 coop::game::ForEachActorBody(scan.m_Beast, CollectWeakBody, &weak);
                 static std::uint32_t s_LastMask = 0xffffffffu;
-                if (mask != s_LastMask) {
+                const auto loggedMask = haveMask ? bodyMask : 0xffffffffu;
+                if (loggedMask != s_LastMask) {
                     /* Diagnostic : drapeaux des corps quand le masque change (bit d'activite a identifier). */
-                    s_LastMask = mask;
+                    s_LastMask = loggedMask;
                     char text[400];
                     int size = 0;
                     for (int i = 0; i < 19 && size < static_cast<int>(sizeof(text)) - 24; ++i)
                         if (weak.m_Found & (1u << i))
                             size += std::snprintf(text + size, sizeof(text) - size, " %d:%lx", i,
                                 static_cast<unsigned long>(coop::game::GetBodyFlags(weak.m_Body[i])));
-                    Logging.Log("[botw-coop] essai : points faibles masque %08x, corps%s", mask, size > 0 ? text : " aucun");
+                    Logging.Log("[botw-coop] essai : points faibles masque IA %08x, sequences %08x, corps%s",
+                        loggedMask, animationMask, size > 0 ? text : " aucun");
                 }
                 line.Append(" Q");
-                line.Write(mask, ',', 16);
+                line.Write(wireMask, ',', 16);
                 line.Write(events, ',');
                 /* Appels du jeu a getGanonBeastWeakPointIdxFromBody et dernier indice : une hausse apres un tir dit
                    qu'une fleche a atteint un corps de la Bete. */
                 std::int32_t lastIndex = -1;
                 line.Write(coop::anim_state::WeakIndexCalls(&lastIndex), ',');
                 line.Write(lastIndex, ',');
-                std::uint32_t publish = mask & 0x1ffffu;
-                if (mask & 0x80000000u)
-                    publish |= 1u << 17;
-                if (mask == 0)
-                    publish = weak.m_Found;
                 for (int i = 0; i < 19; ++i) {
-                    if (!(publish & weak.m_Found & (1u << i)) || sizeof(line.m_Text) - line.m_Size < 120)
+                    if (!(bodyMask & weak.m_Found & (1u << i)) || sizeof(line.m_Text) - line.m_Size < 120)
                         continue;
                     line.Append(" K");
                     line.Write(i, ',');
@@ -388,7 +389,7 @@ namespace coop::ruta_telemetry {
                     line.Write((coop::game::GetBodyFlags(weak.m_Body[i]) & 2) != 0 ? 1 : 0, ',');
                     /* Points allumes seulement (3 a la fois) : rotation du corps en centiemes, lignes de la matrice,
                        pour viser l'oeil de face (ganon17 : tirs alignes mais manques sous la plupart des angles). */
-                    if (mask != 0 && (weak.m_HasRot & (1u << i)) && sizeof(line.m_Text) - line.m_Size >= 160)
+                    if ((weak.m_HasRot & (1u << i)) && sizeof(line.m_Text) - line.m_Size >= 160)
                         for (float value : weak.m_Rot[i])
                             line.Write(static_cast<std::int64_t>(std::lround(value * 100.0f)), ',');
                 }

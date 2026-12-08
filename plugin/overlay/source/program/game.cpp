@@ -1644,7 +1644,12 @@ namespace coop::game {
         const auto& info = exl::util::GetMainModuleInfo();
         if (fn < info.m_Text.m_Start || fn >= info.m_Text.m_Start + info.m_Text.m_Size)
             return false;
-        reinterpret_cast<void (*)(std::uintptr_t, float*)>(fn)(accessor, out);
+        /* Tampon de 16 octets aligne : sead::Vector3f attendu, mais un hkVector4 (4 flottants) ne deborderait pas. */
+        alignas(16) float tmp[4] = {};
+        reinterpret_cast<void (*)(std::uintptr_t, float*)>(fn)(accessor, tmp);
+        out[0] = tmp[0];
+        out[1] = tmp[1];
+        out[2] = tmp[2];
         return std::isfinite(out[0]) && std::isfinite(out[1]) && std::isfinite(out[2]);
     }
 

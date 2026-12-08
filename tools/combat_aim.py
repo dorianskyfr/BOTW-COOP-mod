@@ -30,6 +30,7 @@ from pilot import Pilot, STICK
 from ruta_aim import CAMERA_STICK, FIRE, GUARD, ZR, Enemy, Sample, shaped
 
 # Bete du Fleau : cle synthetique d'un point faible (base + indice du corps) et absence volontaire de cible.
+BEAST_KEY = 0x9B3E2EFF
 WEAK_KEY_BASE = 0x7EA00000
 NO_SHOT = object()
 
@@ -410,7 +411,8 @@ class BowFighter:
 
     def cancel(self):
         if self.drawn:
-            self.pilot.pad(GUARD | FIRE, ms=250)   # relache la fleche (annuler par B ferait rouler/lacher)
+            # Le module annule l'armement de la Bete avec ZR+B. FIRE libererait une fleche, meme hors cible.
+            self.pilot.pad(GUARD if self.target == BEAST_KEY else GUARD | FIRE, ms=250)
             self.drawn = False
 
     def spur(self, flat, now):
@@ -453,6 +455,15 @@ class BowFighter:
         Avec les champs Q/K du module : le point allume le plus proche de l'axe de la camera (moins de
         rotation), a egalite le plus proche du joueur. Sinon, --weak-near : ennemi publie a part pres de la cible."""
         active = self.active_weak_points(sample)
+        if active and getattr(self.args, "orbit", 0.0):
+            # Orbite : garder le point vise tant qu'il est allume (ganon18 : la camera qui tourne faisait passer
+            # de 00 a 04, a 60 m, en plein placement) ; sinon le plus proche du joueur.
+            current = getattr(self, "weak_key", None)
+            for index, position in active:
+                if current is not None and WEAK_KEY_BASE + index == current:
+                    return Enemy(current, position, target.life, target.max_life)
+            index, position = min(active, key=lambda item: math.dist(sample.player, item[1]))
+            return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
         if active:
             def cost(item):
                 projected = sample.project(item[1])
@@ -473,13 +484,13 @@ class BowFighter:
             if candidates:
                 index, position = min(candidates, key=cost_unlit)
                 return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
-        if sample.weak_mask >= 0 and self.weak_near > 0:
+        if target.key == BEAST_KEY and sample.weak_mask >= 0:
             if not active and sample.us - getattr(self, "weak_quiet_log", 0) > 5_000_000:
                 self.weak_quiet_log = sample.us
                 self.log(f"aucun point faible allume (masque {sample.weak_mask:08x}, {sample.weak_events} sequences) : pas de tir")
             return NO_SHOT
         if self.weak_near <= 0:
-            return None
+            return NO_SHOT if target.key == BEAST_KEY else None
         near = [e for e in sample.enemies
                 if e.key != target.key and math.dist(e.position, target.position) <= self.weak_near]
         if not near:
@@ -682,11 +693,17 @@ class BowFighter:
             # on continue de s'approcher (ganon16 : J1 restait a 390 m sans bouger).
             self.cancel()
             self.aligned = 0
+            self.weak_key = None
+            self.track = None
+            self.velocity = (0.0, 0.0, 0.0)
             self.approach(sample, enemy, now)
             return
         if weak is not None:
             if weak.key != self.weak_key:
                 self.weak_key = weak.key
+                self.aligned = 0
+                self.track = None
+                self.velocity = (0.0, 0.0, 0.0)
                 name = (f"WeakPoint{weak.key - WEAK_KEY_BASE:02d}" if weak.key - WEAK_KEY_BASE < 17 else "WeakPointLast") \
                     if weak.key >= WEAK_KEY_BASE else f"{weak.key:x}"
                 active = (weak.key - WEAK_KEY_BASE) in sample.weak_active if weak.key >= WEAK_KEY_BASE else False
@@ -793,6 +810,8 @@ class BowFighter:
             if off > radius:
                 return_to_arena = (cx - px, cz - pz)
         move = None
+        within = getattr(self.args, "fire_within", 0.0) if enemy.key >= WEAK_KEY_BASE else 0.0
+        out_of_range = within > 0 and distance > within
         orbit = getattr(self.args, "orbit", 0.0) if enemy.key >= WEAK_KEY_BASE else 0.0
         if orbit:
             # Bete (--orbit) : tirer depuis un angle donne autour du point vise ; apres deux manques de suite,
@@ -831,13 +850,16 @@ class BowFighter:
             if gap < best - 2.0:
                 self.orbit_progress = (now, gap)
             elif now - since > 8.0:
-                gap = 0.0   # bloque (patte, relief) : on tire d'ici jusqu'aux deux prochains manques
+                gap = 0.0   # bloque (patte, relief) : on peut tenter d'ici si le point est a portee
             if gap > 4.0:
                 move = (spot[0] - px, spot[1] - pz)
         elif flat > far:
             move = (enemy.position[0] - px, enemy.position[2] - pz)
         elif flat < near:
             move = (px - enemy.position[0], pz - enemy.position[2])
+        if out_of_range and flat > 8.0:
+            # Aucune touche au-dela de 25 m dans ganon16-18. Se rapprocher du point lui-meme, y compris en hauteur.
+            move = (enemy.position[0] - px, enemy.position[2] - pz)
         if move is not None and melee and (self.melee_plan or now < self.flurry_until):
             move = None   # esquive ou deluge en cours : ne pas les interrompre par un deplacement
         if return_to_arena is not None:
@@ -860,8 +882,9 @@ class BowFighter:
                 self.log(f"animation {anim} a {distance:.1f} m (vie {enemy.life})")
             self.melee(sample, enemy, anim, anim_at, distance, now, hp)
             return
-        if self.shots >= self.args.shots:
+        if self.shots >= self.args.shots or out_of_range:
             self.cancel()
+            self.aligned = 0
             return
         if not self.drawn:
             self.pilot.pad(GUARD | ZR, ms=190)
@@ -958,6 +981,9 @@ def main():
     cli.add_argument("--orbit", type=float, default=0.0,
                      help="Bete : apres deux manques de suite sur un point faible, tirer depuis un angle decale de N "
                           "degres autour de lui, a mi-distance de --keep (0 : jamais)")
+    cli.add_argument("--fire-within", type=float, default=25.0,
+                     help="Bete : ne tirer sur un point faible qu'a moins de N m, sinon s'en approcher "
+                          "(0 : sans limite)")
     cli.add_argument("--face", action="store_true",
                      help="Bete, avec --orbit : partir de la face de l'oeil (rotation du corps publiee dans K), puis "
                           "alterner +N, -N, +2N... degres autour d'elle")

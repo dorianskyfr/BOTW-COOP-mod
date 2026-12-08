@@ -178,6 +178,34 @@ namespace coop::anim_state {
                 return index;
             }
         };
+
+        /*
+         * main+0x67501c (1.9.0) parcourt les bits 0..17 de [this+0x80] dans l'ordre des corps physiques.
+         * Le bit 17 correspond a WeakPointLast. Les noms WeakPointNNOn de l'ASList ont leurs propres indices.
+         */
+        constexpr std::uintptr_t BeastNearestWeakPoint = 0x67501c;
+        struct BeastWeakPoints {
+            std::uintptr_t m_Actor = 0;
+            std::uint64_t m_Visit = 0;
+            std::uint32_t m_Mask = 0;
+            std::uint32_t m_Frame = 0;
+        };
+        std::atomic_flag s_BeastWeakPointsLock = ATOMIC_FLAG_INIT;
+        BeastWeakPoints s_BeastWeakPoints;
+
+        HOOK_DEFINE_TRAMPOLINE(BeastWeakAiHook) {
+            static void Callback(std::uintptr_t self) {
+                Orig(self);
+                const auto visit = coop::game::ReadLoadedStage().m_Revision;
+                if (visit == 0 || s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire))
+                    return;
+                s_BeastWeakPoints = {
+                    *reinterpret_cast<const std::uintptr_t*>(self + 8), visit,
+                    *reinterpret_cast<const std::uint32_t*>(self + 0x80) & 0x3ffffu, Frames()
+                };
+                s_BeastWeakPointsLock.clear(std::memory_order_release);
+            }
+        };
 #endif
     }
 
@@ -187,8 +215,24 @@ namespace coop::anim_state {
 #ifdef COOP_TEST_RUTA
         WeakPointIdxHook::InstallAtOffset(WeakPointIdxFromBody);
         Logging.Log("[botw-coop] essai : crochet pose sur getGanonBeastWeakPointIdxFromBody main+0x%lx", WeakPointIdxFromBody);
+        BeastWeakAiHook::InstallAtOffset(BeastNearestWeakPoint);
+        Logging.Log("[botw-coop] essai : crochet pose sur le choix du point faible de la Bete main+0x%lx", BeastNearestWeakPoint);
 #endif
     }
+
+#ifdef COOP_TEST_RUTA
+    bool ReadBeastWeakPoints(std::uintptr_t actor, std::uint32_t& mask) {
+        if (s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire))
+            return false;
+        const auto points = s_BeastWeakPoints;
+        s_BeastWeakPointsLock.clear(std::memory_order_release);
+        if (points.m_Visit == 0 || points.m_Visit != coop::game::ReadLoadedStage().m_Revision
+            || points.m_Actor != actor || Frames() - points.m_Frame > 45)
+            return false;
+        mask = points.m_Mask;
+        return true;
+    }
+#endif
 
     std::uint32_t WeakIndexCalls(std::int32_t* last) {
 #ifdef COOP_TEST_RUTA

@@ -70,6 +70,10 @@ namespace coop::anim_state {
     /* Points faibles allumes de la liste surveillee (Bete du Fleau) : bit n = WeakPointNN, bit 31 = WeakPointLast.
        events (facultatif) recoit le nombre de sequences On/Off vues. Remis a 0 quand la liste surveillee change. */
     std::uint32_t WeakMask(std::uint32_t* events = nullptr);
+#ifdef COOP_TEST_RUTA
+    /* Masque natif recent de cet acteur dans la visite courante. Bit 17 = WeakPointLast. */
+    bool ReadBeastWeakPoints(std::uintptr_t actor, std::uint32_t& mask);
+#endif
     /* Essai : appels du jeu a getGanonBeastWeakPointIdxFromBody et dernier indice rendu (module de developpement). */
     std::uint32_t WeakIndexCalls(std::int32_t* last = nullptr);
 

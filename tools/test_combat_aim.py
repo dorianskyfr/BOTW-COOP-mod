@@ -287,6 +287,33 @@ class CombatAimTests(unittest.TestCase):
             idle.update(Sample.parse(line(1000000 + 100000 * i, enemy=dark)), 10.0 + 0.4 * i)
         self.assertEqual(idle.shots, 0)
 
+    def test_beast_aim_cancels_without_firing_when_native_points_go_dark(self):
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="9b3e2eff"))
+        beast = b" E,9b3e2eff,0,0,-2500000,8,8"
+        lit = b"Q,80000000,3 K,17,0,0,-250" + beast
+        fighter.update(Sample.parse(line(1000000, enemy=lit)), 10.0)
+        self.assertTrue(fighter.drawn)
+        fighter.update(Sample.parse(line(1100000, enemy=b"Q,0,4" + beast)), 10.4)
+        self.assertFalse(fighter.drawn)
+        self.assertIsNone(fighter.weak_key)
+        self.assertIn(GUARD, pad.commands)
+        self.assertNotIn(GUARD | FIRE, pad.commands)
+
+    def test_beast_will_not_aim_at_its_body_when_telemetry_has_no_weak_points(self):
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="9b3e2eff"))
+        fighter.update(Sample.parse(line(1000000, enemy=b"E,9b3e2eff,0,0,-2500000,8,8")), 10.0)
+        self.assertNotIn(GUARD | ZR, pad.commands)
+
+    def test_beast_uses_three_dimensional_range_even_at_close_horizontal_distance(self):
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="9b3e2eff", fire_within=23.0, keep=(0.0, 40.0)))
+        beast = b"Q,4,3 K,2,0,260,-50 E,9b3e2eff,0,0,-600000,8,8"
+        fighter.update(Sample.parse(line(1000000, enemy=beast)), 10.0)
+        self.assertFalse(fighter.drawn)
+        self.assertNotIn(GUARD | ZR, pad.commands)
+
     def test_partner_damage_is_not_counted_as_own_hit(self):
         pad = Pad()
         fighter = BowFighter(pad, options())
