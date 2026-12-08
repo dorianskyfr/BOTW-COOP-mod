@@ -279,6 +279,7 @@ namespace coop::ruta_telemetry {
                Leur position d'acteur peut rester a l'origine pendant que le corps suit la Bete : on prend
                alors le corps sans exiger qu'il soit a moins de 30 m de l'acteur, et on journalise les
                premiers vus (etat, acteur, corps) pour savoir ce qui les ecartait. */
+            const bool beast = std::strcmp(info.m_Name, "Enemy_GanonBeast") == 0;
             const bool beastWeakPoint = std::strcmp(info.m_Name, "Enemy_GanonBeast_WeakPoint") == 0;
             const int state = coop::game::GetActorState(info.m_Actor);
             std::uintptr_t body = 0;
@@ -299,7 +300,7 @@ namespace coop::ruta_telemetry {
             if (state != 1)
                 return false;
             auto& scan = *static_cast<EnemyScan*>(context);
-            if (std::strcmp(info.m_Name, "Enemy_GanonBeast") == 0)
+            if (beast)
                 scan.m_Beast = info.m_Actor; /* surveillee des l'apparition (ses premiers points faibles s'allument loin) */
             float pos[3] = {info.m_Pos[0], info.m_Pos[1], info.m_Pos[2]};
             if (haveBody && (beastWeakPoint || (std::fabs(mtx[3] - pos[0]) < 30.0f && std::fabs(mtx[7] - pos[1]) < 30.0f
@@ -313,7 +314,8 @@ namespace coop::ruta_telemetry {
                     return false;
             const float dx = pos[0] - scan.m_Player[0], dy = pos[1] - scan.m_Player[1], dz = pos[2] - scan.m_Player[2];
             const float d2 = dx * dx + dy * dy + dz * dz;
-            if (d2 > EnemyRadius * EnemyRadius)
+            /* Le pilote doit aussi pouvoir s'approcher depuis le depart, les yeux encore fermes. */
+            if (!beast && d2 > EnemyRadius * EnemyRadius)
                 return false;
             EnemySeen seen;
             seen.m_Actor = info.m_Actor;

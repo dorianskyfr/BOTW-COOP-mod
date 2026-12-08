@@ -306,6 +306,16 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1000000, enemy=b"E,9b3e2eff,0,0,-2500000,8,8")), 10.0)
         self.assertNotIn(GUARD | ZR, pad.commands)
 
+    def test_beast_approaches_from_the_start_with_eyes_closed(self):
+        pad = Pad()
+        motion = []
+        pad.pad = lambda buttons, **kwargs: motion.append((buttons, kwargs))
+        fighter = BowFighter(pad, options(target="9b3e2eff", weak_near=45.0))
+        fighter.update(Sample.parse(line(1000000, enemy=b"Q,0,0 E,9b3e2eff,0,0,-18000000,8,8")), 10.0)
+        self.assertEqual(len(motion), 1)
+        self.assertGreater(motion[0][1]["ly"], 0)
+        self.assertEqual(fighter.shots, 0)
+
     def test_beast_uses_three_dimensional_range_even_at_close_horizontal_distance(self):
         pad = Pad()
         fighter = BowFighter(pad, options(target="9b3e2eff", fire_within=23.0, keep=(0.0, 40.0)))

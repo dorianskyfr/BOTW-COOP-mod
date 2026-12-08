@@ -412,7 +412,8 @@ class BowFighter:
     def cancel(self):
         if self.drawn:
             # Le module annule l'armement de la Bete avec ZR+B. FIRE libererait une fleche, meme hors cible.
-            self.pilot.pad(GUARD if self.target == BEAST_KEY else GUARD | FIRE, ms=250)
+            beast = self.target == BEAST_KEY or (self.weak_key is not None and self.weak_key >= WEAK_KEY_BASE)
+            self.pilot.pad(GUARD if beast else GUARD | FIRE, ms=250)
             self.drawn = False
 
     def spur(self, flat, now):
