@@ -510,9 +510,16 @@ class BowFighter:
                 self.heal_peak = max(self.heal_peak, hp)
                 if now - self.healed_at > 6:
                     self.heal_from = None
-                    if self.heal_peak <= heal_from:
+                    if self.heal_peak > heal_from:
+                        self.heal_failures = 0
+                    elif getattr(self, "heal_failures", 0) + 1 < 2:
+                        # Un echec isole : menu non ouvert pendant une decharge ou une animation de Ganon (essais
+                        # ganon11 et ganon12 : soins arretes des le premier echec, curseur pourtant sur le Durian).
+                        self.heal_failures = getattr(self, "heal_failures", 0) + 1
+                        self.log(f"soin sans effet (vie {heal_from} -> {self.heal_peak}) : nouvel essai au prochain seuil")
+                    else:
                         # Curseur du menu pas sur un aliment : A agit sur autre chose (essai aim8 : armure
-                        # retiree). Plus aucun soin par le menu dans cet essai.
+                        # retiree). Deux echecs de suite : plus aucun soin par le menu dans cet essai.
                         self.heal_broken = True
                         self.log(f"soin sans effet (vie {heal_from} -> {self.heal_peak}) : soins arretes, curseur a preparer")
             if (hp <= self.args.heal_below * self.hp_max and self.heals < self.args.heals

@@ -175,9 +175,16 @@ class CombatAimTests(unittest.TestCase):
             self.assertEqual(fighter.heals, 1)
             clock[0] = 107.0
             fighter.update(Sample.parse(line(1100000)), 107.0)
+            # Un premier echec isole laisse un nouvel essai (ganon11, ganon12 : menu non ouvert pendant une decharge).
+            self.assertFalse(getattr(fighter, "heal_broken", False))
             clock[0] = 120.0
             fighter.update(Sample.parse(line(1200000)), 120.0)
-        self.assertEqual(fighter.heals, 1)
+            self.assertEqual(fighter.heals, 2)
+            clock[0] = 127.0
+            fighter.update(Sample.parse(line(1300000)), 127.0)
+            clock[0] = 140.0
+            fighter.update(Sample.parse(line(1400000)), 140.0)
+        self.assertEqual(fighter.heals, 2)
         self.assertTrue(fighter.heal_broken)
 
     def test_melee_dodges_after_delay_then_strikes(self):

@@ -1,0 +1,28 @@
+Essai ganon12 - verification du partage du coup de mi-vie de Ganon, Eden 0.2.1 (2026-12-08)
+==========================================================================================
+
+Point de depart : ganon-bossroom0-arc-ancien (prepare). Module de developpement compile apres le
+commit c5d18c3 (baisse pendant un evenement partagee). Torche equipee par le menu chez les deux
+joueurs, curseur des soins sur le Durian vitalite. Vie du boss jamais ecrite par un outil.
+
+Relais :
+  11:12:51.722 rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+  aucune fermeture jusqu'a l'arret (vers 11:38) ; 42 degats transmis, aucun ecarte.
+
+Franchissement de 4 000 PV (transition Demo717_0) :
+  J2 : rencontre : Enemy_Ganon 067c1183 coup local 132 PV (4238 -> 4106), tentative n.1, envoi
+  J2 : rencontre : Enemy_Ganon 067c1183 vie 4106 -> 4040 (degats du partenaire)
+  J2 : rencontre : Enemy_Ganon 067c1183 baisse de 66 PV pendant un evenement (4040 -> 3974), tentative n.1, envoi
+  J1 : rencontre : Enemy_Ganon 067c1183 vie 4238 -> 4106 (degats du partenaire)
+  J1 : rencontre : Enemy_Ganon 067c1183 coup local 66 PV (4106 -> 4040), tentative n.1, envoi
+  J1 : rencontre : Enemy_Ganon 067c1183 vie 4040 -> 3974 (degats du partenaire)
+Vie lue ensuite par les deux pilotes : 3974 et 3974. Le coup qui lance la seconde phase est partage
+(dans ganon11, le meme cas laissait 132 PV d'ecart).
+Captures : 2026-12-08_ganon-mi-vie-partagee_j1_eden.png, ..._j2_eden.png (chez J2, le bandeau
+« Joueur 1 en danger : 4.25 cœurs, 16 m » de l'alerte existante).
+
+Parade du laser (torche et bouclier) : un seul A par laser, delais 4,0 ; 4,5 ; 5,0 ; 5,5 ; 6,0 ; 6,25 ;
+6,5 ; 6,75 ; 7,0 ; 7,5 ; 8,0 s apres Attack_Eye_Start (18 lasers). Aucune reussite : la suite est
+toujours Attack_Eye_End. Les fleches ne touchent plus apres la barriere de seconde phase.
+
+Soins : un echec isole ne coupe plus les soins (combat_aim.py) ; J1 a mange 11 Durians en 5 minutes.
