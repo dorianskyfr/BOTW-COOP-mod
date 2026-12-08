@@ -2,6 +2,7 @@
 
 #include "clock.hpp"
 #include "config.hpp"
+#include "cutscene_rules.hpp"
 #include "dialogue.hpp"
 #include "game.hpp"
 #include "notify.hpp"
@@ -89,12 +90,6 @@ namespace coop::cutscene {
          */
         bool Excluded(const char* event) {
             return std::strcmp(event, "Demo011_0") == 0;
-        }
-
-        /* Les deux scenes du roi font partie de la remise locale de la paravoile.
-           Le jeu utilise IsPlayed_Demo154_1 pour retirer le vieil homme du toit. */
-        bool IsLocalQuestCutscene(const char* event) {
-            return std::strcmp(event, "Demo154_1") == 0 || std::strcmp(event, "Demo154_2") == 0;
         }
 
         /*

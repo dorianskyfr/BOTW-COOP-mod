@@ -4,6 +4,7 @@
 #include "config.hpp"
 #include "cutscene.hpp"
 #include "game.hpp"
+#include "meal_heal.hpp"
 #include "notify.hpp"
 #include "revive.hpp"
 #include "session.hpp"
@@ -91,17 +92,19 @@ namespace coop::status {
         void ShareMeals(int& life, int maxLife, std::uintptr_t lifePtr) {
             const int incoming = g_PendingMealIn.exchange(0);
             if (incoming > 0 && coop::config::g_Meal && life > 0 && maxLife > 0) {
-                const int healed = life + incoming > maxLife ? maxLife : life + incoming;
-                *reinterpret_cast<int*>(lifePtr) = healed;
+                const int gain = SharedMealGain(life, maxLife, incoming);
+                const int healed = life + gain;
+                if (gain != 0)
+                    *reinterpret_cast<int*>(lifePtr) = healed;
                 Logging.Log("[botw-coop] repas : soin de %d quarts recu du joueur %d, vie %d -> %d", incoming, g_MealFrom.load(), life,
                     healed);
                 char msg[64];
                 /* Vie deja pleine : pas de « +0,00 cœurs » (essai ganon14), on le dit simplement. */
-                if (healed == life)
+                if (gain == 0)
                     std::snprintf(msg, sizeof(msg), "Repas du joueur %d : vie déjà pleine", g_MealFrom.load());
                 else
                     std::snprintf(msg, sizeof(msg), "Repas partagé par le joueur %d : +%d,%02d cœurs", g_MealFrom.load(),
-                        (healed - life) / 4, ((healed - life) % 4) * 25);
+                        gain / 4, (gain % 4) * 25);
                 coop::notify::Post(msg);
                 life = healed;
                 s_MealPrevLife = healed; /* ce soin n'est pas un repas a renvoyer */

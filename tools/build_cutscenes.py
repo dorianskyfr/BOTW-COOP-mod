@@ -15,8 +15,12 @@ import sys
 import oead
 
 
-# La quete locale FindDungeon commande les scenes du roi au Temple du Temps.
-LOCAL_QUEST_CUTSCENES = {"Demo154_1", "Demo154_2"}
+# Mêmes scènes personnelles que dans cutscene_rules.hpp. La sélection par présence d'une caméra
+# ne suffit pas pour le roi ou pour les scènes de fin qui suivent la progression de chaque joueur.
+LOCAL_QUEST_CUTSCENES = {
+    "Demo154_1", "Demo154_2", "Demo145_0", "Demo146_0", "Demo146_1",
+    "Demo147_0", "Demo148_0", "Demo149_1", "Demo139_0",
+}
 
 
 def main(romfs, out):
