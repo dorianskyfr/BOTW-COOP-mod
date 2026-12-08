@@ -340,6 +340,26 @@ namespace coop::input_inject {
                         }
                         buttons &= ~(1ull << 63);
                     }
+#ifdef COOP_TEST_RUTA
+                    /* Bit 40 : parade chronometree en images (laser de Ganon). A est ajoute pendant 2 images, X images
+                       (champ X du stick) apres le debut de la sequence surveillee par la telemetrie de combat
+                       (anim_state::Watch). Le pilote tient ZL dans la meme commande ; le stick reste neutre. */
+                    if ((buttons >> 40) & 1) {
+                        char seq[4];
+                        std::uint32_t start = 0;
+                        const auto elapsed = coop::anim_state::Frames()
+                            - (coop::anim_state::Watched(seq, sizeof(seq), &start) != 0 ? start : coop::anim_state::Frames());
+                        if (x > 0 && elapsed >= static_cast<std::uint32_t>(x) && elapsed < static_cast<std::uint32_t>(x) + 2) {
+                            buttons |= 0x1;  /* A */
+                            if (coop::ruta_telemetry::g_ParryFrame.exchange(start + static_cast<std::uint32_t>(x),
+                                    std::memory_order_relaxed) != start + static_cast<std::uint32_t>(x))
+                                Logging.Log("[botw-coop] essai : parade chronometree, A a l'image +%u de la sequence surveillee", elapsed);
+                        }
+                        buttons &= ~(1ull << 40);
+                        x = 0;
+                        y = 0;
+                    }
+#endif
                     /* Bit 41 : essai, donne un exemplaire du premier materiau par le journal des transferts (transfers.cpp). */
                     if ((buttons >> 41) & 1) {
                         static std::uint64_t s_LastGive = 0;

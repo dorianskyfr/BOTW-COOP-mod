@@ -363,11 +363,26 @@ namespace coop::ruta_telemetry {
     }
 
     void OnFrame() {
-        if (!g_Enabled.load(std::memory_order_relaxed))
+        if (!g_Enabled.load(std::memory_order_relaxed) || !coop::game::IsSupported())
             return;
+        /* Vie du joueur a chaque image : image et montant de la derniere perte (impact du laser de Ganon). */
+        static int s_Life = -1;
+        static std::uint32_t s_HitFrame = 0;
+        static int s_HitAmount = 0;
+        {
+            int life = -1, maxLife = -1;
+            std::uintptr_t ptr = 0;
+            if (coop::game::IsWorldReady() && coop::game::GetPlayerLife(life, maxLife, ptr)) {
+                if (s_Life > life) {
+                    s_HitFrame = coop::anim_state::Frames();
+                    s_HitAmount = s_Life - life;
+                }
+                s_Life = life;
+            }
+        }
         const auto now = coop::clock::NowUs();
         static std::uint64_t last = 0;
-        if (now - last < 33000 || !coop::game::IsSupported())
+        if (now - last < 33000)
             return;
         last = now;
         const auto stage = coop::game::ReadLoadedStage();
@@ -418,6 +433,20 @@ namespace coop::ruta_telemetry {
         line.Write(cryonis.m_CryonisAiming, ',');
         line.Write(cryonis.m_Marker, ',');
         line.Write(cryonis.m_CanShatter, ',');
+        /* Horloge en images : F,<image>,<debut de la sequence surveillee>,<image et montant de la derniere
+           perte de vie>,<vie en quarts>,<image du dernier A de parade chronometree>. */
+        {
+            char seq[4];
+            std::uint32_t start = 0;
+            coop::anim_state::Watched(seq, sizeof(seq), &start);
+            line.Append(" F");
+            line.Write(coop::anim_state::Frames(), ',');
+            line.Write(start, ',');
+            line.Write(s_HitFrame, ',');
+            line.Write(s_HitAmount, ',');
+            line.Write(s_Life, ',');
+            line.Write(g_ParryFrame.load(std::memory_order_relaxed), ',');
+        }
         if (approach)
             coop::game::ForEachListedActor(Collect, &line);
         else {

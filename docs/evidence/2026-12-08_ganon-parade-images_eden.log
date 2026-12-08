@@ -1,0 +1,56 @@
+Essai ganon13 - parade du laser de Ganon chronometree en images, Eden 0.2.1 (2026-12-08)
+=====================================================================================
+
+Point de depart : ganon-bossroom0-arc-ancien (prepare), deux instances Eden locales, module de
+developpement (COOP_REMOTE_PAD, COOP_TEST_RUTA). Torche equipee par le menu, curseur des soins sur le
+Durian vitalite. Toutes les actions passent par la manette injectee ; la vie du boss n'est jamais ecrite.
+
+Instrumentation ajoutee pour l'essai (module de developpement seulement)
+- anim_state : compteur d'images du jeu et image de debut de la sequence surveillee (boss).
+- telemetrie : champ F (image, debut de sequence, image et montant de la derniere perte de vie du
+  joueur lue a chaque image, vie, image du dernier A de parade).
+- PAD bit 40 : le module ajoute A pendant 2 images, X images apres le debut de la sequence surveillee.
+
+Mesures (59 lasers sur les deux joueurs)
+- Attack_Eye_Start -> Attack_Eye_End : 112 images dans 47 cas (variantes _Up comprises). Les 12 autres
+  (217 a 262 images) correspondent a un menu de soin ouvert pendant la charge : le compteur tourne
+  pendant que le jeu est en pause.
+- Le rayon touche pendant Attack_Eye_End, et non avant : la premiere hypothese (parade avant la fin de
+  la charge, essais ganon11 et ganon12) visait la mauvaise sequence.
+- Image de l'impact dans Attack_Eye_End = round(0,2156 x distance - 0,126), distance en metres :
+  37 impacts sur 39 exacts, 2 variantes _Up a une image pres. 18 quarts de coeur par impact.
+
+Cause des echecs precedents
+- Au debut de chaque laser, le pilote relachait la fleche puis envoyait Y aussitot. Le module annule
+  alors la visee (ZR+B pendant 350 ms) et avale toute autre commande : Y etait perdu, l'arc restait en
+  main et ZL ne levait pas le bouclier. Correctif : commande neutre et 0,8 s d'attente avant Y.
+
+Parades reussies (A injecte par le module, ZL tenu)
+- J1, parade n.1 de la serie de 12:20 (arc deja relache, Y non perdu) : A a l'image +3 d'Attack_Eye_End,
+  27,1 m (impact prevu +6). Ganon passe en Down_Start ; sa vie baisse de 120 PV sans fleche en vol
+  (7868 -> 7748). Relais : « joueur 1 : degats 120 PV sur 067c1183, tentative n.2 -> J2 » ; la vie de
+  Ganon chez J2 passe de 7868 a 7748 (le pilote de J2 l'attribue a tort a sa propre fleche).
+- J2, parade n.3 de la serie de 12:36 : A a l'image +3, 21,6 m (impact prevu +5). Rayon renvoye dans
+  l'oeil (capture), Down_Start, 3854 -> 3734 PV ; les fleches touchent de nouveau Ganon a terre (66 PV),
+  malgre la barriere de seconde phase. Non partage : la rencontre etait fermee (J1 fige, voir plus bas).
+- Avance de 0, 1, 4 a 7 images : aucune reussite. Avance de 2 ou 3 images : 2 reussites sur 7 essais
+  ou l'A a bien ete envoye. La parade n'est donc pas encore systematique.
+Captures : 2026-12-08_ganon-parade-renvoyee_j2_eden.png (rayon renvoye, bouclier leve).
+
+Gel de J1 (12:38) et cause trouvee
+- A partir de 12:28:52 (soin par le menu), le journal d'Eden de J1 recoit 921 911 erreurs « Unmapped »
+  autour de 0x1000000 (ecritures d'octets 0x31, 0x39... : des chiffres). Les nombres disparaissent des
+  messages du module (« pos=(-   .  , ...) »). Le journal atteint ~100 Mo a 12:30:51, puis le jeu se fige
+  (0 image/s, « Frame: nan ms ») a 12:38. La rencontre se ferme a 12:38:05. J2 n'a aucune erreur.
+- Dans l'ELF du module, __getreent renvoie toujours _impure_ptr : le fil du jeu et le fil reseau
+  partagent la meme structure _reent de newlib. Les conversions de flottants (snprintf %f -> _dtoa_r,
+  sscanf %f -> _strtod_r) utilisent ses Bigint sans verrou ; le fil reseau en fait a chaque image.
+- Correctif compile, a verifier en jeu : verrou commun autour de snprintf, vsnprintf, sscanf et
+  vsscanf (plugin/overlay/source/program/libc_lock.cpp, options --wrap de l'edition de liens dans
+  plugin/build.sh). 692 appels du module passent par les enveloppes ; variantes de developpement et de
+  production compilees.
+
+Soins : J1 et J2 ont mange plusieurs Durians ; le partage des repas existant soigne aussi le partenaire
+(« Repas partage par le joueur 1 : +3,00 coeurs »). Des soins restent notes « sans effet » a 40/80 ;
+la capture du menu au nouvel essai montre pourtant le curseur sur le Durian. Cause non etablie.
+Les deux joueurs ont subi un Game Over individuel pendant l'essai (rechargement par « Continuer »).

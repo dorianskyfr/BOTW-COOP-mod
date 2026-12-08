@@ -34,6 +34,12 @@ MELEE_REACH = 3.5
 MELEE_PRESS = 0.18
 MELEE_RELEASE = 0.20
 ZL, X_BUTTON, Y_BUTTON, A_BUTTON = 0x100, 0x4, 0x8, 0x1
+PARRY_FRAME = 1 << 40   # module : A a l'image X apres le debut de la sequence surveillee (input_inject.cpp)
+
+
+def laser_impact_frame(distance):
+    """Image d'Attack_Eye_End ou la vie du joueur baisse sous le laser de Ganon (ajustement de ganon13)."""
+    return round(0.2156 * distance - 0.126)
 
 
 # Vitesse de la camera arc bande (tools/camera_rate.py, essai aim2, Eden) : ~0,48 x s^2 rad/s pour un
@@ -260,6 +266,10 @@ class BowFighter:
         (essai aim2 : Materiaux, Durian royal, 3 coeurs). La vie est relue apres coup (message HP)."""
         self.heals += 1
         self.open_inventory()
+        if getattr(self, "heal_failures", 0) > 0:
+            # Nouvel essai apres un soin sans effet (ganon12, ganon13 : vie restee a 40/80) : ecran du menu.
+            time.sleep(0.6)
+            self.capture_async(f"soin{self.heals:02d}_menu")
         for _ in range(self.args.eat):
             self.pilot.pad(0x1, ms=150)          # A : menu de l'objet
             time.sleep(0.8)
@@ -386,34 +396,90 @@ class BowFighter:
             self.pilot.enemy_anims[f"{key:08x}"] = (name, now)
             self.log(f"animation du boss {key:x} : {name} (n.{count})")
             parry_try = getattr(self, "parry_try", None)
-            if parry_try and previous in getattr(self.args, "parry_anims", ()):
-                # Suite du laser : Attack_Eye_End* = rayon encaisse ; autre chose (GuardJust, Down_*) = parade.
-                result = "rate" if name.startswith("Attack_Eye_End") else "REUSSIE ?"
-                self.log(f"parade n.{parry_try[0]} (delai {parry_try[1]:.2f} s) : {result}, suite {name}")
+            anims = getattr(self.args, "parry_anims", ())
+            if parry_try and previous in anims and name not in anims:
+                # Le rayon touche 5 a 7 images apres le debut d'Attack_Eye_End (essai ganon13) : une perte de vie
+                # pendant le laser signe une parade ratee.
+                result = "rate, rayon encaisse" if getattr(self, "parry_hit", False) else "REUSSIE ?"
+                self.log(f"parade n.{parry_try[0]} ({parry_try[1]}) : {result}, suite {name}")
                 self.parry_try = None
+
+    def note_frames(self, sample):
+        """Horloge en images (champ F) : impact subi et A de parade, comptes depuis le debut de la sequence du boss."""
+        if not sample.frames:
+            return
+        frame, start, hit, amount, life, parried = sample.frames
+        anim = self.pilot.enemy_anims.get(f"{sample.boss_seq[0]:08x}", ("?", 0.0))[0] if sample.boss_seq else "?"
+        last_hit, last_parry = getattr(self, "frame_marks", (None, None))
+        if last_hit is not None and hit != last_hit:
+            self.log(f"perte de {amount} quarts (vie {life}) a l'image +{hit - start} de {anim}")
+            if anim in getattr(self.args, "parry_anims", ()):
+                self.parry_hit = True
+        if last_parry is not None and parried != last_parry:
+            self.log(f"A de parade a l'image +{parried - start} de {anim}")
+        self.frame_marks = (hit, parried)
 
     def parry(self, anim, anim_at, distance, now):
         """Laser : arc relache, ZL tenu (verrouillage et bouclier), A une fois sur deux a chaque releve
         (~0,2 s) pendant --parry-window s apres le debut de l'animation."""
-        if self.parry_cycle != anim_at:
+        # Attack_Eye_End prolonge le laser commence par Attack_Eye_Start : meme parade, pas de nouveau cycle.
+        if self.parry_cycle != anim_at and "_End" not in anim:
             self.parry_cycle = anim_at
             self.parries += 1
+            self.parry_hit = False
             self.parry_pressed = False
             self.parry_snaps_at = []
             self.cancel()
             self.aligned = 0
             # Arc en main, Link ne leve pas le bouclier (essai ganon11, captures de la parade n.1) : Y sort
             # l'arme de corps a corps avant ZL. ZR rebandera l'arc apres la fenetre.
+            # Le Y envoye aussitot apres la fleche relachee etait perdu : le module annule la visee (ZR+B,
+            # 350 ms) et avale toute commande pendant ce temps (meme piege que open_inventory). L'arc restait
+            # en main et ZL ne levait pas le bouclier (ganon11 a ganon13 : aucune parade sur 40 lasers).
+            self.pilot.pad(0, ms=100)
+            time.sleep(0.8)
             self.pilot.pad(Y_BUTTON, ms=150)
             time.sleep(0.6)
             self.log(f"parade n.{self.parries} : {anim} a {distance:.1f} m (arme sortie par Y)")
             if self.parries <= getattr(self.args, "parry_snaps", 0):
                 # Captures pendant la parade (bouclier leve ? rayon renvoye ?) : 1, 3, 5 et 7 s apres l'annonce.
                 self.parry_snaps_at = [anim_at + t for t in (1.0, 3.0, 5.0, 7.0)]
+        if ("_End" in anim and getattr(self, "parry_end_snapped", None) != self.parries
+                and self.parries <= getattr(self.args, "parry_end_snaps", 0)):
+            # Debut de la fin du laser vu 0 a 2 images en retard ; la copie d'ecran part ~0,4 s apres : bouclier,
+            # rayon et renvoi eventuel autour de l'impact (+5..+9 images).
+            self.parry_end_snapped = self.parries
+            self.capture_async(f"parade{self.parries:02d}_fin")
         snaps = getattr(self, "parry_snaps_at", [])
         if snaps and now >= snaps[0]:
             snaps.pop(0)
             self.capture_async(f"parade{self.parries:02d}_{now - anim_at:04.1f}s")
+        frames = getattr(self.args, "parry_frames", None) or getattr(self.args, "parry_lead", None)
+        if frames:
+            # A ajoute par le module (bit 40 de PAD) a l'image voulue apres le debut de la sequence : le jeu
+            # ralentit sous 30 images/s, un delai en secondes ne vise pas la meme image d'un laser a l'autre.
+            # ZL est envoye pour 400 ms, plus que l'intervalle des releves (~155 ms) : le bouclier ne retombe pas.
+            # Le module compte depuis la derniere sequence du boss. Attack_Eye_Start dure 112 images et le rayon
+            # touche a +5..+7 d'Attack_Eye_End (ganon13) : le bit 40 n'est envoye qu'a partir de --parry-arm
+            # images dans Start, puis pendant End ; l'image visee se compte alors depuis le debut d'End, que le
+            # pilote voie ce changement a temps ou non.
+            leads = getattr(self.args, "parry_lead", None)
+            if leads:
+                # Impact du rayon a round(0,2156 d - 0,126) images d'Attack_Eye_End, d en metres (18 lasers de
+                # ganon13, 22 a 40 m, aucun ecart) : A vise --parry-lead images avant cet impact.
+                lead = leads[(self.parries - 1) % len(leads)]
+                frame = max(1, laser_impact_frame(distance) - lead)
+                label = f"{lead} image(s) avant l'impact prevu"
+            else:
+                frame = frames[(self.parries - 1) % len(frames)]
+                label = f"image +{frame} d'Attack_Eye_End"
+            if getattr(self, "parry_try", None) is None or self.parry_try[0] != self.parries:
+                self.parry_try = (self.parries, label)
+                self.log(f"parade n.{self.parries} : A prevu a l'image +{frame} de la fin du laser ({label}, {distance:.1f} m)")
+            clock = self.previous.frames if self.previous is not None else ()
+            armed = "_End" in anim or (clock and clock[0] - clock[1] >= getattr(self.args, "parry_arm", 100))
+            self.pilot.pad(ZL | (PARRY_FRAME if armed else 0), lx=frame if armed else 0, ms=400)
+            return
         delays = getattr(self.args, "parry_delays", None)
         if delays:
             # Un seul appui par laser, au delai essaye pour ce cycle (balayage : le rayon part 5 a 7 s apres
@@ -422,16 +488,17 @@ class BowFighter:
             press = not getattr(self, "parry_pressed", False) and now - anim_at >= delay
             if press:
                 self.parry_pressed = True
-                self.parry_try = (self.parries, delay)
+                self.parry_try = (self.parries, f"delai {delay:.2f} s")
                 self.log(f"parade n.{self.parries} : A a {now - anim_at:.2f} s (delai {delay:.2f})")
-            self.pilot.pad(ZL | (A_BUTTON if press else 0), ms=150)
+            self.pilot.pad(ZL | (A_BUTTON if press else 0), ms=400)
             return
         self.parry_press = not self.parry_press
-        self.pilot.pad(ZL | (A_BUTTON if self.parry_press else 0), ms=150)
+        self.pilot.pad(ZL | (A_BUTTON if self.parry_press else 0), ms=400)
 
     def update(self, sample, now):
         previous, self.previous = self.previous, sample
         self.note_boss_seq(sample, now)
+        self.note_frames(sample)
         if sample.busy or not sample.view:
             self.cancel()
             self.aligned = 0
@@ -522,13 +589,17 @@ class BowFighter:
                         # retiree). Deux echecs de suite : plus aucun soin par le menu dans cet essai.
                         self.heal_broken = True
                         self.log(f"soin sans effet (vie {heal_from} -> {self.heal_peak}) : soins arretes, curseur a preparer")
+            # Laser de Ganon : ni esquive ni menu pendant la fin du laser, la parade est chronometree en images
+            # (essai ganon13 : l'esquive a 2 quarts remplacait la parade n.8).
+            in_parry = anim in getattr(self.args, "parry_anims", ())
             if (hp <= self.args.heal_below * self.hp_max and self.heals < self.args.heals
                     and not getattr(self, "heal_broken", False)
-                    and now - self.healed_at > 8):
+                    and now - self.healed_at > 8 and not (in_parry and "_End" in anim)):
                 self.heal(hp)
                 return
             low = hp <= self.args.dodge_below * self.hp_max
-            if low and anim.startswith("Attack") and now - anim_at < 2.0 and now - getattr(self, "dodged_at", 0) > 2.5:
+            if (low and not in_parry and anim.startswith("Attack") and now - anim_at < 2.0
+                    and now - getattr(self, "dodged_at", 0) > 2.5):
                 self.cancel()
                 self.aligned = 0
                 time.sleep(0.4)   # fin de l'annulation de visee du module (350 ms)
@@ -741,6 +812,16 @@ def main():
     cli.add_argument("--parry-snaps", type=int, default=0, help="captures pendant les N premieres parades")
     cli.add_argument("--parry-delays", type=float, nargs="*", default=[],
                      help="un seul appui sur A par laser, a ces delais apres l'annonce (balayes d'un laser a l'autre)")
+    cli.add_argument("--parry-frames", type=int, nargs="*", default=[],
+                     help="A ajoute par le module a ces images apres le debut de la sequence du boss (balayees "
+                          "d'un laser a l'autre ; module de developpement avec COOP_TEST_RUTA)")
+    cli.add_argument("--parry-lead", type=int, nargs="*", default=[],
+                     help="A a ces nombres d'images avant l'impact prevu d'apres la distance (balayes d'un laser a "
+                          "l'autre ; remplace --parry-frames)")
+    cli.add_argument("--parry-end-snaps", type=int, default=0,
+                     help="capture au debut d'Attack_Eye_End pendant les N premieres parades")
+    cli.add_argument("--parry-arm", type=int, default=100,
+                     help="images de la sequence d'annonce avant d'envoyer le bit 40 (Attack_Eye_Start : 112 images)")
     args = cli.parse_args()
     runs = Path(__file__).resolve().parents[1] / "build" / "runs"
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))

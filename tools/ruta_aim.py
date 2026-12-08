@@ -82,6 +82,9 @@ class Sample:
     metals: tuple = ()
     # Derniere sequence d'animation du boss proche (cle, numero, nom), () si inconnue (champ S).
     boss_seq: tuple = ()
+    # Horloge en images (champ F) : (image, debut de la sequence du boss, image et montant de la derniere
+    # perte de vie du joueur, vie en quarts, image du dernier A de parade chronometree), () si absent.
+    frames: tuple = ()
 
     @classmethod
     def parse(cls, line):
@@ -106,7 +109,13 @@ class Sample:
             enemies = []
             metals = []
             boss_seq = ()
+            frames = ()
             for record in fields[24:]:
+                if record.startswith(b"F,"):
+                    frames = tuple(map(int, record.split(b",")[1:]))
+                    if len(frames) != 6:
+                        return None
+                    continue
                 if record.startswith(b"S,"):
                     values = record.split(b",")
                     if len(values) != 4:
@@ -140,7 +149,7 @@ class Sample:
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
-                       cryonis, tuple(enemies), tuple(metals), boss_seq)
+                       cryonis, tuple(enemies), tuple(metals), boss_seq, frames)
         except (ValueError, OverflowError):
             return None
 

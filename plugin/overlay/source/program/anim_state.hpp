@@ -62,7 +62,10 @@ namespace coop::anim_state {
      * Lecture seule : la sequence est toujours jouee. Watch(0) arrete la surveillance.
      */
     void Watch(std::uintptr_t list);
-    /* Copie la derniere sequence vue et son numero (0 : aucune depuis Watch). Tout fil. */
-    std::uint32_t Watched(char* out, std::size_t cap);
+    /* Copie la derniere sequence vue et son numero (0 : aucune depuis Watch). Tout fil.
+       startFrame (facultatif) recoit la valeur de Frames() au debut de cette sequence. */
+    std::uint32_t Watched(char* out, std::size_t cap, std::uint32_t* startFrame = nullptr);
+    /* Nombre d'images du jeu vues par OnFrame (horloge des essais chronometres en images). */
+    std::uint32_t Frames();
 
 }

@@ -61,9 +61,11 @@ class CombatAimTests(unittest.TestCase):
         pad = Pad()
         fighter = BowFighter(pad, options(target="67c1183", parry_anims=["Attack_Eye_Start"], parry_window=6.0))
         boss = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,3,Attack_Eye_Start"
+        fighter.drawn = True
         fighter.update(Sample.parse(line(1000000, enemy=boss)), 10.0)
         fighter.update(Sample.parse(line(1100000, enemy=boss)), 10.2)
-        self.assertEqual(pad.commands[-3:], [Y_BUTTON, ZL | A_BUTTON, ZL])   # Y : arme sortie, bouclier possible
+        # Fleche relachee, commande neutre le temps de l'annulation de visee du module, puis Y : arme sortie.
+        self.assertEqual(pad.commands[-5:], [GUARD | FIRE, 0, Y_BUTTON, ZL | A_BUTTON, ZL])
         self.assertEqual(fighter.parries, 1)
         self.assertEqual(pad.enemy_anims["067c1183"], ("Attack_Eye_Start", 10.0))
         fighter.update(Sample.parse(line(1200000, enemy=boss)), 16.5)
@@ -83,6 +85,62 @@ class CombatAimTests(unittest.TestCase):
         end = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,4,Attack_Eye_End"
         fighter.update(Sample.parse(line(1500000, enemy=end)), 18.0)
         self.assertIsNone(fighter.parry_try)
+
+    def test_parse_reads_frame_clock(self):
+        sample = Sample.parse(line(1000000, enemy=b"F,1200,1150,1190,8,52,0"))
+        self.assertEqual(sample.frames, (1200, 1150, 1190, 8, 52, 0))
+        self.assertIsNone(Sample.parse(line(1000000, enemy=b"F,1200,1150")))
+
+    def test_frame_parry_asks_module_and_logs_impact(self):
+        """--parry-frames : ZL et bit 40 avec l'image visee, tenus 400 ms ; impact compte en images."""
+        from combat_aim import PARRY_FRAME
+
+        class KwPad(Pad):
+            def __init__(self):
+                super().__init__()
+                self.calls, self.lines = [], []
+
+            def pad(self, buttons, **kwargs):
+                super().pad(buttons)
+                self.calls.append((buttons, kwargs))
+
+            def log(self, message):
+                self.lines.append(message)
+
+        pad = KwPad()
+        fighter = BowFighter(pad, options(target="67c1183", parry_anims=["Attack_Eye_Start", "Attack_Eye_End"],
+                                          parry_window=12.0, parry_frames=[30, 34], parry_arm=100))
+        boss = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,3,Attack_Eye_Start F,1000,1000,0,0,80,0"
+        fighter.update(Sample.parse(line(1000000, enemy=boss)), 10.0)
+        self.assertEqual(pad.calls[-1], (ZL, {"lx": 0, "ms": 400}))           # annonce : bouclier seul
+        armed = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,3,Attack_Eye_Start F,1105,1000,0,0,80,0"
+        fighter.update(Sample.parse(line(1100000, enemy=armed)), 18.0)
+        self.assertEqual(pad.calls[-1], (ZL | PARRY_FRAME, {"lx": 30, "ms": 400}))
+        # Attack_Eye_End : meme parade (pas de Y ni de nouveau cycle), rayon encaisse a +6.
+        end = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,4,Attack_Eye_End F,1120,1112,1118,18,62,1142"
+        fighter.update(Sample.parse(line(1200000, enemy=end)), 18.6)
+        self.assertEqual(fighter.parries, 1)
+        self.assertEqual(pad.calls[-1], (ZL | PARRY_FRAME, {"lx": 30, "ms": 400}))
+        self.assertTrue(any("image +6" in text and "18 quarts" in text for text in pad.lines))
+        self.assertTrue(any("A de parade a l'image +30" in text for text in pad.lines))
+        wait = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,5,Wait F,1160,1150,1118,18,62,1142"
+        fighter.update(Sample.parse(line(1300000, enemy=wait)), 21.0)
+        self.assertTrue(any("parade n.1 (image +30 d'Attack_Eye_End) : rate, rayon encaisse" in text for text in pad.lines))
+
+    def test_parry_lead_aims_before_predicted_impact(self):
+        from combat_aim import PARRY_FRAME, laser_impact_frame
+        self.assertEqual([laser_impact_frame(d) for d in (22.3, 28.5, 31.5, 40.1)], [5, 6, 7, 9])
+        pad = Pad()
+        calls = []
+        pad.pad = lambda buttons, **kwargs: calls.append((buttons, kwargs))
+        fighter = BowFighter(pad, options(target="67c1183", parry_anims=["Attack_Eye_Start", "Attack_Eye_End"],
+                                          parry_window=12.0, parry_frames=[], parry_lead=[1], parry_arm=100))
+        # Boss a 25 m : impact prevu a +5, A a +4.
+        end = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,4,Attack_Eye_End F,1113,1112,0,0,80,0"
+        fighter.update(Sample.parse(line(1000000, enemy=b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,3,Attack_Eye_Start "
+                                                         b"F,1000,1000,0,0,80,0")), 10.0)
+        fighter.update(Sample.parse(line(1100000, enemy=end)), 19.0)
+        self.assertEqual(calls[-1], (ZL | PARRY_FRAME, {"lx": 4, "ms": 400}))
 
     def test_malformed_enemy_record_rejects_sample(self):
         self.assertIsNone(Sample.parse(line(1000000, enemy=b"E,d6e23967,0,0")))

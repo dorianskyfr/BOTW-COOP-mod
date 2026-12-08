@@ -33,11 +33,15 @@ namespace coop::anim_state {
         std::atomic<std::uint32_t> s_WatchCount { 0 };
         char s_WatchName[48] = {};
         std::atomic_flag s_WatchLock = ATOMIC_FLAG_INIT;
+        /* Images du jeu (OnFrame) et image du debut de la derniere sequence surveillee. */
+        std::atomic<std::uint32_t> s_Frames { 0 };
+        std::atomic<std::uint32_t> s_WatchFrame { 0 };
 
         void RecordWatched(const char* name) {
             if (s_WatchLock.test_and_set(std::memory_order_acquire))
                 return; /* autre fil en train d'ecrire : la sequence suivante passera */
             s_WatchSeq.fetch_add(1, std::memory_order_acq_rel);
+            s_WatchFrame.store(s_Frames.load(std::memory_order_relaxed), std::memory_order_relaxed);
             std::size_t i = 0;
             for (; i < sizeof(s_WatchName) - 1 && name[i] != '\0'; i++)
                 s_WatchName[i] = name[i];
@@ -130,6 +134,7 @@ namespace coop::anim_state {
     }
 
     void OnFrame() {
+        s_Frames.fetch_add(1, std::memory_order_relaxed);
         coop::game::PlayerState st;
         const auto actor = coop::game::ReadPlayer(st) ? st.m_PlayerActor : 0;
         const auto list = actor != 0 ? *reinterpret_cast<const std::uintptr_t*>(actor + Actor_ASList) : 0;
@@ -148,7 +153,7 @@ namespace coop::anim_state {
         }
     }
 
-    std::uint32_t Watched(char* out, std::size_t cap) {
+    std::uint32_t Watched(char* out, std::size_t cap, std::uint32_t* startFrame) {
         if (out == nullptr || cap == 0)
             return 0;
         for (int tries = 0; tries < 4; tries++) {
@@ -156,15 +161,23 @@ namespace coop::anim_state {
             if (before & 1)
                 continue;
             const auto count = s_WatchCount.load(std::memory_order_relaxed);
+            const auto frame = s_WatchFrame.load(std::memory_order_relaxed);
             std::size_t i = 0;
             for (; i + 1 < cap && i < sizeof(s_WatchName) - 1 && s_WatchName[i] != '\0'; i++)
                 out[i] = s_WatchName[i];
             out[i] = '\0';
-            if (s_WatchSeq.load(std::memory_order_acquire) == before)
+            if (s_WatchSeq.load(std::memory_order_acquire) == before) {
+                if (startFrame != nullptr)
+                    *startFrame = frame;
                 return count;
+            }
         }
         out[0] = '\0';
         return 0;
+    }
+
+    std::uint32_t Frames() {
+        return s_Frames.load(std::memory_order_relaxed);
     }
 
     std::uint8_t Local() {

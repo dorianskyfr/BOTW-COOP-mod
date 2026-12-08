@@ -12,6 +12,8 @@ namespace coop::ruta_telemetry {
 
     inline std::atomic<bool> g_Enabled { false };
     inline coop::SeqValue<Packet> g_Latest;
+    /* Image (anim_state::Frames) du dernier A ajoute par la parade chronometree (bit 40 de PAD). */
+    inline std::atomic<std::uint32_t> g_ParryFrame { 0 };
 
     void CapturePad(std::uint64_t sequence, std::uint64_t received, bool commandedA, bool appliedA);
     void OnFrame();
