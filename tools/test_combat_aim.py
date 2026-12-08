@@ -63,11 +63,26 @@ class CombatAimTests(unittest.TestCase):
         boss = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,3,Attack_Eye_Start"
         fighter.update(Sample.parse(line(1000000, enemy=boss)), 10.0)
         fighter.update(Sample.parse(line(1100000, enemy=boss)), 10.2)
-        self.assertEqual(pad.commands[-2:], [ZL | A_BUTTON, ZL])
+        self.assertEqual(pad.commands[-3:], [Y_BUTTON, ZL | A_BUTTON, ZL])   # Y : arme sortie, bouclier possible
         self.assertEqual(fighter.parries, 1)
         self.assertEqual(pad.enemy_anims["067c1183"], ("Attack_Eye_Start", 10.0))
         fighter.update(Sample.parse(line(1200000, enemy=boss)), 16.5)
         self.assertNotIn(pad.commands[-1], (ZL, ZL | A_BUTTON))
+
+    def test_timed_parry_presses_once_at_delay(self):
+        from combat_aim import A_BUTTON
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="67c1183", parry_anims=["Attack_Eye_Start"], parry_window=12.0,
+                                          parry_delays=[0.5]))
+        boss = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,3,Attack_Eye_Start"
+        for i, now in enumerate((10.0, 10.3, 10.6, 10.8)):
+            fighter.update(Sample.parse(line(1000000 + 100000 * i, enemy=boss)), now)
+        self.assertEqual(pad.commands[-4:], [ZL, ZL, ZL | A_BUTTON, ZL])
+        self.assertEqual(pad.commands.count(ZL | A_BUTTON), 1)
+        # Fin du laser : parade notee ratee.
+        end = b"E,67c1183,0,0,-2500000,8000,8000 S,67c1183,4,Attack_Eye_End"
+        fighter.update(Sample.parse(line(1500000, enemy=end)), 18.0)
+        self.assertIsNone(fighter.parry_try)
 
     def test_malformed_enemy_record_rejects_sample(self):
         self.assertIsNone(Sample.parse(line(1000000, enemy=b"E,d6e23967,0,0")))

@@ -382,8 +382,15 @@ class BowFighter:
         key, count, name = sample.boss_seq
         if count != self.boss_seq_count:
             self.boss_seq_count = count
+            previous = self.pilot.enemy_anims.get(f"{key:08x}", ("?", 0.0))[0]
             self.pilot.enemy_anims[f"{key:08x}"] = (name, now)
             self.log(f"animation du boss {key:x} : {name} (n.{count})")
+            parry_try = getattr(self, "parry_try", None)
+            if parry_try and previous in getattr(self.args, "parry_anims", ()):
+                # Suite du laser : Attack_Eye_End* = rayon encaisse ; autre chose (GuardJust, Down_*) = parade.
+                result = "rate" if name.startswith("Attack_Eye_End") else "REUSSIE ?"
+                self.log(f"parade n.{parry_try[0]} (delai {parry_try[1]:.2f} s) : {result}, suite {name}")
+                self.parry_try = None
 
     def parry(self, anim, anim_at, distance, now):
         """Laser : arc relache, ZL tenu (verrouillage et bouclier), A une fois sur deux a chaque releve
@@ -391,9 +398,34 @@ class BowFighter:
         if self.parry_cycle != anim_at:
             self.parry_cycle = anim_at
             self.parries += 1
+            self.parry_pressed = False
+            self.parry_snaps_at = []
             self.cancel()
             self.aligned = 0
-            self.log(f"parade n.{self.parries} : {anim} a {distance:.1f} m")
+            # Arc en main, Link ne leve pas le bouclier (essai ganon11, captures de la parade n.1) : Y sort
+            # l'arme de corps a corps avant ZL. ZR rebandera l'arc apres la fenetre.
+            self.pilot.pad(Y_BUTTON, ms=150)
+            time.sleep(0.6)
+            self.log(f"parade n.{self.parries} : {anim} a {distance:.1f} m (arme sortie par Y)")
+            if self.parries <= getattr(self.args, "parry_snaps", 0):
+                # Captures pendant la parade (bouclier leve ? rayon renvoye ?) : 1, 3, 5 et 7 s apres l'annonce.
+                self.parry_snaps_at = [anim_at + t for t in (1.0, 3.0, 5.0, 7.0)]
+        snaps = getattr(self, "parry_snaps_at", [])
+        if snaps and now >= snaps[0]:
+            snaps.pop(0)
+            self.capture_async(f"parade{self.parries:02d}_{now - anim_at:04.1f}s")
+        delays = getattr(self.args, "parry_delays", None)
+        if delays:
+            # Un seul appui par laser, au delai essaye pour ce cycle (balayage : le rayon part 5 a 7 s apres
+            # Attack_Eye_Start a 12-14 images/s, essai ganon11). Entre-temps, ZL seul : bouclier leve.
+            delay = delays[(self.parries - 1) % len(delays)]
+            press = not getattr(self, "parry_pressed", False) and now - anim_at >= delay
+            if press:
+                self.parry_pressed = True
+                self.parry_try = (self.parries, delay)
+                self.log(f"parade n.{self.parries} : A a {now - anim_at:.2f} s (delai {delay:.2f})")
+            self.pilot.pad(ZL | (A_BUTTON if press else 0), ms=150)
+            return
         self.parry_press = not self.parry_press
         self.pilot.pad(ZL | (A_BUTTON if self.parry_press else 0), ms=150)
 
@@ -699,6 +731,9 @@ def main():
                      help="animations du boss (champ S) pendant lesquelles parer : ZL tenu et A repete "
                           "(Ganon : Attack_Eye_Start Attack_Eye_Start_Up Attack_Eye_Loop Attack_Eye_Loop_Up)")
     cli.add_argument("--parry-window", type=float, default=6.0, help="duree maximale de la parade apres l'annonce (s)")
+    cli.add_argument("--parry-snaps", type=int, default=0, help="captures pendant les N premieres parades")
+    cli.add_argument("--parry-delays", type=float, nargs="*", default=[],
+                     help="un seul appui sur A par laser, a ces delais apres l'annonce (balayes d'un laser a l'autre)")
     args = cli.parse_args()
     runs = Path(__file__).resolve().parents[1] / "build" / "runs"
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))

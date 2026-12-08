@@ -1,0 +1,52 @@
+Essai ganon11 - Ganon Fleau, parade du laser et coup de mi-vie, Eden 0.2.1 (2026-12-08)
+=======================================================================================
+
+Point de depart : ganon-bossroom0-arc-ancien (prepare, pas une progression naturelle ; trois arcs
+archeoniques chez J1). Module de developpement avec la telemetrie S (sequence du boss) et les journaux
+de degats. Vie du boss jamais ecrite par un outil.
+
+Rencontre
+---------
+relais :
+  10:27:48.084 rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+  10:54:19.013 rencontre 067c1183 fermee (tentative n.1)
+  48 degats transmis par le relais, aucun ecarte.
+La fermeture suit le Game Over de J2 (electrocute, il lache son arc archeonique, puis meurt) :
+  J1 : objet au sol : Weapon_Bow_023 ... lache par le joueur 2
+  J1 : acteur distant : position du partenaire indisponible ou autre scene, personnage retire
+  J1 : rencontre : 067c1183 individuelle, tentative n.1 terminee
+Seul J2 voit l'ecran Game Over ; J1 continue seul (2026-12-08_ganon-game-over-individuel_j2_eden.png).
+
+Coup de mi-vie perdu (cause de l'ecart de PV)
+---------------------------------------------
+J1 :
+  rencontre : Enemy_Ganon 067c1183 baisse de 132 PV pendant un evenement (4040 -> 3908), non partagee
+  rencontre : Enemy_Ganon 067c1183 coup local 132 PV (3908 -> 3776), tentative n.1, envoi
+  rencontre : Enemy_Ganon 067c1183 vie 3776 -> 3710 (degats du partenaire)
+  rencontre : Enemy_Ganon 067c1183 coup local 66 PV (3710 -> 3644), tentative n.1, envoi
+  rencontre : Enemy_Ganon 067c1183 coup local 66 PV (3644 -> 3578), tentative n.1, envoi
+J2 :
+  rencontre : Enemy_Ganon 067c1183 vie 4040 -> 3908 (degats du partenaire)
+  rencontre : Enemy_Ganon 067c1183 coup local 66 PV (3908 -> 3842), tentative n.1, envoi
+  rencontre : Enemy_Ganon 067c1183 vie 3842 -> 3776 (degats du partenaire)
+  rencontre : Enemy_Ganon 067c1183 vie 3776 -> 3710 (degats du partenaire)
+Vie finale : J1 3578, J2 3710. L'ecart, 132 PV, est exactement le coup qui a lance Demo717_0 chez J1 :
+la baisse et l'evenement arrivent dans le meme passage, et le module ne partageait pas une baisse
+pendant un evenement. Correctif (encounters.cpp) : cette baisse est envoyee comme un coup local ; les
+degats recus attendent toujours la fin de l'evenement. A verifier en jeu.
+
+Parade du laser
+---------------
+Le champ S donne les sequences du boss dans les deux parties, differentes d'un monde a l'autre (J1
+Attack_Chemical_Tornado_Up pendant que J2 voit Attack_Chemical_Ice_Up). Laser : Attack_Eye_Start puis
+Attack_Eye_End environ 8,7 s plus tard (Attack_Eye_Start_Up / End_Up depuis le mur en seconde phase),
+sans sequence Loop. Le rayon touche entre 5 et 7 s apres Attack_Eye_Start (captures a 12-14 images/s).
+Essais successifs du pilote :
+  1. ZL + A repete, arc en main : Link ne leve pas le bouclier (2026-12-08_ganon-parade-arc-en-main_j2_eden.png).
+  2. Y pour sortir l'arme : J1 sort une arme a deux mains, toujours sans bouclier.
+  3. Torche a une main equipee par le menu chez les deux joueurs : bouclier leve
+     (2026-12-08_ganon-parade-bouclier_j1_eden.png), A repete toutes les 0,2 s : rayon encaisse
+     (2026-12-08_ganon-laser-encaisse_j1_eden.png).
+  4. Un seul A chronometre : delais 5,00, 5,25 et 5,75 s, tous rates (suite Attack_Eye_End).
+Aucune parade reussie : la fenetre reste a trouver (delais 6,0 a 7,0 s non essayes avant le Game Over).
+Les soins par le menu se sont arretes deux fois (« soin sans effet ») ; cause non etablie.

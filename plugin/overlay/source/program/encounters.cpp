@@ -234,9 +234,16 @@ namespace coop::encounters {
             if (member && s_Now - encounter->m_PresenceMs >= PresenceEveryMs &&
                 Send("ENC %08x %d %d", info.m_HashId, life, maxLife))
                 encounter->m_PresenceMs = s_Now;
-            if (encounter->m_Attempt != 0 && encounter->m_LastLife > life)
-                LogDamage("[botw-coop] rencontre : %s %08x baisse de %d PV pendant un evenement (%d -> %d), non partagee",
-                    info.m_Name, info.m_HashId, encounter->m_LastLife - life, encounter->m_LastLife, life);
+            /* Le coup qui fait passer un boss sous un seuil lance aussitot sa transition (Ganon a 4 000 PV :
+               Demo717_0) : la baisse arrive dans le meme passage que l'evenement. Essai ganon11 : 132 PV de J1
+               (4040 -> 3908) restaient chez lui seul. Une baisse pendant un evenement est donc partagee comme
+               un coup local ; les degats recus, eux, attendent la fin de l'evenement. */
+            if (encounter->m_Attempt != 0 && !encounter->m_Closing && encounter->m_LastLife > life) {
+                if (!Send("ENCD %08x %u %d", info.m_HashId, encounter->m_Attempt, encounter->m_LastLife - life))
+                    return;
+                LogDamage("[botw-coop] rencontre : %s %08x baisse de %d PV pendant un evenement (%d -> %d), tentative n.%u, envoi",
+                    info.m_Name, info.m_HashId, encounter->m_LastLife - life, encounter->m_LastLife, life, encounter->m_Attempt);
+            }
             encounter->m_LastLife = life;
             return;
         }
