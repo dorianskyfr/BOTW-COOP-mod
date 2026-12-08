@@ -9,6 +9,7 @@ Pendant le combat, le pilote ne modifie ni vie ni drapeau. Module et ROM de test
 21:43:46.409 rencontre 9b3e2eff fermee (tentative n.1)
 21:46:25.599 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
 21:49:09.057 joueur 1 : oeil 00 sur 9b3e2eff, tentative n.2 -> J2
+21:58:44.049 rencontre 9b3e2eff fermee (tentative n.2)
 
 [Tirs controles par la telemetrie du jeu]
 J2, premier contournement: 220.1s combat : 2735 releves, 0 tirs, 0 touches
@@ -32,6 +33,8 @@ Position juste avant l'impact, J1 (-303.70, 126.85, 540.74), oeil 00 (-300.4, 13
 21:53:54 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
 21:54:52 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
 21:56:02 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
+21:57:06 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
+21:58:11 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
 J1: [botw-coop] rencontre : oeil local 00 retire (masque 00023ffe, tentative n.2)
 21:49:34 J2 ('0x828', ('0x828', '0x23fff'), 8, False)
 21:50:39 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
@@ -41,4 +44,6 @@ J1: [botw-coop] rencontre : oeil local 00 retire (masque 00023ffe, tentative n.2
 21:53:46 J2 ('0x828', ('0x828', '0x23fff'), 8, False)
 21:54:56 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
 21:55:55 J2 ('0x210', ('0x210', '0x23ffe'), 7, False)
+21:57:06 J2 ('0x0', ('0x0', '0x23ffe'), 7, False)
+21:58:03 J2 ('0x210', ('0x210', '0x23ffe'), 7, False)
 J2: [botw-coop] rencontre : oeil distant 00 applique par DamageNN (8 -> 7, masque 00023ffe)
