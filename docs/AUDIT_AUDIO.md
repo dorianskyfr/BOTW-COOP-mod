@@ -43,4 +43,14 @@ Deux instances Eden sur la même machine mélangent leurs sons. Pour isoler l’
 2. Enregistrer la sortie audio de Windows (capture en boucle WASAPI) pendant que J2 marche, attaque et lance une bombe à moins de 10 m de J1.
 3. Comparer avec un enregistrement où J2 reste immobile. Une différence doit apparaître pour les bombes (son natif attendu), et aucune pour les pas tant que l’écart n°1 n’est pas corrigé.
 
+L’enregistreur de développement `tools/record_wasapi.py` écrit un WAV PCM depuis la sortie WASAPI par défaut. L’option `--device` accepte aussi l’indice d’une sortie en boucle. Utiliser un fichier différent pour chaque mesure.
+
+```powershell
+python -m pip install PyAudioWPatch
+python tools/record_wasapi.py build/runs/audio-j1-reference.wav --seconds 12
+python tools/record_wasapi.py build/runs/audio-j1-mouvement-j2.wav --seconds 12
+```
+
+Le premier contrôle du périphérique a produit un WAV stéréo à 48 kHz contenant 48 000 trames pour une seconde. L’acquisition seule ne permet pas d’attribuer un son au pantin.
+
 Ces essais se font sur deux instances locales ; les écoutes sur deux PC reviennent au mainteneur.
