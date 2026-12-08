@@ -55,6 +55,13 @@ class Enemy:
 
 
 @dataclass(frozen=True)
+class Metal:
+    key: int
+    position: tuple
+    name: str
+
+
+@dataclass(frozen=True)
 class Sample:
     us: int
     visit: int
@@ -72,6 +79,7 @@ class Sample:
     cryonis: tuple = (-1, -1, -1, -1)
     # Mode combat (hors approche de Ruta) : ennemis proches, voir tools/combat_aim.py.
     enemies: tuple = ()
+    metals: tuple = ()
 
     @classmethod
     def parse(cls, line):
@@ -94,12 +102,19 @@ class Sample:
             press = ()
             cryonis = (-1, -1, -1, -1)
             enemies = []
+            metals = []
             for record in fields[24:]:
                 if record.startswith(b"E,"):
                     values = record.split(b",")
                     if len(values) != 7:
                         return None
                     enemies.append(Enemy(int(values[1], 16), fixed(values[2:5]), int(values[5]), int(values[6])))
+                    continue
+                if record.startswith(b"M,"):
+                    values = record.split(b",")
+                    if len(values) != 6:
+                        return None
+                    metals.append(Metal(int(values[1], 16), fixed(values[2:5]), values[5].decode("ascii")))
                     continue
                 if record.startswith(b"P,"):
                     press = tuple(map(int, record.split(b",")[1:]))
@@ -116,7 +131,7 @@ class Sample:
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
-                       cryonis, tuple(enemies))
+                       cryonis, tuple(enemies), tuple(metals))
         except (ValueError, OverflowError):
             return None
 

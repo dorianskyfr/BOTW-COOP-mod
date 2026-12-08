@@ -144,6 +144,57 @@ namespace coop::ruta_telemetry {
         };
         constexpr float EnemyRadius = 120.0f;
 
+        /* Polaris : seules les pièces métalliques reconnues, près du joueur.
+           L'identité de l'acteur reste stable pendant la prise et la montée du corps. */
+        struct MetalScan {
+            Line* m_Line;
+            const float* m_Player;
+            int m_Count = 0;
+        };
+
+        bool CollectMetal(const coop::game::ActorInfo& info, void* context) {
+            const char* name = info.m_Name;
+            if (name == nullptr || (std::strcmp(name, "SiteBossSwordIronPile") != 0 &&
+                    (std::strncmp(name, "DgnObj_", 7) != 0 ||
+                     (!std::strstr(name, "Iron") && !std::strstr(name, "Magnet")))))
+                return false;
+            auto& scan = *static_cast<MetalScan*>(context);
+            float pos[3] = {info.m_Pos[0], info.m_Pos[1], info.m_Pos[2]};
+            float distance2 = 0.0f;
+            for (int i = 0; i < 3; ++i) {
+                if (!std::isfinite(pos[i]) || std::fabs(pos[i]) >= 10000.0f)
+                    return false;
+                const float delta = pos[i] - scan.m_Player[i];
+                distance2 += delta * delta;
+            }
+            if (distance2 > 32.0f * 32.0f || coop::game::GetActorState(info.m_Actor) != 1)
+                return false;
+            auto& line = *scan.m_Line;
+            const auto length = std::strlen(name);
+            if (length > 46)
+                return false;
+            if (scan.m_Count >= 5 || sizeof(line.m_Text) - line.m_Size < 96 + 180)
+                return true;
+            std::uintptr_t body = 0;
+            float mtx[12];
+            if (Read(info.m_Actor + 0x190, body) && body != 0 && coop::game::GetBodyTransform(body, mtx)
+                    && std::isfinite(mtx[3]) && std::isfinite(mtx[7]) && std::isfinite(mtx[11])
+                    && std::fabs(mtx[3] - pos[0]) < 30.0f && std::fabs(mtx[7] - pos[1]) < 30.0f
+                    && std::fabs(mtx[11] - pos[2]) < 30.0f) {
+                pos[0] = mtx[3];
+                pos[1] = mtx[7];
+                pos[2] = mtx[11];
+            }
+            line.Append(" M");
+            line.Write(info.m_Actor, ',', 16);
+            for (float value : pos)
+                line.Float(value, ',');
+            line.Put(',');
+            line.Append(std::string_view(name, length));
+            ++scan.m_Count;
+            return false;
+        }
+
         bool CollectEnemy(const coop::game::ActorInfo& info, void* context) {
             if (info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0
                     || coop::game::GetActorState(info.m_Actor) != 1)
@@ -350,8 +401,11 @@ namespace coop::ruta_telemetry {
         line.Write(cryonis.m_CanShatter, ',');
         if (approach)
             coop::game::ForEachListedActor(Collect, &line);
-        else
+        else {
+            MetalScan scan { &line, player.m_Pos };
+            coop::game::ForEachListedActor(CollectMetal, &scan);
             AppendEnemies(line, player.m_Pos);
+        }
         line.Put('\n');
         g_Latest.Store(line);
     }

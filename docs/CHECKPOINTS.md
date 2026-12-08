@@ -27,6 +27,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-fleau-feu-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau du Feu d'abord, 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-fleau-foudre-fees` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre (trois autres Fleaux marques vaincus dans leurs Creatures), 20 coeurs, 4 arcs, 5 fees et vivres |
 | `ganon-fleau-foudre-isolant` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire : Fleau de la Foudre, tenue isolante complete portee, 20 coeurs, 4 arcs, 5 fees et vivres |
+| `ganon-bossroom0-prepare` | ganon | avant-boss | prepared | non | Entree haute du Sanctuaire, reprise independante devant Ganon |
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
@@ -46,6 +47,19 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-147.4, 144.8, -1159.3].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent sur l'ascenseur du sanctuaire du chateau (-147; 143; -1159), acteurs DgnObj_EntranceElevatorSP/TerminalSP presents, les deux joueurs rejoignent le terminal (-155; -1159), J1 voit J2. Lizalfos et Gardiens a proximite. ([preuve](evidence/2026-12-07_checkpoint-chateau-saas-kosah_j1-voit-j2_eden.png))
+
+## ganon-bossroom0-prepare
+
+- Entree haute du Sanctuaire, reprise independante devant Ganon (prepared, ganon, avant-boss), cree le 2026-12-08, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Copie de ganon-fleau-foudre-isolant a l entree de BossRoom0. Les quatre drapeaux Die_PGanon* sont prepares pour isoler Ganon. Les drapeaux de creation de Ganon, sa vie et l arc de lumiere restent au jeu. Cette preparation ne prouve aucune victoire contre les Fleaux. Declenchement de Demo142_0 a verifier.
+- **J1** : source `build/checkpoints/ganon-fleau-foudre-isolant/j1/01007EF00011E000/coop/0` (SHA-256 `3da433e614db4de6...`), copie SHA-256 `f307c035efc7ab5998a71862ccc96f491099a04015f7f9274c673e268ce9bc00`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : Die_PGanonElectric: 0 -> 1.
+- **J2** : source `build/checkpoints/ganon-fleau-foudre-isolant/j2/01007EF00011E000/coop/0` (SHA-256 `3d2cbb341b0c5b17...`), copie SHA-256 `d27dccce1f5672aaca453d522108cb1f726550fb9161f28af5e7c11932989607`.
+  Carte MainField/E-3 [-253.9, 294.6, -1049.5], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 200 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : Die_PGanonElectric: 0 -> 1.
 
 ## ganon-entree-fleaux-arc
 
