@@ -1,0 +1,32 @@
+2026-12-08, ganon08, deux profils Eden 0.2.1, BOTW 1.9.0, module de developpement.
+Point de depart prepare : ganon-bossroom0-prepare, quatre Die_PGanon* a 1.
+Les deux profils chargent ce point puis le jeu accepte HyruleCastle / BossRoom0.
+Captures : 2026-12-08_ganon-intro_j1_eden.png et 2026-12-08_ganon-intro_j2_eden.png.
+Les tutoriels d'armes et de fleches sont fermes avec B. Les tirs sont des commandes normales.
+
+Extraits du relais (ganon08_relay.log)
+08:50:41.934 rencontre 067c1183 ouverte (J1, J2), tentative n.1, vie 8000
+08:51:23.572 rencontre 067c1183 fermee (tentative n.1)
+08:51:36.110 joueur 2 : present dans la rencontre 067c1183 (7750/8000 PV, MainField)
+08:51:36.110 rencontre 067c1183 ouverte (J1, J2), tentative n.2, vie 7750
+08:51:54.386 rencontre 067c1183 fermee (tentative n.2)
+08:52:03.189 joueur 2 : present dans la rencontre 067c1183 (7700/8000 PV, MainField)
+
+J2, pendant les tirs de J1 (ganon08_game2.txt)
+rencontre : Enemy_Ganon 067c1183 vie 8000 -> 7950 (degats du partenaire)
+rencontre : Enemy_Ganon 067c1183 vie 7950 -> 7900 (degats du partenaire)
+rencontre : Enemy_Ganon 067c1183 vie 7900 -> 7850 (degats du partenaire)
+
+J2 arrete de garder son bouclier, puis tire a son tour. J1 a arrete son pilote de tir.
+J2, deuxieme tir (ganon08_combat2.log) : touche de 7850 a 7750, a 29.2 m lors du tir.
+J1 recoit ce coup avant la fermeture de la premiere tentative (ganon08_game.txt)
+rencontre : Enemy_Ganon 067c1183 vie 7850 -> 7750 (degats du partenaire)
+rencontre : 067c1183 individuelle, tentative n.1 terminee
+rencontre : 067c1183 commune, tentative n.2, vie signalee 7750
+rencontre : Enemy_Ganon 067c1183 vie 7750 -> 7700 (degats du partenaire)
+J2, troisieme tir : 50 PV a 21.6 m, applique chez J1 pendant la tentative n.2.
+
+La distance mesuree de J2 a la cible depasse 60 m juste apres son tir.
+La fermeture temporaire coincide avec ce mouvement. La presence continue dans l'arene reste a fiabiliser.
+Cette preuve couvre l'introduction et les echanges de degats avec les commandes du jeu.
+La seconde phase, le dernier coup et la transition vers la Bete restent a verifier.
