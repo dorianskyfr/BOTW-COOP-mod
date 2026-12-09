@@ -344,6 +344,17 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1000000, enemy=state)), 10.0)
         self.assertEqual(motion, [{"ms": 150}])
 
+    def test_beast_flank_holds_a_reached_position_with_automatic_selection(self):
+        pad = Pad()
+        motion = []
+        pad.pad = lambda buttons, **kwargs: motion.append(kwargs)
+        fighter = BowFighter(pad, options(target="9b3e2eff", beast_flank=True, keep=(10.0, 20.0), fire_within=24.0))
+        boss = b" E,9b3e2eff,0,0,-4500000,8,8"
+        fighter.update(Sample.parse(line(1000000, enemy=b"Q,1,1 K,0,0,0,-150" + boss)), 10.0)
+        self.assertTrue(fighter.flank_ready)
+        fighter.update(Sample.parse(line(1100000, enemy=b"Q,0,2" + boss)), 10.1)
+        self.assertEqual(motion[-1], {"ms": 150})
+
     def test_native_eyes_do_not_replace_another_selected_enemy(self):
         pad = Pad()
         fighter = BowFighter(pad, options(target="feedcafe"))

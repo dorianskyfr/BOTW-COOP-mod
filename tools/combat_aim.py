@@ -129,6 +129,7 @@ class BowFighter:
         self.weak_unlit = bool(getattr(args, "weak_unlit", False))
         self.last_damage_masks = ()
         self.flank_key = None
+        self.flank_ready = False
         self.flank_sector = 0
         self.flank_progress = (0.0, math.inf)
         self.weak_key = None
@@ -529,6 +530,7 @@ class BowFighter:
         return min(near, key=lambda e: math.dist(sample.player, e.position))
 
     def place_for_beast_eye(self, sample, enemy, now):
+        self.flank_ready = False
         offset = (0, 40, -40, 65, -65)
         if self.flank_key != enemy.key:
             self.flank_key = enemy.key
@@ -544,6 +546,7 @@ class BowFighter:
         if plan is None:
             return False, None
         if plan.move is None:
+            self.flank_ready = True
             return True, None
         since, best = self.flank_progress
         if plan.gap < best - 1.5:
@@ -769,7 +772,7 @@ class BowFighter:
             self.weak_key = None
             self.track = None
             self.velocity = (0.0, 0.0, 0.0)
-            if (getattr(self.args, "weak_index", None) is not None
+            if ((getattr(self.args, "weak_index", None) is not None or self.flank_ready)
                     and math.dist(sample.player, enemy.position) < 70):
                 # Attendre au poste exterieur. Revenir au corps pendant chaque fermeture coute un contournement.
                 self.pilot.pad(0, ms=150)
