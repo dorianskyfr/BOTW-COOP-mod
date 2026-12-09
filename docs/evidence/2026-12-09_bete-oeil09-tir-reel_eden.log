@@ -1,0 +1,38 @@
+Bete du Fleau - Eden 0.2.1 / BOTW 1.9.0, 2026-12-09.
+Point prepare bete-ciblage-direct, deux profils jetables t_bete_direct_1 et t_bete_direct_2.
+Les deux empreintes du point ont ete verifiees avant le test. Le module 9877e3e est compile avec
+COOP_TEST_RUTA, COOP_REMOTE_PAD, COOP_TEST_BEAST_INTERCYCLE ainsi que
+COOP_TEST_DEMO_EVENT=HyruleCastle et COOP_TEST_DEMO_ENTRY=BeastGanonBattleReady pour l'introduction locale.
+Relais v7 local sur 47801 avec --ruta-telemetry. Aucun paquet ENEYE de controle dans cette tentative.
+
+J1 se rend a pied au sud-ouest de la Bete. Les essais initiaux visent un oeil masque par le corps.
+J1 se decale, rechoisit l'arc de lumiere a la roue et le sort. L'objet porte rapporte e2275888.
+Commande du tir reussi (nouvelle option --port) :
+python tools/combat_aim.py bete-reel-9877 1 --port 47801 --target 9b3e2eff --weak-index 9 --fire-within 24 --keep 12 23 --drop .0001 --lead .02 --steady 2 --tolerance .015 --duration 105 --shots 2 --bow-changes 0
+Releve des deux jeux : python tools/beast_trace.py --port 47801 --duration 660
+
+[Pilote J1 et relais, horloge de l'hote]
+10:18:36.627 rencontre 9b3e2eff ouverte (J1, J2), tentative n.1, vie 8
+10:20:47.271892 commande de tir a 21.5 m, ecart d'ecran (+0.002, -0.011)
+Joueur (-308.27984, 127.54743, 525.79101), oeil 09 (-290.2, 137.4, 519.7)
+10:20:47.749185 pilote : TOUCHE n.1, vie 8 -> 7/8, indice de collision native 09
+10:20:47.841 joueur 1 : oeil 09 sur 9b3e2eff, tentative n.1 -> J2
+
+[Jeu J2]
+rencontre : oeil distant 09 recu, tentative n.1
+rencontre : oeil distant 09 applique par DamageNN (8 -> 7, masque 00023dff, attente 147 ms, entre groupes)
+
+[Releve au recepteur de telemetrie, temps monotone de l'hote]
+bus_ms=535891.000 J2 visite=1 jeu_us=3521253475 pv=8 actifs=00000000 restants=00023fff collisions=0 dernier=-1
+bus_ms=564063.000 J1 visite=1 jeu_us=3549436591 pv=7 actifs=00000211 restants=00023fff collisions=0 dernier=-1
+bus_ms=564219.000 J1 visite=1 jeu_us=3549586879 pv=7 actifs=00000011 restants=00023dff collisions=1 dernier=9
+bus_ms=564594.000 J2 visite=1 jeu_us=3549973591 pv=7 actifs=00000000 restants=00023dff collisions=0 dernier=-1
+bus_ms=594407.000 J2 visite=1 jeu_us=3579769860 pv=7 actifs=00000011 restants=00023dff collisions=0 dernier=-1
+
+531 ms du premier echantillon a 7 PV de J1 au premier echantillon a 7 PV avec l'oeil retire chez J2.
+375 ms entre les echantillons qui confirment chacun le retrait du bit 09.
+147 ms entre la reception et l'application native mesurees dans le module de J2.
+Le pilote a releve 477 ms entre l'ordre de tir et sa confirmation locale. L'ancienne version du releve
+emploie une origine monotone sans ancrage calendaire. Chaque intervalle est rapporte separement.
+Chez J2, seuls 00 et 04 s'ouvrent au cycle suivant. L'oeil 09 reste eteint avec 7 PV et 00023dff.
+Captures : 2026-12-09_bete-oeil09_j1.png et 2026-12-09_bete-oeil09_j2.png.

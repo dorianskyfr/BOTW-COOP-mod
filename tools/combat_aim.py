@@ -872,8 +872,9 @@ class BowFighter:
         # Arc casse : plus aucun arc dans les objets portes (WPN) depuis 3 s alors que le flux est vivant.
         carried = getattr(self.pilot, "carried", {}).get(self.pilot.target, {})
         alive, bow = carries_bow(carried, now)
-        flank = enemy.key in WEAK_KEYS and getattr(self.args, "beast_flank", False)
-        if flank:
+        beast_eye = enemy.key in WEAK_KEYS
+        flank = beast_eye and getattr(self.args, "beast_flank", False)
+        if beast_eye:
             bow = any(crc == LIGHT_BOW_CRC and now - at <= 2.0 for crc, at in carried.values())
         if melee:
             pass
@@ -1035,7 +1036,7 @@ class BowFighter:
         if hold_fire:
             self.aligned = 0
         if self.aligned >= self.args.steady and (self.pending is None or now - self.pending[0] > 1.6):
-            if flank and not bow:
+            if beast_eye and not bow:
                 self.cancel()
                 self.aligned = 0
                 if now - self.last_log > 2.0:
@@ -1080,6 +1081,7 @@ def main():
     cli = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     cli.add_argument("session")
     cli.add_argument("player", type=int, choices=(1, 2))
+    cli.add_argument("--port", type=int, default=47800, help="port du relais local de developpement")
     cli.add_argument("--target", help="cle hexadecimale de l'ennemi (defaut : le plus proche)")
     cli.add_argument("--weak-near", type=float, default=0.0,
                      help="viser l'ennemi le plus proche situe a moins de N m de la cible (points faibles de la "
@@ -1169,7 +1171,7 @@ def main():
     runs = Path(__file__).resolve().parents[1] / "build" / "runs"
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))
     pids = state.get("pids", [])
-    pilot = Pilot("127.0.0.1", 47800, str(runs / f"{args.session}_combat{args.player}.log"),
+    pilot = Pilot("127.0.0.1", args.port, str(runs / f"{args.session}_combat{args.player}.log"),
                   pids[args.player - 1] if len(pids) >= args.player else 0)
     pilot.target = int(state.get("ids", {}).get(str(args.player), args.player))
     fighter = BowFighter(pilot, args)

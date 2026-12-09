@@ -280,6 +280,7 @@ class CombatAimTests(unittest.TestCase):
         """Point allume (bit 2) droit devant : vise et tire ; la touche se lit sur la vie de la Bete (8 -> 7).
         Masque vide : arc relache, aucun tir sur le corps."""
         pad = Pad()
+        pad.carried = {1: {0: ("e2275888", 9.9)}}
         fighter = BowFighter(pad, options(target="9b3e2eff", weak_near=40.0))
         lit = b"Q,4,1 K,2,0,0,-250 K,5,200,0,-300 E,9b3e2eff,2000000,0,-3000000,8,8"
         for i in range(3):
@@ -431,19 +432,20 @@ class CombatAimTests(unittest.TestCase):
         self.assertIsNone(plan_flank((55, 0, 0), (40, 10, 0), (0, 0, 0), 10, 20, 24, 0).move)
         self.assertIsNone(plan_flank((55, 0, 0), (40, 23, 0), (0, 0, 0), 10, 20, 24, 0))
 
-    def test_beast_flank_waits_for_a_recent_light_bow_report(self):
-        for crc, age, allowed in (("ad66ce4f", 0.2, False), ("e2275888", 3.0, False),
-                                  ("e2275888", 0.2, True)):
-            with self.subTest(crc=crc, age=age):
-                pad = Pad()
-                pad.carried = {1: {0: (crc, 11.0 - age)}}
-                fighter = BowFighter(pad, options(target="9b3e2eff", beast_flank=True, steady=1,
-                                                  fire_within=24.0, drop=0, keep=(10.0, 20.0)))
-                state = b"Q,1,1 K,0,0,0,-150 E,9b3e2eff,0,0,-4500000,8,8"
-                fighter.update(Sample.parse(line(1000000, enemy=state)), 10.0)
-                fighter.update(Sample.parse(line(1100000, enemy=state)), 11.0)
-                self.assertEqual(fighter.shots, int(allowed))
-                self.assertEqual(GUARD | FIRE in pad.commands, allowed)
+    def test_beast_waits_for_a_recent_light_bow_report_in_each_aim_mode(self):
+        for flank in (False, True):
+            for crc, age, allowed in (("ad66ce4f", 0.2, False), ("e2275888", 3.0, False),
+                                      ("e2275888", 0.2, True)):
+                with self.subTest(flank=flank, crc=crc, age=age):
+                    pad = Pad()
+                    pad.carried = {1: {0: (crc, 11.0 - age)}}
+                    fighter = BowFighter(pad, options(target="9b3e2eff", beast_flank=flank, steady=1,
+                                                      fire_within=24.0, drop=0, keep=(10.0, 20.0)))
+                    state = b"Q,1,1 K,0,0,0,-150 E,9b3e2eff,0,0,-4500000,8,8"
+                    fighter.update(Sample.parse(line(1000000, enemy=state)), 10.0)
+                    fighter.update(Sample.parse(line(1100000, enemy=state)), 11.0)
+                    self.assertEqual(fighter.shots, int(allowed))
+                    self.assertEqual(GUARD | FIRE in pad.commands, allowed)
 
     def test_partner_damage_is_not_counted_as_own_hit(self):
         pad = Pad()

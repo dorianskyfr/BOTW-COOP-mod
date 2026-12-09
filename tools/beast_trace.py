@@ -33,6 +33,7 @@ def trace(port, duration, log_prefix):
             pilots.append(pilot)
             pilot.target = seat
         start = time.monotonic()
+        host_start_us = time.time_ns() // 1_000
         deadline = start + duration
         subscribe_at = start
         while time.monotonic() < deadline and all(p.alive for p in pilots):
@@ -54,7 +55,9 @@ def trace(port, duration, log_prefix):
                     previous[seat] = key
                     continue
                 previous[seat] = key
-                stamp = f"bus_ms={(received - start) * 1000:.3f} J{seat} visite={sample.visit} jeu_us={sample.us}"
+                elapsed = received - start
+                stamp = (f"bus_ms={elapsed * 1000:.3f} host_us={host_start_us + round(elapsed * 1_000_000)} "
+                         f"J{seat} visite={sample.visit} jeu_us={sample.us}")
                 if state is None:
                     print(f"{stamp} etat indisponible", flush=True)
                     continue
