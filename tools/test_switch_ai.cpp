@@ -13,3 +13,12 @@ static_assert(RestoreSwitchState(false, true, 257, 1) == -1);
 static_assert(RestoreSwitchState(false, false, 257, 1) == 1);
 static_assert(RestoreSwitchState(false, false, 513, 0) == 0);
 static_assert(RestoreSwitchState(false, false, 0, 1) == -1);
+
+using coop::session::SpatialScope;
+
+constexpr SpatialScope RutaVisit {3, 5};
+static_assert(RutaVisit.Matches({3, 5}));
+static_assert(!RutaVisit.Matches({4, 5}));
+static_assert(!RutaVisit.Matches({3, 6}));
+static_assert(!RutaVisit.Matches({}));
+static_assert(!SpatialScope{}.Matches({}));

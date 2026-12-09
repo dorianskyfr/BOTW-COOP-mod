@@ -224,7 +224,7 @@ ICE_SLOTS = 3
 FIRE_KINDS = 4
 # HROT : phase de roue hydraulique (HashId, angle, vitesse angulaire, scene).
 SCENE_EFFECTS = {"BOMB", "ICE", "ICEX", "FIRE", "HROT"}
-POSE_SCOPED = {"LIFE", "EMTX", "EDST", "EAS", "GDRP", "KAGO"}
+POSE_SCOPED = {"LIFE", "EMTX", "EDST", "EAS", "GDRP", "KAGO", "SWAI"}
 SCENE_POSE_LIFETIME = 3.0
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
 #   (le relais rend aux autres le climat du joueur de reference de la meteo, avec sa meteo).
@@ -1445,7 +1445,7 @@ def main():
                             relayed = f"{payload}{bonus_padding} {scene}"
                         elif parts[0] == "EAS" and len(parts) == 3:
                             relayed = f"{payload} 0 {scene}"
-                        elif parts[0] in ("LIFE", "EMTX", "EDST", "EAS"):
+                        elif parts[0] in ("LIFE", "EMTX", "EDST", "EAS", "SWAI"):
                             relayed = f"{payload} {scene}"
                         for other in list(clients.values()):
                             if parts[0] == "ICEX" and not other.pilot and other.pid != owner:

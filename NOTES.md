@@ -5,6 +5,9 @@ Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, *
 
 ## Interruptions des mécanismes et des dialogues
 
+- [V] Le relais associe les transitions `SWAI` à la dernière pose valide de chaque joueur et écarte les messages retardés si l’un quitte la visite. Il ajoute la carte après les champs historiques du protocole v7. Le module borne ses files à la visite et rafraîchit les versions des impulsions au changement de partenaire. L’ouverture et la fermeture du signal natif 7c8019ae ont été observées sur deux Eden avec le binaire précédent. Le nouveau filtrage est vérifié sur sockets.
+
+
 - [V] `SwitchTimeLimited` fournit une impulsion temporaire. Si son acteur disparaissait avant l’arrêt natif, le dernier état pouvait être restauré à la création suivante ou renvoyé en rappel. Le module conserve la transmission des transitions pendant la visite et écarte les impulsions reçues avant le chargement de leur acteur ainsi que les rappels. La règle C++ est contrôlée. La fenêtre native de la grille de Ruta reste à vérifier.
 - [V] Le spectateur de dialogue renouvelle la résolution locale toutes les 500 ms lorsqu'une réplique active ne donne aucun texte. Le rendu conserve les sauts de ligne et mesure le texte complet pour stabiliser la hauteur au fil de `TREAD`. Les sous-pages et les choix natifs restent ouverts.
 

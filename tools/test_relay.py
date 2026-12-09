@@ -1598,10 +1598,16 @@ def main():
         a.send("SAVED 18")
         b.expect("SAVED")
         check("GYRO incomplet, hachage invalide, nombre non fini non retransmis", not b.take("GYRO"), str(b.lines))
-        # Interrupteurs a IA On/Off (NOTES 6.35) : HashId et 0/1.
+        # Interrupteurs a IA On/Off (NOTES 6.35) : seuls les joueurs dans la meme visite recoivent le signal.
+        b.take("MTX")
+        a.take("MTX")
+        a.send(MTX)
+        b.send(MTX)
+        b.expect("MTX 1 " + MTX[4:])
+        a.expect("MTX 2 " + MTX[4:])
         a.send("SWAI 1a2b3c4d 1 9")
         got = b.expect("SWAI")
-        check("interrupteur IA retransmis avec l'identifiant", got == "SWAI 1 1a2b3c4d 1 9", got)
+        check("interrupteur IA retransmis avec l'identifiant et la carte", got == "SWAI 1 1a2b3c4d 1 9 MainField", got)
         for bad in ("SWAI 1a2b3c4d 2 9", "SWAI zz 1 9", "SWAI 1a2b3c4d 1", "SWAI 0 1 9", "SWAI 123456789 0 9",
                     "SWAI 1a2b3c4d 1 0", "SWAI 1a2b3c4d 1 -5", "SWAI 1a2b3c4d 1 2147483648", "SWAI 1a2b3c4d 1 1_0",
                     "SWAI 1a2b3c4d 1 +9"):
@@ -1609,6 +1615,16 @@ def main():
         a.send("SAVED 19")
         b.expect("SAVED")
         check("SWAI hors de 0/1, hachage nul ou invalide non retransmis", not b.take("SWAI"), str(b.lines))
+        dungeon = f"{MTX_MATRIX} 0 MainFieldDungeon/RemainsWater"
+        b.send(dungeon)
+        a.expect("MTX 2 " + dungeon[4:])
+        a.send("SWAI 7c8019ae 1 257\nSAVED 20")
+        b.expect("SAVED 1 20")
+        check("minuterie de Ruta : le joueur sur une autre carte ne recoit pas l'impulsion", not b.take("SWAI"))
+        b.send(MTX + "\nSTATE")
+        b.expect("STATEEND")
+        check("minuterie de Ruta : aucune impulsion rejouee a l'arrivee sur la carte", not b.take("SWAI"))
+        a.take("MTX")
         a.send(MTX)
         b.expect("MTX 1 ")
         b.send(MTX)
@@ -2022,7 +2038,7 @@ def main():
         f2.send(MTX)
         e.expect("MTX 2 ")
         effects = ("FIRE 0 10 20 30 MainField", "HROT 3993a07b -0.5 -0.2 MainField", "ICEX 2 2 5 MainField",
-                   "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1",
+                   "GDRP 7 Weapon_Sword_001 10 20 30 1800", "KAGO 1", "SWAI 7c8019ae 1 257",
                    "EAS cafe0061 QuickTurn 1", "LIFE cafe0061 12", f"EMTX cafe0061 5.0 {MTX_MATRIX[4:]}")
         effect_prefixes = tuple(line.split(" ", 1)[0] + " " for line in effects)
         for line in (*effects, "EDST cafe0061 5.0", "HP 9 16"):
@@ -2050,6 +2066,7 @@ def main():
         received = [line for prefix in effect_prefixes for line in f2.take(prefix)]
         expected = ["FIRE 1 0 10 20 30 MainField", "HROT 1 3993a07b -0.5 -0.2 MainField", "ICEX 1 2 2 5 MainField",
                     "GDRP 1 7 Weapon_Sword_001 10 20 30 1800 0 0 MainField", "KAGO 1 1",
+                    "SWAI 1 7c8019ae 1 257 MainField",
                     "EAS 1 cafe0061 QuickTurn 1 MainField", "LIFE 1 cafe0061 12 MainField",
                     f"EMTX 1 cafe0061 5.0 {MTX_MATRIX[4:]} MainField"]
         check("--lag : les effets de la nouvelle visite sont livres dans la carte commune", received == expected, str(received))

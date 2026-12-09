@@ -400,7 +400,7 @@ namespace coop::net_probe {
 
         coop::session::SpatialScope ScopeFromPeer(int id, const char* receivedStage) {
             const auto stage = coop::game::ReadLoadedStage();
-            if (id != coop::session::g_Remote.Id() || std::strcmp(stage.m_Key, receivedStage) != 0)
+            if (id != coop::session::g_Remote.Id() || (receivedStage != nullptr && std::strcmp(stage.m_Key, receivedStage) != 0))
                 return {};
             return coop::session::g_Remote.ScopeInStage(stage);
         }
@@ -545,11 +545,17 @@ namespace coop::net_probe {
             } else if (std::strncmp(line, "SWAI ", 5) == 0) {
                 /* Interrupteur a IA On/Off du partenaire (switch_ai.hpp, NOTES 6.35) : HashId, 1 actif / 0 inactif, version. */
                 coop::switch_ai::Msg m;
-                if (std::sscanf(line, "SWAI %d %x %u %u", &id, &m.m_Hash, &m.m_On, &m.m_Ver) == 4 && m.m_Hash != 0 && m.m_On <= 1
-                    && m.m_Ver != 0 && (m.m_Hash != coop::switch_ai::WaterTimerHash ||
+                int stageAt = 0;
+                if (std::sscanf(line, "SWAI %d %x %u %u %n", &id, &m.m_Hash, &m.m_On, &m.m_Ver, &stageAt) == 4
+                    && m.m_Hash != 0 && m.m_On <= 1 && m.m_Ver != 0
+                    && (m.m_Hash != coop::switch_ai::WaterTimerHash ||
                         (id > 0 && static_cast<unsigned>(id) == (m.m_Ver & 0xffu)))) {
-                    m.m_Frame = coop::switch_ai::g_GameFrame.load(std::memory_order_relaxed); /* date de reception */
-                    coop::switch_ai::g_Incoming.Push(m);
+                    const char* receivedStage = line + stageAt;
+                    m.m_Scope = ScopeFromPeer(id, *receivedStage == '\0' ? nullptr : receivedStage);
+                    if (m.m_Scope.m_PeerTrack != 0) {
+                        m.m_Frame = coop::switch_ai::g_GameFrame.load(std::memory_order_relaxed);
+                        coop::switch_ai::g_Incoming.Push(m);
+                    }
                 }
             } else if (std::strncmp(line, "GYRO ", 5) == 0) {
                 /* Plateau gyroscopique incline chez le partenaire (gyro.hpp, NOTES 6.31) : HashId, 9 floats. */
@@ -1345,13 +1351,15 @@ namespace coop::net_probe {
                     }
                 }
 
-                /* Interrupteurs a IA On/Off (switch_ai.hpp, NOTES 6.35) : envoyes des qu'ils sont en file, jetes apres 3 s. */
+                /* Interrupteurs a IA : ne pas transmettre une impulsion de la visite precedente. */
                 {
+                    const auto scope = canSendSpatial ? coop::session::g_Remote.ScopeInStage(spatialStage)
+                                                      : coop::session::SpatialScope {};
                     coop::switch_ai::Msg am;
                     while (Live() && coop::switch_ai::g_Outgoing.Pop(am)) {
                         const auto maxAge = am.m_Hash == coop::switch_ai::WaterTimerHash
                             ? coop::switch_ai::WaterLeaseFrames : coop::switch_ai::MaxAgeFrames;
-                        if (!inGame || coop::switch_ai::g_GameFrame.load(std::memory_order_relaxed) - am.m_Frame > maxAge)
+                        if (!am.m_Scope.Matches(scope) || coop::switch_ai::g_GameFrame.load(std::memory_order_relaxed) - am.m_Frame > maxAge)
                             continue;
                         char al[48];
                         const int len = std::snprintf(al, sizeof(al), "SWAI %08x %u %u\n", am.m_Hash, am.m_On ? 1u : 0u, am.m_Ver);

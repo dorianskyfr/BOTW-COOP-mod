@@ -74,6 +74,7 @@ namespace coop::switch_ai {
             std::uintptr_t m_Actor = 0;         /* 0 : pas charge pres de nous en ce moment */
             bool           m_Autonomous = false;
             bool           m_Pulse = false;
+            coop::session::SpatialScope m_PulseScope;
             float          m_Pos[3] = {};
             int            m_On = -1;
             std::uint32_t  m_Ver = 0;           /* version de l'etat connu (Msg::m_Ver) */
@@ -98,14 +99,8 @@ namespace coop::switch_ai {
         constexpr int MaxTracked = 64;
         Tracked s_Tracked[MaxTracked];
 
-        struct Pending {
-            std::uint32_t m_Hash = 0;
-            std::uint32_t m_On = 0;
-            std::uint32_t m_Ver = 0;
-            std::uint64_t m_Frame = 0;
-        };
         constexpr int MaxPending = 32;
-        Pending s_Pending[MaxPending];
+        Msg s_Pending[MaxPending];
 
         struct WaterTimer {
             std::uintptr_t m_Actor = 0;
@@ -120,6 +115,7 @@ namespace coop::switch_ai {
         WaterTimer s_Water;
 
         std::uint64_t s_Frames = 0;
+        coop::session::SpatialScope s_Scope;
         float s_PlayerPos[3] = {};
         bool s_TableFull = false;
         int s_Logs = 0;
@@ -258,7 +254,7 @@ namespace coop::switch_ai {
         }
 
         void SendCube() {
-            if (g_Outgoing.Push({ CubeRotationHash, 1, s_Cube.m_Version, s_Frames }))
+            if (g_Outgoing.Push({ CubeRotationHash, 1, s_Cube.m_Version, s_Frames, s_Scope }))
                 s_Cube.m_LastSend = s_Frames;
         }
 
@@ -325,6 +321,7 @@ namespace coop::switch_ai {
             m.m_On = t.RotationMask() != 0 ? (t.m_Ver >> 8) & 1u : (t.m_On == 1 ? 1u : 0u);
             m.m_Ver = t.m_Ver;
             m.m_Frame = s_Frames;
+            m.m_Scope = s_Scope;
             const bool queued = g_Outgoing.Push(m);
             if (queued)
                 t.m_LastSend = s_Frames;
@@ -449,6 +446,11 @@ namespace coop::switch_ai {
             std::memcpy(t.m_Pos, info.m_Pos, sizeof(t.m_Pos));
             t.m_Seen = true;
             t.m_LastUse = s_Frames;
+            if (t.m_Pulse && (t.m_PulseScope.m_PeerTrack != s_Scope.m_PeerTrack
+                    || t.m_PulseScope.m_StageRevision != s_Scope.m_StageRevision)) {
+                t.m_PulseScope = s_Scope;
+                t.m_Ver = 0;
+            }
             std::uintptr_t ai = 0;
             int on = -1, off = -1;
             const int st = coop::game::GetOnOffSwitch(info.m_Actor, &ai, &on, &off);
@@ -549,7 +551,7 @@ namespace coop::switch_ai {
             if (id <= 0 || id > 255)
                 return;
             const auto version = s_Water.m_Version + (changed ? 1u : 0u);
-            const Msg msg { WaterTimerHash, on ? 1u : 0u, (version << 8) | static_cast<std::uint32_t>(id), s_Frames };
+            const Msg msg { WaterTimerHash, on ? 1u : 0u, (version << 8) | static_cast<std::uint32_t>(id), s_Frames, s_Scope };
             if (!g_Outgoing.Push(msg))
                 return;
             s_Water.m_LastSend = s_Frames;
@@ -654,14 +656,14 @@ namespace coop::switch_ai {
         }
 
         void ServePending() {
-            for (Pending& p : s_Pending) {
+            for (Msg& p : s_Pending) {
                 if (p.m_Hash == 0)
                     continue;
                 Tracked* t = FindLoaded(p.m_Hash);
                 if (t == nullptr)
                     continue;
                 if (t->m_Pulse && p.m_Frame < t->m_Since) {
-                    p = Pending {};
+                    p = Msg {};
                     continue;
                 }
                 if (t->m_On < 0 || s_Frames - t->m_Since < SettleFrames)
@@ -678,7 +680,7 @@ namespace coop::switch_ai {
                                 p.m_Ver >> 8, t->m_Ver >> 8);
                         Send(*t, false);
                     }
-                    p = Pending {};
+                    p = Msg {};
                     continue;
                 }
                 const auto mask = t->RotationMask();
@@ -689,7 +691,7 @@ namespace coop::switch_ai {
                         t->m_LocalOwned = false;
                         t->m_Restore = static_cast<int>(phase);
                     }
-                    p = Pending {};
+                    p = Msg {};
                     continue;
                 }
                 std::uintptr_t ai = 0;
@@ -712,7 +714,7 @@ namespace coop::switch_ai {
                         Logging.Log("[botw-coop] interrupteur IA : %08x %s chez le partenaire (v%u), %s ici", p.m_Hash, want ? "active" : "desactive",
                             p.m_Ver >> 8, want ? "active" : "desactive");
                 }
-                p = Pending {};
+                p = Msg {};
             }
         }
     }
@@ -721,13 +723,20 @@ namespace coop::switch_ai {
         s_Frames++;
         g_GameFrame.store(s_Frames, std::memory_order_relaxed);
         const bool worldReady = coop::game::IsWorldReady();
-        for (Pending& p : s_Pending)
-            if (p.m_Hash != 0 && s_Frames - p.m_Frame > PendingFrames)
-                p = Pending {};
+        const auto scope = worldReady ? coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage())
+                                      : coop::session::SpatialScope {};
+        if (!s_Scope.Matches(scope))
+            s_Water.m_RemoteUntil = 0;
+        s_Scope = scope;
+        for (Msg& p : s_Pending)
+            if (p.m_Hash != 0 && (!p.m_Scope.Matches(scope) || s_Frames - p.m_Frame > PendingFrames))
+                p = Msg {};
         /* La file d'arrivee est toujours videe (relecture Gemini 5) : une demande remplace celle du meme interrupteur
            si elle est plus recente ; table pleine, la plus ancienne demande cede sa place. */
         Msg in;
         while (g_Incoming.Pop(in)) {
+            if (!in.m_Scope.Matches(scope))
+                continue;
             if (in.m_Hash == CubeRotationHash) {
                 if (coop::config::g_SwitchAiSync && s_Frames - in.m_Frame <= PendingFrames)
                     ReceiveCube(in);
@@ -744,10 +753,10 @@ namespace coop::switch_ai {
             }
             if (s_Frames - in.m_Frame > PendingFrames)
                 continue;
-            Pending* same = nullptr;
-            Pending* freeSlot = nullptr;
-            Pending* oldest = nullptr;
-            for (Pending& p : s_Pending) {
+            Msg* same = nullptr;
+            Msg* freeSlot = nullptr;
+            Msg* oldest = nullptr;
+            for (Msg& p : s_Pending) {
                 if (p.m_Hash == in.m_Hash) {
                     same = &p;
                     break;
@@ -761,13 +770,10 @@ namespace coop::switch_ai {
             }
             if (same != nullptr && !Newer(in.m_Ver, same->m_Ver))
                 continue;
-            Pending* slot = same != nullptr ? same : freeSlot != nullptr ? freeSlot : oldest;
+            Msg* slot = same != nullptr ? same : freeSlot != nullptr ? freeSlot : oldest;
             if (slot == nullptr)
                 continue;
-            slot->m_Hash = in.m_Hash;
-            slot->m_On = in.m_On;
-            slot->m_Ver = in.m_Ver;
-            slot->m_Frame = in.m_Frame;
+            *slot = in;
         }
         if (!worldReady) {
             ResetCubeObservation();

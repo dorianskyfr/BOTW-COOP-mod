@@ -7,6 +7,7 @@
 #include "clock.hpp"
 #include "game.hpp"
 #include "seqvalue.hpp"
+#include "spatial_scope.hpp"
 
 /*
  * Etat de la session cooperative, partage entre le fil reseau (qui ecrit les
@@ -23,16 +24,6 @@ namespace coop::session {
         float         m_Mtx[12] = { 1, 0, 0, 0,  0, 1, 0, 0,  0, 0, 1, 0 };
         std::uint64_t m_TimeMs  = 0;
         std::uint64_t m_Track   = 0; /* change avec le joueur, la scene ou la liaison */
-    };
-
-    struct SpatialScope {
-        std::uint64_t m_StageRevision = 0;
-        std::uint64_t m_PeerTrack = 0;
-
-        bool Matches(const SpatialScope& current) const {
-            return m_PeerTrack != 0 && m_StageRevision == current.m_StageRevision
-                && m_PeerTrack == current.m_PeerTrack;
-        }
     };
 
     class RemotePlayer {

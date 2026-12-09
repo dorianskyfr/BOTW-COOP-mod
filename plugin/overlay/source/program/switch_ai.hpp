@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <string_view>
 
+#include "spatial_scope.hpp"
+
 /*
  * Interrupteurs a IA On/Off partages (NOTES 6.35) : cristaux a frapper (SwitchHit, SwitchHitOnce), leviers
  * d'inclinaison du terrain (SwitchTilt, IA SwitchHit), cibles (DgnObj_SwitchTarget_A), interrupteurs a minuterie
@@ -34,6 +36,7 @@ namespace coop::switch_ai {
         std::uint32_t m_On = 0;
         std::uint32_t m_Ver = 0;   /* numero de changement x 256 + joueur auteur (1..255) */
         std::uint64_t m_Frame = 0; /* image du jeu a l'envoi ; a la reception, image de reception */
+        coop::session::SpatialScope m_Scope;
     };
 
     class Queue {
