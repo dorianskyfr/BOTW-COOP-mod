@@ -1,0 +1,46 @@
+Bete du Fleau - Eden 0.2.1 / BOTW 1.9.0, 2026-12-09
+Point prepare bete-ciblage-direct, profils jetables t_bete_direct_1 et t_bete_direct_2.
+Module en cours d'essai : 758c172, COOP_TEST_BEAST_INTERCYCLE. Protocole v7.
+Les tentatives prealables a la manette n'ont produit aucune touche native confirmee.
+J2 atteint Game Over, recharge le meme point et la rencontre commune est recreee.
+
+[Rencontres et transmission du paquet de controle]
+09:32:49.622 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+09:32:55.644 rencontre 9b3e2eff fermee (tentative n.2)
+09:36:58.190 rencontre 9b3e2eff ouverte (J1, J2), tentative n.3, vie 8
+09:39:27.813 rencontre 9b3e2eff fermee (tentative n.3)
+09:40:02.166 rencontre 9b3e2eff ouverte (J1, J2), tentative n.4, vie 8
+09:40:15.048 rencontre 9b3e2eff fermee (tentative n.4)
+09:40:29.689 rencontre 9b3e2eff ouverte (J1, J2), tentative n.5, vie 8
+09:40:41.789 rencontre 9b3e2eff fermee (tentative n.5)
+09:41:37.962 rencontre 9b3e2eff ouverte (J1, J2), tentative n.6, vie 8
+09:43:51.965 rencontre 9b3e2eff fermee (tentative n.6)
+09:43:51.965 rencontre 9b3e2eff ouverte (J1, J2, J3), tentative n.7, vie 8
+09:43:52.073 joueur 3 : oeil 00 sur 9b3e2eff, tentative n.7 -> J1, J2
+09:43:52.520 rencontre 9b3e2eff fermee (tentative n.7)
+09:43:52.520 rencontre 9b3e2eff ouverte (J1, J2), tentative n.8, vie 8
+
+[Paquet simule par J3, deux instances Eden reelles]
+Paquet d'essai simule, aucun tir physique; J2 a 8 PV et masques 0/23fff 1796805831848992
+Paquet controle ENEYE 00, tentative 7 horloge 1796805832073907 us
+J2 telemetrie 7 (0, 147454) 0x0 horloge 1796805832493096
+Envoi depuis Python -> telemetrie J2 : 419.189 ms (horloge de l'hote).
+
+[Mesures natives et masques du jeu]
+J1: [botw-coop] rencontre : oeil distant 00 recu, tentative n.7
+J1: [botw-coop] rencontre : oeil distant 00 applique par DamageNN (8 -> 7, masque 00023ffe, attente 410 ms, oeil ouvert)
+09:42:21 J1 ('0x828', ('0x828', '0x23fff'), 8, False)
+09:42:36 J1 ('0x0', ('0x0', '0x23fff'), 8, False)
+09:43:34 J1 ('0x211', ('0x211', '0x23fff'), 8, False)
+09:43:52 J1 ('0x210', ('0x210', '0x23ffe'), 7, False)
+09:44:45 J1 ('0x0', ('0x0', '0x23ffe'), 7, False)
+J2: [botw-coop] rencontre : oeil distant 00 recu, tentative n.7
+J2: [botw-coop] rencontre : oeil distant 00 applique par DamageNN (8 -> 7, masque 00023ffe, attente 401 ms, entre groupes)
+09:42:21 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
+09:43:05 J2 ('0x828', ('0x828', '0x23fff'), 8, False)
+09:43:51 J2 ('0x0', ('0x0', '0x23fff'), 8, False)
+09:43:52 J2 ('0x0', ('0x0', '0x23ffe'), 7, False)
+09:44:50 J2 ('0x210', ('0x210', '0x23ffe'), 7, False)
+
+Controle de reapplique native, sans fleche physique pour ces deux baisses de PV.
+Cette mesure ne valide pas le delai entre une fleche reelle et le partenaire.
