@@ -1,10 +1,22 @@
 // Compiler et exécuter sur l'hôte avec un compilateur C++17.
 #include "../plugin/overlay/source/program/encounter_presence.hpp"
+#include "../plugin/overlay/source/program/anim_state.hpp"
 
 #include <cassert>
 #include <cstdio>
 
 using coop::encounters::InRange;
+using coop::anim_state::ReadyBeastEyes;
+
+static_assert(ReadyBeastEyes(1, {0, 0, 0x23fff}, false) == 0);
+static_assert(ReadyBeastEyes(1, {0, 0, 0x23fff}, true) == 1);
+static_assert(ReadyBeastEyes(1, {0, 8, 0x23fff}, true) == 0);
+static_assert(ReadyBeastEyes(1, {8, 8, 0x23fff}, true) == 0);
+static_assert(ReadyBeastEyes(1, {1, 0xffffffffu, 0x23fff}, true) == 0);
+static_assert(ReadyBeastEyes(1, {1, 1, 0xffffffffu}, true) == 0);
+static_assert(ReadyBeastEyes(1, {1, 1, 0x23ffe}, true) == 0);
+static_assert(ReadyBeastEyes(1, {0x211, 0x211, 0x23fff}, false) == 1);
+static_assert(ReadyBeastEyes(0x20000, {0x20000, 0x20000, 0x23fff}, true) == 0);
 
 static float Sq(float d) { return d * d; }
 

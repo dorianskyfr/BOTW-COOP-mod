@@ -80,6 +80,16 @@ namespace coop::anim_state {
     /* Releve natif recent de cet acteur dans la visite courante. Bit 17 = WeakPointLast. */
     bool ReadBeastWeakPoints(std::uintptr_t actor, BeastEyeMasks& masks);
     constexpr unsigned SharedBeastEyeCount = 17;
+    constexpr std::uint32_t SharedBeastEyes = (1u << SharedBeastEyeCount) - 1;
+
+    constexpr std::uint32_t ReadyBeastEyes(std::uint32_t pending, const BeastEyeMasks& state, bool betweenGroups) {
+        constexpr std::uint32_t NativeEyes = (1u << (SharedBeastEyeCount + 1)) - 1;
+        if (state.m_Active > NativeEyes || state.m_AfterDamageA > NativeEyes || state.m_AfterDamageB > NativeEyes)
+            return 0;
+        const auto eligible = betweenGroups && state.m_Active == 0 && state.m_AfterDamageA == 0
+            ? state.m_AfterDamageB : state.m_Active & state.m_AfterDamageA;
+        return pending & eligible & state.m_AfterDamageB & SharedBeastEyes;
+    }
     struct BeastEyeRequests {
         std::uint32_t m_Mask = 0;
         std::uint64_t m_Received[SharedBeastEyeCount] = {};

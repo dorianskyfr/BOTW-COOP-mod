@@ -205,7 +205,7 @@ namespace coop::encounters {
                 coop::anim_state::CancelBeastEyes();
             }
             if (!encounter.m_Closing && encounter.m_Attempt != 0 && encounter.m_RemainingEyes != 0xffffffffu) {
-                auto hits = encounter.m_RemainingEyes & ~remaining & ~masks.m_Replayed & 0x1ffffu;
+                auto hits = encounter.m_RemainingEyes & ~remaining & ~masks.m_Replayed & coop::anim_state::SharedBeastEyes;
                 while (hits != 0) {
                     const auto eye = std::countr_zero(hits);
                     const auto bit = 1u << eye;

@@ -340,7 +340,6 @@ class CombatAimTests(unittest.TestCase):
         motion = []
         pad.pad = lambda buttons, **kwargs: motion.append(kwargs)
         fighter = BowFighter(pad, options(target="9b3e2eff", weak_near=55.0, weak_index=0))
-        fighter.flank_key = 0x7EA00000
         state = b"Q,0,2 E,9b3e2eff,0,0,-5000000,8,8"
         fighter.update(Sample.parse(line(1000000, enemy=state)), 10.0)
         self.assertEqual(motion, [{"ms": 150}])

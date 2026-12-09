@@ -240,14 +240,13 @@ namespace coop::anim_state {
                 auto replayed = previous.m_Actor == actor && previous.m_Visit == visit ? previous.m_Masks.m_Replayed : 0u;
                 if (valid)
                     replayed &= ~masks.m_AfterDamageB;
-                auto eligible = masks.m_Active & masks.m_AfterDamageA;
 #ifdef COOP_TEST_BEAST_INTERCYCLE
-                /* Les deux masques sont vides entre groupes. DamageNN retire aussi le bit de
-                   la liste persistante a +0x50, independamment du groupe a +0x48. */
-                if (masks.m_Active == 0 && masks.m_AfterDamageA == 0)
-                    eligible = masks.m_AfterDamageB;
+                /* Entre groupes, DamageNN retire aussi le bit de la liste persistante a +0x50. */
+                constexpr bool allowIntercycle = true;
+#else
+                constexpr bool allowIntercycle = false;
 #endif
-                const auto ready = request.m_Eyes.m_Mask & eligible & masks.m_AfterDamageB;
+                const auto ready = ReadyBeastEyes(request.m_Eyes.m_Mask, masks, allowIntercycle);
                 const bool intercycle = masks.m_Active == 0;
                 if (valid && ready != 0 && request.m_Actor == actor && request.m_Visit == visit &&
                     s_BeastReplayEnabled.load(std::memory_order_acquire) && coop::clock::NowMs() < request.m_Until) {

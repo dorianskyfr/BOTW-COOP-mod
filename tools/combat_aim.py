@@ -769,7 +769,7 @@ class BowFighter:
             self.weak_key = None
             self.track = None
             self.velocity = (0.0, 0.0, 0.0)
-            if (getattr(self.args, "weak_index", None) is not None and self.flank_key is not None
+            if (getattr(self.args, "weak_index", None) is not None
                     and math.dist(sample.player, enemy.position) < 70):
                 # Attendre au poste exterieur. Revenir au corps pendant chaque fermeture coute un contournement.
                 self.pilot.pad(0, ms=150)
