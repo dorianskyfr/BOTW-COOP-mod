@@ -160,8 +160,8 @@ sealed class PartnerHud : Form
             Hide();
             return;
         }
-        RefreshDialogue(window, foreground == window,
-            origin.X + (client.Right - width) / 2, origin.Y + (client.Bottom - height) / 2, width, height);
+        int imageX = origin.X + (client.Right - width) / 2, imageY = origin.Y + (client.Bottom - height) / 2;
+        RefreshDialogue(window, foreground == window, imageX, imageY, width, height);
         if (_lastSample == 0 || Environment.TickCount64 - _lastSample > 1500)
         {
             Hide();
@@ -170,9 +170,11 @@ sealed class PartnerHud : Form
         double scale = width * _scale / 128000.0;
         int panelWidth = (int)(PanelWidth * scale), panelHeight = (int)(PanelHeight * scale);
         var placement = new Rectangle(
-            origin.X + (client.Right - width) / 2 + Math.Min(width * _x / 100, width - panelWidth),
-            origin.Y + (client.Bottom - height) / 2 + Math.Min(height * _y / 100, height - panelHeight),
+            imageX + Math.Min(width * _x / 100, width - panelWidth),
+            imageY + Math.Min(height * _y / 100, height - panelHeight),
             panelWidth, panelHeight);
+        if (_dialogue.Visible && placement.IntersectsWith(_dialogue.Bounds))
+            placement.Y = Math.Max(imageY, _dialogue.Top - panelHeight - 8);
         if (Bounds != placement)
             Bounds = placement;
         if (_owner != window)
@@ -303,8 +305,9 @@ sealed class PartnerHud : Form
 
     void RefreshDialogue(IntPtr owner, bool focused, int x, int y, int width, int height)
     {
-        bool join = focused && (GetAsyncKeyState(0x76) & 0x8001) != 0; // F7
-        bool leave = focused && (GetAsyncKeyState(0x77) & 0x8001) != 0; // F8
+        bool shortcut = focused && (GetAsyncKeyState(0x11) & 0x8000) != 0; // Ctrl
+        bool join = shortcut && (GetAsyncKeyState('J') & 0x8000) != 0;
+        bool leave = shortcut && (GetAsyncKeyState('K') & 0x8000) != 0;
         bool active = _lastDialogue != 0 && Environment.TickCount64 - _lastDialogue < 1800;
         if (active && focused)
         {
@@ -319,7 +322,7 @@ sealed class PartnerHud : Form
             return;
         }
         _dialogue.SetLine(_dialogueMode == 2 || _joined
-            ? $"{_line}\n\nF8 · Quitter" : $"Joueur {_dialogueFrom} parle à un PNJ\n\nF7 · Rejoindre     F8 · Refuser");
+            ? $"{_line}\n\nCtrl+K · Quitter" : $"Joueur {_dialogueFrom} parle à un PNJ\n\nCtrl+J · Rejoindre     Ctrl+K · Refuser");
         int panelWidth = width * 68 / 100;
         int panelHeight = Math.Clamp(height * 24 / 100, 90, 160);
         var bounds = new Rectangle(x + (width - panelWidth) / 2, y + height - panelHeight - 16, panelWidth, panelHeight);

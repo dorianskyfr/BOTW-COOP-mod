@@ -6,6 +6,7 @@
 #include "game.hpp"
 #include "notify.hpp"
 #include "session.hpp"
+#include "status.hpp"
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -64,12 +65,24 @@ namespace coop::dialogue {
                 return;
             const auto mode = coop::config::g_Dialogue;
             Line remote;
-            const bool visible = !busy && stage.m_Revision != 0 && mode != static_cast<unsigned>(Mode::Individual) &&
-                !coop::game::IsMapScreenActive() && coop::session::g_Remote.IsActive() &&
-                g_RemoteLine.TryLoad(remote) && remote.m_From == coop::session::g_Remote.Id() &&
+            const bool fresh = g_RemoteLine.TryLoad(remote) && remote.m_Label[0] != '\0' &&
+                now - remote.m_SeenAt < LineLifetimeMs;
+            const bool sameVisit = fresh && remote.m_From == coop::session::g_Remote.Id() &&
                 remote.m_Scope.Matches(coop::session::g_Remote.ScopeInStage(stage)) &&
-                remote.m_Label[0] != '\0' && now - remote.m_SeenAt < LineLifetimeMs;
+                coop::session::g_Remote.IsActive();
+            coop::status::HudSample hud;
+            const bool gameplay = sameVisit && coop::game::IsWorldReady() && coop::status::g_Hud.TryLoad(hud) && hud.m_Visible;
+            const bool visible = gameplay && !busy && mode != static_cast<unsigned>(Mode::Individual);
             const int distance = visible ? PartnerDistance() : -1;
+#ifdef COOP_TEST_RUTA
+            static unsigned s_LastTraceConversation = 0, s_LastTracePage = 0;
+            if (fresh && (s_LastTraceConversation != remote.m_Conversation || s_LastTracePage != remote.m_Page)) {
+                s_LastTraceConversation = remote.m_Conversation;
+                s_LastTracePage = remote.m_Page;
+                Logging.Log("[botw-coop] dialogue : spectateur %u/%u, visite=%d evenement=%d jeu=%d mode=%u distance=%d",
+                    remote.m_Conversation, remote.m_Page, sameVisit, busy, gameplay, mode, distance);
+            }
+#endif
             if (distance < 0 || distance > SpectatorRangeM) {
                 if (s_SpectatorVisible)
                     g_Spectator.Store({now});

@@ -692,6 +692,18 @@ namespace coop::net_probe {
                     || std::strncmp(cue.m_Label, "Near", 4) == 0)
                     return;
                 cue.m_Scope = ScopeFromPeer(cue.m_From, stage);
+#ifdef COOP_TEST_RUTA
+                static unsigned s_LastTlineFrom = 0, s_LastTlineId = 0, s_LastTlinePage = 0;
+                if (s_LastTlineFrom != static_cast<unsigned>(cue.m_From) || s_LastTlineId != cue.m_Conversation ||
+                    s_LastTlinePage != cue.m_Page) {
+                    s_LastTlineFrom = static_cast<unsigned>(cue.m_From);
+                    s_LastTlineId = cue.m_Conversation;
+                    s_LastTlinePage = cue.m_Page;
+                    Logging.Log("[botw-coop] dialogue : TLINE J%d %u/%u %s:%s, carte %s %s",
+                        cue.m_From, cue.m_Conversation, cue.m_Page, cue.m_Bank, cue.m_Label, stage,
+                        cue.m_Scope.m_PeerTrack != 0 ? "valide" : "hors visite");
+                }
+#endif
                 if (cue.m_Scope.m_PeerTrack == 0)
                     return;
                 coop::dialogue::Line previous;

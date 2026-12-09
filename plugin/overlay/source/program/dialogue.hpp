@@ -5,14 +5,14 @@
 #include "session.hpp"
 
 /*
- * Conversations de PNJ partagées, première étape : annonce au partenaire.
+ * Conversations de PNJ et lecture des répliques en mode spectateur.
  *
  * Le crochet des demandes d'événement (cutscene.cpp, main+0x110d1b8) transmet ici chaque événement
  * accepté par le jeu local. Une conversation engagée (dialogue_rules.hpp) est annoncée au partenaire
  * par la ligne TALK <flowchart> <point d'entrée> ; le relais la retransmet en TALK <joueur> ... et un
  * module plus ancien l'ignore (protocole 7 inchangé). Chez le partenaire, un bandeau indique à quel
- * PNJ l'autre parle et à quelle distance. Aucun événement natif n'est demandé chez le partenaire : ses
- * drapeaux de quête et ses PNJ ne changent pas.
+ * PNJ l'autre parle et à quelle distance. TLINE transporte les identifiants de la boîte principale.
+ * Le partenaire résout chaque réplique dans ses propres ressources. Aucun événement de quête ne démarre.
  * Réglage dialogue=0 : rien n'est annoncé ni affiché.
  */
 namespace coop::dialogue {

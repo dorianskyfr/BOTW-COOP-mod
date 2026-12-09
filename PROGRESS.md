@@ -7,7 +7,7 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
-**2026-12-09 — Répliques de Lester.** Deux Eden avec le point préparé `medoh-depart-equipe`, J1 en anglais et J2 en français. Le relais reçoit les cinq identifiants de la boîte principale et la fermeture. J2 résout `talk10` dans le jeu, à 7 m de J1. Le panneau Windows, les modes Invitation et Partage et le filtrage des répliques périmées sont implémentés. [Journal et limites de l’essai](docs/evidence/2026-12-09_dialogue-spectateur_eden.log)
+**2026-12-09 — Répliques de Lester.** Deux Eden chargent le point préparé `medoh-depart-equipe`. J1 parle à Lester en anglais et J2 voit `talk18` en français à 7 m. Lorsque J2 ouvre sa carte puis la referme, le dialogue et le panneau partenaire disparaissent puis reviennent. Lorsque J1 termine, le texte se ferme chez J2. L’invitation, le refus et le changement de page sont également vérifiés par un test local du lanceur. [Journal](docs/evidence/2026-12-09_dialogue-spectateur_eden.log) · [J1](docs/evidence/2026-12-09_dialogue-spectateur_j1.png) · [J2](docs/evidence/2026-12-09_dialogue-spectateur_j2.png)
 
 **2026-12-09 — Pilotage de la Bête.** Le pilote privilégie le secteur extérieur du tir réussi sur l’œil 09. Un test reprend les coordonnées observées et vérifie que le pilote conserve ce poste. Régression automatique vérifiée. Le nouvel essai de tir en jeu et la fin restent ouverts.
 

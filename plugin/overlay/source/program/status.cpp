@@ -43,8 +43,9 @@ namespace coop::status {
             const bool haveWorld = localLife > 0 && coop::game::ReadWorld(world);
             const bool advancing = haveWorld && previousTime >= 0.0f && world.m_Time != previousTime;
             previousTime = haveWorld ? world.m_Time : -1.0f;
-            // Un recalage d'heure par le relais peut faire avancer une seule mesure dans l'inventaire.
-            const bool gameplay = advancing && !coop::cutscene::IsEventActive() && !coop::game::IsMapScreenActive();
+            // L'etat de transition de la carte peut rester actif apres le retour au jeu.
+            // Deux releves successifs evitent de confondre une reprise avec un recalage de l'heure.
+            const bool gameplay = advancing && !coop::cutscene::IsEventActive();
             const bool visible = gameplay && wasAdvancing;
             wasAdvancing = gameplay;
             if (!visible) {
