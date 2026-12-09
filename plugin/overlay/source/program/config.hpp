@@ -89,6 +89,12 @@ namespace coop::config {
 #else
     inline bool g_BeastEyes = false;
 #endif
+    /* Rejeu natif entre groupes. Cette option ne s'applique qu'aux rencontres indexees. */
+#ifdef COOP_TEST_BEAST_INTERCYCLE
+    inline bool g_BeastIntercycle = true;
+#else
+    inline bool g_BeastIntercycle = false;
+#endif
 
     /* Distance maximale a laquelle le Link du partenaire est cree (remote_actor.cpp, NOTES 5.61). */
 #ifndef COOP_PARTNER_RANGE

@@ -2,6 +2,7 @@
 
 #include "champion_fx.hpp"
 #include "clock.hpp"
+#include "config.hpp"
 #include "enemy_life.hpp"
 #include "game.hpp"
 
@@ -240,13 +241,8 @@ namespace coop::anim_state {
                 auto replayed = previous.m_Actor == actor && previous.m_Visit == visit ? previous.m_Masks.m_Replayed : 0u;
                 if (valid)
                     replayed &= ~masks.m_AfterDamageB;
-#ifdef COOP_TEST_BEAST_INTERCYCLE
                 /* Entre groupes, DamageNN retire aussi le bit de la liste persistante a +0x50. */
-                constexpr bool allowIntercycle = true;
-#else
-                constexpr bool allowIntercycle = false;
-#endif
-                const auto ready = ReadyBeastEyes(request.m_Eyes.m_Mask, masks, allowIntercycle);
+                const auto ready = ReadyBeastEyes(request.m_Eyes.m_Mask, masks, coop::config::g_BeastIntercycle);
                 const bool intercycle = masks.m_Active == 0;
                 if (valid && ready != 0 && request.m_Actor == actor && request.m_Visit == visit &&
                     s_BeastReplayEnabled.load(std::memory_order_acquire) && coop::clock::NowMs() < request.m_Until) {

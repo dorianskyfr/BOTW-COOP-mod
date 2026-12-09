@@ -81,6 +81,8 @@ namespace coop::config {
                 g_Cutscene = flag != 0;
             if (std::sscanf(line, "beast_eyes=%u", &flag) == 1 && flag <= 1)
                 g_BeastEyes = flag != 0;
+            if (std::sscanf(line, "beast_intercycle=%u", &flag) == 1 && flag <= 1)
+                g_BeastIntercycle = flag != 0;
             if (std::sscanf(line, "dialogue=%u", &flag) == 1 && flag <= 2)
                 g_Dialogue = flag;
             if (std::sscanf(line, "beast_rotate=%u", &flag) == 1)
