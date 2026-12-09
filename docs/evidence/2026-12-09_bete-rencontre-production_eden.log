@@ -1,0 +1,33 @@
+2026-12-09 — Ouverture de la rencontre de la Bête en production sous Eden
+Deux profils jetables t_bete_direct_1 et t_bete_direct_2, point préparé bete-ciblage-direct.
+Empreintes du point contrôlées avec les autres points. Module production compilé depuis
+le code du défilement, sans COOP_REMOTE_PAD, COOP_TEST_RUTA ni événement de test imposé.
+SHA-256 de subsdk9 : be95b8d9a032ec73dbd38d567d6dbe57ec2fbe7ad6f9b38262a256137e71a227.
+Relais v7 local sur 47801 sans option de télémétrie.
+Les deux fichiers locaux activent beast_eyes=1 et beast_intercycle=1.
+« Continuer », les guides et les déplacements utilisent les touches normales d'Eden.
+
+Journaux des deux jeux
+[botw-coop] net: demande des yeux indexes (mode historique avant confirmation)
+[botw-coop] net: yeux indexes de la Bete disponibles au relais
+[botw-coop] rencontre : 9b3e2eff commune, tentative n.2, vie signalee 8
+
+Relais
+16:11:07.434 joueur 1 : objet porte 1 = e2275888
+16:11:08.752 joueur 2 : objet porte 1 = e2275888
+16:12:23.863 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:12:51.472 joueur 1 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+16:12:51.472 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+
+Captures : 2026-12-09_bete-rencontre-production_j1.png et 2026-12-09_bete-rencontre-production_j2.png.
+J1 est pris sous le rayon d'un Gardien de la plaine près de la zone de départ.
+Le tir indexé en production reste à obtenir. Cet essai valide le chargement du
+point préparé, la négociation des yeux et l'ouverture native de la rencontre commune.
+Pour reprendre, dégager la zone de départ et rejoindre un poste extérieur avant de
+tenter l'œil 03, 04 ou 05. Mesurer la collision et le changement de masque sur les
+deux instances. Les précédents impacts jeu, dont 09, restent les essais du module de développement.
+
+Contrôle séparé du pilote : une séquence de télémétrie de test à 0 PV n'est
+attribuée au tir local que si la collision native du dernier œil est relevée,
+y compris lorsque la cinématique commence à la même image. La disparition
+du boss avant la confirmation ne compte aucun coup. Aucune victoire en jeu n'est inférée.

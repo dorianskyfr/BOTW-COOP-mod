@@ -3,6 +3,7 @@
 import argparse
 import unittest
 import zlib
+from dataclasses import replace
 from unittest import mock
 
 from beast_aim import plan_flank
@@ -335,6 +336,36 @@ class CombatAimTests(unittest.TestCase):
         fighter.update(Sample.parse(line(1100000, enemy=b"Q,0,2,11,0,0,23ffe" + boss)), 10.4)
         self.assertEqual(fighter.hits, 1)
         self.assertIsNone(fighter.pending)
+
+    def test_beast_final_hit_requires_a_native_collision_during_the_ending(self):
+        for busy in (False, True):
+            with self.subTest(busy=busy):
+                pad = Pad()
+                fighter = BowFighter(pad, options(target="9b3e2eff", weak_index=17))
+                fighter.pending = (10.0, 1, 21.0, "(+0.0, +0.0)")
+                fighter.pending_eye = (17, 10)
+                fighter.last_life = 1
+                boss = b" E,9b3e2eff,0,0,-2500000,0,8"
+                first = Sample.parse(line(1000000, enemy=b"Q,0,2,10,-1,0,20000" + boss))
+                fighter.update(replace(first, busy=busy), 10.3)
+                self.assertEqual(fighter.last_life, 0)
+                self.assertEqual(fighter.hits, 0)
+                self.assertIsNotNone(fighter.pending_eye)
+                second = Sample.parse(line(1100000, enemy=b"Q,0,2,11,17,0,0" + boss))
+                fighter.update(replace(second, busy=busy), 10.4)
+                self.assertEqual(fighter.hits, 1)
+                self.assertIsNone(fighter.pending_eye)
+                self.assertNotIn(GUARD | FIRE, pad.commands)
+
+    def test_beast_final_shot_expires_if_the_boss_is_removed_before_confirmation(self):
+        fighter = BowFighter(Pad(), options(target="9b3e2eff", weak_index=17))
+        fighter.pending = (10.0, 1, 21.0, "(+0.0, +0.0)")
+        fighter.pending_eye = (17, 10)
+        fighter.last_life = 0
+        sample = Sample.parse(line(2900000, enemy=b"Q,0,4,10,-1,0,20000"))
+        fighter.update(replace(sample, busy=True), 11.9)
+        self.assertEqual(fighter.hits, 0)
+        self.assertIsNone(fighter.pending_eye)
 
     def test_beast_pilot_keeps_its_flank_after_an_eye_closes(self):
         pad = Pad()

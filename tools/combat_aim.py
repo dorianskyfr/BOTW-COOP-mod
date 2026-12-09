@@ -688,39 +688,9 @@ class BowFighter:
         self.parry_press = not self.parry_press
         self.pilot.pad(ZL | (A_BUTTON if self.parry_press else 0), ms=400)
 
-    def update(self, sample, now):
-        previous, self.previous = self.previous, sample
-        self.note_boss_seq(sample, now)
-        self.note_frames(sample)
-        if sample.busy or not sample.view:
-            self.cancel()
-            self.aligned = 0
-            return
-        enemy = self.pick(sample)
-        if enemy is None:
-            self.cancel()
-            self.track = None
-            if now - self.last_log > 3:
-                self.last_log = now
-                self.log("cible absente du releve")
-            return
-
-        if enemy.life == 0:
-            self.cancel()
-            self.pilot.pad(0, ms=150)
-            self.last_life = 0
-            return
-
-        # Vie et resultat du dernier tir.
-        if self.last_life is not None and 0 <= enemy.life < self.last_life:
-            if self.pending is None and self.melee_try and now - self.melee_try[0] < MELEE_WINDOW:
-                self.melee_hits += 1
-                self.log(f"BAISSE n.{self.melee_hits} pendant la fenetre de melee : vie {self.last_life} -> {enemy.life}/{enemy.max_life} "
-                         f"({self.melee_try[1]}, delai {self.melee_try[2]:.2f} s)")
-            elif self.pending is None:
-                # Baisse sans tir en vol : coup du partenaire (ou autre source), pas compte ici.
-                self.log(f"vie {self.last_life} -> {enemy.life}/{enemy.max_life} sans tir en vol (partenaire ?)")
-        if self.pending and 0 <= enemy.life < self.pending[1]:
+    def observe_shot(self, sample, enemy, now):
+        if (self.pending and enemy is not None and 0 <= enemy.life < self.pending[1]
+                and (self.pending_eye is None or enemy.key == BEAST_KEY)):
             # Les PV et l'index de collision peuvent arriver a une image d'ecart.
             # Une baisse appliquee par le partenaire ne produit pas cet appel local du jeu.
             proven = self.pending_eye is None
@@ -736,7 +706,6 @@ class BowFighter:
                          f"(tir n.{self.shots}, {self.pending[2]:.1f} m, horloge {time.time_ns() // 1_000} us)")
                 self.pending = None
                 self.pending_eye = None
-        self.last_life = enemy.life
         if self.pending and now - self.pending[0] > 1.6:
             # Pas de correction automatique : un manque peut venir d'un drone ou d'un bouclier de vent,
             # pas seulement de la visee (essai aim1 : touches et manques a ecarts egaux).
@@ -744,6 +713,48 @@ class BowFighter:
             self.log(f"manque (tir n.{self.shots}, {self.pending[2]:.1f} m, ecart {self.pending[3]})")
             self.pending = None
             self.pending_eye = None
+
+    def update(self, sample, now):
+        previous, self.previous = self.previous, sample
+        self.note_boss_seq(sample, now)
+        self.note_frames(sample)
+        if sample.busy or not sample.view:
+            self.cancel()
+            self.aligned = 0
+            # Le dernier tir peut ouvrir la scene de fin dans la meme image.
+            # Lire le resultat indexe sans envoyer de nouvelle commande de combat.
+            if self.pending_eye is not None:
+                enemy = self.pick(sample)
+                if enemy is not None and enemy.key == BEAST_KEY and enemy.life == 0:
+                    self.last_life = 0
+                self.observe_shot(sample, enemy, now)
+            return
+        enemy = self.pick(sample)
+        if enemy is None:
+            self.cancel()
+            self.track = None
+            if self.pending_eye is not None:
+                self.observe_shot(sample, None, now)
+            if now - self.last_log > 3:
+                self.last_log = now
+                self.log("cible absente du releve")
+            return
+
+        # Vie et resultat du dernier tir.
+        if self.last_life is not None and 0 <= enemy.life < self.last_life:
+            if self.pending is None and self.melee_try and now - self.melee_try[0] < MELEE_WINDOW:
+                self.melee_hits += 1
+                self.log(f"BAISSE n.{self.melee_hits} pendant la fenetre de melee : vie {self.last_life} -> {enemy.life}/{enemy.max_life} "
+                         f"({self.melee_try[1]}, delai {self.melee_try[2]:.2f} s)")
+            elif self.pending is None:
+                # Baisse sans tir en vol : coup du partenaire (ou autre source), pas compte ici.
+                self.log(f"vie {self.last_life} -> {enemy.life}/{enemy.max_life} sans tir en vol (partenaire ?)")
+        self.observe_shot(sample, enemy, now)
+        self.last_life = enemy.life
+        if enemy.life == 0:
+            self.cancel()
+            self.pilot.pad(0, ms=150)
+            return
 
         # Bete : le jeu a demande l'indice d'un corps (fleche arrivee sur un corps de la Bete ?).
         last_calls = getattr(self, "last_weak_calls", -1)
@@ -1197,7 +1208,7 @@ def main():
                     fighter.update(latest, now)
                 elif now - last_sample_at > 0.3:
                     fighter.cancel()
-                if fighter.last_life == 0:
+                if fighter.last_life == 0 and fighter.pending_eye is None:
                     fighter.log("vie de la cible a 0")
                     break
     finally:

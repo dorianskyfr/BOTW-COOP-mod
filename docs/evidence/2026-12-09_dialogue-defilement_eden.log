@@ -40,3 +40,9 @@ Captures J2 :
 - 2026-12-09_dialogue-reconnexion_accepte-j2.png : Ctrl+J, paroles en cours affichées.
 - 2026-12-09_dialogue-reconnexion_quitte-j2.png : Ctrl+K, panneau fermé.
 Les raccourcis réellement affichés et testés sont Ctrl+J et Ctrl+K.
+
+Sens inverse, deux profils toujours indépendants
+Après fermeture chez J1, J2 avance jusqu'à Lester et parle avec A.
+16:08:34.161 joueur 2 : conversation RitoUmayadoMini_HotRecipe Ready_Npc_RitoHatago001_Talk
+16:08:34.789 joueur 2 : replique 24416963/1 RitoUmayadoMini_HotRecipe:talk10 (MainField)
+J1 résout talk10 dans ses ressources anglaises, à 3 m, puis son panneau l'affiche.
