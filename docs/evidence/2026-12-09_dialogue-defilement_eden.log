@@ -28,3 +28,15 @@ La sonde a aussi relevé un arrêt du curseur à 102/151 dans talk04 avant la re
 La correspondance de ses limites visuelles entre langues reste à valider.
 288 contrôles du relais, 145 tests Python, 7 contrôles C++ compilés et test C++ des dialogues exécuté.
 48 empreintes SHA-256 des points de reprise concordantes. Jeu vérifié sur le module de développement.
+
+Reconnexion réelle en mode Invitation
+J1 laisse la conversation 24035797 à la réplique talk05, page 4.
+J2 quitte Eden puis recharge sa copie medoh-depart-equipe avec dialogue=1.
+Après les guides, J2 reçoit le même identifiant de conversation, page 4,
+et résout talk05 dans ses ressources françaises. Les rafraîchissements de
+la réplique par J1 remettent l'invitation à disposition. Aucun STATE ne la rejoue.
+Captures J2 :
+- 2026-12-09_dialogue-reconnexion_invite-j2.png : invitation, paroles masquées.
+- 2026-12-09_dialogue-reconnexion_accepte-j2.png : Ctrl+J, paroles en cours affichées.
+- 2026-12-09_dialogue-reconnexion_quitte-j2.png : Ctrl+K, panneau fermé.
+Les raccourcis réellement affichés et testés sont Ctrl+J et Ctrl+K.
