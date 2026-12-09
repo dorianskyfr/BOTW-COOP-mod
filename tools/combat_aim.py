@@ -26,7 +26,7 @@ import sys
 import time
 import zlib
 
-from beast_aim import plan_flank
+from beast_aim import plan_flank, preferred_turn
 from pilot import Pilot, STICK
 from ruta_aim import CAMERA_STICK, FIRE, GUARD, ZR, Enemy, Sample, shaped
 
@@ -488,7 +488,8 @@ class BowFighter:
                 near, far = self.args.keep
                 options = []
                 for item in active:
-                    plan = plan_flank(sample.player, item[1], target.position, near, far, self.args.fire_within, 0)
+                    plan = plan_flank(sample.player, item[1], target.position, near, far, self.args.fire_within,
+                                      preferred_turn(item[0]))
                     if plan is not None:
                         options.append((plan.gap, item))
                 if options:
@@ -531,7 +532,8 @@ class BowFighter:
 
     def place_for_beast_eye(self, sample, enemy, now):
         self.flank_ready = False
-        offset = (0, 40, -40, 65, -65)
+        first = preferred_turn(enemy.key - WEAK_KEY_BASE)
+        offset = (first, 0, 40, -40, 65) if first else (0, 40, -40, 65, -65)
         if self.flank_key != enemy.key:
             self.flank_key = enemy.key
             self.flank_sector = 0

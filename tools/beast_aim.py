@@ -10,6 +10,12 @@ class Flank:
     move: tuple[float, float] | None
 
 
+def preferred_turn(index):
+    # Oeil 09 : direction de tir de bete-reel-9877, relative au rayon corps-oeil.
+    # Elle reste valable comme premier essai si la Bete change d'orientation.
+    return -67 if index == 9 else 0
+
+
 def around_disk(player, goal, center, clearance):
     """Prochain deplacement contournant un disque, ou None si le segment est libre."""
     dx, dz = player[0] - center[0], player[1] - center[1]

@@ -432,6 +432,15 @@ class CombatAimTests(unittest.TestCase):
         self.assertIsNone(plan_flank((55, 0, 0), (40, 10, 0), (0, 0, 0), 10, 20, 24, 0).move)
         self.assertIsNone(plan_flank((55, 0, 0), (40, 23, 0), (0, 0, 0), 10, 20, 24, 0))
 
+    def test_eye_09_accepts_the_recorded_outer_firing_position(self):
+        from beast_aim import preferred_turn
+
+        player = (-308.28, 127.55, 525.79)
+        eye = (-290.2, 137.4, 519.7)
+        body = (-254.0, 123.2, 560.5)
+        plan = plan_flank(player, eye, body, 12, 23, 24, preferred_turn(9))
+        self.assertIsNone(plan.move)
+
     def test_beast_waits_for_a_recent_light_bow_report_in_each_aim_mode(self):
         for flank in (False, True):
             for crc, age, allowed in (("ad66ce4f", 0.2, False), ("e2275888", 3.0, False),
