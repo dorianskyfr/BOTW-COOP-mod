@@ -20,16 +20,33 @@ depuis l'archive locale par le lanceur RC4, puis restauration de RC3 avec
 --rollback. Le lanceur confirme v1.0.0-rc.3, empreinte du module restaure :
 7c51e4ca74899f4fe38266a8aea74b6450909a4a11383955c68d657782f4e836.
 Les operations utilisent uniquement des profils jetables sous build/.
+Les trois fichiers temoins du point solo gardent leurs SHA-256.
 
 [Eden : deux profils locaux]
 Le lanceur RC4 installe l'archive, demarre le relais et deux Eden 0.2.1 en BOTW
 1.9.0. L'option de presentation Immediate est desactivee pour cet essai.
 20:10:03 J1 connecte, profil 706ca31c, journal des transferts actif.
 20:10:09 J2 connecte, profil 1b7194ea, journal des transferts actif.
+20:18:03 et 20:18:11 Les deux identites reviennent dans la meme partie SQLite
+apres relance du lanceur. Le hash de subsdk9 correspond sur les deux profils.
 Ces connexions valident le demarrage des modules distribues. Les choix de
 dialogue, les impacts indexes et l'endurance ne sont pas valides par cet essai.
 
+[Ryujinx : installation et relance sur deux profils]
+La RC4 est installee avec son lanceur vers un dossier Ryujinx jetable, puis
+copiee par le lanceur dans son dossier joueur2. Ryujinx 1.3.3, BOTW 1.9.0.
+Premiere session : J1 b75f4d00 et J2 5627e23b se connectent. La notification
+de mise a jour de l'emulateur reste au-dessus du jeu.
+Seconde session : l'option update_checker_type est reglee a Off dans les deux
+copies jetables. Le titre s'affiche sans la notification et un profil ouvre
+la liste des sauvegardes. Le relais retrouve b75f4d00 et 5627e23b dans la meme
+partie SQLite apres relance du lanceur. Aucun chargement de sauvegarde
+jusqu'au monde jouable ni echange n'est confirme dans cet essai.
+
 [Controles]
 Modules de developpement et de production compiles, lanceur construit.
-150 tests Python passes et 8 controles C++ compiles.
+291 essais du relais et 150 tests Python passes. Huit controles C++ compiles.
+Le lanceur d’essais attend HELLO puis la fermeture de sa sonde avant de lancer
+les clients. Le test d’arbitrage confirme les deux poses avant de verifier
+le transfert d’autorite. Ces changements concernent uniquement les tests.
 25 points de reprise et 50 empreintes de sauvegardes verifies.
