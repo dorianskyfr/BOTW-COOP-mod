@@ -150,7 +150,13 @@ static class Program
                             log.WriteLine("Le relais s’est arrêté sans confirmer la sauvegarde de la partie.");
                     }
                     else if (!p.HasExited)
+                    {
                         p.Kill();
+                        // Sous Windows, Kill peut revenir avant la liberation de l'executable.
+                        // La prochaine preparation d'Eden doit pouvoir ecrire dans la copie de J2.
+                        if (!p.WaitForExit(5000))
+                            log.WriteLine($"L'emulateur {p.Id} ne s'est pas ferme dans le delai.");
+                    }
                 }
                 catch (Exception)
                 {

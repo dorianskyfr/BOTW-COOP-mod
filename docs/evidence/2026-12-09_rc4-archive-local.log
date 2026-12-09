@@ -58,3 +58,13 @@ Le lanceur d’essais attend HELLO puis la fermeture de sa sonde avant de lancer
 les clients. Le test d’arbitrage confirme les deux poses avant de verifier
 le transfert d’autorite. Ces changements concernent uniquement les tests.
 25 points de reprise et 50 empreintes de sauvegardes verifies.
+[Relance immediate d'Eden, correctif apres la fabrication]
+Une relance immediate du duo echouait lors de l'ecrasement de l'executable
+eden.exe de J2, encore verrouille par Windows. Attendre la sortie des processus
+n'a pas suffi pour la premiere relance suivant la RC4. Le lanceur reutilise
+donc les fichiers de programme identiques d'apres leur empreinte et attend la
+sortie effective des deux processus quand l'essai se termine.
+Le lanceur modifie et compile a lance et ferme deux duos successifs, le second
+demarrant immediatement apres le retour du premier. Les quatre PID avaient
+disparu a chaque retour et aucun fichier verrouille n'a interrompu le cycle.
+L'archive RC4 et ses empreintes ci-dessus restent celles de la candidate testee.

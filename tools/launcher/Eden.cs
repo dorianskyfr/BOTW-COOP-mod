@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace BotwCoopLauncher;
@@ -251,6 +254,33 @@ static class Eden
 
     public static string Player2DataDir => Path.Combine(Player2Dir, "user");
 
+    static void CheckPlayer2Stopped()
+    {
+        foreach (var process in Process.GetProcessesByName("eden"))
+        {
+            using (process)
+            {
+                string executable;
+                try { executable = process.MainModule?.FileName; }
+                catch (Win32Exception) { continue; }
+                catch (InvalidOperationException) { continue; }
+
+                if (string.Equals(executable, Player2Exe, StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException("Fermez le jeu du joueur 2 avant de relancer la partie.");
+            }
+        }
+    }
+
+    static bool SameProgramFile(string source, string destination)
+    {
+        var existing = new FileInfo(destination);
+        if (!existing.Exists || existing.Length != new FileInfo(source).Length)
+            return false;
+        using var a = File.OpenRead(source);
+        using var b = File.OpenRead(destination);
+        return SHA256.HashData(a).AsSpan().SequenceEqual(SHA256.HashData(b));
+    }
+
     /// <summary>
     /// Prepare l'Eden du joueur 2 a partir de celui du joueur 1 (lu seulement) : programme, cles,
     /// micrologiciel et contenus installes (copies : Eden les verrouille), profils, reglages (chemins
@@ -258,15 +288,21 @@ static class Eden
     /// </summary>
     public static void PreparePlayer2(string exe1, bool copySave, Action<string> log)
     {
+        CheckPlayer2Stopped();
         var data1 = DataDir(exe1);
         var dir2 = Player2Dir;
         var data2 = Player2DataDir;
         var firstTime = !File.Exists(Player2Exe);
         Directory.CreateDirectory(data2);
-        // Programme : a chaque fois (une nouvelle version d'Eden chez le joueur 1 passe au joueur 2).
+        // Recopier les fichiers du programme mis a jour. Windows peut encore
+        // verrouiller l'image d'Eden quelques instants apres la fin du processus.
         var exeDir = Path.GetDirectoryName(exe1)!;
         foreach (var file in Directory.GetFiles(exeDir))
-            File.Copy(file, Path.Combine(dir2, Path.GetFileName(file)), true);
+        {
+            var target = Path.Combine(dir2, Path.GetFileName(file));
+            if (!SameProgramFile(file, target))
+                File.Copy(file, target, true);
+        }
         foreach (var sub in Directory.GetDirectories(exeDir))
             if (!string.Equals(Path.GetFileName(sub), "user", StringComparison.OrdinalIgnoreCase))
                 Setup.CopyTree(sub, Path.Combine(dir2, Path.GetFileName(sub)));
