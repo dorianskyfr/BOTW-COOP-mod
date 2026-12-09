@@ -825,7 +825,9 @@ def beast_eye_tests(check):
     h = "9b3e2eff"
     try:
         a, b = Fake(port), Fake(port)
-        a.send(f"{MTX}\nSTATE")
+        a.send(f"CAP BEAST 1\n{MTX}\nSTATE")
+        check("yeux : le relais confirme l'extension facultative du protocole v7",
+              a.expect("CAP BEAST ") == "CAP BEAST 1")
         a.expect("STATEEND")
         b.send(f"{MTX}\nSTATE")
         b.expect("STATEEND")
@@ -833,6 +835,8 @@ def beast_eye_tests(check):
         b.send(f"ENC {h} 8 8 MainField\nHP 8 16")
         a.expect(f"HP {b.pid} ")
         check("yeux : un module historique ne rejoint pas la tentative indexee", not a.take("ENCON "))
+        check("yeux : le mode incompatible est annonce au client compatible",
+              a.expect("BEASTMIX") == "BEASTMIX" and not b.take("BEASTMIX"))
 
         b.send(f"ENB {h} 8 8 23fff MainField")
         attempt = a.expect("ENCON ").split()[3]

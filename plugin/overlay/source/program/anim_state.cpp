@@ -181,6 +181,8 @@ namespace coop::anim_state {
             }
         };
 
+#endif
+
         /*
          * main+0x67501c (1.9.0) parcourt les bits 0..17 de [this+0x80] dans l'ordre des corps physiques.
          * Le bit 17 correspond a WeakPointLast. Les noms WeakPointNNOn de l'ASList ont leurs propres indices.
@@ -198,7 +200,7 @@ namespace coop::anim_state {
             std::uintptr_t m_Actor = 0;
             std::uint64_t m_Visit = 0;
             std::uint64_t m_Until = 0;
-            std::uint32_t m_Eyes = 0;
+            BeastEyeRequests m_Eyes;
         };
         BeastReplay s_BeastReplay;
         std::atomic<bool> s_BeastReplayEnabled { false };
@@ -238,7 +240,15 @@ namespace coop::anim_state {
                 auto replayed = previous.m_Actor == actor && previous.m_Visit == visit ? previous.m_Masks.m_Replayed : 0u;
                 if (valid)
                     replayed &= ~masks.m_AfterDamageB;
-                const auto ready = request.m_Eyes & masks.m_Active & masks.m_AfterDamageA & masks.m_AfterDamageB;
+                auto eligible = masks.m_Active & masks.m_AfterDamageA;
+#ifdef COOP_TEST_BEAST_INTERCYCLE
+                /* Les deux masques sont vides entre groupes. DamageNN retire aussi le bit de
+                   la liste persistante a +0x50, independamment du groupe a +0x48. */
+                if (masks.m_Active == 0 && masks.m_AfterDamageA == 0)
+                    eligible = masks.m_AfterDamageB;
+#endif
+                const auto ready = request.m_Eyes.m_Mask & eligible & masks.m_AfterDamageB;
+                const bool intercycle = masks.m_Active == 0;
                 if (valid && ready != 0 && request.m_Actor == actor && request.m_Visit == visit &&
                     s_BeastReplayEnabled.load(std::memory_order_acquire) && coop::clock::NowMs() < request.m_Until) {
                     int life = 0, maximum = 0;
@@ -259,8 +269,10 @@ namespace coop::anim_state {
                                 --after;
                                 std::memcpy(reinterpret_cast<void*>(lifePtr), &after, sizeof(after));
                             }
-                            Logging.Log("[botw-coop] rencontre : oeil distant %02d applique par DamageNN (%d -> %d, masque %08x)",
-                                index, life, after, masks.m_AfterDamageB);
+                            const auto elapsed = coop::clock::NowMs() - request.m_Eyes.m_Received[index];
+                            Logging.Log("[botw-coop] rencontre : oeil distant %02d applique par DamageNN (%d -> %d, "
+                                "masque %08x, attente %lu ms, %s)", index, life, after, masks.m_AfterDamageB,
+                                static_cast<unsigned long>(elapsed), intercycle ? "entre groupes" : "oeil ouvert");
                         }
                     }
                 }
@@ -271,7 +283,6 @@ namespace coop::anim_state {
                 }
             }
         };
-#endif
     }
 
     void Install() {
@@ -280,12 +291,10 @@ namespace coop::anim_state {
 #ifdef COOP_TEST_RUTA
         WeakPointIdxHook::InstallAtOffset(WeakPointIdxFromBody);
         Logging.Log("[botw-coop] essai : crochet pose sur getGanonBeastWeakPointIdxFromBody main+0x%lx", WeakPointIdxFromBody);
-        BeastWeakAiHook::InstallAtOffset(BeastNearestWeakPoint);
-        Logging.Log("[botw-coop] essai : crochet pose sur le choix du point faible de la Bete main+0x%lx", BeastNearestWeakPoint);
 #endif
+        BeastWeakAiHook::InstallAtOffset(BeastNearestWeakPoint);
     }
 
-#ifdef COOP_TEST_RUTA
     bool ReadBeastWeakPoints(std::uintptr_t actor, BeastEyeMasks& masks) {
         if (s_BeastWeakPointsLock.test_and_set(std::memory_order_acquire))
             return false;
@@ -298,8 +307,8 @@ namespace coop::anim_state {
         return true;
     }
 
-    void RequestBeastEyes(std::uintptr_t actor, std::uint64_t visit, std::uint32_t eyes) {
-        if (eyes == 0) {
+    void RequestBeastEyes(std::uintptr_t actor, std::uint64_t visit, const BeastEyeRequests& eyes) {
+        if (eyes.m_Mask == 0) {
             CancelBeastEyes();
             return;
         }
@@ -313,7 +322,6 @@ namespace coop::anim_state {
     void CancelBeastEyes() {
         s_BeastReplayEnabled.store(false, std::memory_order_release);
     }
-#endif
 
     std::uint32_t WeakIndexCalls(std::int32_t* last) {
 #ifdef COOP_TEST_RUTA

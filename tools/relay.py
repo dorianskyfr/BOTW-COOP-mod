@@ -307,6 +307,8 @@ class Client:
         self.scene_since = 0.0
         self.close_deadline = None
         self.nickname = None
+        self.beast_cap = False
+        self.beast_mixed = False
 
 
 def main():
@@ -812,6 +814,13 @@ def main():
             log(f"joueur {client.pid} : present dans la rencontre {h:08x} ({life}/{max_life} PV, {client.scene})")
         enc.present[client.pid] = (now, life, max_life, eyes)
         encounter_update(key, enc, now)
+        if h == beast_hash:
+            available = encounter_members(key, enc, now)
+            mixed = len({enc.present[c.pid][3] is None for c in available}) > 1
+            for c in available:
+                if mixed and c.beast_cap and not c.beast_mixed:
+                    send(c, "BEASTMIX\n", state_scene=key[0])
+                c.beast_mixed = mixed
 
     def encounter_damage(client, h, attempt, damage, now, eye=None):
         key = (client.scene, h)
@@ -1078,6 +1087,9 @@ def main():
                     continue
                 elif ledger is not None and ledger.handle(client, parts):
                     continue
+                elif parts == ["CAP", "BEAST", "1"] and not client.pilot:
+                    client.beast_cap = True
+                    send(client, "CAP BEAST 1\n")
                 elif parts and parts[0] == "ENB":
                     if len(parts) != 6 or parts[5] != client.scene or parts[1] != "9b3e2eff":
                         continue

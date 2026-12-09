@@ -23,6 +23,7 @@ namespace coop::encounters {
     bool OnLine(const char* line);
 
     /* Fil reseau : invalide les messages du relais précédent. */
+    void EnableIndexedBeast();
     void OnDisconnect();
 
     /* Fil reseau : prochaine ligne a envoyer (ENC, ENCD), terminee par \n. */

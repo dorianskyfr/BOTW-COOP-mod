@@ -685,6 +685,14 @@ namespace coop::net_probe {
 #endif
             } else if (int refusedBy = 0; std::sscanf(line, "REFUSE %d", &refusedBy) == 1) {
                 RefuseVersion(refusedBy);
+            } else if (std::strcmp(line, "CAP BEAST 1") == 0) {
+                if (Live() && coop::config::g_BeastEyes) {
+                    coop::encounters::EnableIndexedBeast();
+                    Logging.Log("[botw-coop] net: yeux indexes de la Bete disponibles au relais");
+                }
+            } else if (std::strcmp(line, "BEASTMIX") == 0) {
+                if (Live() && coop::config::g_BeastEyes)
+                    coop::notify::Post("Bete : modes de combat incompatibles");
             } else if (std::strncmp(line, "CAP TXN ", 8) == 0) {
                 char party[40] = {};
                 if (std::sscanf(line, "CAP TXN %*d %39s", party) == 1)
@@ -708,6 +716,14 @@ namespace coop::net_probe {
                 s_Joined = true;
                 s_RefusedShown = false;
                 s_DeniedShown = false;
+                if (coop::config::g_BeastEyes) {
+                    constexpr char request[] = "CAP BEAST 1\n";
+                    if (!SendAll(s_Fd, request, sizeof(request) - 1)) {
+                        Disconnect("echec de demande de capacite Bete");
+                        return;
+                    }
+                    Logging.Log("[botw-coop] net: demande des yeux indexes (mode historique avant confirmation)");
+                }
                 if (coop::config::g_NicknameHex[0] != '\0') {
                     char name[coop::config::MaxNicknameHex + 7];
                     const int length = std::snprintf(name, sizeof(name), "NICK %s\n", coop::config::g_NicknameHex);

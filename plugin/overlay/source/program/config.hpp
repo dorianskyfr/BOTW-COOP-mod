@@ -83,6 +83,12 @@ namespace coop::config {
 
     /* Inclinaison des Creatures divines partagee (beast_rotate.cpp, NOTES 5.84). beast_rotate=0 la coupe. */
     inline bool g_BeastRotate = true;
+    /* Synchronisation indexee de la Bete. Option de test disponible dans le module de production. */
+#ifdef COOP_TEST_RUTA
+    inline bool g_BeastEyes = true;
+#else
+    inline bool g_BeastEyes = false;
+#endif
 
     /* Distance maximale a laquelle le Link du partenaire est cree (remote_actor.cpp, NOTES 5.61). */
 #ifndef COOP_PARTNER_RANGE

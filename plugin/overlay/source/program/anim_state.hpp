@@ -70,7 +70,6 @@ namespace coop::anim_state {
     /* Points faibles allumes de la liste surveillee (Bete du Fleau) : bit n = WeakPointNN, bit 31 = WeakPointLast.
        events (facultatif) recoit le nombre de sequences On/Off vues. Remis a 0 quand la liste surveillee change. */
     std::uint32_t WeakMask(std::uint32_t* events = nullptr);
-#ifdef COOP_TEST_RUTA
     struct BeastEyeMasks {
         std::uint32_t m_Active = 0;
         /* Masques prives dont DamageNN retire un bit. 0xffffffff = lecture indisponible. */
@@ -80,9 +79,13 @@ namespace coop::anim_state {
     };
     /* Releve natif recent de cet acteur dans la visite courante. Bit 17 = WeakPointLast. */
     bool ReadBeastWeakPoints(std::uintptr_t actor, BeastEyeMasks& masks);
-    void RequestBeastEyes(std::uintptr_t actor, std::uint64_t visit, std::uint32_t eyes);
+    constexpr unsigned SharedBeastEyeCount = 17;
+    struct BeastEyeRequests {
+        std::uint32_t m_Mask = 0;
+        std::uint64_t m_Received[SharedBeastEyeCount] = {};
+    };
+    void RequestBeastEyes(std::uintptr_t actor, std::uint64_t visit, const BeastEyeRequests& eyes);
     void CancelBeastEyes();
-#endif
     /* Essai : appels du jeu a getGanonBeastWeakPointIdxFromBody et dernier indice rendu (module de developpement). */
     std::uint32_t WeakIndexCalls(std::int32_t* last = nullptr);
 
