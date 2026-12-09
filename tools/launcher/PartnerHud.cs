@@ -281,6 +281,15 @@ sealed class PartnerHud : Form
             _lastDialogue = 0;
             return;
         }
+        if (payload.SequenceEqual("RESET"))
+        {
+            // Le relais peut rendre le meme numero a un autre lancement du jeu.
+            // La prochaine replique doit effacer les anciens choix d'invitation.
+            _lastDialogue = 0;
+            _conversation = 0;
+            _dialogueFrom = 0;
+            return;
+        }
         Span<Range> fields = stackalloc Range[5];
         if (payload.Split(fields, ' ') != fields.Length ||
             !int.TryParse(payload[fields[0]], out int from) || from <= 0 ||

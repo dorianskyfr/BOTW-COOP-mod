@@ -56,6 +56,7 @@ namespace coop::dialogue {
         int m_From = 0;
         char m_Text[513] = {};
         int m_Reveal = RevealUnknown;
+        std::uint64_t m_PeerTrack = 0;
     };
     inline coop::SeqValue<Spectator> g_Spectator;
 }

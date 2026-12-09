@@ -118,6 +118,7 @@ namespace coop::dialogue {
                 return;
             if (changed || !s_SpectatorVisible || now - s_LastHud >= 300 || s_Spectator.m_Reveal != remote.m_Reveal) {
                 s_Spectator.m_Reveal = remote.m_Reveal;
+                s_Spectator.m_PeerTrack = remote.m_Scope.m_PeerTrack;
                 s_Spectator.m_At = s_LastHud = now;
                 g_Spectator.Store(s_Spectator);
             }

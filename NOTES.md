@@ -13,6 +13,8 @@ Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, *
 
 - [V] Le module associe désormais chaque demande de cinématique à la visite commune observée lors de la réception. Une demande périmée ne provoque ni rejeu ni rapprochement. Si un événement local est en cours, le module affiche le bandeau. Le cas d’un rapprochement déjà lancé conserve sa fenêtre d’attente tant que son partenaire reste dans la visite d’origine. Correctif compilé séparément après la RC4 interne. Vérification en jeu à faire.
 
+- [V] Le canal TCP local du panneau émet `HUDD RESET` avant la première réplique d'une nouvelle visite distante. Il remet à zéro le numérotage et les choix du spectateur. `HUDD HIDE` conserve ces choix pendant un masquage. TLINE et TREAD conservent leur format. Le récepteur Windows a été testé en appelant son analyseur de lignes sans jeu.
+
 ## Reprise gameplay du 2026-12-07
 
 - [V] **Eden lancé sans console s'arrête aussitôt.** Lancé par un hôte PowerShell non interactif sans redirection des sorties, `eden.exe` fait `abort()` (code 3, exception 0x40000015) avant d'ouvrir son journal. `run-live.ps1` redirige désormais stdout et stderr vers `build/runs/<nom>_eden*.out.txt` / `.err.txt`.

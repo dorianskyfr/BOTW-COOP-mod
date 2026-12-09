@@ -176,7 +176,7 @@ namespace coop::net_probe {
 
         void SendDesktopDialogue(unsigned port, std::uint64_t now) {
             static int fd = -1;
-            static std::uint64_t lastSent = 0, retryAt = 0;
+            static std::uint64_t lastSent = 0, retryAt = 0, sentTrack = 0;
             coop::dialogue::Spectator dialogue;
             if (now < retryAt || !coop::dialogue::g_Spectator.TryLoad(dialogue) || dialogue.m_At <= lastSent)
                 return;
@@ -185,15 +185,19 @@ namespace coop::net_probe {
                 return;
             }
             char data[1152];
-            int length = std::snprintf(data, sizeof(data), "HUDD HIDE");
+            int length = 0;
             if (dialogue.m_From > 0) {
-                length = std::snprintf(data, sizeof(data), "HUDD %d %u %u %u ", dialogue.m_From,
-                    dialogue.m_Conversation, dialogue.m_Page, dialogue.m_Mode);
+                if (sentTrack != 0 && sentTrack != dialogue.m_PeerTrack)
+                    length = std::snprintf(data, sizeof(data), "HUDD RESET\n");
+                length += std::snprintf(data + length, sizeof(data) - length, "HUDD %d %u %u %u ",
+                    dialogue.m_From, dialogue.m_Conversation, dialogue.m_Page, dialogue.m_Mode);
                 constexpr char Hex[] = "0123456789abcdef";
                 for (const auto* p = reinterpret_cast<const unsigned char*>(dialogue.m_Text); *p; ++p) {
                     data[length++] = Hex[*p >> 4];
                     data[length++] = Hex[*p & 15];
                 }
+            } else {
+                length = std::snprintf(data, sizeof(data), "HUDD HIDE");
             }
             data[length++] = '\n';
             if (dialogue.m_From > 0 && dialogue.m_Reveal != coop::dialogue::RevealUnknown)
@@ -203,6 +207,8 @@ namespace coop::net_probe {
             if (s_Api.m_Poll(&poll, 1, 0) == 1 && (poll.m_Revents & PollOut) != 0 &&
                 s_Api.m_Send(fd, data, static_cast<std::size_t>(length), 0) == length) {
                 lastSent = dialogue.m_At;
+                if (dialogue.m_From > 0)
+                    sentTrack = dialogue.m_PeerTrack;
                 return;
             }
             s_Api.m_Close(fd);  // Connexion partielle : le panneau ecarte la ligne non terminee.
