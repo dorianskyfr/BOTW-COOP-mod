@@ -1,0 +1,30 @@
+2026-12-09 — Défilement de Lester sur deux Eden 0.2.1, BOTW 1.9.0
+Profils jetables t_audio_wasapi_1/2 issus du point préparé medoh-depart-equipe.
+J1 en USen, J2 en EUfr. Module de développement et lanceur Release.
+Relais v7 local sur 47830. Dialogue automatique (2) chez les deux joueurs.
+
+Le premier essai transmet TLINE mais le guide « Armes » masque le panneau chez J2.
+Après fermeture du guide avec les commandes du jeu, le joueur reçoit la réplique en cours.
+J1 avance deux fois avec A. Aucun message de dialogue n’est injecté par le pilote.
+
+J1, boîte native (extraits de la sonde de développement)
+[botw-coop] dialogue-layout : ouverture talk05 panel=1
+[botw-coop] dialogue-layout : curseur=7/53 flags=1,0,0 choix=0 etat=1,-1
+[botw-coop] dialogue-layout : curseur=22/53 flags=1,0,0 choix=0 etat=1,-1
+[botw-coop] dialogue-layout : curseur=43/53 flags=1,0,0 choix=0 etat=1,-1
+[botw-coop] dialogue-layout : curseur=53/53 flags=0,2,0 choix=0 etat=1,-1
+
+J2, module spectateur
+[botw-coop] dialogue : TLINE J1 24035797/4 RitoUmayadoMini_HotRecipe:talk05, carte MainField valide
+[botw-coop] dialogue : spectateur 24035797/4, visite=1 evenement=0 jeu=1 mode=2 distance=7
+[botw-coop] dialogue : replique EventFlowMsg/RitoUmayadoMini_HotRecipe:talk05 resolue localement (149 octets), J1 conversation 24035797 page 4
+
+Captures chez J2 depuis le même appui sur A chez J1
+1,657 s : 2026-12-09_dialogue-defilement_partiel-j2.png
+3,844 s : 2026-12-09_dialogue-defilement_complet-j2.png
+
+Le module calcule une proportion sur la ligne anglaise. Son panneau l'applique au texte français.
+La sonde a aussi relevé un arrêt du curseur à 102/151 dans talk04 avant la reprise au même identifiant.
+La correspondance de ses limites visuelles entre langues reste à valider.
+288 contrôles du relais, 145 tests Python, 7 contrôles C++ compilés et test C++ des dialogues exécuté.
+48 empreintes SHA-256 des points de reprise concordantes. Jeu vérifié sur le module de développement.

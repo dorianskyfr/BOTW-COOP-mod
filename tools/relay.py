@@ -187,6 +187,7 @@ def auth_digest(challenge, password):
 #          l'autre voit un bandeau, aucun evenement n'est rejoue chez lui (dialogue.cpp). Jamais gardee dans
 #          l'etat. Un plugin plus ancien l'ignore (pas de changement de version).
 #   TLINE : identifiants locaux d'une replique de la boite principale, ou '-' '-' en fin de conversation.
+#   TREAD : progression du texte (sur 1000), pour la replique TLINE active et la meme visite.
 #           Visite, initiateur, conversation et page bornent la retransmission. Aucun texte n'est envoye.
 #   DROT : inclinaison d'une Creature divine (HashId de l'acteur DungeonRotateTag*, angle en radians),
 #          retransmise telle quelle ; l'autre fait pivoter sa Creature jusqu'a cet angle. Un plugin plus
@@ -1097,6 +1098,9 @@ def main():
                 elif parts == ["CAP", "BEAST", "1"] and not client.pilot:
                     client.beast_cap = True
                     send(client, "CAP BEAST 1\n")
+                elif parts == ["CAP", "TREAD", "1"] and not client.pilot:
+                    client.dialogue_read_cap = True
+                    send(client, "CAP TREAD 1\n")
                 elif parts and parts[0] == "TLINE":
                     now = time.monotonic()
                     if client.pilot or len(parts) != 6 or not in_scene(client, parts[5], now):
@@ -1120,6 +1124,26 @@ def main():
                     for other in list(clients.values()):
                         if other is not client and not other.pilot and in_scene(other, scene, now):
                             send(other, f"TLINE {client.pid} {conversation} {page} {bank} {label} {scene}\n", scene_source=client)
+                elif parts and parts[0] == "TREAD":
+                    now = time.monotonic()
+                    if len(parts) != 5 or not getattr(client, "dialogue_read_cap", False) or not in_scene(client, parts[4], now):
+                        continue
+                    conversation, page, reveal, scene = parts[1:]
+                    if not all(token.isascii() and token.isdecimal() and len(token) <= 10
+                               for token in (conversation, page, reveal)):
+                        continue
+                    key = (client.scene_since, int(conversation), int(page))
+                    active = getattr(client, "dialogue_page", None)
+                    amount = int(reveal)
+                    if amount > 1000 or active is None or active[0] != key or active[1] == ("-", "-"):
+                        continue
+                    last = getattr(client, "dialogue_read", None)
+                    if last is not None and last[0] == key and (amount < last[1] or now - last[2] < .09):
+                        continue
+                    client.dialogue_read = (key, amount, now)
+                    for other in list(clients.values()):
+                        if other is not client and getattr(other, "dialogue_read_cap", False) and in_scene(other, scene, now):
+                            send(other, f"TREAD {client.pid} {key[1]} {key[2]} {amount} {scene}\n", scene_source=client)
                 elif parts and parts[0] == "ENB":
                     if len(parts) != 6 or parts[5] != client.scene or parts[1] != "9b3e2eff":
                         continue

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "cutscene.hpp"
+#include "dialogue_rules.hpp"
 #include "seqvalue.hpp"
 #include "session.hpp"
 
@@ -19,7 +20,7 @@ namespace coop::dialogue {
 
     /* Fil du jeu, depuis le crochet des événements. */
     void OnLocalEvent(const char* flow, const char* entry, bool accepted, bool replay);
-    void OnLocalLine(const char* file, const char* label);
+    bool OnLocalLine(const char* file, const char* label, int initialReveal);
 
     /* Fil du jeu, à chaque image : bandeaux des conversations du partenaire. */
     void OnFrame();
@@ -37,6 +38,12 @@ namespace coop::dialogue {
         int m_From = 0;
         char m_Bank[48] = {};
         char m_Label[48] = {};
+        int m_Reveal = RevealUnknown;
+
+        bool SamePage(const Line& other) const {
+            return m_Scope.Matches(other.m_Scope) && m_From == other.m_From &&
+                m_Conversation == other.m_Conversation && m_Page == other.m_Page;
+        }
     };
     inline coop::SeqValue<Line> g_LocalLine;
     inline coop::SeqValue<Line> g_RemoteLine;
@@ -48,6 +55,7 @@ namespace coop::dialogue {
         unsigned m_Mode = 0;
         int m_From = 0;
         char m_Text[513] = {};
+        int m_Reveal = RevealUnknown;
     };
     inline coop::SeqValue<Spectator> g_Spectator;
 }

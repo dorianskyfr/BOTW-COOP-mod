@@ -3,6 +3,9 @@
 #include "clock.hpp"
 #include "dialogue.hpp"
 #include "game.hpp"
+#ifdef COOP_DIALOGUE_TRACE
+#include "cutscene.hpp"
+#endif
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -83,6 +86,46 @@ namespace coop::notify {
 
         constexpr std::uintptr_t OpenConversation = 0x13e8d68;
 
+        /* 1.9.0. Le résolveur reçoit la boîte concrète choisie par OpenConversation. */
+        constexpr std::uintptr_t ResolveConversation = 0x13f3758;
+        bool s_ResolvingConversation = false;
+        std::uintptr_t s_OpeningPanel = 0;
+        std::uintptr_t s_DialoguePanel = 0;
+
+        HOOK_DEFINE_TRAMPOLINE(ResolveConversationHook) {
+            static int Callback(void* panel, const SafeString* file, const SafeString* label) {
+                const int result = Orig(panel, file, label);
+                if (result == 0 && s_ResolvingConversation)
+                    s_OpeningPanel = reinterpret_cast<std::uintptr_t>(panel);
+                return result;
+            }
+        };
+
+#ifdef COOP_DIALOGUE_TRACE
+        std::uint64_t s_LastLayoutTrace = 0;
+        void TraceDialogueLayout() {
+            if (!coop::cutscene::IsEventActive()) {
+                s_DialoguePanel = 0;
+                return;
+            }
+            const auto now = coop::clock::NowMs();
+            if (s_DialoguePanel == 0 || now - s_LastLayoutTrace < 180 ||
+                !coop::game::CanReadMemory(s_DialoguePanel, 0x608))
+                return;
+            // 13f38f8 lit la première zone de texte à +0x318. f55158 lit son curseur à +0x58.
+            const auto box = *reinterpret_cast<const std::uintptr_t*>(s_DialoguePanel + 0x318);
+            if (!coop::game::CanReadMemory(box, 0x70))
+                return;
+            const auto cursor = *reinterpret_cast<const std::uint16_t*>(box + 0x58);
+            const auto length = *reinterpret_cast<const std::uint16_t*>(box + 0x5c);
+            const auto* flags = reinterpret_cast<const std::uint8_t*>(box + 0x5e);
+            const auto* state = reinterpret_cast<const int*>(s_DialoguePanel + 0x5f8);
+            s_LastLayoutTrace = now;
+            Logging.Log("[botw-coop] dialogue-layout : curseur=%u/%u flags=%u,%u,%u choix=%u etat=%d,%d",
+                cursor, length, flags[0], flags[1], flags[2], flags[3], state[0], state[3]);
+        }
+#endif
+
         bool IsDialogueBank(const SafeString* file, const SafeString* label) {
             constexpr char Prefix[] = "EventFlowMsg/";
             return file != nullptr && file->m_Str != nullptr && label != nullptr && label->m_Str != nullptr &&
@@ -141,9 +184,18 @@ namespace coop::notify {
         HOOK_DEFINE_TRAMPOLINE(OpenConversationHook) {
             static int Callback(void* manager, const SafeString* file, const SafeString* label,
                 void* actor, unsigned closeOption, unsigned option1, unsigned option2, unsigned option3, float duration) {
+                s_ResolvingConversation = true;
+                s_OpeningPanel = 0;
                 const int accepted = Orig(manager, file, label, actor, closeOption, option1, option2, option3, duration);
+                s_ResolvingConversation = false;
                 if (accepted == 1 && IsDialogueBank(file, label)) {
-                    coop::dialogue::OnLocalLine(file->m_Str, label->m_Str);
+                    s_DialoguePanel = s_OpeningPanel;
+                    if (!coop::dialogue::OnLocalLine(file->m_Str, label->m_Str, DialogueReveal()))
+                        s_DialoguePanel = 0;
+#ifdef COOP_DIALOGUE_TRACE
+                    s_LastLayoutTrace = 0;
+                    Logging.Log("[botw-coop] dialogue-layout : ouverture %s panel=%d", label->m_Str, s_DialoguePanel != 0);
+#endif
 #ifdef COOP_TEST_RUTA
                     const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
                     NoteDialogueMessage(file->m_Str, label->m_Str, caller, "boite principale acceptee");
@@ -184,12 +236,27 @@ namespace coop::notify {
 
     void Install() {
         GetMessageHook::InstallAtOffset(GetMessage);
+        ResolveConversationHook::InstallAtOffset(ResolveConversation);
 #ifdef COOP_TEST_RUTA
         ShowDialogueHook::InstallAtOffset(ShowDialogue);
 #endif
         OpenConversationHook::InstallAtOffset(OpenConversation);
         s_Installed = true;
         Logging.Log("[botw-coop] messages : crochet pose sur main+0x%lx", GetMessage);
+    }
+
+    int DialogueReveal() {
+        if (!coop::game::CanReadMemory(s_DialoguePanel, 0x320))
+            return coop::dialogue::RevealUnknown;
+        const auto box = *reinterpret_cast<const std::uintptr_t*>(s_DialoguePanel + 0x318);
+        if (!coop::game::CanReadMemory(box, 0x5e))
+            return coop::dialogue::RevealUnknown;
+        const auto* text = *reinterpret_cast<const char16_t* const*>(box + 0x30);
+        const auto cursor = *reinterpret_cast<const std::uint16_t*>(box + 0x58);
+        const auto length = *reinterpret_cast<const std::uint16_t*>(box + 0x5c);
+        if (length == 0 || length > 512 || !coop::game::CanReadMemory(reinterpret_cast<std::uintptr_t>(text), length * 2))
+            return coop::dialogue::RevealUnknown;
+        return coop::dialogue::RevealPermille(text, length, cursor);
     }
 
     bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap) {
@@ -265,6 +332,9 @@ namespace coop::notify {
     }
 
     void OnFrame() {
+#ifdef COOP_DIALOGUE_TRACE
+        TraceDialogueLayout();
+#endif
         static std::uint64_t s_ReadySince = 0;
         if (!s_Installed || !coop::game::IsWorldReady()) {
             s_ReadySince = 0;

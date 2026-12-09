@@ -13,6 +13,7 @@ sealed class PartnerHud : Form
     const string Marker = "HUD1 ";
     const string NameMarker = "HUDNAME ";
     const string DialogueMarker = "HUDD ";
+    const string DialogueRevealMarker = "HUDR ";
     const int PanelWidth = 205, PanelHeight = 75;
     static readonly string[] Directions = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"];
     static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr-FR");
@@ -37,6 +38,9 @@ sealed class PartnerHud : Form
     uint _conversation, _page;
     int _dialogueMode;
     string _line = "";
+    int[] _letterStarts = [];
+    int _reveal = -1;
+    long _pageReceived;
     bool _joined, _dismissed, _joinDown, _leaveDown;
     IntPtr _owner, _tracked;
     long _lastSample;
@@ -252,6 +256,8 @@ sealed class PartnerHud : Form
                 var line = Encoding.ASCII.GetString(_dialogueBuffer, start, i - start).AsSpan();
                 if (line.StartsWith(DialogueMarker, StringComparison.Ordinal))
                     ReadDialogue(line[DialogueMarker.Length..]);
+                else if (line.StartsWith(DialogueRevealMarker, StringComparison.Ordinal))
+                    ReadDialogueReveal(line[DialogueRevealMarker.Length..]);
                 start = i + 1;
             }
             _dialogueBytes = end - start;
@@ -290,6 +296,9 @@ sealed class PartnerHud : Form
         {
             try { _line = NicknameEncoding.GetString(Convert.FromHexString(payload[fields[4]])); }
             catch (Exception e) when (e is FormatException or DecoderFallbackException) { return; }
+            _letterStarts = StringInfo.ParseCombiningCharacters(_line);
+            _reveal = -1;
+            _pageReceived = Environment.TickCount64;
         }
         if (!sameConversation)
         {
@@ -301,6 +310,17 @@ sealed class PartnerHud : Form
         _page = page;
         _dialogueMode = mode;
         _lastDialogue = Environment.TickCount64;
+    }
+
+    void ReadDialogueReveal(ReadOnlySpan<char> payload)
+    {
+        Span<Range> fields = stackalloc Range[4];
+        if (payload.Split(fields, ' ') == fields.Length &&
+            int.TryParse(payload[fields[0]], out int from) && from == _dialogueFrom &&
+            uint.TryParse(payload[fields[1]], out uint conversation) && conversation == _conversation &&
+            uint.TryParse(payload[fields[2]], out uint page) && page == _page &&
+            int.TryParse(payload[fields[3]], out int reveal) && reveal is >= 0 and <= 1000 && reveal >= _reveal)
+            _reveal = reveal;
     }
 
     void RefreshDialogue(IntPtr owner, bool focused, int x, int y, int width, int height)
@@ -321,8 +341,13 @@ sealed class PartnerHud : Form
             _dialogue.Hide();
             return;
         }
+        // Attend brievement la premiere mesure si HUDD et HUDR arrivent dans deux lectures.
+        int letters = _reveal < 0
+            ? (Environment.TickCount64 - _pageReceived < 225 ? 0 : _letterStarts.Length)
+            : _letterStarts.Length * _reveal / 1000;
+        var text = letters == _letterStarts.Length ? _line : _line[.._letterStarts[letters]];
         _dialogue.SetLine(_dialogueMode == 2 || _joined
-            ? $"{_line}\n\nCtrl+K · Quitter" : $"Joueur {_dialogueFrom} parle à un PNJ\n\nCtrl+J · Rejoindre     Ctrl+K · Refuser");
+            ? $"{text}\n\nCtrl+K · Quitter" : $"Joueur {_dialogueFrom} parle à un PNJ\n\nCtrl+J · Rejoindre     Ctrl+K · Refuser");
         int panelWidth = width * 68 / 100;
         int panelHeight = Math.Clamp(height * 24 / 100, 90, 160);
         var bounds = new Rectangle(x + (width - panelWidth) / 2, y + height - panelHeight - 16, panelWidth, panelHeight);

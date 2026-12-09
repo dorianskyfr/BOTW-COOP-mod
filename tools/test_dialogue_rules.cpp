@@ -15,6 +15,21 @@ static_assert(!MessageToken("../talk03"));
 static_assert(!MessageToken("talk 03"));
 static_assert(!MessageToken(""));
 
+using coop::dialogue::RevealPermille;
+using coop::dialogue::RevealUnknown;
+
+// Une balise MSBT ne compte pas comme un caractere lu.
+constexpr char16_t Tagged[] = { u'A', 0x0e, 0, 3, 2, 0x12, u'B', u'C' };
+static_assert(RevealPermille(Tagged, 8, 0) == 0);
+static_assert(RevealPermille(Tagged, 8, 2) == 333);
+static_assert(RevealPermille(Tagged, 8, 7) == 666);
+static_assert(RevealPermille(Tagged, 8, 8) == 1000);
+static_assert(RevealPermille(Tagged, 5, 2) == RevealUnknown);
+static_assert(RevealPermille(Tagged, 8, 9) == RevealUnknown);
+constexpr char16_t Surrogate[] = { 0xd83c, 0xdf19, u'A' };
+static_assert(RevealPermille(Surrogate, 3, 1) == 0);
+static_assert(RevealPermille(Surrogate, 3, 2) == 500);
+
 static bool Label(const char* flow, const char* entry, const char* expected) {
     char out[32];
     NpcLabel(flow, entry, out);

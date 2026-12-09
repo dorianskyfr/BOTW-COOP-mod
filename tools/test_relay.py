@@ -949,6 +949,51 @@ def dialogue_line_tests(check):
         relay.wait()
 
 
+
+def dialogue_read_tests(check):
+    port = free_port()
+    relay = start_relay(port, None, "--lag", "140")
+    players = []
+    scene = "MainField"
+    bank = "RitoUmayadoMini_HotRecipe"
+    try:
+        a, b, legacy = [Fake(port) for _ in range(3)]
+        players.extend((a, b, legacy))
+        for player in players:
+            player.send(f"{MTX}\nSTATE")
+            player.expect("STATEEND")
+        for player in (a, b):
+            player.send("CAP TREAD 1")
+            player.expect("CAP TREAD 1")
+
+        line = f"TLINE {a.pid} 17 1 {bank} talk00 {scene}"
+        a.send(f"TLINE 17 1 {bank} talk00 {scene}\nTREAD 17 1 300 {scene}")
+        check("lecture : progression rattachee a la replique et a son initiateur",
+              b.expect("TLINE ") == line and b.expect("TREAD ") == f"TREAD {a.pid} 17 1 300 {scene}")
+        legacy.send("STATE")
+        legacy.expect("STATEEND")
+        check("lecture : le client historique conserve uniquement la replique",
+              legacy.take("TLINE ") == [line] and not legacy.take("TREAD "))
+
+        a.send(f"TREAD 17 1 100 {scene}\nTREAD 17 1 1001 {scene}\nTREAD 17 2 700 {scene}\nTREAD 17 1 999 {scene}")
+        check("lecture : rejette les reculs, les valeurs hors limites et les autres pages",
+              b.expect("TREAD ") == f"TREAD {a.pid} 17 1 999 {scene}")
+
+        a.send(f"TLINE 17 2 - - {scene}\nTREAD 17 2 500 {scene}\nTREAD 17 1 1000 {scene}")
+        check("lecture : la fermeture arrete la progression",
+              b.expect("TLINE ") == f"TLINE {a.pid} 17 2 - - {scene}" and not b.take("TREAD "))
+
+        a.send(f"TLINE 18 1 {bank} talk03 {scene}\nTREAD 18 1 100 {scene}\n{MTX_MATRIX} 0 CDungeon/Dungeon061")
+        b.send("STATE")
+        b.expect("STATEEND")
+        check("lecture : sortie de carte, progression en file ecartee", not b.take("TREAD "))
+    finally:
+        for player in players:
+            player.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_visit_tests(check):
     """Les dégâts en file et les tentatives suivent la visite de chaque participant."""
     port = free_port()
@@ -2021,6 +2066,7 @@ def main():
     beast_eye_tests(check)
     beast_eye_delay_tests(check)
     dialogue_line_tests(check)
+    dialogue_read_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")

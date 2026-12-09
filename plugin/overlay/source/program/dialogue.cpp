@@ -111,7 +111,8 @@ namespace coop::dialogue {
             }
             if (s_Spectator.m_Text[0] == '\0')
                 return;
-            if (changed || !s_SpectatorVisible || now - s_LastHud >= 300) {
+            if (changed || !s_SpectatorVisible || now - s_LastHud >= 300 || s_Spectator.m_Reveal != remote.m_Reveal) {
+                s_Spectator.m_Reveal = remote.m_Reveal;
                 s_Spectator.m_At = s_LastHud = now;
                 g_Spectator.Store(s_Spectator);
             }
@@ -170,20 +171,22 @@ namespace coop::dialogue {
                 pushed ? "annonce au partenaire" : "non annonce (file pleine)");
     }
 
-    void OnLocalLine(const char* file, const char* label) {
+    bool OnLocalLine(const char* file, const char* label, int initialReveal) {
         constexpr char Prefix[] = "EventFlowMsg/";
         if (s_Flow[0] == '\0' || s_Local.m_Stage == 0 || !coop::cutscene::IsEventActive() ||
             std::strncmp(file, Prefix, sizeof(Prefix) - 1) != 0)
-            return;
+            return false;
         const char* bank = file + sizeof(Prefix) - 1;
         if (std::strcmp(bank, s_Flow) != 0 || !MessageToken(bank) || !MessageToken(label) ||
             std::strlen(label) >= sizeof(s_Local.m_Label) || std::strncmp(label, "Near", 4) == 0 ||
             std::strcmp(label, s_Local.m_Label) == 0)
-            return;
+            return false;
         std::snprintf(s_Local.m_Bank, sizeof(s_Local.m_Bank), "%s", bank);
         std::snprintf(s_Local.m_Label, sizeof(s_Local.m_Label), "%s", label);
         ++s_Local.m_Page;
+        s_Local.m_Reveal = initialReveal;
         PublishLocal(coop::clock::NowMs());
+        return true;
     }
 
     void OnFrame() {
@@ -193,8 +196,16 @@ namespace coop::dialogue {
         if (s_Local.m_Label[0] != '\0') {
             if (!busy || s_Local.m_Stage != stage.m_Revision)
                 CloseLocal(now);
-            else if (now - s_Local.m_SeenAt >= 800)
-                PublishLocal(now);
+            else if (now - s_Local.m_SeenAt >= 150) {
+                const int reveal = s_Local.m_Reveal < RevealScale
+                    ? coop::notify::DialogueReveal() : RevealUnknown;
+                if (reveal > s_Local.m_Reveal) {
+                    s_Local.m_Reveal = reveal;
+                    PublishLocal(now);
+                } else if (now - s_Local.m_SeenAt >= 800) {
+                    PublishLocal(now);
+                }
+            }
         }
         UpdateSpectator(now, stage, busy);
         coop::cutscene::Demo talk;

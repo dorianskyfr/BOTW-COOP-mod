@@ -184,7 +184,7 @@ namespace coop::net_probe {
                 retryAt = now + 2000;
                 return;
             }
-            char data[1088];
+            char data[1152];
             int length = std::snprintf(data, sizeof(data), "HUDD HIDE");
             if (dialogue.m_From > 0) {
                 length = std::snprintf(data, sizeof(data), "HUDD %d %u %u %u ", dialogue.m_From,
@@ -196,6 +196,9 @@ namespace coop::net_probe {
                 }
             }
             data[length++] = '\n';
+            if (dialogue.m_From > 0 && dialogue.m_Reveal != coop::dialogue::RevealUnknown)
+                length += std::snprintf(data + length, sizeof(data) - length, "HUDR %d %u %u %d\n",
+                    dialogue.m_From, dialogue.m_Conversation, dialogue.m_Page, dialogue.m_Reveal);
             PollFd poll {fd, PollOut, 0};
             if (s_Api.m_Poll(&poll, 1, 0) == 1 && (poll.m_Revents & PollOut) != 0 &&
                 s_Api.m_Send(fd, data, static_cast<std::size_t>(length), 0) == length) {
@@ -281,6 +284,7 @@ namespace coop::net_probe {
         bool s_ProfileSent = false;
         /* Le relais tient un journal des transferts (CAP TXN apres PROF) : rapports de points envoyes. */
         bool s_LedgerCap = false;
+        bool s_DialogueReadCap = false;
 
         bool Live() { return s_Fd >= 0 && s_Joined; }
 
@@ -292,6 +296,7 @@ namespace coop::net_probe {
             s_Joined = false;
             s_ProfileSent = false;
             s_LedgerCap = false;
+            s_DialogueReadCap = false;
             coop::transfers::OnDisconnect();
             coop::encounters::OnDisconnect();
 #if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
@@ -707,12 +712,28 @@ namespace coop::net_probe {
                 if (cue.m_Scope.m_PeerTrack == 0)
                     return;
                 coop::dialogue::Line previous;
-                if (coop::dialogue::g_RemoteLine.TryLoad(previous) && previous.m_Scope.Matches(cue.m_Scope) &&
-                    (previous.m_Conversation > cue.m_Conversation ||
-                     (previous.m_Conversation == cue.m_Conversation && previous.m_Page > cue.m_Page)))
-                    return;
+                if (coop::dialogue::g_RemoteLine.TryLoad(previous) && previous.m_Scope.Matches(cue.m_Scope)) {
+                    if (previous.m_Conversation > cue.m_Conversation ||
+                        (previous.m_Conversation == cue.m_Conversation && previous.m_Page > cue.m_Page))
+                        return;
+                    if (previous.SamePage(cue))
+                        cue.m_Reveal = previous.m_Reveal;
+                }
                 cue.m_SeenAt = coop::clock::NowMs();
                 coop::dialogue::g_RemoteLine.Store(cue);
+            } else if (std::strncmp(line, "TREAD ", 6) == 0) {
+                coop::dialogue::Line cue, previous;
+                char stage[64], trailing;
+                if (!s_DialogueReadCap || std::sscanf(line, "TREAD %d %u %u %d %63s %c", &cue.m_From,
+                        &cue.m_Conversation, &cue.m_Page, &cue.m_Reveal, stage, &trailing) != 5 ||
+                    cue.m_Reveal < 0 || cue.m_Reveal > coop::dialogue::RevealScale)
+                    return;
+                cue.m_Scope = ScopeFromPeer(cue.m_From, stage);
+                if (coop::dialogue::g_RemoteLine.TryLoad(previous) && previous.SamePage(cue) &&
+                    previous.m_Label[0] != '\0' && cue.m_Reveal > previous.m_Reveal) {
+                    previous.m_Reveal = cue.m_Reveal;
+                    coop::dialogue::g_RemoteLine.Store(previous);
+                }
             } else if (coop::beast_rotate::Msg bm; std::sscanf(line, "DROT %d %x %f %x", &bm.m_From, &bm.m_Hash, &bm.m_Angle,
                            reinterpret_cast<unsigned*>(&bm.m_Mask)) >= 3) {
                 /* 4e valeur facultative : drapeaux d'etat (bits) ; absente = inconnue (-1). Au-dela de 8 bits : ignoree. */
@@ -762,6 +783,8 @@ namespace coop::net_probe {
                     coop::encounters::EnableIndexedBeast();
                     Logging.Log("[botw-coop] net: yeux indexes de la Bete disponibles au relais");
                 }
+            } else if (std::strcmp(line, "CAP TREAD 1") == 0) {
+                s_DialogueReadCap = Live();
             } else if (std::strcmp(line, "BEASTMIX") == 0) {
                 if (Live() && coop::config::g_BeastEyes)
                     coop::notify::Post("Bete : modes de combat incompatibles");
@@ -795,6 +818,13 @@ namespace coop::net_probe {
                         return;
                     }
                     Logging.Log("[botw-coop] net: demande des yeux indexes (mode historique avant confirmation)");
+                }
+                if (coop::config::g_Dialogue != static_cast<unsigned>(coop::dialogue::Mode::Individual)) {
+                    constexpr char request[] = "CAP TREAD 1\n";
+                    if (!SendAll(s_Fd, request, sizeof(request) - 1)) {
+                        Disconnect("echec de demande de capacite de dialogue");
+                        return;
+                    }
                 }
                 if (coop::config::g_NicknameHex[0] != '\0') {
                     char name[coop::config::MaxNicknameHex + 7];
@@ -1476,11 +1506,14 @@ namespace coop::net_probe {
                             "TALK %s %s\n", dm.m_Event, dm.m_Entry));
                     static std::uint64_t lastDialogueSent = 0;
                     coop::dialogue::Line cue;
-                    if (canSendSpatial && used + 196 < sizeof(posBuf) && coop::dialogue::g_LocalLine.TryLoad(cue) &&
+                    if (canSendSpatial && used + 303 < sizeof(posBuf) && coop::dialogue::g_LocalLine.TryLoad(cue) &&
                         cue.m_Page != 0 && cue.m_Stage == spatialStage.m_Revision && cue.m_SeenAt > lastDialogueSent) {
                         used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
                             "TLINE %u %u %s %s %s\n", cue.m_Conversation, cue.m_Page,
                             cue.m_Bank[0] ? cue.m_Bank : "-", cue.m_Label[0] ? cue.m_Label : "-", spatialStage.m_Key));
+                        if (s_DialogueReadCap && cue.m_Label[0] != '\0' && cue.m_Reveal != coop::dialogue::RevealUnknown)
+                            used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
+                                "TREAD %u %u %d %s\n", cue.m_Conversation, cue.m_Page, cue.m_Reveal, spatialStage.m_Key));
                         lastDialogueSent = cue.m_SeenAt;
                     }
                     /* Inclinaison des Creatures divines (DROT). */

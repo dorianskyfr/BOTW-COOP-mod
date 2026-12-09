@@ -15,6 +15,37 @@
  */
 namespace coop::dialogue {
 
+    inline constexpr int RevealScale = 1000;
+    inline constexpr int RevealUnknown = -1;
+
+    // Le curseur natif compte les unités UTF-16 avant suppression des balises.
+    constexpr int RevealPermille(const char16_t* text, std::size_t length, std::size_t cursor) {
+        if (cursor > length)
+            return RevealUnknown;
+        int shown = 0, total = 0;
+        for (std::size_t i = 0; i < length && text[i] != 0;) {
+            const std::size_t begin = i;
+            const char16_t c = text[i++];
+            if (c == 0x0e || c == 0x0f) {
+                const std::size_t header = c == 0x0e ? 3 : 2;
+                if (header > length - i)
+                    return RevealUnknown;
+                const std::size_t payload = c == 0x0e ? (text[i + 2] + 1u) / 2u : 0;
+                if (payload > length - i - header)
+                    return RevealUnknown;
+                i += header + payload;
+                continue;
+            }
+            if (c < 0x20 && c != '\r' && c != '\n' && c != '\t')
+                continue;
+            if (c >= 0xd800 && c <= 0xdbff && i < length && text[i] >= 0xdc00 && text[i] <= 0xdfff)
+                ++i;
+            ++total;
+            shown += begin < cursor && i <= cursor;
+        }
+        return total > 0 ? shown * RevealScale / total : RevealUnknown;
+    }
+
     inline bool EndsWith(const char* text, const char* suffix) {
         const std::size_t n = std::strlen(text), m = std::strlen(suffix);
         return n >= m && std::strcmp(text + n - m, suffix) == 0;

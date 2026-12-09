@@ -21,6 +21,9 @@ namespace coop::notify {
        jeu (vtable des SafeString inconnue) ou si le libelle n'existe pas. */
     bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap);
 
+    /* Lecture du curseur de la dernière boîte locale acceptée, sur 1000. */
+    int DialogueReveal();
+
     /* Met un message en file (UTF-8, tronque a 46 caracteres). Tout fil. */
     void Post(const char* text);
 
