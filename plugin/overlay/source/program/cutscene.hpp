@@ -3,6 +3,8 @@
 #include <atomic>
 #include <cstdint>
 
+#include "session.hpp"
+
 /*
  * Cinematiques partagees (NOTES 5.58). Chaque demande d'evenement du jeu passe par une meme
  * fonction interne (main+0x110d1b8, appelee par les deux fonctions publiques evt::Manager::callEvent).
@@ -35,6 +37,7 @@ namespace coop::cutscene {
         char m_Event[48] = {};
         char m_Entry[48] = {};
         int  m_From = 0;
+        coop::session::SpatialScope m_Scope; /* visite commune au moment de la reception */
         std::uint64_t m_Ms = 0; /* heure d'arrivee (fil reseau), locale : jamais transmise */
     };
 

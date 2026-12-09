@@ -309,16 +309,26 @@ namespace coop::cutscene {
                 p = Pending {};
                 continue;
             }
-            const int dist = ready ? PartnerDistance() : -1;
+            const auto scope = ready ? coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage())
+                                     : coop::session::SpatialScope {};
+            const bool canReplay = d.m_From == coop::session::g_Remote.Id()
+                && CanReplayForVisit(d.m_Scope.Matches(scope), d.m_Scope.m_PeerTrack, scope.m_PeerTrack, joining);
+            if (d.m_From != coop::session::g_Remote.Id() ||
+                (ready && d.m_Scope.m_PeerTrack != 0 && !canReplay && (!joining || !coop::warp::IsBusy()))) {
+                p = Pending {};
+                continue;
+            }
+            const int dist = canReplay ? PartnerDistance() : -1;
             char msg[96];
             const bool near = dist >= 0 && dist <= coop::config::g_CutsceneRangeM;
+            const bool localEvent = ready && IsEventActive();
             /*
              * Partenaire trop loin : on le rejoint (teleportation jusqu'a 250 m, voyage du jeu au-dela),
              * puis on rejoue la cinematique a l'arrivee ; au plus 60 s d'attente (choix).
              * Sans pose dans la carte locale, seul le bandeau est affiche. Un voyage
              * deja lance peut cependant rendre la pose indisponible pendant le chargement.
              */
-            if (!near && coop::config::g_CutsceneTeleport && (joining || dist >= 0)) {
+            if (!near && coop::config::g_CutsceneTeleport && (joining || (!localEvent && dist >= 0))) {
                 if (!joining) {
                     p.m_JoinUntilMs = now + JoinWaitMs;
                     p.m_DueMs = now + 1000;
@@ -347,7 +357,7 @@ namespace coop::cutscene {
                 continue;
             }
             p = Pending {};
-            if (near) {
+            if (near && !localEvent) {
                 const bool ok = PlayLocally(d.m_Event, d.m_Entry, true);
                 s_Played++;
                 Logging.Log("[botw-coop] cinematique de J%d : %s / %s rejouee ici (partenaire a %d m) -> %s, n.%u", d.m_From, d.m_Event,
@@ -358,8 +368,8 @@ namespace coop::cutscene {
                 }
             } else {
                 s_Announced++;
-                Logging.Log("[botw-coop] cinematique de J%d : %s / %s, partenaire a %d m : bandeau seulement, n.%u", d.m_From, d.m_Event,
-                    d.m_Entry, dist, s_Announced);
+                Logging.Log("[botw-coop] cinematique de J%d : %s / %s, partenaire a %d m : bandeau seulement%s, n.%u",
+                    d.m_From, d.m_Event, d.m_Entry, dist, localEvent ? " (evenement local en cours)" : "", s_Announced);
                 std::snprintf(msg, sizeof(msg), "Joueur %d regarde une cinématique", d.m_From);
                 coop::notify::Post(msg);
             }

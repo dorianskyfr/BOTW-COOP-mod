@@ -680,6 +680,8 @@ namespace coop::net_probe {
                 else if (fx >= coop::champion_fx::ShieldCode && fx <= coop::champion_fx::ShieldCode + coop::champion_fx::MaxShieldCharges)
                     coop::champion_fx::ReceiveShield(fx - coop::champion_fx::ShieldCode);
             } else if (coop::cutscene::Demo dm; std::sscanf(line, "DEMO %d %47s %47s", &dm.m_From, dm.m_Event, dm.m_Entry) == 3) {
+                if (dm.m_From == coop::session::g_Remote.Id())
+                    dm.m_Scope = coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage());
                 coop::cutscene::g_Incoming.Push(dm);
             } else if (coop::cutscene::Demo tk; std::sscanf(line, "TALK %d %47s %47s", &tk.m_From, tk.m_Event, tk.m_Entry) == 3) {
                 tk.m_Ms = coop::clock::NowMs();
