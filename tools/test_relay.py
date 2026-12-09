@@ -135,14 +135,26 @@ def start_relay(port, state, *extra, limits=None, accept_error=False, shutdown_s
     env = dict(os.environ, BOTW_COOP_SHUTDOWN_STDIN="1") if shutdown_stdin else None
     proc = subprocess.Popen(command, env=env, stdin=subprocess.PIPE if shutdown_stdin else None,
                             stdout=subprocess.DEVNULL, stderr=subprocess.STDOUT)
-    for _ in range(50):
+    deadline = time.monotonic() + 8.0
+    while time.monotonic() < deadline:
+        if proc.poll() is not None:
+            raise RuntimeError(f"le relais s'est arrete au demarrage (code {proc.returncode})")
         try:
-            socket.create_connection(("127.0.0.1", port), timeout=0.2).close()
-            return proc
+            with socket.create_connection(("127.0.0.1", port), timeout=0.2) as probe:
+                # Le port ecoute avant la lecture de l'etat et l'ouverture SQLite.
+                # Attendre HELLO, puis la fermeture cote relais qui libere notre rang.
+                probe.settimeout(max(0.1, deadline - time.monotonic()))
+                with probe.makefile("rb") as stream:
+                    if stream.readline(128).startswith(b"HELLO "):
+                        probe.shutdown(socket.SHUT_WR)
+                        if stream.read(1) == b"":
+                            return proc
         except OSError:
-            time.sleep(0.1)
+            pass
+        time.sleep(0.1)
     proc.kill()
-    raise RuntimeError("le relais ne demarre pas")
+    proc.wait()
+    raise RuntimeError("le relais ne repond pas au demarrage")
 
 
 def free_port():
