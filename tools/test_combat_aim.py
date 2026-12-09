@@ -8,7 +8,7 @@ from unittest import mock
 
 from beast_aim import plan_flank
 from combat_aim import CAMERA_RATE, X_BUTTON, Y_BUTTON, ZL, BowFighter, carries_bow, eye_normal, move_stick, orbit_offset, rate_stick
-from ruta_aim import FIRE, GUARD, MARKER, ZR, Sample
+from ruta_aim import FIRE, GUARD, MARKER, ZR, Enemy, Sample
 
 # Camera a l'origine regardant vers -z (matrice de vue identite), fovy 0,9 rad, aspect 16/9.
 HEADER = b"1000000 5 -1 -1 0 0 0 0 0 1 90000 177777 100000 0 0 0 0 100000 0 0 0 0 100000 0"
@@ -462,6 +462,22 @@ class CombatAimTests(unittest.TestCase):
     def test_beast_flank_stops_in_a_firing_position_and_checks_vertical_range(self):
         self.assertIsNone(plan_flank((55, 0, 0), (40, 10, 0), (0, 0, 0), 10, 20, 24, 0).move)
         self.assertIsNone(plan_flank((55, 0, 0), (40, 23, 0), (0, 0, 0), 10, 20, 24, 0))
+
+    def test_eye_03_tries_the_closest_outer_position_first(self):
+        # Premier releve de l'oeil 03, au sud de la Bete dans beast-03.
+        pos = (-255.23182, 125.23086, 560.78234)
+        eye = (-269.8, 140.2, 522.2)
+        center = (-252.78807, 123.17726, 561.2904)
+        sample = replace(Sample.parse(line(1000000)), player=pos)
+        fighter = BowFighter(Pad(), options(keep=(12, 23), fire_within=27))
+        fighter.beast_center = center
+        target = Enemy(0x7EA00003, eye, 8, 8)
+        fighter.place_for_beast_eye(sample, target, 10.0)
+        self.assertEqual(fighter.flank_turns[0], -65)
+        self.assertLess(plan_flank(pos, eye, center, 12, 23, 27, -65).gap,
+                        plan_flank(pos, eye, center, 12, 23, 27, 0).gap)
+        fighter.place_for_beast_eye(sample, replace(target, key=0x7EA00009), 11.0)
+        self.assertEqual(fighter.flank_turns[0], -67)
 
     def test_eye_09_accepts_the_recorded_outer_firing_position(self):
         from beast_aim import preferred_turn

@@ -1,0 +1,38 @@
+2026-12-09 — Essai de contournement de l'œil 03
+Deux Eden 0.2.1, BOTW 1.9.0. Deux copies de bete-ciblage-direct chargées après contrôle SHA-256.
+Module de développement (entrée de manette et télémétrie). Combat lancé au chargement du
+point préparé, sans déclencheur d'événement de test ni changement des PV ou des drapeaux.
+Relais écoutant 127.0.0.1:47801. Tentative commune 2, 8 PV.
+J1 s'écarte vers (-213, 127, 546). J2 contourne au sud avant de viser 03.
+
+[Horloge commune de réception des relevés]
+157515 ms J1 : actifs 00000828, restants 00023fff, 8 PV
+162562 ms J2 : actifs 00000828, restants 00023fff, 8 PV
+204218 ms J1 : actifs 00000000, restants 00023fff, 8 PV
+209125 ms J2 : actifs 00000000, restants 00023fff, 8 PV
+262484 ms J1 : actifs 00000828, restants 00023fff, 8 PV
+267343 ms J2 : actifs 00000828, restants 00023fff, 8 PV
+
+03, 05 et 11 s'ouvrent dans les deux jeux. Les observations d'ouverture sont
+décalées d'environ cinq secondes entre joueurs. Il n'y a pas d'impact à dater.
+
+[Placement de J2]
+À 38,9 s du pilote, premier relevé de 03 :
+J2 (-255.23182, 125.23086, 560.78234)
+Œil 03 (-269.8, 140.2, 522.2), centre du boss (-252.78807, 123.17726, 561.2904)
+Le modèle de contournement estime le poste à 58,5 m pour son angle initial
+et à 50,3 m pour -65 degrés. Ces distances sont des estimations de placement.
+À la fin de la première ouverture, J2 est à environ 19 m de l'œil, avec un
+angle d'environ -124 degrés par rapport au rayon corps-œil. Le pilote n'ouvre
+pas le feu depuis ce côté. Premier essai : 1137 relevés, 0 tir, 0 impact.
+Deuxième essai, sans rechargement, avec le secteur extérieur le plus proche
+en premier : le pilote entame la visée entre 22 et 24 m. Le feu met J2 à
+terre avant une collision et la Bête conserve 8 PV.
+
+[Point préparé bete-poste-ouest]
+Source : bete-ciblage-direct, copies de J1 et J2.
+Seules les positions de départ changent. L'arc de lumière et la condition
+d'apparition sont hérités de la source préparée.
+J1 : (-312.5, 126.9, 546.0), position de l'essai inverse avant le tir 03 du journal 09.
+J2 : (-308.27984, 127.54743, 525.79101), position du tir réel 09 du 9 décembre.
+La géométrie de chaque nouvelle tentative dépend encore de l'orientation de la Bête.

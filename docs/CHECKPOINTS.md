@@ -32,6 +32,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `bete-ciblage-direct` | bete | avant-boss | prepared | oui | Plaine de la Bete du Fleau, point de test des yeux |
+| `bete-poste-ouest` | bete | avant-boss | prepared | non | Bete du Fleau au poste ouest |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
 
 ## bete-ciblage-direct
@@ -51,6 +52,19 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : LastBossGanonBeastGenerateFlag: 0 -> 1.
   Changement : objets ajoutes : Weapon_Bow_071:10000:e.
 - Valide en jeu le 2026-12-08 : Charge sur deux profils Eden. La Bete apparait a huit PV et ouvre une rencontre commune. Le point valide la presence du boss. Les yeux restent a activer. ([preuve](evidence/2026-12-08_bete-reprise-directe_j1.png))
+
+## bete-poste-ouest
+
+- Bete du Fleau au poste ouest (prepared, bete, avant-boss), cree le 2026-12-09, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Positions seules reprises de la tentative documentee du 9 decembre. Arc et apparition conserves depuis bete-ciblage-direct. Aucun changement de vie ni de drapeau pour ce point.
+- **J1** : source `build/checkpoints/bete-ciblage-direct/j1/01007EF00011E000/coop/0` (SHA-256 `5b3cf720e18ef402...`), copie SHA-256 `a9a8c67d3dfc1112add5ded352cc1b635258f81b165857726219970fae04d503`.
+  Carte MainField/E-5 [-312.5, 126.9, 546.0], coeurs 80/80 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_071 10000 (equipe), NormalArrow 600 (equipe), ElectricArrow 1, BombArrow 20, Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/E-5 [-239.19, 125.69, 536.44] -> MainField/E-5 [-312.5, 126.9, 546.0].
+- **J2** : source `build/checkpoints/bete-ciblage-direct/j2/01007EF00011E000/coop/0` (SHA-256 `4013bb6ccec1434b...`), copie SHA-256 `b3710f3787a8a0eed6e589a63924740d9f2df029c1ce65a87a876e4d3dadf6b2`.
+  Carte MainField/E-5 [-308.28, 127.55, 525.79], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_071 10000 (equipe), NormalArrow 600 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
+  Changement : position MainField/E-5 [-231.39, 125.75, 535.89] -> MainField/E-5 [-308.27984, 127.54743, 525.79101].
 
 ## chateau-saas-kosah-equipe
 

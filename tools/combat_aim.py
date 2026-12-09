@@ -131,6 +131,7 @@ class BowFighter:
         self.flank_key = None
         self.flank_ready = False
         self.flank_sector = 0
+        self.flank_turns = ()
         self.flank_progress = (0.0, math.inf)
         self.weak_key = None
         self.previous = None
@@ -532,19 +533,26 @@ class BowFighter:
 
     def place_for_beast_eye(self, sample, enemy, now):
         self.flank_ready = False
-        first = preferred_turn(enemy.key - WEAK_KEY_BASE)
-        offset = (first, 0, 40, -40, 65) if first else (0, 40, -40, 65, -65)
+        near, far = self.args.keep
+        placement = (sample.player, enemy.position, self.beast_center, near, far, self.args.fire_within)
         if self.flank_key != enemy.key:
             self.flank_key = enemy.key
             self.flank_sector = 0
             self.flank_progress = (now, math.inf)
+            preferred = preferred_turn(enemy.key - WEAK_KEY_BASE)
+            if preferred:
+                self.flank_turns = (preferred, 0, 40, -40, 65)
+            else:
+                # Aux yeux sans poste mesure, essayer d'abord le poste exterieur le plus proche.
+                sectors = (0, 40, -40, 65, -65)
+                plans = {turn: plan_flank(*placement, turn) for turn in sectors}
+                self.flank_turns = tuple(sorted(sectors, key=lambda turn: plans[turn].gap if plans[turn] else math.inf))
         if self.misses_in_row:
             self.misses_in_row = 0
             self.flank_sector += 1
             self.flank_progress = (now, math.inf)
-        near, far = self.args.keep
-        turn = offset[self.flank_sector % len(offset)]
-        plan = plan_flank(sample.player, enemy.position, self.beast_center, near, far, self.args.fire_within, turn)
+        turn = self.flank_turns[self.flank_sector % len(self.flank_turns)]
+        plan = plan_flank(*placement, turn)
         if plan is None:
             return False, None
         if plan.move is None:
