@@ -186,6 +186,8 @@ def auth_digest(challenge, password):
 #   TALK : conversation de PNJ engagee chez un joueur (flowchart, point d'entree), retransmise telle quelle ;
 #          l'autre voit un bandeau, aucun evenement n'est rejoue chez lui (dialogue.cpp). Jamais gardee dans
 #          l'etat. Un plugin plus ancien l'ignore (pas de changement de version).
+#   TLINE : identifiants locaux d'une replique de la boite principale, ou '-' '-' en fin de conversation.
+#           Visite, initiateur, conversation et page bornent la retransmission. Aucun texte n'est envoye.
 #   DROT : inclinaison d'une Creature divine (HashId de l'acteur DungeonRotateTag*, angle en radians),
 #          retransmise telle quelle ; l'autre fait pivoter sa Creature jusqu'a cet angle. Un plugin plus
 #          ancien ignore cette ligne (pas de changement de version).
@@ -242,6 +244,7 @@ FIELD_KINDS = {"MTX": "f" * 12 + "ds", "POS": "fff", "TIME": "fiifi", "FLAG": "x
 
 DECIMAL_INTEGER = re.compile(r"[+-]?[0-9]+")
 SCENE_KEY = re.compile(r"MainField|[A-Za-z0-9_-]+/[A-Za-z0-9_-]+")
+DIALOGUE_TOKEN = re.compile(r"[A-Za-z0-9_]{1,47}")
 
 
 def valid_fields(kind, values):
@@ -1094,6 +1097,29 @@ def main():
                 elif parts == ["CAP", "BEAST", "1"] and not client.pilot:
                     client.beast_cap = True
                     send(client, "CAP BEAST 1\n")
+                elif parts and parts[0] == "TLINE":
+                    now = time.monotonic()
+                    if client.pilot or len(parts) != 6 or not in_scene(client, parts[5], now):
+                        continue
+                    conversation, page, bank, label, scene = parts[1:]
+                    if not all(token.isascii() and token.isdecimal() and len(token) <= 10
+                               and 0 < int(token) <= 0xffffffff for token in (conversation, page)):
+                        continue
+                    close = bank == label == "-"
+                    if not close and (not DIALOGUE_TOKEN.fullmatch(bank) or not DIALOGUE_TOKEN.fullmatch(label)
+                                      or label.startswith("Near") or bank.startswith("Demo")):
+                        continue
+                    key = (client.scene_since, int(conversation), int(page))
+                    previous = getattr(client, "dialogue_page", None)
+                    if previous is not None and (key < previous[0] or (key == previous[0] and
+                            (previous[1] != (bank, label) or now - previous[2] < .45))):
+                        continue
+                    client.dialogue_page = (key, (bank, label), now)
+                    if previous is None or key != previous[0]:
+                        log(f"joueur {client.pid} : replique {conversation}/{page} {bank}:{label} ({scene})")
+                    for other in list(clients.values()):
+                        if other is not client and not other.pilot and in_scene(other, scene, now):
+                            send(other, f"TLINE {client.pid} {conversation} {page} {bank} {label} {scene}\n", scene_source=client)
                 elif parts and parts[0] == "ENB":
                     if len(parts) != 6 or parts[5] != client.scene or parts[1] != "9b3e2eff":
                         continue

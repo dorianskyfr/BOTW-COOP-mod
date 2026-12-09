@@ -1,0 +1,25 @@
+2026-12-09 | BOTW 1.9.0 | Eden 0.2.1 | deux instances locales
+Profils coop jetables, point prepare medoh-depart-equipe, USen chez J1 et EUfr chez J2.
+Ecurie de la Piste des Piafs. J1 marche jusqu'a (-3266.13, 224.55, -1771.67)
+et engage la conversation avec A. J2 se trouve a environ 7 m.
+
+[Relais | ouverture, pages et fermeture, commandes normales]
+14:55:08.128 joueur 1 : conversation RitoUmayadoMini_HotRecipe Ready_Npc_RitoHatago001_Talk
+14:55:10.250 joueur 1 : replique 20010988/1 RitoUmayadoMini_HotRecipe:talk10 (MainField)
+14:58:03.342 joueur 1 : replique 20010988/2 RitoUmayadoMini_HotRecipe:talk00 (MainField)
+14:58:50.512 joueur 1 : replique 20010988/3 RitoUmayadoMini_HotRecipe:talk04 (MainField)
+14:58:56.529 joueur 1 : replique 20010988/4 RitoUmayadoMini_HotRecipe:talk05 (MainField)
+15:00:02.168 joueur 1 : replique 20010988/5 RitoUmayadoMini_HotRecipe:talk07 (MainField)
+15:00:06.222 joueur 1 : replique 20010988/6 -:- (MainField)
+
+[Jeu J2 | resolution native locale]
+dialogue du partenaire : J1 RitoUmayadoMini_HotRecipe / Ready_Npc_RitoHatago001_Talk, bandeau J1 parle a Pistou (7 m)
+dialogue : replique EventFlowMsg/RitoUmayadoMini_HotRecipe:talk10 resolue localement (34 octets), J1 conversation 20010988 page 1
+Lecture independante des banques locales avec msbt_texts apres normalisation des espaces, SHA-256 UTF-8 :
+talk10 USen 27 octets f978b53f36ffb3f852be2ccf2c65edda2c3fa90c2f5ebdd83577ef2c5f0302f5
+talk10 EUfr 34 octets c48972f2af9275dca285b5774c120f1e22e03d18e71d094e798299f03891990d
+
+[Verification automatisee]
+283 essais du relais, 143 tests Python et 7 controles C++.
+Modules de developpement et production compiles. Lanceur .NET construit sans erreur.
+Les outils de pilotage et de telemetrie ne sont pas presents dans le module de production.

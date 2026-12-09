@@ -34,6 +34,76 @@ namespace coop::dialogue {
         };
         Last s_Sent, s_Shown;
         std::uint32_t s_Logs = 0;
+        constexpr std::uint64_t LineLifetimeMs = 4500;
+        constexpr int SpectatorRangeM = 50;
+        unsigned s_Conversation = 0;
+        char s_Flow[48] = {};
+        Line s_Local;
+        Spectator s_Spectator;
+        coop::session::SpatialScope s_SpectatorScope;
+        std::uint64_t s_LastHud = 0;
+        bool s_SpectatorVisible = false;
+        int PartnerDistance();
+
+        void PublishLocal(std::uint64_t now) {
+            s_Local.m_SeenAt = now;
+            g_LocalLine.Store(s_Local);
+        }
+
+        void CloseLocal(std::uint64_t now) {
+            s_Flow[0] = '\0';
+            if (s_Local.m_Label[0] == '\0')
+                return;
+            ++s_Local.m_Page;
+            s_Local.m_Bank[0] = s_Local.m_Label[0] = '\0';
+            PublishLocal(now);
+        }
+
+        void UpdateSpectator(std::uint64_t now, const coop::game::LoadedStage& stage, bool busy) {
+            if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) == 0)
+                return;
+            const auto mode = coop::config::g_Dialogue;
+            Line remote;
+            const bool visible = !busy && stage.m_Revision != 0 && mode != static_cast<unsigned>(Mode::Individual) &&
+                !coop::game::IsMapScreenActive() && coop::session::g_Remote.IsActive() &&
+                g_RemoteLine.TryLoad(remote) && remote.m_From == coop::session::g_Remote.Id() &&
+                remote.m_Scope.Matches(coop::session::g_Remote.ScopeInStage(stage)) &&
+                remote.m_Label[0] != '\0' && now - remote.m_SeenAt < LineLifetimeMs;
+            const int distance = visible ? PartnerDistance() : -1;
+            if (distance < 0 || distance > SpectatorRangeM) {
+                if (s_SpectatorVisible)
+                    g_Spectator.Store({now});
+                s_SpectatorVisible = false;
+                return;
+            }
+            const bool changed = !s_SpectatorScope.Matches(remote.m_Scope) || s_Spectator.m_From != remote.m_From ||
+                s_Spectator.m_Conversation != remote.m_Conversation || s_Spectator.m_Page != remote.m_Page;
+            if (changed) {
+                s_SpectatorScope = remote.m_Scope;
+                s_Spectator = {now, remote.m_Conversation, remote.m_Page, mode, remote.m_From, {}};
+                char file[64];
+                std::snprintf(file, sizeof(file), "EventFlowMsg/%s", remote.m_Bank);
+                if (!coop::notify::LookupMessage(file, remote.m_Label, s_Spectator.m_Text, sizeof(s_Spectator.m_Text))) {
+                    if (s_SpectatorVisible)
+                        g_Spectator.Store({now});
+                    s_SpectatorVisible = false;
+#ifdef COOP_TEST_RUTA
+                    Logging.Log("[botw-coop] dialogue : replique %s:%s indisponible localement, J%d page %u",
+                        file, remote.m_Label, remote.m_From, remote.m_Page);
+#endif
+                } else {
+                    Logging.Log("[botw-coop] dialogue : replique %s:%s resolue localement (%zu octets), J%d conversation %u page %u",
+                        file, remote.m_Label, std::strlen(s_Spectator.m_Text), remote.m_From, remote.m_Conversation, remote.m_Page);
+                }
+            }
+            if (s_Spectator.m_Text[0] == '\0')
+                return;
+            if (changed || !s_SpectatorVisible || now - s_LastHud >= 300) {
+                s_Spectator.m_At = s_LastHud = now;
+                g_Spectator.Store(s_Spectator);
+            }
+            s_SpectatorVisible = true;
+        }
 
         bool Repeated(Last& last, int from, const char* flow, const char* entry, std::uint64_t windowMs,
             std::uint64_t now) {
@@ -65,7 +135,18 @@ namespace coop::dialogue {
     void OnLocalEvent(const char* flow, const char* entry, bool accepted, bool replay) {
         if (!accepted || replay || coop::config::g_Dialogue == static_cast<unsigned>(Mode::Individual))
             return;
-        if (!IsConversation(flow, entry) || Repeated(s_Sent, 0, flow, entry, RepeatMs, coop::clock::NowMs()))
+        if (!IsConversation(flow, entry))
+            return;
+        const auto now = coop::clock::NowMs();
+        const auto stage = coop::game::ReadLoadedStage();
+        CloseLocal(now);
+        s_Local = {};
+        s_Local.m_Stage = stage.m_Revision;
+        if (s_Conversation == 0)
+            s_Conversation = static_cast<unsigned>(now);
+        s_Local.m_Conversation = ++s_Conversation;
+        std::snprintf(s_Flow, sizeof(s_Flow), "%s", flow);
+        if (Repeated(s_Sent, 0, flow, entry, RepeatMs, now))
             return;
         coop::cutscene::Demo talk;
         std::snprintf(talk.m_Event, sizeof(talk.m_Event), "%s", flow);
@@ -76,7 +157,33 @@ namespace coop::dialogue {
                 pushed ? "annonce au partenaire" : "non annonce (file pleine)");
     }
 
+    void OnLocalLine(const char* file, const char* label) {
+        constexpr char Prefix[] = "EventFlowMsg/";
+        if (s_Flow[0] == '\0' || s_Local.m_Stage == 0 || !coop::cutscene::IsEventActive() ||
+            std::strncmp(file, Prefix, sizeof(Prefix) - 1) != 0)
+            return;
+        const char* bank = file + sizeof(Prefix) - 1;
+        if (std::strcmp(bank, s_Flow) != 0 || !MessageToken(bank) || !MessageToken(label) ||
+            std::strlen(label) >= sizeof(s_Local.m_Label) || std::strncmp(label, "Near", 4) == 0 ||
+            std::strcmp(label, s_Local.m_Label) == 0)
+            return;
+        std::snprintf(s_Local.m_Bank, sizeof(s_Local.m_Bank), "%s", bank);
+        std::snprintf(s_Local.m_Label, sizeof(s_Local.m_Label), "%s", label);
+        ++s_Local.m_Page;
+        PublishLocal(coop::clock::NowMs());
+    }
+
     void OnFrame() {
+        const auto now = coop::clock::NowMs();
+        const auto stage = coop::game::ReadLoadedStage();
+        const bool busy = coop::cutscene::IsEventActive();
+        if (s_Local.m_Label[0] != '\0') {
+            if (!busy || s_Local.m_Stage != stage.m_Revision)
+                CloseLocal(now);
+            else if (now - s_Local.m_SeenAt >= 800)
+                PublishLocal(now);
+        }
+        UpdateSpectator(now, stage, busy);
         coop::cutscene::Demo talk;
         for (int n = 0; n < 4 && g_Incoming.Pop(talk); n++) {
             if (coop::config::g_Dialogue == static_cast<unsigned>(Mode::Individual))

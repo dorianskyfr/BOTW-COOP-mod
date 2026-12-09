@@ -68,4 +68,16 @@ namespace coop::dialogue {
 
     /* Réglage dialogue= de botw-coop.txt (écrit par le lanceur). */
     enum class Mode { Individual = 0, Invite = 1, Shared = 2 };
+
+    constexpr bool MessageToken(const char* text) {
+        if (*text == '\0')
+            return false;
+        for (; *text; ++text) {
+            const char c = *text;
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+                (c >= '0' && c <= '9') || c == '_'))
+                return false;
+        }
+        return true;
+    }
 }

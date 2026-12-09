@@ -18,6 +18,7 @@
 #include "beast_rotate.hpp"
 #include "cutscene.hpp"
 #include "dialogue.hpp"
+#include "dialogue_rules.hpp"
 #include "enemy_life.hpp"
 #include "flags.hpp"
 #include "clock.hpp"
@@ -154,42 +155,79 @@ namespace coop::net_probe {
         constexpr int   SockStream = 1;
         constexpr int   SockDgram  = 2;
         constexpr short PollIn     = 0x0001;
+        constexpr short PollOut    = 0x0004;
 
         void SleepMs(std::int64_t ms) {
             /* nn::TimeSpan = nanosecondes sur 64 bits, par valeur (verifie : NOTES 1 quater). */
             s_Api.m_SleepThread(ms * 1000000LL);
         }
 
+        int ConnectDesktop(unsigned port, int type) {
+            const int fd = s_Api.m_Socket(AfInet, type, 0);
+            if (fd < 0)
+                return -1;
+            const SockAddrIn address {sizeof(SockAddrIn), AfInet,
+                {static_cast<std::uint8_t>(port >> 8), static_cast<std::uint8_t>(port)}, {127, 0, 0, 1}, {}};
+            if (s_Api.m_Connect(fd, &address, sizeof(address)) == 0)
+                return fd;
+            s_Api.m_Close(fd);
+            return -1;
+        }
+
+        void SendDesktopDialogue(unsigned port, std::uint64_t now) {
+            static int fd = -1;
+            static std::uint64_t lastSent = 0, retryAt = 0;
+            coop::dialogue::Spectator dialogue;
+            if (now < retryAt || !coop::dialogue::g_Spectator.TryLoad(dialogue) || dialogue.m_At <= lastSent)
+                return;
+            if (fd < 0 && (fd = ConnectDesktop(port, SockStream)) < 0) {
+                retryAt = now + 2000;
+                return;
+            }
+            char data[1088];
+            int length = std::snprintf(data, sizeof(data), "HUDD HIDE");
+            if (dialogue.m_From > 0) {
+                length = std::snprintf(data, sizeof(data), "HUDD %d %u %u %u ", dialogue.m_From,
+                    dialogue.m_Conversation, dialogue.m_Page, dialogue.m_Mode);
+                constexpr char Hex[] = "0123456789abcdef";
+                for (const auto* p = reinterpret_cast<const unsigned char*>(dialogue.m_Text); *p; ++p) {
+                    data[length++] = Hex[*p >> 4];
+                    data[length++] = Hex[*p & 15];
+                }
+            }
+            data[length++] = '\n';
+            PollFd poll {fd, PollOut, 0};
+            if (s_Api.m_Poll(&poll, 1, 0) == 1 && (poll.m_Revents & PollOut) != 0 &&
+                s_Api.m_Send(fd, data, static_cast<std::size_t>(length), 0) == length) {
+                lastSent = dialogue.m_At;
+                return;
+            }
+            s_Api.m_Close(fd);  // Connexion partielle : le panneau ecarte la ligne non terminee.
+            fd = -1;
+            retryAt = now + 2000;
+        }
+
         void SendDesktopHud() {
             const auto port = coop::config::g_DesktopHudPort.load(std::memory_order_relaxed);
             if (port == 0)
                 return;
+            const auto now = coop::clock::NowMs();
+            SendDesktopDialogue(port, now);
             static int fd = -1;
             static std::uint64_t lastSent = 0, retryAt = 0;
             coop::status::HudSample sample;
-            const auto now = coop::clock::NowMs();
             if (now < retryAt || !coop::status::g_Hud.TryLoad(sample) || sample.m_TimeMs <= lastSent)
                 return;
-            if (fd < 0) {
-                fd = s_Api.m_Socket(AfInet, SockDgram, 0);
-                const SockAddrIn address {sizeof(SockAddrIn), AfInet,
-                    {static_cast<std::uint8_t>(port >> 8), static_cast<std::uint8_t>(port)}, {127, 0, 0, 1}, {}};
-                if (fd < 0 || s_Api.m_Connect(fd, &address, sizeof(address)) != 0) {
-                    if (fd >= 0)
-                        s_Api.m_Close(fd);
-                    fd = -1;
-                    retryAt = now + 2000;
-                    return;
-                }
+            if (fd < 0 && (fd = ConnectDesktop(port, SockDgram)) < 0) {
+                retryAt = now + 2000;
+                return;
             }
             char packet[96];
             const int size = sample.m_Visible
                 ? std::snprintf(packet, sizeof(packet), "HUD1 %d %d %d %d %d %d", sample.m_Peer,
                     sample.m_Life, sample.m_MaxLife, sample.m_Meters, sample.m_Direction, sample.m_Revived)
                 : std::snprintf(packet, sizeof(packet), "HUD1 HIDE");
-            // Datagramme local, jamais attendu ni retransmis au relais.
-            constexpr int DontWait = 0x80;
-            if (s_Api.m_Send(fd, packet, static_cast<std::size_t>(size), DontWait) == size)
+            if (s_Api.m_Send(fd, packet, static_cast<std::size_t>(size), 0) == size)
                 lastSent = sample.m_TimeMs;
             else {
                 s_Api.m_Close(fd);
@@ -200,7 +238,7 @@ namespace coop::net_probe {
                 char name[224];
                 const int length = std::snprintf(name, sizeof(name), "HUDNAME %d %s", sample.m_Peer,
                     sample.m_Peer == s_NicknameFrom ? s_NicknameHex : "-");
-                s_Api.m_Send(fd, name, static_cast<std::size_t>(length), DontWait);
+                s_Api.m_Send(fd, name, static_cast<std::size_t>(length), 0);
             }
         }
 
@@ -641,6 +679,28 @@ namespace coop::net_probe {
             } else if (coop::cutscene::Demo tk; std::sscanf(line, "TALK %d %47s %47s", &tk.m_From, tk.m_Event, tk.m_Entry) == 3) {
                 tk.m_Ms = coop::clock::NowMs();
                 coop::dialogue::g_Incoming.Push(tk);
+            } else if (std::strncmp(line, "TLINE ", 6) == 0) {
+                coop::dialogue::Line cue;
+                char stage[64], trailing;
+                if (std::sscanf(line, "TLINE %d %u %u %47s %47s %63s %c", &cue.m_From,
+                    &cue.m_Conversation, &cue.m_Page, cue.m_Bank, cue.m_Label, stage, &trailing) != 6 ||
+                    cue.m_Conversation == 0 || cue.m_Page == 0)
+                    return;
+                if (std::strcmp(cue.m_Bank, "-") == 0 && std::strcmp(cue.m_Label, "-") == 0)
+                    cue.m_Bank[0] = cue.m_Label[0] = '\0';
+                else if (!coop::dialogue::MessageToken(cue.m_Bank) || !coop::dialogue::MessageToken(cue.m_Label)
+                    || std::strncmp(cue.m_Label, "Near", 4) == 0)
+                    return;
+                cue.m_Scope = ScopeFromPeer(cue.m_From, stage);
+                if (cue.m_Scope.m_PeerTrack == 0)
+                    return;
+                coop::dialogue::Line previous;
+                if (coop::dialogue::g_RemoteLine.TryLoad(previous) && previous.m_Scope.Matches(cue.m_Scope) &&
+                    (previous.m_Conversation > cue.m_Conversation ||
+                     (previous.m_Conversation == cue.m_Conversation && previous.m_Page > cue.m_Page)))
+                    return;
+                cue.m_SeenAt = coop::clock::NowMs();
+                coop::dialogue::g_RemoteLine.Store(cue);
             } else if (coop::beast_rotate::Msg bm; std::sscanf(line, "DROT %d %x %f %x", &bm.m_From, &bm.m_Hash, &bm.m_Angle,
                            reinterpret_cast<unsigned*>(&bm.m_Mask)) >= 3) {
                 /* 4e valeur facultative : drapeaux d'etat (bits) ; absente = inconnue (-1). Au-dela de 8 bits : ignoree. */
@@ -1402,6 +1462,15 @@ namespace coop::net_probe {
                     for (int n = 0; n < 4 && used + 112 < sizeof(posBuf) && coop::dialogue::g_Outgoing.Pop(dm); n++)
                         used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
                             "TALK %s %s\n", dm.m_Event, dm.m_Entry));
+                    static std::uint64_t lastDialogueSent = 0;
+                    coop::dialogue::Line cue;
+                    if (canSendSpatial && used + 196 < sizeof(posBuf) && coop::dialogue::g_LocalLine.TryLoad(cue) &&
+                        cue.m_Page != 0 && cue.m_Stage == spatialStage.m_Revision && cue.m_SeenAt > lastDialogueSent) {
+                        used += static_cast<std::size_t>(std::snprintf(posBuf + used, sizeof(posBuf) - used,
+                            "TLINE %u %u %s %s %s\n", cue.m_Conversation, cue.m_Page,
+                            cue.m_Bank[0] ? cue.m_Bank : "-", cue.m_Label[0] ? cue.m_Label : "-", spatialStage.m_Key));
+                        lastDialogueSent = cue.m_SeenAt;
+                    }
                     /* Inclinaison des Creatures divines (DROT). */
                     coop::beast_rotate::Msg bm;
                     for (int n = 0; n < 4 && used + 48 < sizeof(posBuf) && coop::beast_rotate::g_Outgoing.Pop(bm); n++)

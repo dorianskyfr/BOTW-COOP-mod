@@ -1,6 +1,7 @@
 #include "notify.hpp"
 
 #include "clock.hpp"
+#include "dialogue.hpp"
 #include "game.hpp"
 
 #include "lib.hpp"
@@ -80,20 +81,20 @@ namespace coop::notify {
             return s != nullptr && s->m_Str != nullptr && std::strcmp(s->m_Str, text) == 0;
         }
 
-#ifdef COOP_TEST_RUTA
-        constexpr std::uintptr_t ShowDialogue = 0x13e9228;
         constexpr std::uintptr_t OpenConversation = 0x13e8d68;
-
-        /* Dernier texte de dialogue journalise (fil du jeu ; getMessage est appele depuis l'interface). */
-        char s_LastDialogue[160];
-        std::uintptr_t s_LastDialogueCaller = 0;
-        std::uint32_t s_DialogueLogs = 0;
 
         bool IsDialogueBank(const SafeString* file, const SafeString* label) {
             constexpr char Prefix[] = "EventFlowMsg/";
             return file != nullptr && file->m_Str != nullptr && label != nullptr && label->m_Str != nullptr &&
                 std::strncmp(file->m_Str, Prefix, sizeof(Prefix) - 1) == 0;
         }
+
+#ifdef COOP_TEST_RUTA
+        constexpr std::uintptr_t ShowDialogue = 0x13e9228;
+        /* Dernier texte de dialogue journalise (fil du jeu ; getMessage est appele depuis l'interface). */
+        char s_LastDialogue[160];
+        std::uintptr_t s_LastDialogueCaller = 0;
+        std::uint32_t s_DialogueLogs = 0;
 
         void NoteDialogueMessage(const char* file, const char* label, std::uintptr_t caller,
             const char* kind, std::uint32_t length = 0) {
@@ -134,6 +135,7 @@ namespace coop::notify {
                 return accepted;
             }
         };
+#endif
 
         /* Les actions lisant MessageId ouvrent cette boite via main+0x13f3758, leur resolveur de texte. */
         HOOK_DEFINE_TRAMPOLINE(OpenConversationHook) {
@@ -141,13 +143,15 @@ namespace coop::notify {
                 void* actor, unsigned closeOption, unsigned option1, unsigned option2, unsigned option3, float duration) {
                 const int accepted = Orig(manager, file, label, actor, closeOption, option1, option2, option3, duration);
                 if (accepted == 1 && IsDialogueBank(file, label)) {
+                    coop::dialogue::OnLocalLine(file->m_Str, label->m_Str);
+#ifdef COOP_TEST_RUTA
                     const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
                     NoteDialogueMessage(file->m_Str, label->m_Str, caller, "boite principale acceptee");
+#endif
                 }
                 return accepted;
             }
         };
-#endif
 
         /* Vtable des SafeString du jeu, relevee au premier appel de getMessage (LookupMessage s'en sert). */
         std::atomic<std::uintptr_t> s_SafeStringVtable { 0 };
@@ -182,8 +186,8 @@ namespace coop::notify {
         GetMessageHook::InstallAtOffset(GetMessage);
 #ifdef COOP_TEST_RUTA
         ShowDialogueHook::InstallAtOffset(ShowDialogue);
-        OpenConversationHook::InstallAtOffset(OpenConversation);
 #endif
+        OpenConversationHook::InstallAtOffset(OpenConversation);
         s_Installed = true;
         Logging.Log("[botw-coop] messages : crochet pose sur main+0x%lx", GetMessage);
     }
@@ -198,15 +202,33 @@ namespace coop::notify {
         const SafeString f {vtable, file}, l {vtable, label};
         MessageString text {nullptr, 0};
         if (GetMessageHook::Orig(&f, &l, &text) != 0 || text.m_Text == nullptr || text.m_Length == 0 ||
-            text.m_Length > 64 || !coop::game::CanReadMemory(reinterpret_cast<std::uintptr_t>(text.m_Text), text.m_Length * 2))
+            text.m_Length > 512 || !coop::game::CanReadMemory(reinterpret_cast<std::uintptr_t>(text.m_Text), text.m_Length * 2))
             return false;
-        /* UTF-16 -> UTF-8 (plan multilingue de base ; les balises de controle du texte, < 0x20, sont omises). */
+        /* Texte MSBT en UTF-16. Les balises embarquent des parametres binaires, pas des caracteres. */
         std::size_t n = 0;
-        for (std::uint32_t i = 0; i < text.m_Length; i++) {
-            const std::uint32_t c = text.m_Text[i];
+        for (std::uint32_t i = 0; i < text.m_Length;) {
+            std::uint32_t c = text.m_Text[i++];
+            if (c == 0)
+                break;
+            if (c == 0x0e || c == 0x0f) {
+                const unsigned header = c == 0x0e ? 3 : 2;
+                if (header > text.m_Length - i)
+                    break;
+                const unsigned tail = c == 0x0e ? (text.m_Text[i + 2] + 1u) / 2u : 0;
+                i += header + tail;
+                continue;
+            }
+            if (c == '\r' || c == '\n' || c == '\t')
+                c = ' ';
             if (c < 0x20)
                 continue;
-            const std::size_t need = c < 0x80 ? 1 : c < 0x800 ? 2 : 3;
+            if (c >= 0xd800 && c <= 0xdfff) {
+                if (c < 0xdc00 && i < text.m_Length && text.m_Text[i] >= 0xdc00 && text.m_Text[i] <= 0xdfff)
+                    c = 0x10000 + (c - 0xd800) * 1024 + (text.m_Text[i++] - 0xdc00);
+                else
+                    c = 0xfffd;
+            }
+            const std::size_t need = c < 0x80 ? 1 : c < 0x800 ? 2 : c < 0x10000 ? 3 : 4;
             if (n + need >= cap)
                 break;
             if (need == 1) {
@@ -214,8 +236,13 @@ namespace coop::notify {
             } else if (need == 2) {
                 out[n++] = static_cast<char>(0xc0 | (c >> 6));
                 out[n++] = static_cast<char>(0x80 | (c & 0x3f));
-            } else {
+            } else if (need == 3) {
                 out[n++] = static_cast<char>(0xe0 | (c >> 12));
+                out[n++] = static_cast<char>(0x80 | ((c >> 6) & 0x3f));
+                out[n++] = static_cast<char>(0x80 | (c & 0x3f));
+            } else {
+                out[n++] = static_cast<char>(0xf0 | (c >> 18));
+                out[n++] = static_cast<char>(0x80 | ((c >> 12) & 0x3f));
                 out[n++] = static_cast<char>(0x80 | ((c >> 6) & 0x3f));
                 out[n++] = static_cast<char>(0x80 | (c & 0x3f));
             }

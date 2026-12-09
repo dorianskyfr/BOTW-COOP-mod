@@ -6,7 +6,14 @@
 #include <cstring>
 
 using coop::dialogue::IsConversation;
+using coop::dialogue::MessageToken;
 using coop::dialogue::NpcLabel;
+
+static_assert(MessageToken("RitoUmayadoMini_HotRecipe"));
+static_assert(MessageToken("talk03"));
+static_assert(!MessageToken("../talk03"));
+static_assert(!MessageToken("talk 03"));
+static_assert(!MessageToken(""));
 
 static bool Label(const char* flow, const char* entry, const char* expected) {
     char out[32];

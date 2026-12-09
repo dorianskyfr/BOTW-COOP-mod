@@ -7,6 +7,10 @@ Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
+**2026-12-09 — Répliques de Lester.** Deux Eden avec le point préparé `medoh-depart-equipe`, J1 en anglais et J2 en français. Le relais reçoit les cinq identifiants de la boîte principale et la fermeture. J2 résout `talk10` dans le jeu, à 7 m de J1. Le panneau Windows, les modes Invitation et Partage et le filtrage des répliques périmées sont implémentés. [Journal et limites de l’essai](docs/evidence/2026-12-09_dialogue-spectateur_eden.log)
+
+**2026-12-09 — Pilotage de la Bête.** Le pilote privilégie le secteur extérieur du tir réussi sur l’œil 09. Un test reprend les coordonnées observées et vérifie que le pilote conserve ce poste. Régression automatique vérifiée. Le nouvel essai de tir en jeu et la fin restent ouverts.
+
 **2026-12-09 — Mesure des vrais tirs de la Bête.** `tools/beast_trace.py` relève les PV, les masques natifs et les collisions des deux instances sur une même horloge hôte. Il renouvelle ses abonnements lors des reconnexions. Le pilote conserve un poste de tir atteint même sans œil imposé par `--weak-index`. Les 45 tests du pilote de combat passent. Les relevés en jeu utilisent deux copies de `bete-ciblage-direct` vérifiées par SHA-256.
 
 **2026-12-09 — Impacts retardés de la Bête.** Le relais annule un impact indexé encore en file quand sa tentative se ferme sur la même carte. Deux essais de sockets à 250 ms reproduisent la fermeture et la réouverture dans le même lot TCP. L’ancien impact est écarté et l’impact suivant arrive dans la nouvelle tentative. Les 279 essais du relais passent.

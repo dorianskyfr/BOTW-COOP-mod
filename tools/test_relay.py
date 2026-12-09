@@ -911,6 +911,44 @@ def beast_eye_delay_tests(check):
         relay.wait()
 
 
+def dialogue_line_tests(check):
+    port = free_port()
+    relay = start_relay(port, None, "--lag", "140")
+    players = []
+    bank = "RitoUmayadoMini_HotRecipe"
+    try:
+        a, b, away = [Fake(port) for _ in range(3)]
+        players.extend((a, b, away))
+        a.send(f"{MTX}\nSTATE")
+        b.send(f"{MTX}\nSTATE")
+        away.send(f"{MTX_MATRIX} 0 CDungeon/Dungeon061\nSTATE")
+        for player in players:
+            player.expect("STATEEND")
+
+        a.send(f"TLINE 17 1 {bank} Near00 MainField\nTLINE 17 1 {bank} talk03 MainField")
+        check("réplique : premier identifiant livré au partenaire, sans bulle Near",
+              b.expect("TLINE ") == f"TLINE {a.pid} 17 1 {bank} talk03 MainField")
+        away.send("STATE")
+        away.expect("STATEEND")
+        check("réplique : aucune livraison dans une autre scène ni inclusion dans STATE", not away.take("TLINE "))
+
+        a.send(f"TLINE 17 2 {bank} talk00 MainField\nTLINE 17 1 {bank} talk03 MainField\nTLINE 17 3 - - MainField")
+        page = b.expect("TLINE ")
+        end = b.expect("TLINE ")
+        check("réplique : page suivante, réplique périmée écartée, fermeture explicite",
+              page == f"TLINE {a.pid} 17 2 {bank} talk00 MainField" and end == f"TLINE {a.pid} 17 3 - - MainField")
+
+        a.send(f"TLINE 18 1 {bank} talk03 MainField\n{MTX_MATRIX} 0 CDungeon/Dungeon061")
+        b.send("STATE")
+        b.expect("STATEEND")
+        check("réplique : la sortie de carte annule une ligne en attente", not b.take("TLINE "))
+    finally:
+        for player in players:
+            player.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_visit_tests(check):
     """Les dégâts en file et les tentatives suivent la visite de chaque participant."""
     port = free_port()
@@ -1982,6 +2020,7 @@ def main():
     encounter_progress_tests(check)
     beast_eye_tests(check)
     beast_eye_delay_tests(check)
+    dialogue_line_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")
