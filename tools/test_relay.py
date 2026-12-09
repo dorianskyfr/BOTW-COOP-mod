@@ -1775,15 +1775,23 @@ def main():
         b.take("EAS")   # annonces de teleportation retransmises (verifiees plus bas pour les noms invalides)
         # NOTES 6.11 : distances calculees par le serveur (position des joueurs, position de l'ennemi annoncee par
         # son proprietaire). B annonce 40 m (copie en retard), mais sa position le met a 10 m, contre 30 m pour A.
-        a.send("MTX 1 0 0 30 0 1 0 0 0 0 1 0 0 MainField")
-        b.send("MTX 1 0 0 10 0 1 0 0 0 0 1 0 0 MainField")
+        pose_a = "MTX 1 0 0 30 0 1 0 0 0 0 1 0 0 MainField"
+        pose_b = "MTX 1 0 0 10 0 1 0 0 0 0 1 0 0 MainField"
+        a.send(pose_a)
+        b.send(pose_b)
+        # TCP ne garantit l'ordre que sur une connexion. Attendre la diffusion
+        # des deux poses avant de comparer les distances calculees par le relais.
+        b.expect("MTX 1 " + pose_a[4:])
+        a.expect("MTX 2 " + pose_b[4:])
         enemy0 = "1 0 0 0 0 1 0 0 0 0 1 0"
         a.send(f"EMTX cafe0002 5.0 {enemy0}")
         line = b.expect("EOWN 1 cafe0002")
         check("arbitre (distances du serveur) : le premier qui annonce l'ennemi fait foi", line.startswith("EOWN 1 cafe0002 "), line)
         time.sleep(1.6)
-        a.send("MTX 1 0 0 30 0 1 0 0 0 0 1 0 0 MainField")
-        b.send("MTX 1 0 0 10 0 1 0 0 0 0 1 0 0 MainField")
+        a.send(pose_a)
+        b.send(pose_b)
+        b.expect("MTX 1 " + pose_a[4:])
+        a.expect("MTX 2 " + pose_b[4:])
         a.send(f"EMTX cafe0002 5.0 {enemy0}")
         b.send("EDST cafe0002 40.0")
         line = b.expect("EOWN 2 cafe0002")
