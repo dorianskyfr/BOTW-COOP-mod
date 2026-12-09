@@ -36,3 +36,34 @@ d'apparition sont hérités de la source préparée.
 J1 : (-312.5, 126.9, 546.0), position de l'essai inverse avant le tir 03 du journal 09.
 J2 : (-308.27984, 127.54743, 525.79101), position du tir réel 09 du 9 décembre.
 La géométrie de chaque nouvelle tentative dépend encore de l'orientation de la Bête.
+
+[Chargement de bete-poste-ouest]
+Les deux empreintes du nouveau point concordent après installation.
+L'apparition à 8 PV est confirmée chez J1 et J2 depuis les deux nouvelles positions.
+Les deux positions de départ sont à plus de 60 m de l'acteur. Les joueurs
+avancent par la manette jusqu'à 53,25 m et 53,34 m avant la rencontre commune.
+19:48:26.670 joueur 1 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+19:48:28.549 joueur 2 : present dans la rencontre 9b3e2eff (8/8 PV, MainField)
+19:48:28.549 rencontre 9b3e2eff ouverte (J1, J2), tentative n.2, vie 8
+Captures au chargement : 2026-12-09_bete-poste-ouest_j1.png et 2026-12-09_bete-poste-ouest_j2.png.
+J2 est encore à portée d'un Gardien de la plaine.
+
+[Essai du poste ouest sur 04]
+J2 sélectionne 04 lors de l'ouverture du groupe 00, 04, 09.
+J2 entre en visée entre 21 et 25 m. Les mouvements de l'œil déclenchent
+de nouveaux déplacements avant l'alignement. Le feu réduit la vie de J2.
+Après 120 s et 797 relevés : 0 tir, 0 touche, aucune annonce ENEYE.
+
+[Deuxième ouverture, même rencontre]
+263015 ms J1 : actifs 00000211 (00, 04, 09), restants 00023fff, 8 PV
+271265 ms J2 : actifs 00000828 (03, 05, 11), restants 00023fff, 8 PV
+La seconde ouverture montre deux groupes natifs différents pendant la
+même tentative. Les PV et le masque des points faibles restants concordent.
+L'essai confirme la divergence des groupes actifs. Il ne valide aucun impact.
+
+[Correctifs du pilote vérifiés automatiquement après l'essai]
+Depuis un poste déjà atteint, un petit écart conserve la visée si la
+distance et l'angle restent autorisés. L'option --weak-candidates permet
+de suivre plusieurs nouveaux yeux et de changer de cible au cycle suivant.
+La reprise consiste à charger bete-poste-ouest, entrer dans le rayon de la
+rencontre sans passer devant le Gardien, puis essayer --weak-candidates 3 4 5 11.

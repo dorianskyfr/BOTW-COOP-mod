@@ -36,7 +36,7 @@ def around_disk(player, goal, center, clearance):
     return r * math.cos(around) - dx, r * math.sin(around) - dz
 
 
-def plan_flank(player, eye, body, near, far, shot_range, turn):
+def plan_flank(player, eye, body, near, far, shot_range, turn, *, settled=False):
     """Chercher un poste de tir exterieur dans la fenetre de portee.
 
     Le disque au sol est une estimation de l'encombrement. Sa position suit
@@ -56,8 +56,16 @@ def plan_flank(player, eye, body, near, far, shot_range, turn):
     goal = (eye[0] + radius * math.cos(heading), eye[2] + radius * math.sin(heading))
     move = (goal[0] - player[0], goal[1] - player[2])
     gap = math.hypot(*move)
-    if gap <= 3.0 and (shot_range <= 0 or math.dist(player, eye) < shot_range):
+    in_range = shot_range <= 0 or math.dist(player, eye) < shot_range
+    if in_range and gap <= 3.0:
         return Flank(gap, None)
+    if in_range and settled and gap <= 6.0:
+        # Laisser le pilote finir de viser depuis un poste atteint si l'oeil bouge un peu.
+        dx, dz = player[0] - eye[0], player[2] - eye[2]
+        flat = math.hypot(dx, dz)
+        aligned = dx * math.cos(heading) + dz * math.sin(heading) >= flat * math.cos(math.radians(22))
+        if near <= flat <= far and aligned:
+            return Flank(gap, None)
     if gap < 0.1:
         return None
 

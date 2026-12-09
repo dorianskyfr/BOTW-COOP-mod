@@ -323,6 +323,17 @@ class CombatAimTests(unittest.TestCase):
         self.assertFalse(fighter.drawn)
         self.assertEqual(fighter.shots, 0)
 
+    def test_beast_changes_targets_when_only_another_candidate_remains_open(self):
+        fighter = BowFighter(Pad(), options(target="9b3e2eff", weak_candidates=[3, 4, 5]))
+        boss = b" E,9b3e2eff,0,0,-2500000,8,8"
+        bodies = b" K,0,0,0,-250 K,3,0,0,-250 K,4,0,0,-250 K,9,0,0,-250"
+        first = Sample.parse(line(1000000, enemy=b"Q,211,2" + bodies + boss))
+        fighter.update(first, 10.0)
+        self.assertEqual(fighter.weak_key, 0x7EA00004)
+        second = Sample.parse(line(1100000, enemy=b"Q,828,4" + bodies + boss))
+        fighter.update(second, 10.4)
+        self.assertEqual(fighter.weak_key, 0x7EA00003)
+
     def test_beast_pilot_does_not_count_partner_damage_during_a_local_shot(self):
         pad = Pad()
         fighter = BowFighter(pad, options(target="9b3e2eff", weak_index=0))
@@ -386,6 +397,24 @@ class CombatAimTests(unittest.TestCase):
         self.assertTrue(fighter.flank_ready)
         fighter.update(Sample.parse(line(1100000, enemy=b"Q,0,2" + boss)), 10.1)
         self.assertEqual(motion[-1], {"ms": 150})
+
+    def test_beast_flank_keeps_aim_during_small_shifts_and_rejects_bad_angles(self):
+        body, eye = (0.0, 0.0, -45.0), (0.0, 0.0, -15.0)
+        fighter = BowFighter(Pad(), options(keep=(10, 20), fire_within=24))
+        fighter.beast_center = body
+        sample = Sample.parse(line(1000000))
+        target = Enemy(0x7EA00004, eye, 8, 8)
+        self.assertEqual(fighter.place_for_beast_eye(sample, target, 10.0), (True, None))
+
+        shifted = replace(sample, player=(4.5, 0.0, 0.0))
+        self.assertEqual(fighter.place_for_beast_eye(shifted, target, 10.1), (True, None))
+
+        # L'avance ne vaut que pour ce secteur deja atteint et un tir encore dans son angle.
+        cold = BowFighter(Pad(), options(keep=(10, 20), fire_within=24))
+        cold.beast_center = body
+        self.assertFalse(cold.place_for_beast_eye(shifted, target, 10.1)[0])
+        too_sideways = replace(sample, player=(5.0, 0.0, -3.0))
+        self.assertFalse(fighter.place_for_beast_eye(too_sideways, target, 10.2)[0])
 
     def test_native_eyes_do_not_replace_another_selected_enemy(self):
         pad = Pad()

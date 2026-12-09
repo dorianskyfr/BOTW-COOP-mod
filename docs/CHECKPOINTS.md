@@ -32,7 +32,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ganon-sanctum-20coeurs` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat et 20 coeurs prepares |
 | `ganon-sanctum-equipe` | ganon | avant-boss | prepared | oui | Sanctum du chateau, devant Ganon, inventaire de combat |
 | `bete-ciblage-direct` | bete | avant-boss | prepared | oui | Plaine de la Bete du Fleau, point de test des yeux |
-| `bete-poste-ouest` | bete | avant-boss | prepared | non | Bete du Fleau au poste ouest |
+| `bete-poste-ouest` | bete | avant-boss | prepared | oui | Bete du Fleau au poste ouest |
 | `sanctuaire-shoda-sah` | sanctuaire | interieur | relocated | oui | Sanctuaire Shoda Sah (Dungeon061), J2 naturel, J1 amene sur l'ascenseur d'entree |
 
 ## bete-ciblage-direct
@@ -65,6 +65,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/E-5 [-308.28, 127.55, 525.79], coeurs 80/80 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_023 12000, Weapon_Bow_071 10000 (equipe), NormalArrow 600 (equipe), ElectricArrow 20, BombArrow 20, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x30, Item_Mushroom_N x20, Item_Fruit_A x20, Animal_Insect_F x5, Item_Cook_C_17 x1.
   Changement : position MainField/E-5 [-231.39, 125.75, 535.89] -> MainField/E-5 [-308.27984, 127.54743, 525.79101].
+- Valide en jeu le 2026-12-09 : Charge sur deux Eden avec deux profils jetables. La Bete apparait a huit PV. Après une courte approche avec la manette, les deux instances rejoignent la meme tentative. ([preuve](../evidence/2026-12-09_bete-poste-ouest_j2.png))
 
 ## chateau-saas-kosah-equipe
 

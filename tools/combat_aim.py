@@ -125,6 +125,8 @@ class BowFighter:
         self.pilot = pilot
         self.args = args
         self.target = int(args.target, 16) if args.target else None
+        eye = getattr(args, "weak_index", None)
+        self.weak_choices = (eye,) if eye is not None else tuple(getattr(args, "weak_candidates", None) or ())
         self.weak_near = getattr(args, "weak_near", 0.0) or 0.0
         self.weak_unlit = bool(getattr(args, "weak_unlit", False))
         self.last_damage_masks = ()
@@ -454,10 +456,9 @@ class BowFighter:
         Masque inconnu (-1) ou vide : aucun, pour ne pas tirer sur un point eteint ou sur le corps."""
         if sample.weak_mask <= 0 or not sample.weak_points:
             return []
-        selected = getattr(self.args, "weak_index", None)
         active = []
         for index, position in sample.weak_points:
-            if selected is not None and index != selected:
+            if self.weak_choices and index not in self.weak_choices:
                 continue
             bit = 31 if index == 17 else index
             if index <= 17 and sample.weak_mask & (1 << bit):
@@ -518,7 +519,7 @@ class BowFighter:
             if candidates:
                 index, position = min(candidates, key=cost_unlit)
                 return Enemy(WEAK_KEY_BASE + index, position, target.life, target.max_life)
-        if target.key == BEAST_KEY and (sample.weak_mask >= 0 or getattr(self.args, "weak_index", None) is not None):
+        if target.key == BEAST_KEY and (sample.weak_mask >= 0 or self.weak_choices):
             if not active and sample.us - getattr(self, "weak_quiet_log", 0) > 5_000_000:
                 self.weak_quiet_log = sample.us
                 self.log(f"aucun point faible allume (masque {sample.weak_mask:08x}, {sample.weak_events} sequences) : pas de tir")
@@ -532,6 +533,7 @@ class BowFighter:
         return min(near, key=lambda e: math.dist(sample.player, e.position))
 
     def place_for_beast_eye(self, sample, enemy, now):
+        holding = self.flank_ready and self.flank_key == enemy.key and not self.misses_in_row
         self.flank_ready = False
         near, far = self.args.keep
         placement = (sample.player, enemy.position, self.beast_center, near, far, self.args.fire_within)
@@ -552,7 +554,7 @@ class BowFighter:
             self.flank_sector += 1
             self.flank_progress = (now, math.inf)
         turn = self.flank_turns[self.flank_sector % len(self.flank_turns)]
-        plan = plan_flank(*placement, turn)
+        plan = plan_flank(*placement, turn, settled=holding)
         if plan is None:
             return False, None
         if plan.move is None:
@@ -793,7 +795,7 @@ class BowFighter:
             self.weak_key = None
             self.track = None
             self.velocity = (0.0, 0.0, 0.0)
-            if ((getattr(self.args, "weak_index", None) is not None or self.flank_ready)
+            if ((self.weak_choices or self.flank_ready)
                     and math.dist(sample.player, enemy.position) < 70):
                 # Attendre au poste exterieur. Revenir au corps pendant chaque fermeture coute un contournement.
                 self.pilot.pad(0, ms=150)
@@ -1121,6 +1123,8 @@ def main():
     weak = cli.add_mutually_exclusive_group()
     weak.add_argument("--weak-index", type=int, choices=range(18), metavar="N",
                       help="Bete : attendre et viser uniquement le point faible N (0 a 17) tant qu'il est allume")
+    weak.add_argument("--weak-candidates", type=int, nargs="+", choices=range(18), metavar="N",
+                      help="viser un point allume parmi ces indices, y compris si le groupe actif change")
     weak.add_argument("--weak-unlit", action="store_true",
                      help="essai : viser un point faible publie (K) meme si aucun n'est annonce allume "
                           "(jamais le corps) ; la vie de la cible dit si la touche compte")
