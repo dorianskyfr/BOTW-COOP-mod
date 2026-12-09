@@ -83,9 +83,10 @@ namespace coop::notify {
 #ifdef COOP_TEST_RUTA
         /* Dernier texte de dialogue journalise (fil du jeu ; getMessage est appele depuis l'interface). */
         char s_LastDialogue[160];
+        std::uintptr_t s_LastDialogueCaller = 0;
         std::uint32_t s_DialogueLogs = 0;
 
-        void NoteDialogueMessage(const char* file, const char* label) {
+        void NoteDialogueMessage(const char* file, const char* label, std::uintptr_t caller, std::uint32_t length) {
             char key[160];
             std::size_t n = 0;
             for (const char* p = file; *p != 0 && n + 2 < sizeof(key); p++)
@@ -94,11 +95,15 @@ namespace coop::notify {
             for (const char* p = label; *p != 0 && n + 1 < sizeof(key); p++)
                 key[n++] = *p;
             key[n] = '\0';
-            if (std::strcmp(key, s_LastDialogue) == 0 || s_DialogueLogs >= 2000)
+            const auto main = exl::util::GetMainModuleInfo().m_Text;
+            const auto offset = caller >= main.m_Start && caller < main.m_Start + main.m_Size ? caller - main.m_Start : 0;
+            if ((offset == s_LastDialogueCaller && std::strcmp(key, s_LastDialogue) == 0) || s_DialogueLogs >= 2000)
                 return;
             std::memcpy(s_LastDialogue, key, n + 1);
+            s_LastDialogueCaller = offset;
             s_DialogueLogs++;
-            Logging.Log("[botw-coop] essai : message de dialogue %s (n.%u)", key, s_DialogueLogs);
+            Logging.Log("[botw-coop] essai : message de dialogue %s (n.%u, appelant main+0x%lx, taille %u)",
+                key, s_DialogueLogs, static_cast<unsigned long>(offset), length);
         }
 #endif
 
@@ -115,14 +120,18 @@ namespace coop::notify {
                     out->m_Length = s_TextLen;
                     return 0;
                 }
+                const int result = Orig(file, label, out);
 #ifdef COOP_TEST_RUTA
-                /* Essai (dialogues, etape 2) : les repliques des PNJ passent-elles par getMessage ?
-                   Journal du fichier et du libelle des textes EventFlowMsg/, sans repetition immediate. */
-                if (file != nullptr && file->m_Str != nullptr && label != nullptr && label->m_Str != nullptr
-                    && std::strncmp(file->m_Str, "EventFlowMsg/", 13) == 0)
-                    NoteDialogueMessage(file->m_Str, label->m_Str);
+                /* Correlater les recherches qui aboutissent avec la boite effectivement visible.
+                   Deux appels du meme libelle par des chemins distincts restent observables. */
+                if (result == 0 && out != nullptr && out->m_Text != nullptr && out->m_Length != 0 &&
+                    file != nullptr && file->m_Str != nullptr && label != nullptr && label->m_Str != nullptr &&
+                    std::strncmp(file->m_Str, "EventFlowMsg/", 13) == 0) {
+                    const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
+                    NoteDialogueMessage(file->m_Str, label->m_Str, caller, out->m_Length);
+                }
 #endif
-                return Orig(file, label, out);
+                return result;
             }
         };
 
