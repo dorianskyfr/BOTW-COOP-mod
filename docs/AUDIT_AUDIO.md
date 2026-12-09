@@ -62,3 +62,11 @@ Les deux profils de test utilisent les trois pantins `GameROMPlayer`. J1 reste i
 Les deux WAV contiennent chacun 1 008 000 trames stéréo à 48 kHz. Durant le premier essai, le niveau mesuré pendant le déplacement recoupe celui du témoin immobile. Le second déplacement, perpendiculaire au premier, mène J2 hors de la plateforme : sa hauteur passe de 246,4 m à 181,1 m. Les prises confirment l’acquisition de la sortie et l’exécution des commandes en jeu. L’audibilité des pas reste indéterminée.
 
 Les prises locales sont `build/runs/audio-wasapi_pas-j2.wav` et `build/runs/audio-wasapi_pas-stable-j2.wav`. Pour reprendre, choisir un terrain plat avec les deux personnages initialement séparés de quelques mètres, puis comparer le même parcours avec `Dummy` et `GameROMPlayer` chez J1. Les enregistrements restent dans le dossier d’essais local.
+
+## Comparaison Dummy et GameROMPlayer du 9 décembre
+
+Deux instances locales d’Eden chargent `medoh-depart-equipe`. J1 reste immobile sur le terrain de l’Écurie de la Piste des Piafs. J2 est muet dans sa configuration Eden et effectue le même aller-retour suivant l’axe Z. La distance observée va de 3,46 à 4,34 m. L’altitude de J2 varie de 4 cm au plus par prise. Le pantin `GameROMPlayer` alterne `Wait` et `Walk` dans le journal du receveur.
+
+Chaque prise dure 22 s. Les plages de référence précèdent et suivent le mouvement. Les niveaux RMS médians des fenêtres d’une seconde passent de 414,5 à 536,4 avec `Dummy` et de 467,2 à 320,5 avec `GameROMPlayer`. Les plages de niveau se recoupent, et la sortie WASAPI reste la sortie Windows commune. Ces mesures n’isolent pas un transitoire attribuable aux pas du pantin.
+
+Le journal donne les plages, les positions et les empreintes des deux WAV. Les WAV sont conservés localement. Les modes de jeu et les sons autres que les pas restent à vérifier sur ce terrain. [Journal et mesures](evidence/2026-12-09_audio-ab_eden.log)
