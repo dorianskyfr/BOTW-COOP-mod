@@ -36,3 +36,11 @@ Le pilote a releve 477 ms entre l'ordre de tir et sa confirmation locale. L'anci
 emploie une origine monotone sans ancrage calendaire. Chaque intervalle est rapporte separement.
 Chez J2, seuls 00 et 04 s'ouvrent au cycle suivant. L'oeil 09 reste eteint avec 7 PV et 00023dff.
 Captures : 2026-12-09_bete-oeil09_j1.png et 2026-12-09_bete-oeil09_j2.png.
+
+[Essai inverse, meme rencontre]
+J2 verifie le CRC de l'arc e2275888. Le premier angle vers l'oeil 04 ne stabilise pas la visee.
+Le contournement par l'est puis l'ouest donne une ligne vers 03. Depuis (-312.5, 126.9, 546.0),
+deux tirs a 18,2 m ne donnent aucune collision d'oeil ni baisse de vie. L'obstruction reste une hypothese.
+Les deux parties restent a 7 PV. Ce passage ne valide aucun impact de J2.
+Pour la reprise, utiliser bete-ciblage-direct, verifier l'arc sorti avant le tir et chercher un angle different vers 03.
+Commande de developpement : --weak-index 3 --keep 12 23 --fire-within 24, depuis un poste exterieur.
