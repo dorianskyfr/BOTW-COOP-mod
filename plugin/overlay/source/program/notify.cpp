@@ -259,7 +259,7 @@ namespace coop::notify {
         return coop::dialogue::RevealPermille(text, length, cursor);
     }
 
-    bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap) {
+    bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap, bool preserveLines) {
         if (out == nullptr || cap == 0)
             return false;
         out[0] = '\0';
@@ -285,9 +285,14 @@ namespace coop::notify {
                 i += header + tail;
                 continue;
             }
-            if (c == '\r' || c == '\n' || c == '\t')
+            if (c == '\r' || c == '\n') {
+                if (preserveLines && c == '\r' && i < text.m_Length && text.m_Text[i] == '\n')
+                    continue;
+                c = preserveLines ? '\n' : ' ';
+            } else if (c == '\t') {
                 c = ' ';
-            if (c < 0x20)
+            }
+            if (c < 0x20 && c != '\n')
                 continue;
             if (c >= 0xd800 && c <= 0xdfff) {
                 if (c < 0xdc00 && i < text.m_Length && text.m_Text[i] >= 0xdc00 && text.m_Text[i] <= 0xdfff)

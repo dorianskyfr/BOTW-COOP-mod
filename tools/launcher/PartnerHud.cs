@@ -346,10 +346,12 @@ sealed class PartnerHud : Form
             ? (Environment.TickCount64 - _pageReceived < 225 ? 0 : _letterStarts.Length)
             : _letterStarts.Length * _reveal / 1000;
         var text = letters == _letterStarts.Length ? _line : _line[.._letterStarts[letters]];
-        _dialogue.SetLine(_dialogueMode == 2 || _joined
-            ? $"{text}\n\nCtrl+K · Quitter" : $"Joueur {_dialogueFrom} parle à un PNJ\n\nCtrl+J · Rejoindre     Ctrl+K · Refuser");
+        bool watching = _dialogueMode == 2 || _joined;
+        _dialogue.SetLine(watching ? text : $"Joueur {_dialogueFrom} parle à un PNJ",
+            watching ? "Ctrl+K · Quitter" : "Ctrl+J · Rejoindre     Ctrl+K · Refuser");
         int panelWidth = width * 68 / 100;
-        int panelHeight = Math.Clamp(height * 24 / 100, 90, 160);
+        int panelHeight = Math.Min(Math.Max(height * 24 / 100, _dialogue.MeasureHeight(watching ? _line : "", panelWidth)),
+            Math.Max(90, height * 45 / 100));
         var bounds = new Rectangle(x + (width - panelWidth) / 2, y + height - panelHeight - 16, panelWidth, panelHeight);
         if (_dialogue.Bounds != bounds)
             _dialogue.Bounds = bounds;
@@ -367,6 +369,9 @@ sealed class PartnerHud : Form
         readonly Label _text = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false,
             ForeColor = Color.FromArgb(249, 242, 219), Padding = new Padding(12, 4, 12, 4) };
 
+        readonly Label _shortcut = new() { Dock = DockStyle.Bottom, Height = 30,
+            TextAlign = ContentAlignment.MiddleCenter, UseMnemonic = false, ForeColor = Color.FromArgb(249, 242, 219) };
+
         public DialoguePanel()
         {
             FormBorderStyle = FormBorderStyle.None;
@@ -375,9 +380,18 @@ sealed class PartnerHud : Form
             BackColor = Color.FromArgb(21, 28, 27);
             Opacity = 0.94;
             Controls.Add(_text);
+            Controls.Add(_shortcut);
         }
 
-        public void SetLine(string line) { if (_text.Text != line) _text.Text = line; }
+        public void SetLine(string line, string shortcut)
+        {
+            if (_text.Text != line) _text.Text = line;
+            if (_shortcut.Text != shortcut) _shortcut.Text = shortcut;
+        }
+
+        public int MeasureHeight(string line, int width) =>
+            TextRenderer.MeasureText(line, _text.Font, new Size(Math.Max(1, width - _text.Padding.Horizontal), 0),
+                TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height + _text.Padding.Vertical + _shortcut.Height;
         protected override bool ShowWithoutActivation => true;
         protected override CreateParams CreateParams
         {

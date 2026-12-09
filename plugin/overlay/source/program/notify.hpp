@@ -19,7 +19,7 @@ namespace coop::notify {
     /* Texte d'un message du jeu (fichier sans extension, ex. « ActorType/NPC », libelle « Npc_Kakariko005_Name »)
        dans la langue du jeu, en UTF-8. Fil du jeu ; faux tant que getMessage n'a pas ete appele une fois par le
        jeu (vtable des SafeString inconnue) ou si le libelle n'existe pas. */
-    bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap);
+    bool LookupMessage(const char* file, const char* label, char* out, std::size_t cap, bool preserveLines = false);
 
     /* Lecture du curseur de la dernière boîte locale acceptée, sur 1000. */
     int DialogueReveal();

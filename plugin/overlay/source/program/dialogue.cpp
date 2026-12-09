@@ -43,6 +43,7 @@ namespace coop::dialogue {
         Spectator s_Spectator;
         coop::session::SpatialScope s_SpectatorScope;
         std::uint64_t s_LastHud = 0;
+        std::uint64_t s_NextLookup = 0;
         bool s_SpectatorVisible = false;
         int PartnerDistance();
 
@@ -94,9 +95,13 @@ namespace coop::dialogue {
             if (changed) {
                 s_SpectatorScope = remote.m_Scope;
                 s_Spectator = {now, remote.m_Conversation, remote.m_Page, mode, remote.m_From, {}};
+                s_NextLookup = now;
+            }
+            if (s_Spectator.m_Text[0] == '\0' && now >= s_NextLookup) {
+                s_NextLookup = now + 500;
                 char file[64];
                 std::snprintf(file, sizeof(file), "EventFlowMsg/%s", remote.m_Bank);
-                if (!coop::notify::LookupMessage(file, remote.m_Label, s_Spectator.m_Text, sizeof(s_Spectator.m_Text))) {
+                if (!coop::notify::LookupMessage(file, remote.m_Label, s_Spectator.m_Text, sizeof(s_Spectator.m_Text), true)) {
                     if (s_SpectatorVisible)
                         g_Spectator.Store({now});
                     s_SpectatorVisible = false;
@@ -178,9 +183,12 @@ namespace coop::dialogue {
             return false;
         const char* bank = file + sizeof(Prefix) - 1;
         if (std::strcmp(bank, s_Flow) != 0 || !MessageToken(bank) || !MessageToken(label) ||
-            std::strlen(label) >= sizeof(s_Local.m_Label) || std::strncmp(label, "Near", 4) == 0 ||
-            std::strcmp(label, s_Local.m_Label) == 0)
+            std::strlen(label) >= sizeof(s_Local.m_Label) || std::strncmp(label, "Near", 4) == 0)
             return false;
+        /* Une nouvelle résolution de la même réplique peut fournir un nouveau panneau natif.
+           La conserver sans changer la page ni remettre le curseur à zéro. */
+        if (std::strcmp(label, s_Local.m_Label) == 0)
+            return true;
         std::snprintf(s_Local.m_Bank, sizeof(s_Local.m_Bank), "%s", bank);
         std::snprintf(s_Local.m_Label, sizeof(s_Local.m_Label), "%s", label);
         ++s_Local.m_Page;
