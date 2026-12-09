@@ -1,0 +1,16 @@
+Eden 0.2.1 / BOTW 1.9.0, deux instances locales, 2026-12-09.
+Point de test prepare medoh-depart-equipe, Ecurie de la Piste des Piafs.
+J2 en module de developpement avec les deux sondes, J1 spectateur a environ 7 m.
+
+J2 s'approche de Lester et appuie sur A pour lui parler.
+Extraits du journal J2, temps natif depuis le lancement de cette instance.
+[61 s] evenement demande : RitoUmayadoMini_HotRecipe / Ready_Npc_RitoHatago001_Near -> accepte
+[61 s] essai : bulle de dialogue acceptee EventFlowMsg/RitoUmayadoMini_HotRecipe:Near00 (n.1, appelant main+0x11c92c8)
+[83.887 s] evenement demande : RitoUmayadoMini_HotRecipe / Ready_Npc_RitoHatago001_Talk -> accepte
+[83.887 s] dialogue : RitoUmayadoMini_HotRecipe / Ready_Npc_RitoHatago001_Talk annonce au partenaire
+
+J1 recoit le bandeau "J2 parle a Lester (7 m)" sur les deux passages, avant et apres l'ajout de la sonde.
+J2 voit la replique dans la boite principale. Capture : 2026-12-09_dialogue-lester_j2.png.
+Le libelle Near00 est issu de la bulle precedente. Aucun identifiant EventFlowMsg de la replique affichee
+dans la boite principale n'a ete releve par GetMessage ou ShowDialogue sur ce passage.
+Aucun evenement de quete ni texte n'est declenche chez J1 par les sondes.

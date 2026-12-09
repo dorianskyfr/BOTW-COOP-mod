@@ -81,10 +81,18 @@ namespace coop::notify {
         }
 
 #ifdef COOP_TEST_RUTA
+        constexpr std::uintptr_t ShowDialogue = 0x13e9228;
+
         /* Dernier texte de dialogue journalise (fil du jeu ; getMessage est appele depuis l'interface). */
         char s_LastDialogue[160];
         std::uintptr_t s_LastDialogueCaller = 0;
         std::uint32_t s_DialogueLogs = 0;
+
+        bool IsDialogueBank(const SafeString* file, const SafeString* label) {
+            constexpr char Prefix[] = "EventFlowMsg/";
+            return file != nullptr && file->m_Str != nullptr && label != nullptr && label->m_Str != nullptr &&
+                std::strncmp(file->m_Str, Prefix, sizeof(Prefix) - 1) == 0;
+        }
 
         void NoteDialogueMessage(const char* file, const char* label, std::uintptr_t caller, std::uint32_t length) {
             char key[160];
@@ -102,9 +110,28 @@ namespace coop::notify {
             std::memcpy(s_LastDialogue, key, n + 1);
             s_LastDialogueCaller = offset;
             s_DialogueLogs++;
-            Logging.Log("[botw-coop] essai : message de dialogue %s (n.%u, appelant main+0x%lx, taille %u)",
-                key, s_DialogueLogs, static_cast<unsigned long>(offset), length);
+            if (length == 0) {
+                Logging.Log("[botw-coop] essai : bulle de dialogue acceptee %s (n.%u, appelant main+0x%lx)",
+                    key, s_DialogueLogs, static_cast<unsigned long>(offset));
+            } else {
+                Logging.Log("[botw-coop] essai : message de dialogue %s (n.%u, appelant main+0x%lx, taille %u)",
+                    key, s_DialogueLogs, static_cast<unsigned long>(offset), length);
+            }
         }
+
+        /* Plusieurs demandes de bulles passent directement par le gestionnaire d'interface.
+           Il renvoie 1 apres mise en file, ce qui permet de distinguer les refus natifs. */
+        HOOK_DEFINE_TRAMPOLINE(ShowDialogueHook) {
+            static int Callback(void* manager, const SafeString* file, const SafeString* label,
+                void* actor, unsigned flags, float duration) {
+                const int accepted = Orig(manager, file, label, actor, flags, duration);
+                if (accepted == 1 && IsDialogueBank(file, label)) {
+                    const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
+                    NoteDialogueMessage(file->m_Str, label->m_Str, caller, 0);
+                }
+                return accepted;
+            }
+        };
 #endif
 
         /* Vtable des SafeString du jeu, relevee au premier appel de getMessage (LookupMessage s'en sert). */
@@ -125,8 +152,7 @@ namespace coop::notify {
                 /* Correlater les recherches qui aboutissent avec la boite effectivement visible.
                    Deux appels du meme libelle par des chemins distincts restent observables. */
                 if (result == 0 && out != nullptr && out->m_Text != nullptr && out->m_Length != 0 &&
-                    file != nullptr && file->m_Str != nullptr && label != nullptr && label->m_Str != nullptr &&
-                    std::strncmp(file->m_Str, "EventFlowMsg/", 13) == 0) {
+                    IsDialogueBank(file, label)) {
                     const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
                     NoteDialogueMessage(file->m_Str, label->m_Str, caller, out->m_Length);
                 }
@@ -139,6 +165,9 @@ namespace coop::notify {
 
     void Install() {
         GetMessageHook::InstallAtOffset(GetMessage);
+#ifdef COOP_TEST_RUTA
+        ShowDialogueHook::InstallAtOffset(ShowDialogue);
+#endif
         s_Installed = true;
         Logging.Log("[botw-coop] messages : crochet pose sur main+0x%lx", GetMessage);
     }
