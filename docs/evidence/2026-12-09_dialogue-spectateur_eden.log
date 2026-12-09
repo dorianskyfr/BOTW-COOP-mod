@@ -56,3 +56,19 @@ defilement natif et la reproduction des choix restent ouverts.
 SHA-256 developpement 923852a6572c26537c5f7366d90578fa9afe70f8e9a6788cf0d1f276b65f3b65
 SHA-256 production    91a52980437c25200b70d228aa2833d8c41cf11cfd3d3d597bfc3cf27fcea2f9
 SHA-256 lanceur       9947780116bcc0a96956c89372db2c12727c5e867e6420a87b0c648988f30e3b
+
+[Validation en jeu, changement de replique avec le meme build sur les deux profils]
+J1 reprend une copie du point prepare medoh-depart-equipe. La copie precedente
+du profil d'essai est archivee. Les deux Eden executent le meme module controle
+par le SHA-256 de developpement ci-dessus. J1 marche jusqu'a Lester et appuie sur A.
+15:21:57.739 joueur 1 : replique 21620038/1 RitoUmayadoMini_HotRecipe:talk03 (MainField)
+J2 : spectateur 21620038/1, visite=1 evenement=0 jeu=1 mode=2 distance=6
+J2 : replique talk03 resolue localement (101 octets)
+15:22:23.650 joueur 1 : replique 21620038/2 RitoUmayadoMini_HotRecipe:talk00 (MainField)
+J2 : spectateur 21620038/2, visite=1 evenement=0 jeu=1 mode=2 distance=6
+J2 : replique talk00 resolue localement (110 octets)
+Les captures page1-j1, page1-j2, page2-j1 et page2-j2 montrent le changement dans
+la meme conversation, avec la boite native en anglais chez J1 et le panneau en francais chez J2.
+15:23:03.520 Le relais detecte le depart de J1, qui ferme Eden pendant talk00.
+Le texte se ferme chez J2 et le panneau indique Hors ligne, voir deconnexion-j2.
+Le controle de la bibliotheque retrouve les 48 empreintes SHA-256 attendues.
