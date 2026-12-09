@@ -73,6 +73,7 @@ namespace coop::switch_ai {
             std::uint32_t  m_Hash = 0;          /* 0 : libre */
             std::uintptr_t m_Actor = 0;         /* 0 : pas charge pres de nous en ce moment */
             bool           m_Autonomous = false;
+            bool           m_Pulse = false;
             float          m_Pos[3] = {};
             int            m_On = -1;
             std::uint32_t  m_Ver = 0;           /* version de l'etat connu (Msg::m_Ver) */
@@ -507,7 +508,7 @@ namespace coop::switch_ai {
                     return &t;
                 if (t.m_Actor != 0)
                     continue;
-                if (!t.m_LocalOwned && (idle == nullptr || t.m_LastUse < idle->m_LastUse))
+                if ((!t.m_LocalOwned || t.m_Pulse) && (idle == nullptr || t.m_LastUse < idle->m_LastUse))
                     idle = &t;
                 if (any == nullptr || t.m_LastUse < any->m_LastUse)
                     any = &t;
@@ -599,6 +600,7 @@ namespace coop::switch_ai {
                 *mine = Tracked {};
                 mine->m_Hash = info.m_HashId;
                 mine->m_Autonomous = Autonomous(info.m_Name);
+                mine->m_Pulse = IsTimedPulse(info.m_Name);
                 for (const QuarterTurnSwitch& rotation : QuarterTurnSwitches)
                     if (rotation.m_Hash == info.m_HashId) {
                         mine->m_Rotation = &rotation;
@@ -609,7 +611,9 @@ namespace coop::switch_ai {
             mine->m_Actor = info.m_Actor;
             mine->m_Since = s_Frames;
             mine->m_RemoteUntil = 0;
-            mine->m_Restore = (mine->m_Ver != 0 && !mine->m_Autonomous) ? mine->m_On : -1;
+            /* Une impulsion de la sphère, comme celle de la grille de Ruta, reste liée
+               à la tentative chargée. Garder la version pour écarter les doublons. */
+            mine->m_Restore = RestoreSwitchState(mine->m_Pulse, mine->m_Autonomous, mine->m_Ver, mine->m_On);
             const auto mask = mine->RotationMask();
             if (mask != 0) {
                 mine->m_QuarterTurn = mask == 1 ? 0 : -1;
@@ -654,15 +658,21 @@ namespace coop::switch_ai {
                 if (p.m_Hash == 0)
                     continue;
                 Tracked* t = FindLoaded(p.m_Hash);
-                if (t == nullptr || t->m_On < 0 || s_Frames - t->m_Since < SettleFrames)
-                    continue; /* pas encore charge ou pas encore stable : la demande attend */
+                if (t == nullptr)
+                    continue;
+                if (t->m_Pulse && p.m_Frame < t->m_Since) {
+                    p = Pending {};
+                    continue;
+                }
+                if (t->m_On < 0 || s_Frames - t->m_Since < SettleFrames)
+                    continue; /* pas encore stable : la demande attend */
                 const int want = p.m_On ? 1 : 0;
                 if (!Newer(p.m_Ver, t->m_Ver)) {
                     /* Perimee (rappel d'un etat deja remplace, ou changement croise que l'autre perd) : ignoree. Si notre
                        version l'emporte, on la rappelle tout de suite pour que l'autre s'y range. */
                     /* Meme sans en etre l'auteur : un joueur qui a relance son jeu repart de zero et apprend ainsi la
                        version connue (relecture Codex 3). */
-                    if (Newer(t->m_Ver, p.m_Ver) && t->m_On >= 0 && s_Frames - t->m_LastSend > 30) {
+                    if (!t->m_Pulse && Newer(t->m_Ver, p.m_Ver) && t->m_On >= 0 && s_Frames - t->m_LastSend > 30) {
                         if (Log(*t))
                             Logging.Log("[botw-coop] interrupteur IA : %08x v%u du partenaire plus ancienne que la notre (v%u), rappel", p.m_Hash,
                                 p.m_Ver >> 8, t->m_Ver >> 8);
@@ -787,7 +797,7 @@ namespace coop::switch_ai {
         {
             int sent = 0;
             for (Tracked& t : s_Tracked)
-                if (sent < 2 && t.m_Hash != 0 && t.m_LocalOwned && t.m_On >= 0 && t.m_Ver != 0 && s_Frames - t.m_LastSend >= ResendEvery) {
+                if (sent < 2 && !t.m_Pulse && t.m_Hash != 0 && t.m_LocalOwned && t.m_On >= 0 && t.m_Ver != 0 && s_Frames - t.m_LastSend >= ResendEvery) {
                     Send(t, false);
                     sent++;
                 }

@@ -2,6 +2,7 @@
 
 #include <atomic>
 #include <cstdint>
+#include <string_view>
 
 /*
  * Interrupteurs a IA On/Off partages (NOTES 6.35) : cristaux a frapper (SwitchHit, SwitchHitOnce), leviers
@@ -19,6 +20,14 @@
  *   5 s, arrivee tardive) gardent leur version : un rappel perime ne defait jamais un changement plus recent.
  */
 namespace coop::switch_ai {
+
+    constexpr bool IsTimedPulse(std::string_view name) {
+        return name == "SwitchTimeLimited";
+    }
+
+    constexpr int RestoreSwitchState(bool pulse, bool autonomous, std::uint32_t version, int state) {
+        return !pulse && !autonomous && version != 0 ? state : -1;
+    }
 
     struct Msg {
         std::uint32_t m_Hash = 0;
