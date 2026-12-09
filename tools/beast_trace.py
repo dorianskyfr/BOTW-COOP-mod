@@ -32,16 +32,11 @@ def trace(port, duration, log_prefix):
             pilot = Pilot("127.0.0.1", port, f"{log_prefix}-j{seat}.log")
             pilots.append(pilot)
             pilot.target = seat
+            pilot.subscribe_ruta()
         start = time.monotonic()
         host_start_us = time.time_ns() // 1_000
         deadline = start + duration
-        subscribe_at = start
         while time.monotonic() < deadline and all(p.alive for p in pilots):
-            if time.monotonic() >= subscribe_at:
-                # Le relais retire l'abonnement si le client jeu se deconnecte.
-                for pilot in pilots:
-                    pilot.subscribe_ruta()
-                subscribe_at = time.monotonic() + 1.0
             batch = sorted((received, pilot.target, raw) for pilot in pilots
                            for received, raw in pilot.read_ruta(0.06))
             for received, seat, raw in batch:

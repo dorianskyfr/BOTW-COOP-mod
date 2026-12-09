@@ -63,6 +63,8 @@ class Pilot:
         self.lock = threading.Lock()
         self.ruta_ready = threading.Event()
         self.ruta_frames = deque(maxlen=32)
+        self._ruta_target = None
+        self._ruta_retry_at = 0.0
         self.pos = None          # (x, y, z)
         self.fwd = None          # vecteur "avant" de l'acteur (x, z)
         self.pos_time = 0.0
@@ -210,7 +212,13 @@ class Pilot:
         self.alive = False
 
     def subscribe_ruta(self):
+        if self._ruta_target != self.target:
+            with self.lock:
+                self.ruta_frames.clear()
+                self.ruta_ready.clear()
+            self._ruta_target = self.target
         self.sock.sendall(f"RUTASUB {self.target}\n".encode("ascii"))
+        self._ruta_retry_at = time.monotonic() + 1.0
 
     def read_ruta(self, timeout):
         self.ruta_ready.wait(timeout)
@@ -218,6 +226,14 @@ class Pilot:
             batch = tuple(self.ruta_frames)
             self.ruta_frames.clear()
             self.ruta_ready.clear()
+        if batch:
+            self._ruta_retry_at = batch[-1][0] + 1.0
+        elif self.alive and self._ruta_target == self.target and time.monotonic() >= self._ruta_retry_at:
+            # Le relais ignore l'abonnement avant l'arrivee en jeu et le retire au depart du client.
+            try:
+                self.subscribe_ruta()
+            except OSError:
+                self.alive = False
         return batch
 
     def pad(self, buttons=0, lx=0, ly=0, ms=200):
