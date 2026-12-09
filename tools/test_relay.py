@@ -994,6 +994,54 @@ def dialogue_read_tests(check):
         relay.wait()
 
 
+
+def dialogue_resume_tests(check):
+    port = free_port()
+    relay = start_relay(port, None, "--lag", "140")
+    players = []
+    scene = "MainField"
+    bank = "RitoUmayadoMini_HotRecipe"
+
+    def join(player):
+        player.send(f"{MTX}\nCAP TREAD 1\nSTATE")
+        player.expect("CAP TREAD 1")
+        player.expect("STATEEND")
+
+    try:
+        a, b = [Fake(port) for _ in range(2)]
+        players.extend((a, b))
+        join(a)
+        join(b)
+        page_a = f"TLINE 17 2 {bank} talk00 {scene}"
+        read_a = f"TREAD 17 2 650 {scene}"
+        a.send(f"{page_a}\n{read_a}")
+        b.send(f"TLINE 17 2 {bank} talk05 {scene}\nTREAD 17 2 150 {scene}")
+        check("lecture : deux conversations simultanees gardent leur propre initiateur",
+              a.expect("TLINE ") == f"TLINE {b.pid} 17 2 {bank} talk05 {scene}"
+              and b.expect("TLINE ") == f"TLINE {a.pid} 17 2 {bank} talk00 {scene}"
+              and a.expect("TREAD ") == f"TREAD {b.pid} 17 2 150 {scene}"
+              and b.expect("TREAD ") == f"TREAD {a.pid} 17 2 650 {scene}")
+
+        next_heartbeat = time.monotonic() + .46
+        b.close()
+        a.expect(f"BYE {b.pid}")
+        returning = Fake(port)
+        players.append(returning)
+        join(returning)
+        check("lecture : STATE ne rejoue aucune replique apres la reconnexion",
+              not returning.take("TLINE ") and not returning.take("TREAD "))
+        time.sleep(max(0, next_heartbeat - time.monotonic()))
+        a.send(f"{page_a}\n{read_a}")
+        check("lecture : la replique active et son curseur reviennent au rafraichissement",
+              returning.expect("TLINE ") == f"TLINE {a.pid} 17 2 {bank} talk00 {scene}"
+              and returning.expect("TREAD ") == f"TREAD {a.pid} 17 2 650 {scene}")
+    finally:
+        for player in players:
+            player.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_visit_tests(check):
     """Les dégâts en file et les tentatives suivent la visite de chaque participant."""
     port = free_port()
@@ -2067,6 +2115,7 @@ def main():
     beast_eye_delay_tests(check)
     dialogue_line_tests(check)
     dialogue_read_tests(check)
+    dialogue_resume_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")
