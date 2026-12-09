@@ -1,0 +1,35 @@
+BOTW Coop 1.0.0-rc.4, candidate interne fabriquee le 2026-12-09.
+Sources du module et du lanceur : 7762a46. Protocole v7.
+Commande : powershell -NoProfile -ExecutionPolicy Bypass -File tools/make-release.ps1 -Version 1.0.0-rc.4
+
+[SHA-256]
+botw-coop-mod.zip     b2e0be28e2860869be69728cddba3fa15b8d32a449008d5d5ec67a3fc4fda086
+BotwCoopLauncher.exe 14b465ca4003e4ea4d090dd5c9c905ecb8abcad8210b613b8b345441f45c0ab8
+launcher.json        144f33b2195391634c87921d72ac481d3a4c4feaf4dc3c6e4a7d0a7be30e6c53
+subsdk9              a25eb817796912b10c73b4fe7d2113d4458f401f96d4d02beecefb7679a4ce65
+
+Verification de l'integrite du ZIP et de ses 12 entrees attendues.
+Controle de l'ELF de production : aucun symbole de pilotage ou de telemetrie de
+combat ni commande de modification artificielle de la vie.
+Les archives RC1, RC2 et RC3 sont conservees. SHA256SUMS de RC2 et RC3 verifies.
+Aucune publication GitHub de la candidate.
+
+[Eden : installation et retour arriere]
+Sur t_rc3_release_upgrade, installation RC3 par son lanceur, mise a jour RC4
+depuis l'archive locale par le lanceur RC4, puis restauration de RC3 avec
+--rollback. Le lanceur confirme v1.0.0-rc.3, empreinte du module restaure :
+7c51e4ca74899f4fe38266a8aea74b6450909a4a11383955c68d657782f4e836.
+Les operations utilisent uniquement des profils jetables sous build/.
+
+[Eden : deux profils locaux]
+Le lanceur RC4 installe l'archive, demarre le relais et deux Eden 0.2.1 en BOTW
+1.9.0. L'option de presentation Immediate est desactivee pour cet essai.
+20:10:03 J1 connecte, profil 706ca31c, journal des transferts actif.
+20:10:09 J2 connecte, profil 1b7194ea, journal des transferts actif.
+Ces connexions valident le demarrage des modules distribues. Les choix de
+dialogue, les impacts indexes et l'endurance ne sont pas valides par cet essai.
+
+[Controles]
+Modules de developpement et de production compiles, lanceur construit.
+150 tests Python passes et 8 controles C++ compiles.
+25 points de reprise et 50 empreintes de sauvegardes verifies.

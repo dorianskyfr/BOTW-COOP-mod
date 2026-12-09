@@ -10,7 +10,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | Id | Cible | Etape | Nature | Valide en jeu | Titre |
 |---|---|---|---|---|---|
 | `ruta-interieur-debut` | ruta | interieur | natural | oui | Ruta, entree de la creature, aucun terminal active |
-| `ruta-apres-gardien-j1` | ruta | avant-mecanisme | prepared | non | Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 |
+| `ruta-apres-gardien-j1` | ruta | avant-mecanisme | prepared | oui | Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 |
 | `ruta-t2-equipe` | ruta | avant-mecanisme | prepared | non | Ruta, deux terminaux, inventaire de combat prepare |
 | `ruta-t2-naturel` | ruta | avant-mecanisme | natural | non | Ruta, deux terminaux actives, avant la grande roue |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
@@ -405,6 +405,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 - **J2** : source `build/eden/t_ruta_equipe_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `d4393a8eae6ada89...`), copie SHA-256 `d4393a8eae6ada895b885a2bd01738d0733d00d8a100b818ab906c81bc970f3f`.
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-09 : Charge sur deux profils Eden. Le profil de J1 a rejoint la salle au pied des roues depuis la rampe ouest. Grille et troisieme terminal a valider. ([preuve](evidence/2026-12-09_ruta-reprise-grille_eden.log))
 
 ## ruta-interieur-debut
 

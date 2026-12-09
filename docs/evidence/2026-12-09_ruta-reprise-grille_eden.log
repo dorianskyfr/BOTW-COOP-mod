@@ -1,0 +1,25 @@
+BOTW 1.9.0, deux Eden 0.2.1, module de developpement compile pour la RC4.
+Point prepare ruta-apres-gardien-j1. La preparation porte sur l'equipement
+et le Gardien est vaincu dans la sauvegarde source de J1 uniquement.
+Les deux copies sont verifiees par SHA-256 avant chargement.
+
+Le relais attribue les identifiants dans l'ordre inverse du numero des profils.
+Les positions chargees sont (47.72, 6.00, 6.30) pour le profil 1 (J2 du relais)
+et (48.00, 6.28, 3.00) pour le profil 2 (J1 du relais).
+Les deux posent dans MainFieldDungeon/RemainsWater.
+
+Trajet du profil 1, commande de la manette par le pilote de developpement.
+La premiere acquisition etait trop courte pendant la stabilisation du chargement.
+Apres reprise, longer la rampe ouest : (-34.73, 18.53, 9.59), puis
+(-35.39, 21.99, 0.81), puis (-34.00, 29.94, -25.46). Franchir la porte
+en (-29.53, 30.00, -31.86) et atteindre (-15.22, 30.00, -29.84).
+Capture : 2026-12-09_ruta-reprise_pied-roue.png.
+
+Le trajet direct vers x=-5 quitte le plancher. La telemetrie descend a y=28.20
+puis suit le courant a x=-5.24. Retour dans la salle ou poste sur la grande roue
+necessaire pour reprendre. Chercher un passage par le cote de la roue avant le
+rebord du bassin. Le profil 2 reste pres du point d'entree.
+Aucune activation de la grille ou du terminal 3 observee lors de cet essai.
+
+Regression hors jeu : test_switch_ai.cpp compile. SwitchTimeLimited transmet ses
+transitions pendant le chargement courant, sans rappel d'une ancienne impulsion.

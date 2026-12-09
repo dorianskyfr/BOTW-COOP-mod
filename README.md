@@ -14,6 +14,8 @@ Mod coopératif à deux joueurs pour *The Legend of Zelda: Breath of the Wild* 1
 
 La candidate `1.0.0-rc.3` a été fabriquée pour les essais locaux. Elle intègre la synchronisation hydraulique de Ruta, les pseudonymes réseau et le HUD Windows. Son lanceur, le HUD, les sauvegardes et un transfert ont été testés sur deux profils Eden. Le parcours complet reste en cours de validation. [Journal RC3 et empreintes SHA-256](docs/evidence/2026-12-08_rc3-archive-local.log)
 
+La candidate interne `1.0.0-rc.4` ajoute le panneau spectateur des dialogues, les impacts indexés de la Bête sur activation explicite et la protection des interrupteurs temporisés au rechargement. Le lanceur permet de revenir à la RC3. Les choix de dialogue et l’audio du partenaire restent en cours. [Journal et empreintes de la RC4](docs/evidence/2026-12-09_rc4-archive-local.log)
+
 ## Captures
 
 Images prises pendant les essais à deux instances (toutes les preuves : [`docs/evidence/`](docs/evidence/)).

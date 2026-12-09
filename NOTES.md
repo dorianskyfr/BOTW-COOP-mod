@@ -3,6 +3,11 @@
 Dernière mise à jour : 2026-11-10 (session 1, Phase 0 en cours).
 Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, **[?]** inconnu.
 
+## Interruptions des mécanismes et des dialogues
+
+- [V] `SwitchTimeLimited` fournit une impulsion temporaire. Si son acteur disparaissait avant l’arrêt natif, le dernier état pouvait être restauré à la création suivante ou renvoyé en rappel. Le module conserve la transmission des transitions pendant la visite et écarte les impulsions reçues avant le chargement de leur acteur ainsi que les rappels. La règle C++ est contrôlée. La fenêtre native de la grille de Ruta reste à vérifier.
+- [V] Le spectateur de dialogue renouvelle la résolution locale toutes les 500 ms lorsqu'une réplique active ne donne aucun texte. Le rendu conserve les sauts de ligne et mesure le texte complet pour stabiliser la hauteur au fil de `TREAD`. Les sous-pages et les choix natifs restent ouverts.
+
 ## Reprise gameplay du 2026-12-07
 
 - [V] **Eden lancé sans console s'arrête aussitôt.** Lancé par un hôte PowerShell non interactif sans redirection des sorties, `eden.exe` fait `abort()` (code 3, exception 0x40000015) avant d'ouvrir son journal. `run-live.ps1` redirige désormais stdout et stderr vers `build/runs/<nom>_eden*.out.txt` / `.err.txt`.
