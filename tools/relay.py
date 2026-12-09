@@ -503,9 +503,13 @@ def main():
         while client.outbox and client.outbox[0][0] <= time.monotonic() and budget > 0:
             due, data, scope = client.outbox[0]
             if scope is not None:
-                scene, target_visit, source, source_visit = scope
+                scene, target_visit, source, source_visit, encounter_scope = scope
                 now = time.monotonic()
-                if (client.scene_since != target_visit or not in_scene(client, scene, now)
+                # Une rencontre peut se fermer sans changement de carte, alors que le
+                # recepteur n'a pas encore vu ENCOFF et accepterait l'ancien impact.
+                attempt_closed = encounter_scope is not None and (
+                    not encounter_scope[0].members or encounter_scope[0].attempt != encounter_scope[1])
+                if (attempt_closed or client.scene_since != target_visit or not in_scene(client, scene, now)
                         or (source is not None and (source.sock not in clients or source.scene_since != source_visit
                                                    or not in_scene(source, scene, now)))):
                     client.outbox.popleft()
@@ -534,7 +538,7 @@ def main():
         else:
             watch_output(client)
 
-    def send(client, text, always=False, *, scene_source=None, state_scene=None):
+    def send(client, text, always=False, *, scene_source=None, state_scene=None, encounter_scope=None):
         # Un jeu qui n'a pas encore annonce sa version ne recoit rien de la session.
         if not always and not client.pilot and client.version is None:
             return
@@ -546,9 +550,9 @@ def main():
             due += (args.lag + random.uniform(0.0, args.jitter)) / 1000.0
         scope = None
         if scene_source is not None:
-            scope = (scene_source.scene, client.scene_since, scene_source, scene_source.scene_since)
+            scope = (scene_source.scene, client.scene_since, scene_source, scene_source.scene_since, encounter_scope)
         elif state_scene is not None:
-            scope = (state_scene, client.scene_since, None, None)
+            scope = (state_scene, client.scene_since, None, None, None)
         queue_output(client, text, due, scope)
 
     def flush_lagged():
@@ -846,7 +850,7 @@ def main():
             if enc.attempt != attempt or (client.pid, client.scene_since) not in enc.members:
                 break
             if c is not client and c.sock in clients and (c.pid, c.scene_since) in enc.members:
-                send(c, event, scene_source=client)
+                send(c, event, scene_source=client, encounter_scope=(enc, attempt) if eye is not None else None)
                 targets.append(f"J{c.pid}")
         label = f"oeil {eye:02d}" if eye is not None else f"degats {damage} PV"
         log(f"joueur {client.pid} : {label} sur {h:08x}, tentative n.{attempt} -> {', '.join(targets) or 'personne'}")

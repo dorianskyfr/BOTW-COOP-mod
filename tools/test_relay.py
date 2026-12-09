@@ -879,6 +879,38 @@ def beast_eye_tests(check):
         relay.wait()
 
 
+def beast_eye_delay_tests(check):
+    port = free_port()
+    relay = start_relay(port, None, "--lag", "250")
+    a = b = None
+    h = "9b3e2eff"
+    presence = f"ENB {h} 8 8 23fff MainField"
+    try:
+        a, b = Fake(port), Fake(port)
+        for peer in (a, b):
+            peer.send(f"CAP BEAST 1\n{MTX}\n{presence}")
+        first = b.expect("ENCON ").split()[3]
+        a.expect("ENCON ")
+
+        # Le coup et le départ entrent dans le même lot TCP. Aucun changement de carte.
+        a.send(f"ENEYE {h} {first} 0 MainField\nENC {h} 0 0 MainField\n{presence}")
+        off = b.expect("ENCOFF ")
+        second = b.expect("ENCON ").split()[3]
+        check("yeux : un impact en file expire si sa tentative se ferme sur la meme carte",
+              off.split()[3] == first and int(second) > int(first) and not b.take("ENEYE "))
+
+        a.send(f"ENEYE {h} {second} 4 MainField")
+        check("yeux : le premier impact de la nouvelle tentative reste livrable avec latence",
+              b.expect("ENEYE ").split()[2:5] == [h, second, "4"])
+    finally:
+        if a is not None:
+            a.close()
+        if b is not None:
+            b.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_visit_tests(check):
     """Les dégâts en file et les tentatives suivent la visite de chaque participant."""
     port = free_port()
@@ -1949,6 +1981,7 @@ def main():
     encounter_visit_tests(check)
     encounter_progress_tests(check)
     beast_eye_tests(check)
+    beast_eye_delay_tests(check)
 
     failed = [n for n, ok in results if not ok]
     print(f"\n{len(results) - len(failed)} / {len(results)} essais passes")
