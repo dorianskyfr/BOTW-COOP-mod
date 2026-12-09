@@ -1,0 +1,42 @@
+BOTW 1.9.0, deux Eden 0.2.1, point prepare ruta-apres-gardien-j1.
+Le module installe pour cet essai a ete compile depuis le chantier des
+cinematiques post-RC4. Le relais a ete demarre avant le nouveau filtrage SWAI.
+Aucune modification de drapeau, de vie ou de pose dans le jeu.
+
+Commandes de jeu : J1 ouvre la carte, remonte la trompe au dernier cran et
+confirme avec A. Le relais voit l'angle passer de -0,00009 a -0,39444 rad
+pendant les premieres secondes. La grande roue commence a tourner.
+
+Premier cycle, horloge du relais :
+20:46:10.491 J1 emet SWAI 7c8019ae 1 257, activation native de la minuterie.
+J2 confirme dans Eden : "7c8019ae active chez le partenaire (v1), active ici",
+puis "active pour le partenaire (non renvoye)".
+20:46:54.455 J1 emet SWAI 7c8019ae 0 513.
+20:46:54.578 J2 emet SWAI 7c8019ae 0 514, fin observee aussi chez J2.
+
+Cycles suivants :
+20:47:43.533 J1 active v3, J2 confirme l'application, puis J1 desactive
+a 20:48:27.006. A 20:49:16.138 et .370, deux transitions locales On sont
+annoncees a 232 ms d'intervalle. La version v7 de J1 est appliquee par J2
+sans echo a partir de 20:50:49.698.
+Sur les cycles mesurees, la duree murale de On est d'environ 44 secondes
+pendant cet essai en dessous de 30 i/s. Les 5 s du parametre natif WaitTime
+ne sont pas etablies en temps de jeu par cette mesure.
+Chez J2, releve d'une grille decalee du terminal d'environ 4 m dans le
+plan de la roue : terminal (0.50, 40.28, 4.48), grille (2.00, 37.32, 1.79),
+sphere (0.00, 46.10, 6.33). Le relevé physique n'a pas ete obtenu chez J1.
+
+J2 est le profil equipe qui avait deja vaincu le Gardien. Apres la rampe
+ouest, il longe la cloison depuis (-20.70, 30.00, -30.60) et rejoint
+(-17.28, 30.00, -13.60) puis (-16.51, 30.17, -12.02). Vers (-14.60, -7.20),
+Link quitte la plateforme et tombe au niveau inferieur (y=10.14).
+Capture de la plateforme : 2026-12-09_ruta-grille-native_cote-ouest.png.
+Reprise : garder la plateforme en (-16.5, 30.17, -12.0), repérer un appui
+plus haut ou monter sur une pale, puis utiliser Cinetis sur la sphere
+au receptacle. J1 peut commander la trompe pendant que J2 franchit la grille.
+Aucun terminal obtenu pendant cet essai.
+
+Regression hors jeu apres ce parcours : 293 controles du relais passent.
+Le lot retarde comprend SWAI 7c8019ae. Il est ecarte si le destinataire
+change de carte ou si la source quitte et revient avant transmission.
+Le retour ne rejoue pas l'ancienne impulsion dans STATE.
