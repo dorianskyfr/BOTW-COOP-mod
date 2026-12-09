@@ -70,3 +70,9 @@ Deux instances locales d’Eden chargent `medoh-depart-equipe`. J1 reste immobil
 Chaque prise dure 22 s. Les plages de référence précèdent et suivent le mouvement. Les niveaux RMS médians des fenêtres d’une seconde passent de 414,5 à 536,4 avec `Dummy` et de 467,2 à 320,5 avec `GameROMPlayer`. Les plages de niveau se recoupent, et la sortie WASAPI reste la sortie Windows commune. Ces mesures n’isolent pas un transitoire attribuable aux pas du pantin.
 
 Le journal donne les plages, les positions et les empreintes des deux WAV. Les WAV sont conservés localement. Les modes de jeu et les sons autres que les pas restent à vérifier sur ce terrain. [Journal et mesures](evidence/2026-12-09_audio-ab_eden.log)
+
+## Sauts locaux et distants horodatés
+
+Une prise de 27 s utilise le pantin `GameROMPlayer` chez J1 et coupe la sortie de J2. À 6,1 m de distance, chaque joueur effectue trois sauts sur place. Les six sauts font monter Link de 0,677 m. Le journal de J1 confirme ses trois actions natives et les trois animations distantes. L’enregistreur sauvegarde l’instant de départ du flux pour comparer des fenêtres de 20 ms autour des commandes.
+
+Dans la bande de 1 à 8,5 kHz, les trois sauts de Link chez J1 donnent des pics précoces. Les trois sauts du pantin ne reproduisent pas ce motif temporel. Cet essai ne confirme pas l’audibilité du saut distant. Pour la suite, isoler un terrain plus calme et ajouter la bombe distante comme témoin. [Journal et mesures](evidence/2026-12-09_audio-sauts-horodates_eden.log)

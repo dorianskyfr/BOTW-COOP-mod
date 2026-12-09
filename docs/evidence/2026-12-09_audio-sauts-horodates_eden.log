@@ -1,0 +1,30 @@
+Eden 0.2.1 / BOTW 1.9.0. Deux instances locales. 2026-12-09.
+Point de test medoh-depart-equipe, Ecurie de la Piste des Piafs. Ambiance de l'ecurie encore audible.
+J1 volume 100, J2 volume 0. Les cinq fichiers du pantin de J1 concordent par SHA-256 avec audio-puppet-slink.
+Positions au sol : J1 (-3260.020, 224.926, -1768.065), J2 (-3264.523, 224.507, -1772.181).
+Environ 6,1 m de separation. Tous les sauts sont sur place et montent de 0,677 m.
+
+Recorder : python tools/record_wasapi.py build/runs/audio-witness-slink-9877-sauts.wav --device 5 --seconds 27 --clock-log build/runs/audio-witness-slink-9877-sauts.json
+Horloge hote : avant stream.start_stream 1796809053020914200 ns, apres 1796809053021419700 ns.
+Taille du tampon : 1024 trames. L'origine aligne approximativement les commandes et le flux WASAPI.
+WAV : 1 296 000 trames stereo PCM16 a 48 kHz.
+SHA-256 7b3777266e1c743f505c6bd6f9242877b845721e0dc57f1a63c11f716611c2bc
+
+Journal J1, temps du jeu d'Eden : actions Jump locales 480,018 s, 482,972 s, 486,097 s.
+Journal J1, temps du jeu d'Eden : actions Jump du pantin 491,097 s, 494,035 s, 497,145 s.
+Analyse : FFT par voie, fenetres Hann de 20 ms, racine de l'energie entre 1000 et 8500 Hz.
+Pour chaque commande, pic dans [0,05, 1,4] s. Reference P95 dans [-1,1, -0,15] s.
+
+action     commande      pic apres commande   pic / P95 de reference
+J1 local     4,030 s          0,180 s                 +8,4 dB
+J1 local     7,018 s          0,112 s                 +6,7 dB
+J1 local    10,027 s          0,263 s                 +2,0 dB
+J2 distant  15,022 s          0,428 s                 +0,1 dB
+J2 distant  18,018 s          1,012 s                 +1,2 dB
+J2 distant  21,026 s          0,064 s                 -2,9 dB
+
+Les pics de reference de J1 suivent les trois commandes dans les 263 ms.
+Le pantin execute les trois animations chez J1. Aucun motif sonore equivalent n'est isole sur ces fenetres.
+La sortie Windows est commune. Les mesures ne concluent pas a une absence de son sur tous les terrains.
+Les deux prises preliminaires a l'epee sont ecartees : les tutoriels et le dialogue interrompaient les commandes.
+Les WAV et les horodatages bruts restent dans build/runs.
