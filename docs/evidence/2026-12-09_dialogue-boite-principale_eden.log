@@ -1,0 +1,30 @@
+Eden 0.2.1 / BOTW 1.9.0, deux instances locales, 2026-12-09.
+Point de test prepare medoh-depart-equipe. Ecurie de la Piste des Piafs.
+J2 part de (-3260.02, 224.93, -1768.06), rejoint (-3266.21, 224.55, -1771.71) a pied et appuie sur A.
+J1 reste a environ 7 m et observe la notification de conversation.
+
+[Relais local, 47830]
+10:30:55.191 joueur 2 : conversation RitoUmayadoMini_HotRecipe Ready_Npc_RitoHatago001_Talk
+
+[Jeu J2]
+essai : bulle de dialogue acceptee EventFlowMsg/RitoUmayadoMini_HotRecipe:Near00 (n.2, appelant main+0x11c92c8)
+dialogue : RitoUmayadoMini_HotRecipe / Ready_Npc_RitoHatago001_Talk annonce au partenaire
+essai : boite principale acceptee EventFlowMsg/RitoUmayadoMini_HotRecipe:talk03 (n.3, appelant main+0x6fafe4)
+Apres un nouvel appui sur A :
+essai : boite principale acceptee EventFlowMsg/RitoUmayadoMini_HotRecipe:talk00 (n.4, appelant main+0x6fafe4)
+
+[Jeu J1]
+dialogue du partenaire : J2 RitoUmayadoMini_HotRecipe / Ready_Npc_RitoHatago001_Talk, bandeau J2 parle a Lester (7 m)
+
+Captures chez J2 : 2026-12-09_dialogue-talk03_j2.png et 2026-12-09_dialogue-talk00_j2.png.
+Verification locale par tools/build_item_names.py (msbt_texts) en lecture seule.
+Pack/Bootup_<langue>.pack -> Message/Msg_<langue>.product.ssarc
+-> EventFlowMsg/RitoUmayadoMini_HotRecipe.msbt -> talk03.
+Correspondance exacte entre la transcription visible et la chaine USen apres normalisation des espaces.
+Empreinte SHA-256 de la ligne normalisee en UTF-8 :
+USen, 65 caracteres : f289559310147328c39670a09c804df8ea5b8d4dcb4661e29710164daa25de0f
+EUfr, 97 caracteres : 11eed4e0a7968ab292634e22470f2f322d5ae45ac15313c8995ab5bb2a0a02cf
+Pour talk00, meme banque et seconde capture :
+USen, 69 caracteres : dd73352e486e7612eb54989ef412f24567c698ccae66dd7b5b976b417c4c15de
+EUfr, 107 caracteres : 8e0711957f96d11495fb94b142fc4d843b43af01bf4c11ff6c174c0af7052e75
+La boite principale et le texte restent dans le jeu de J2. Le seul message partage de cet essai est l'annonce TALK.

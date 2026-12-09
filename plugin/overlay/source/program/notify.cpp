@@ -82,6 +82,7 @@ namespace coop::notify {
 
 #ifdef COOP_TEST_RUTA
         constexpr std::uintptr_t ShowDialogue = 0x13e9228;
+        constexpr std::uintptr_t OpenConversation = 0x13e8d68;
 
         /* Dernier texte de dialogue journalise (fil du jeu ; getMessage est appele depuis l'interface). */
         char s_LastDialogue[160];
@@ -94,7 +95,8 @@ namespace coop::notify {
                 std::strncmp(file->m_Str, Prefix, sizeof(Prefix) - 1) == 0;
         }
 
-        void NoteDialogueMessage(const char* file, const char* label, std::uintptr_t caller, std::uint32_t length) {
+        void NoteDialogueMessage(const char* file, const char* label, std::uintptr_t caller,
+            const char* kind, std::uint32_t length = 0) {
             char key[160];
             std::size_t n = 0;
             for (const char* p = file; *p != 0 && n + 2 < sizeof(key); p++)
@@ -111,11 +113,11 @@ namespace coop::notify {
             s_LastDialogueCaller = offset;
             s_DialogueLogs++;
             if (length == 0) {
-                Logging.Log("[botw-coop] essai : bulle de dialogue acceptee %s (n.%u, appelant main+0x%lx)",
-                    key, s_DialogueLogs, static_cast<unsigned long>(offset));
+                Logging.Log("[botw-coop] essai : %s %s (n.%u, appelant main+0x%lx)",
+                    kind, key, s_DialogueLogs, static_cast<unsigned long>(offset));
             } else {
-                Logging.Log("[botw-coop] essai : message de dialogue %s (n.%u, appelant main+0x%lx, taille %u)",
-                    key, s_DialogueLogs, static_cast<unsigned long>(offset), length);
+                Logging.Log("[botw-coop] essai : %s %s (n.%u, appelant main+0x%lx, taille %u)",
+                    kind, key, s_DialogueLogs, static_cast<unsigned long>(offset), length);
             }
         }
 
@@ -127,7 +129,20 @@ namespace coop::notify {
                 const int accepted = Orig(manager, file, label, actor, flags, duration);
                 if (accepted == 1 && IsDialogueBank(file, label)) {
                     const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
-                    NoteDialogueMessage(file->m_Str, label->m_Str, caller, 0);
+                    NoteDialogueMessage(file->m_Str, label->m_Str, caller, "bulle de dialogue acceptee");
+                }
+                return accepted;
+            }
+        };
+
+        /* Les actions lisant MessageId ouvrent cette boite via main+0x13f3758, leur resolveur de texte. */
+        HOOK_DEFINE_TRAMPOLINE(OpenConversationHook) {
+            static int Callback(void* manager, const SafeString* file, const SafeString* label,
+                void* actor, unsigned closeOption, unsigned option1, unsigned option2, unsigned option3, float duration) {
+                const int accepted = Orig(manager, file, label, actor, closeOption, option1, option2, option3, duration);
+                if (accepted == 1 && IsDialogueBank(file, label)) {
+                    const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
+                    NoteDialogueMessage(file->m_Str, label->m_Str, caller, "boite principale acceptee");
                 }
                 return accepted;
             }
@@ -154,7 +169,7 @@ namespace coop::notify {
                 if (result == 0 && out != nullptr && out->m_Text != nullptr && out->m_Length != 0 &&
                     IsDialogueBank(file, label)) {
                     const auto caller = reinterpret_cast<std::uintptr_t>(__builtin_return_address(0));
-                    NoteDialogueMessage(file->m_Str, label->m_Str, caller, out->m_Length);
+                    NoteDialogueMessage(file->m_Str, label->m_Str, caller, "message de dialogue", out->m_Length);
                 }
 #endif
                 return result;
@@ -167,6 +182,7 @@ namespace coop::notify {
         GetMessageHook::InstallAtOffset(GetMessage);
 #ifdef COOP_TEST_RUTA
         ShowDialogueHook::InstallAtOffset(ShowDialogue);
+        OpenConversationHook::InstallAtOffset(OpenConversation);
 #endif
         s_Installed = true;
         Logging.Log("[botw-coop] messages : crochet pose sur main+0x%lx", GetMessage);
