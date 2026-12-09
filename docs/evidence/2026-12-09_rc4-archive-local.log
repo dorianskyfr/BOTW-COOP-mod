@@ -29,8 +29,16 @@ Le lanceur RC4 installe l'archive, demarre le relais et deux Eden 0.2.1 en BOTW
 20:10:09 J2 connecte, profil 1b7194ea, journal des transferts actif.
 20:18:03 et 20:18:11 Les deux identites reviennent dans la meme partie SQLite
 apres relance du lanceur. Le hash de subsdk9 correspond sur les deux profils.
-Ces connexions valident le demarrage des modules distribues. Les choix de
-dialogue, les impacts indexes et l'endurance ne sont pas valides par cet essai.
+Troisieme lancement de la RC4 : le TAS natif d'Eden ouvre et valide les points
+depuis le titre, sur deux profils jetables. A 20:23:11 et 20:23:13, le relais
+recoit les poses de J2 et J1 dans MainFieldDungeon/RemainsWater. Les deux jeux
+affichent leur bandeau de connexion dans Ruta. Les deux positions coincident
+car les deux profils ont charge une copie du meme point.
+Captures : 2026-12-09_rc4-ruta-eden-j1.jpg et 2026-12-09_rc4-ruta-eden-j2.jpg.
+La copie de J2 est signalee de provenance inconnue pour le journal. Ce cas
+suspend les echanges jusqu'a l'enregistrement d'un point coop durable.
+Aucun nouveau transfert ni nouvelle sauvegarde durable verifies. Les choix de
+dialogue, les impacts indexes et l'endurance restent ouverts.
 
 [Ryujinx : installation et relance sur deux profils]
 La RC4 est installee avec son lanceur vers un dossier Ryujinx jetable, puis
