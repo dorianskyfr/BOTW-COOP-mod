@@ -141,6 +141,7 @@ class BowFighter:
         self.shots = 0
         self.hits = 0
         self.pending = None        # (instant du tir, vie avant le tir, distance, ecart ecran)
+        self.pending_eye = None    # (indice et compteur natif au depart du tir)
         self.last_life = None
         self.misses_in_row = 0
         self.lift_bonus = 0.0
@@ -714,12 +715,22 @@ class BowFighter:
             elif self.pending is None:
                 # Baisse sans tir en vol : coup du partenaire (ou autre source), pas compte ici.
                 self.log(f"vie {self.last_life} -> {enemy.life}/{enemy.max_life} sans tir en vol (partenaire ?)")
-            else:
+        if self.pending and 0 <= enemy.life < self.pending[1]:
+            # Les PV et l'index de collision peuvent arriver a une image d'ecart.
+            # Une baisse appliquee par le partenaire ne produit pas cet appel local du jeu.
+            proven = self.pending_eye is None
+            if self.pending_eye is not None:
+                index, calls = self.pending_eye
+                masks = sample.weak_damage_masks
+                bit_removed = not masks or (masks[1] != 0xffffffff and not masks[1] & (1 << index))
+                proven = sample.weak_calls > calls and sample.weak_last == index and bit_removed
+            if proven:
                 self.hits += 1
                 self.misses_in_row = 0
-                self.log(f"TOUCHE n.{self.hits} : vie {self.last_life} -> {enemy.life}/{enemy.max_life} "
-                         f"(tir n.{self.shots}, {self.pending[2]:.1f} m)")
+                self.log(f"TOUCHE n.{self.hits} : vie {self.pending[1]} -> {enemy.life}/{enemy.max_life} "
+                         f"(tir n.{self.shots}, {self.pending[2]:.1f} m, horloge {time.time_ns() // 1_000} us)")
                 self.pending = None
+                self.pending_eye = None
         self.last_life = enemy.life
         if self.pending and now - self.pending[0] > 1.6:
             # Pas de correction automatique : un manque peut venir d'un drone ou d'un bouclier de vent,
@@ -727,6 +738,7 @@ class BowFighter:
             self.misses_in_row += 1
             self.log(f"manque (tir n.{self.shots}, {self.pending[2]:.1f} m, ecart {self.pending[3]})")
             self.pending = None
+            self.pending_eye = None
 
         # Bete : le jeu a demande l'indice d'un corps (fleche arrivee sur un corps de la Bete ?).
         last_calls = getattr(self, "last_weak_calls", -1)
@@ -757,7 +769,12 @@ class BowFighter:
             self.weak_key = None
             self.track = None
             self.velocity = (0.0, 0.0, 0.0)
-            self.approach(sample, enemy, now)
+            if (getattr(self.args, "weak_index", None) is not None and self.flank_key is not None
+                    and math.dist(sample.player, enemy.position) < 70):
+                # Attendre au poste exterieur. Revenir au corps pendant chaque fermeture coute un contournement.
+                self.pilot.pad(0, ms=150)
+            else:
+                self.approach(sample, enemy, now)
             return
         if weak is not None:
             if weak.key != self.weak_key:
@@ -1026,6 +1043,7 @@ class BowFighter:
             make_snap = self.snaps < self.args.snap and (not snap_anim or anim.startswith(snap_anim))
             if make_snap and enemy.key not in WEAK_KEYS:
                 self.hold_and_capture(f"tir{self.shots + 1:02d}_ecran{screen[0]:+.3f}_{screen[1]:+.3f}")
+            shot_wall = time.time_ns() // 1_000
             self.pilot.pad(GUARD | FIRE, ms=300)
             if make_snap and enemy.key in WEAK_KEYS:
                 # Ne pas attendre la capture alors que l'oeil peut se fermer.
@@ -1036,6 +1054,11 @@ class BowFighter:
             self.bow_shots += 1
             fired = time.monotonic()   # apres une eventuelle capture
             self.pending = (fired, enemy.life, distance, f"({screen[0]:+.3f}, {screen[1]:+.3f})")
+            if enemy.key in WEAK_KEYS and sample.weak_calls >= 0:
+                self.pending_eye = (enemy.key - WEAK_KEY_BASE, sample.weak_calls)
+                self.log(f"tir oeil : joueur {sample.player}, point {enemy.position}, horloge {shot_wall} us")
+            else:
+                self.pending_eye = None
             self.aligned = 0
             self.wait_until = fired + 0.5
             self.log(f"tir n.{self.shots} sur {enemy.key:x} ({anim}) a {distance:.1f} m, vie {enemy.life}, "

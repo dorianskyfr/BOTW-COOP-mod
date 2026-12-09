@@ -321,6 +321,30 @@ class CombatAimTests(unittest.TestCase):
         self.assertFalse(fighter.drawn)
         self.assertEqual(fighter.shots, 0)
 
+    def test_beast_pilot_does_not_count_partner_damage_during_a_local_shot(self):
+        pad = Pad()
+        fighter = BowFighter(pad, options(target="9b3e2eff", weak_index=0))
+        fighter.pending = (10.0, 8, 18.0, "(+0.0, +0.0)")
+        fighter.pending_eye = (0, 10)
+        fighter.last_life = 8
+        boss = b" E,9b3e2eff,0,0,-2500000,7,8"
+        fighter.update(Sample.parse(line(1000000, enemy=b"Q,0,2,10,-1,0,23ffe" + boss)), 10.3)
+        self.assertEqual(fighter.hits, 0)
+        self.assertIsNotNone(fighter.pending)
+        fighter.update(Sample.parse(line(1100000, enemy=b"Q,0,2,11,0,0,23ffe" + boss)), 10.4)
+        self.assertEqual(fighter.hits, 1)
+        self.assertIsNone(fighter.pending)
+
+    def test_beast_pilot_keeps_its_flank_after_an_eye_closes(self):
+        pad = Pad()
+        motion = []
+        pad.pad = lambda buttons, **kwargs: motion.append(kwargs)
+        fighter = BowFighter(pad, options(target="9b3e2eff", weak_near=55.0, weak_index=0))
+        fighter.flank_key = 0x7EA00000
+        state = b"Q,0,2 E,9b3e2eff,0,0,-5000000,8,8"
+        fighter.update(Sample.parse(line(1000000, enemy=state)), 10.0)
+        self.assertEqual(motion, [{"ms": 150}])
+
     def test_native_eyes_do_not_replace_another_selected_enemy(self):
         pad = Pad()
         fighter = BowFighter(pad, options(target="feedcafe"))
