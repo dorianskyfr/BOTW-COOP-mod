@@ -16,6 +16,8 @@ La candidate `1.0.0-rc.3` a été fabriquée pour les essais locaux. Elle intèg
 
 La candidate interne `1.0.0-rc.4` ajoute le panneau spectateur des dialogues, les impacts indexés de la Bête sur activation explicite et la protection des interrupteurs temporisés au rechargement. Le lanceur permet de revenir à la RC3. Les choix de dialogue et l’audio du partenaire restent en cours. [Journal et empreintes de la RC4](docs/evidence/2026-12-09_rc4-archive-local.log)
 
+La candidate interne `1.0.0-rc.5` ajoute la relance immédiate du duo Eden, la protection des cinématiques et des interrupteurs après changement de visite, et la reprise du panneau de dialogue après reconnexion. Deux profils Eden chargent Vah Ruta avec son module distribué. Les archives de la RC4 et le retour à cette version sont vérifiés. [Journal et empreintes de la RC5](docs/evidence/2026-12-09_rc5-archive-local.log)
+
 ## Captures
 
 Images prises pendant les essais à deux instances (toutes les preuves : [`docs/evidence/`](docs/evidence/)).

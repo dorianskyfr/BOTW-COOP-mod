@@ -1,0 +1,52 @@
+BOTW Coop 1.0.0-rc.5, candidate interne fabriquee le 2026-12-09 depuis af12e58.
+Protocole v7. Relance du duo Eden et protection des cinematiques integrees.
+Assemblage : powershell -NoProfile -ExecutionPolicy Bypass -File tools/make-release.ps1 -Version 1.0.0-rc.5
+
+[SHA-256]
+botw-coop-mod.zip     e57fe499e8fac849d19d9fd05f6b3bd0b706dd4c2438967f40f69d240a1200f3
+BotwCoopLauncher.exe 23258bd5b2ca6f57e3ede8e74aeb676c2b94d2b353b777ac59db92fc50eee040
+launcher.json        144f33b2195391634c87921d72ac481d3a4c4feaf4dc3c6e4a7d0a7be30e6c53
+subsdk9              8d6140d530ad899a1f63a0bbb674297bab6e8265e18bb58c6de9c18f60431336
+
+ZIP inspecte : les 12 entrees attendues passent le controle integral.
+ELF de production : aucun symbole de pilotage ou de telemetrie de combat.
+Les archives RC1, RC2, RC3 et RC4 sont conservees. Verification des SHA-256
+RC2, RC3 et RC4. Les empreintes de reference RC4 n'ont pas change.
+Pas de publication de la candidate.
+
+[Controles]
+293 essais sur sockets du relais et 150 tests Python passes. Huit controles
+C++ compiles. Modules de developpement et de production compiles.
+25 points de reprise et 50 empreintes de sauvegardes verifies.
+Test du recepteur HUD Windows : le masquage conserve les choix, une ancienne
+page de la meme visite est ignoree, RESET permet de relire une premiere page
+avec les memes identifiants, et propose a nouveau l'invitation. Test local du
+parseur, sans dialogue natif : HUDD 2 1 4 1 ..., HUDD HIDE, HUDD 2 1 1 1 ...,
+HUDD RESET, puis HUDD 2 1 1 1 .... Aucun changement de progression.
+
+[Installation et retour a la RC4]
+Profil jetable Eden distinct : RC4 installee par son propre lanceur,
+mise a niveau RC5 via son archive locale, puis retour avec --rollback
+depuis le lanceur RC5. Les modules installes correspondent aux SHA-256
+des deux archives. Les trois fichiers temoins du point solo sont inchanges.
+Installation locale RC5 par son lanceur sur un profil Eden et un profil Ryujinx
+supplementaires, reutilises pour les essais a deux. Aucun dossier solo utilise.
+
+[Duo Eden]
+20:55:36 et 20:55:45 : les deux profils se connectent avec leurs identites
+persistantes 706ca31c et 1b7194ea. Le journal de transferts est actif.
+A 20:56:54, le relais recoit les positions des deux profils dans
+MainFieldDungeon/RemainsWater. Les profils chargent une copie du meme
+point. Capture : 2026-12-09_rc5-ruta-eden-j2.jpg.
+La commande du menu de sauvegarde a ete essayee chez J2. Le journal ne montre
+aucune nouvelle revision durable pendant cette session. Aucun transfert ne
+permet d'etablir la reprise apres un point de provenance inconnue.
+
+[Duo Ryujinx, 2026-12-10]
+Ryujinx 1.3.3, BOTW 1.9.0. Le lanceur RC5 installe l'archive locale et
+demarre les deux profils jetables. SHA-256 du module identique a l'archive
+dans les quatre dossiers de mod Eden et Ryujinx.
+08:15:52 J1 et 08:15:57 J2 se connectent au relais v7. Leurs identites du
+journal (b75f4d00, 5627e23b) sont retrouvees.
+Le premier profil ouvre la liste des points du Plateau. Le chargement du
+monde apres selection et un transfert en jeu restent a valider.
