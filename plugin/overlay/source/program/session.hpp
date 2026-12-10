@@ -36,7 +36,8 @@ namespace coop::session {
                 m_Writer = {};
                 m_Writer.m_Id = id;
                 std::memcpy(m_Writer.m_Stage, stage, sizeof(stage));
-                m_Writer.m_Last.m_Track = ++m_Track;
+                /* Compteur commun a toutes les places : une piste designe un seul joueur et une seule visite. */
+                m_Writer.m_Last.m_Track = ++s_NextTrack;
             }
 
             m_Writer.m_Prev = m_Writer.m_Last;
@@ -109,8 +110,8 @@ namespace coop::session {
         State             m_Writer;   /* copie de travail du fil reseau */
         SeqValue<State>   m_Shared;   /* copie publiee aux autres fils */
         std::atomic<int>  m_Id { 0 };
-        std::uint64_t     m_Track = 0;
         std::uint64_t     m_Received = 0;
+        static inline std::uint64_t s_NextTrack = 0; /* fil reseau seulement (seul ecrivain de Push) */
     };
 
     /*
@@ -190,5 +191,61 @@ namespace coop::session {
     inline RemotePlayer g_Remotes[MaxRemotePlayers];
     inline RemotePlayer& g_Remote = g_Remotes[0];
     inline RemoteSlots g_Slots;
+
+    /* Place ou un partenaire publie sa position (son identifiant y est actif), -1 sinon. Un partenaire promu n'a
+       plus de place jusqu'a sa position suivante en place 0 : ses evenements de cet instant sont ecartes. */
+    inline int ActiveSlotOf(int id) {
+        if (id <= 0)
+            return -1;
+        for (int k = 0; k < MaxRemotePlayers; k++)
+            if (g_Remotes[k].Id() == id)
+                return k;
+        return -1;
+    }
+
+    /* Visite en cours du partenaire id dans la carte chargee ({} s'il est absent, ailleurs ou sans nouvelles). */
+    inline SpatialScope ScopeOfPeer(int id, const coop::game::LoadedStage& stage) {
+        const int slot = ActiveSlotOf(id);
+        return slot < 0 ? SpatialScope {} : g_Remotes[slot].ScopeInStage(stage);
+    }
+
+    /* Un evenement recu (portee de son emetteur) vaut encore : son emetteur est toujours ici, dans la meme visite.
+       Les pistes sont uniques entre les places : une portee ne peut correspondre qu'a son emetteur. */
+    inline bool ScopeIsLive(const SpatialScope& scope, const coop::game::LoadedStage& stage) {
+        if (scope.m_PeerTrack == 0 || scope.m_StageRevision != stage.m_Revision)
+            return false;
+        for (const RemotePlayer& remote : g_Remotes)
+            if (scope.Matches(remote.ScopeInStage(stage)))
+                return true;
+        return false;
+    }
+
+    /* Portee d'envoi : la carte chargee et les partenaires presents (MixTracks). Un message prepare pendant une
+       visite n'est pas envoye apres l'arrivee, le depart ou le rechargement d'un partenaire. A deux joueurs,
+       identique a g_Remote.ScopeInStage(stage). */
+    inline SpatialScope PresenceScope(const coop::game::LoadedStage& stage) {
+        std::uint64_t tracks[MaxRemotePlayers] = {};
+        for (int k = 0; k < MaxRemotePlayers; k++)
+            tracks[k] = g_Remotes[k].ScopeInStage(stage).m_PeerTrack;
+        const std::uint64_t mix = MixTracks(tracks);
+        return mix == 0 ? SpatialScope {} : SpatialScope { stage.m_Revision, mix };
+    }
+
+    /* Plus petit identifiant des joueurs presents dans la carte chargee, nous compris (0 si nous n'en avons pas).
+       Sert d'autorite quand un seul joueur doit annoncer (roues, minuteries). */
+    inline int LowestPresentId(const coop::game::LoadedStage& stage) {
+        int lowest = g_LocalId;
+        for (const RemotePlayer& remote : g_Remotes) {
+            const int id = remote.Id();
+            if (id > 0 && (lowest <= 0 || id < lowest) && remote.ScopeInStage(stage).m_PeerTrack != 0)
+                lowest = id;
+        }
+        return lowest;
+    }
+
+    /* Au moins un partenaire present dans la carte chargee. */
+    inline bool AnyPeerIn(const coop::game::LoadedStage& stage) {
+        return PresenceScope(stage).m_PeerTrack != 0;
+    }
 
 }

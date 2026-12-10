@@ -505,11 +505,18 @@ namespace coop::net_probe {
             Logging.Log("[botw-coop] net: J%d a quitte la session", id);
         }
 
+        /* Visite en cours de l'emetteur id (quelle que soit sa place) dans la carte qu'il annonce, si c'est la notre. */
         coop::session::SpatialScope ScopeFromPeer(int id, const char* receivedStage) {
             const auto stage = coop::game::ReadLoadedStage();
-            if (id != coop::session::g_Remote.Id() || (receivedStage != nullptr && std::strcmp(stage.m_Key, receivedStage) != 0))
+            if (receivedStage != nullptr && std::strcmp(stage.m_Key, receivedStage) != 0)
                 return {};
-            return coop::session::g_Remote.ScopeInStage(stage);
+            return coop::session::ScopeOfPeer(id, stage);
+        }
+
+        /* Meme chose, reservee au partenaire principal : systemes qui n'ont encore qu'un etat recu (glace, repliques
+           de dialogue). Un partenaire secondaire n'ecrase pas l'etat du principal. */
+        coop::session::SpatialScope PrimaryScopeFromPeer(int id, const char* receivedStage) {
+            return coop::session::ActiveSlotOf(id) == 0 ? ScopeFromPeer(id, receivedStage) : coop::session::SpatialScope {};
         }
 
         std::uint64_t RevisionFromSpatialMessage(const char* receivedStage) {
@@ -647,7 +654,8 @@ namespace coop::net_probe {
                     b.m_Kind = kind;
                     b.m_Serial = serial;
                     b.m_Exploded = exploded == 1 ? 1u : 0u; /* aussi type non nul : explosion commencee (NOTES 6.05) */
-                    coop::bombs::g_Remote[slot].Store(b);
+                    /* Place de l'emetteur : sa portee n'est non nulle que s'il en a une (ScopeFromPeer). */
+                    coop::bombs::g_RemoteBySlot[coop::session::ActiveSlotOf(id)][slot].Store(b);
                 }
             } else if (std::strncmp(line, "ODEL ", 5) == 0) {
                 /* Objet de carte detruit chez le partenaire (vanish.hpp, NOTES 6.28) : HashId. */
@@ -733,7 +741,7 @@ namespace coop::net_probe {
                         &id, &slot, &serial, &alive, &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7],
                         &o[8], &o[9], &o[10], &o[11], sourceStage, &end) == 17 && line[end] == '\0'
                     && Live() && slot >= 0 && slot < coop::ice::Slots && alive <= 1 && SaneMtx(o, 20000.0f)
-                    && (st.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
+                    && (st.m_Scope = PrimaryScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
                     st.m_Serial = serial;
                     st.m_Alive = alive;
                     coop::ice::g_Remote[slot].Store(st);
@@ -832,7 +840,7 @@ namespace coop::net_probe {
                 else if (!coop::dialogue::MessageToken(cue.m_Bank) || !coop::dialogue::MessageToken(cue.m_Label)
                     || std::strncmp(cue.m_Label, "Near", 4) == 0)
                     return;
-                cue.m_Scope = ScopeFromPeer(cue.m_From, stage);
+                cue.m_Scope = PrimaryScopeFromPeer(cue.m_From, stage);
 #ifdef COOP_TEST_RUTA
                 static unsigned s_LastTlineFrom = 0, s_LastTlineId = 0, s_LastTlinePage = 0;
                 if (s_LastTlineFrom != static_cast<unsigned>(cue.m_From) || s_LastTlineId != cue.m_Conversation ||
@@ -864,7 +872,7 @@ namespace coop::net_probe {
                         &cue.m_Conversation, &cue.m_Page, &cue.m_Reveal, stage, &trailing) != 5 ||
                     cue.m_Reveal < 0 || cue.m_Reveal > coop::dialogue::RevealScale)
                     return;
-                cue.m_Scope = ScopeFromPeer(cue.m_From, stage);
+                cue.m_Scope = PrimaryScopeFromPeer(cue.m_From, stage);
                 if (coop::dialogue::g_RemoteLine.TryLoad(previous) && previous.SamePage(cue) &&
                     previous.m_Label[0] != '\0' && cue.m_Reveal > previous.m_Reveal) {
                     previous.m_Reveal = cue.m_Reveal;
@@ -1421,7 +1429,8 @@ namespace coop::net_probe {
 
                 {
                     coop::beast_rotate::WheelPhase phase;
-                    const auto scope = canSendSpatial ? coop::session::g_Remote.ScopeInStage(spatialStage)
+                    /* Portee de presence (deux a quatre joueurs ; a deux, celle du partenaire comme avant). */
+                    const auto scope = canSendSpatial ? coop::session::PresenceScope(spatialStage)
                                                       : coop::session::SpatialScope{};
                     while (coop::beast_rotate::g_WheelOutgoing.Pop(phase)) {
                         if (!Live() || !phase.m_Scope.Matches(scope) || phase.m_From != coop::session::g_LocalId
@@ -1501,7 +1510,7 @@ namespace coop::net_probe {
 
                 /* Interrupteurs a IA : ne pas transmettre une impulsion de la visite precedente. */
                 {
-                    const auto scope = canSendSpatial ? coop::session::g_Remote.ScopeInStage(spatialStage)
+                    const auto scope = canSendSpatial ? coop::session::PresenceScope(spatialStage)
                                                       : coop::session::SpatialScope {};
                     coop::switch_ai::Msg am;
                     while (Live() && coop::switch_ai::g_Outgoing.Pop(am)) {

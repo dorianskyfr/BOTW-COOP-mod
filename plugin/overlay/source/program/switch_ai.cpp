@@ -156,14 +156,18 @@ namespace coop::switch_ai {
 
         /* Minuterie autonome : seul le plus petit numero des joueurs presents annonce (relecture Codex : le relais
            donne le plus petit numero libre, les deux joueurs n'ont pas forcement J1). */
+        /* Deux a quatre joueurs : plus petit numero de tous les partenaires de la session (presents ou non dans la
+           carte, comme a deux joueurs ou l'autre comptait des qu'il etait connecte). */
         bool Leader() {
             const int id = coop::session::g_LocalId;
             if (id <= 0)
                 return false;
-            if (!coop::session::g_Remote.IsActive())
-                return true;
-            const int other = coop::session::g_Remote.Id();
-            return other <= 0 || id < other;
+            for (const auto& remote : coop::session::g_Remotes) {
+                const int other = remote.Id();
+                if (other > 0 && other < id)
+                    return false;
+            }
+            return true;
         }
 
         /* a plus recente que b : numero plus grand, ou egal et auteur plus petit. Les deux joueurs tranchent pareil. */
@@ -723,19 +727,21 @@ namespace coop::switch_ai {
         s_Frames++;
         g_GameFrame.store(s_Frames, std::memory_order_relaxed);
         const bool worldReady = coop::game::IsWorldReady();
-        const auto scope = worldReady ? coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage())
-                                      : coop::session::SpatialScope {};
+        const auto stage = coop::game::ReadLoadedStage();
+        /* Portee d'envoi : les partenaires presents (session.hpp, PresenceScope ; a deux joueurs, celle du partenaire).
+           Une demande recue garde la portee de son emetteur et vaut tant qu'il reste dans la meme visite. */
+        const auto scope = worldReady ? coop::session::PresenceScope(stage) : coop::session::SpatialScope {};
         if (!s_Scope.Matches(scope))
             s_Water.m_RemoteUntil = 0;
         s_Scope = scope;
         for (Msg& p : s_Pending)
-            if (p.m_Hash != 0 && (!p.m_Scope.Matches(scope) || s_Frames - p.m_Frame > PendingFrames))
+            if (p.m_Hash != 0 && (!worldReady || !coop::session::ScopeIsLive(p.m_Scope, stage) || s_Frames - p.m_Frame > PendingFrames))
                 p = Msg {};
         /* La file d'arrivee est toujours videe (relecture Gemini 5) : une demande remplace celle du meme interrupteur
            si elle est plus recente ; table pleine, la plus ancienne demande cede sa place. */
         Msg in;
         while (g_Incoming.Pop(in)) {
-            if (!in.m_Scope.Matches(scope))
+            if (!worldReady || !coop::session::ScopeIsLive(in.m_Scope, stage))
                 continue;
             if (in.m_Hash == CubeRotationHash) {
                 if (coop::config::g_SwitchAiSync && s_Frames - in.m_Frame <= PendingFrames)

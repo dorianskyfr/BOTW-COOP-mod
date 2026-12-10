@@ -220,12 +220,17 @@ namespace coop::beast_rotate {
         void FollowHydraulicWheel(std::uintptr_t action, std::uint32_t hash, float* anglePtr) {
             if (!coop::game::IsWorldReady())
                 return;
-            const auto scope = coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage());
-            const int peer = coop::session::g_Remote.Id();
-            if (scope.m_PeerTrack == 0 || peer <= 0)
-                return;
+            /* Une source par roue : le plus petit numero des joueurs presents dans la carte (deux a quatre joueurs ; a
+               deux, le plus petit des deux comme avant). La source envoie avec la portee de presence, les autres
+               suivent la phase de la source seulement. */
+            const auto stage = coop::game::ReadLoadedStage();
             const int local = coop::session::g_LocalId;
-            if (local <= 0 || local == peer)
+            if (local <= 0 || !coop::session::AnyPeerIn(stage))
+                return;
+            const int leader = coop::session::LowestPresentId(stage);
+            const int peer = leader == local ? 0 : leader;
+            const auto scope = peer == 0 ? coop::session::PresenceScope(stage) : coop::session::ScopeOfPeer(peer, stage);
+            if (scope.m_PeerTrack == 0)
                 return;
 
             const auto now = coop::clock::NowMs();
@@ -253,7 +258,7 @@ namespace coop::beast_rotate {
 
             // Une source par roue. Les deux moteurs continuent de calculer le débit,
             // la vitesse et l'arrêt. Le message transmet seulement la phase mesurée.
-            if (local < peer) {
+            if (peer == 0) {
                 const auto sinceSent = now - wheel->m_LastSent;
                 if (sinceSent >= 100) {
                     const float rate = wheel->m_LastSent != 0 && sinceSent <= WheelLifetimeMs

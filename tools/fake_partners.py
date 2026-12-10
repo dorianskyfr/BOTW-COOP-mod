@@ -45,6 +45,9 @@ class FakePartner:
             # Pseudonyme UTF-8 en hexadecimal, comme nickname_hex= du module.
             self.send("NICK " + f"Simulé {index + 1}".encode("utf-8").hex().upper())
         self.alive = True
+        self.bomb_serial = 0
+        self.bomb_logged = 0
+        self.bomb_at = (0.0, 0.0, 0.0)
 
     def send(self, text):
         self.sock.sendall((text + "\n").encode("ascii"))
@@ -123,6 +126,23 @@ class FakePartner:
                         weapons = list(self.shared["weapons"].values())
                     for w in weapons:
                         self.send(f"WPN {w}")
+                # Bombes simultanees : chacun une bombe ronde a 10 m du joueur reel (hors de portee du souffle),
+                # tenue 5 s, explosee 1 s, puis rangee 2 s ; un nouveau numero a chaque cycle de 8 s.
+                if self.args.bombs:
+                    cycle, phase = divmod(time.time() - start, 8.0)
+                    serial = int(cycle) + 1
+                    if phase < 6.0:
+                        if self.bomb_serial != serial:
+                            self.bomb_serial = serial
+                            self.bomb_at = (m[3] + 10.0 * math.cos(angle), m[7] + 2.0, m[11] + 10.0 * math.sin(angle))
+                        bx, by, bz = self.bomb_at
+                        exploded = 1 if phase >= 5.0 else 0
+                        self.send(f"BOMB 0 1 {serial} 1 0 0 {bx:.3f} 0 1 0 {by:.3f} 0 0 1 {bz:.3f} {exploded} {stage}")
+                        if exploded and not self.bomb_logged == serial:
+                            self.bomb_logged = serial
+                            print(f"[faux J{self.pid}] bombe n.{serial} explosee en ({bx:.1f}, {by:.1f}, {bz:.1f})", flush=True)
+                    elif sent % 5 == 0:
+                        self.send(f"BOMB 0 0 {serial} 1 0 0 0 0 1 0 0 0 0 1 0 0 {stage}")
                 # Coeurs (quarts) une fois par seconde : plein, entame, a terre selon le rang.
                 if self.args.hud and sent % 10 == 3:
                     life = (40, 13, 0)[self.index]
@@ -153,6 +173,7 @@ def main():
     parser.add_argument("--anim", type=int, default=0, help="etat d'animation annonce (anim_state.hpp, 0 = au sol)")
     parser.add_argument("--follow", type=int, default=1, help="identifiant du joueur reel suivi (1 par defaut)")
     parser.add_argument("--gear", action="store_true", help="porter l'armure et les armes du joueur reel (GEAR, WPN)")
+    parser.add_argument("--bombs", action="store_true", help="bombes simultanees de chaque faux joueur (BOMB, cycle de 8 s)")
     parser.add_argument("--hud", action="store_true", help="pseudonyme (NICK) et coeurs (HP : plein, entame, a terre)")
     args = parser.parse_args()
 

@@ -1,0 +1,106 @@
+faux joueur 1 : identifiant 2
+faux joueur 2 : identifiant 3
+faux joueur 3 : identifiant 4
+[faux J2] ROSTER 4 1 2
+[faux J2] WELCOME
+[faux J2] ROSTER 4 1 2 3
+[faux J2] ROSTER 4 1 2 3 4
+[faux J2] MTX n.1 en (51.7, 6.0, 6.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1 en (45.6, 6.0, 9.7) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1 en (45.8, 6.0, 2.8) scene MainFieldDungeon/RemainsWater
+[faux J2] bombe n.1 explosee en (57.7, 8.0, 6.7)
+[faux J4] bombe n.1 explosee en (43.0, 8.0, -2.5)
+[faux J3] bombe n.1 explosee en (42.4, 8.0, 14.8)
+[faux J2] MTX n.101 en (44.0, 6.0, 4.7) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.101 en (48.2, 6.0, 10.3) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.101 en (50.9, 6.0, 3.9) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.2 explosee en (55.3, 8.0, 12.9)
+[faux J2] bombe n.2 explosee en (38.3, 8.0, 9.6)
+[faux J3] bombe n.2 explosee en (49.6, 8.0, -3.5)
+[faux J4] MTX n.201 en (48.8, 6.0, 2.4) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.201 en (50.5, 6.0, 9.1) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.201 en (43.9, 6.0, 7.3) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.3 explosee en (38.5, 8.0, 2.5)
+[faux J2] bombe n.3 explosee en (55.6, 8.0, 0.2)
+[faux J3] bombe n.3 explosee en (49.0, 8.0, 16.2)
+[faux J2] bombe n.4 explosee en (42.5, 8.0, 14.8)
+[faux J3] bombe n.4 explosee en (43.0, 8.0, -2.5)
+[faux J4] bombe n.4 explosee en (57.7, 8.0, 6.6)
+[faux J2] MTX n.301 en (46.1, 6.0, 2.6) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.301 en (45.3, 6.0, 9.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.301 en (51.7, 6.0, 6.8) scene MainFieldDungeon/RemainsWater
+[faux J2] bombe n.5 explosee en (49.9, 8.0, -3.5)
+[faux J4] bombe n.5 explosee en (38.2, 8.0, 9.3)
+[faux J3] bombe n.5 explosee en (55.1, 8.0, 13.1)
+[faux J2] MTX n.401 en (47.9, 6.0, 10.3) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.401 en (51.1, 6.0, 4.2) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.401 en (44.2, 6.0, 4.4) scene MainFieldDungeon/RemainsWater
+[faux J3] bombe n.6 explosee en (38.6, 8.0, 2.3)
+[faux J4] bombe n.6 explosee en (55.8, 8.0, 0.4)
+[faux J2] bombe n.6 explosee en (48.8, 8.0, 16.2)
+[faux J4] MTX n.501 en (43.8, 6.0, 7.0) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.501 en (49.0, 6.0, 2.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.501 en (50.3, 6.0, 9.3) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.7 explosee en (42.3, 8.0, 14.7)
+[faux J2] bombe n.7 explosee en (43.2, 8.0, -2.6)
+[faux J3] bombe n.7 explosee en (57.7, 8.0, 6.8)
+[faux J4] MTX n.601 en (51.6, 6.0, 7.0) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.601 en (46.4, 6.0, 2.5) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.601 en (45.1, 6.0, 9.3) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.8 explosee en (50.2, 8.0, -3.4)
+[faux J2] bombe n.8 explosee en (54.9, 8.0, 13.3)
+[faux J3] bombe n.8 explosee en (38.1, 8.0, 9.0)
+[faux J4] bombe n.9 explosee en (48.6, 8.0, 16.3)
+[faux J2] bombe n.9 explosee en (38.7, 8.0, 2.0)
+[faux J3] bombe n.9 explosee en (55.9, 8.0, 0.6)
+[faux J4] MTX n.701 en (44.3, 6.0, 4.2) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.701 en (51.3, 6.0, 4.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.701 en (47.6, 6.0, 10.3) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.10 explosee en (43.4, 8.0, -2.7)
+[faux J2] bombe n.10 explosee en (57.7, 8.0, 7.0)
+[faux J3] bombe n.10 explosee en (42.1, 8.0, 14.6)
+[faux J4] MTX n.801 en (50.1, 6.0, 9.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.801 en (49.3, 6.0, 2.6) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.801 en (43.7, 6.0, 6.8) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.11 explosee en (54.7, 8.0, 13.4)
+[faux J2] bombe n.11 explosee en (38.0, 8.0, 8.8)
+[faux J3] bombe n.11 explosee en (50.4, 8.0, -3.3)
+[faux J3] MTX n.901 en (44.9, 6.0, 9.1) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.901 en (51.6, 6.0, 7.3) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.901 en (46.7, 6.0, 2.4) scene MainFieldDungeon/RemainsWater
+[faux J3] bombe n.12 explosee en (48.3, 8.0, 16.3)
+[faux J4] bombe n.12 explosee en (38.8, 8.0, 1.8)
+[faux J2] bombe n.12 explosee en (56.1, 8.0, 0.8)
+[faux J3] MTX n.1001 en (51.4, 6.0, 4.7) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.1001 en (44.5, 6.0, 3.9) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1001 en (47.3, 6.0, 10.3) scene MainFieldDungeon/RemainsWater
+[faux J3] bombe n.13 explosee en (43.6, 8.0, -2.8)
+[faux J2] bombe n.13 explosee en (41.9, 8.0, 14.4)
+[faux J4] bombe n.13 explosee en (57.7, 8.0, 7.3)
+[faux J2] bombe n.14 explosee en (50.6, 8.0, -3.3)
+[faux J3] bombe n.14 explosee en (54.6, 8.0, 13.6)
+[faux J4] bombe n.14 explosee en (38.0, 8.0, 8.6)
+[faux J3] MTX n.1101 en (43.7, 6.0, 6.5) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.1101 en (49.9, 6.0, 9.7) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1101 en (49.6, 6.0, 2.8) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.15 explosee en (56.2, 8.0, 1.0)
+[faux J2] bombe n.15 explosee en (48.1, 8.0, 16.3)
+[faux J3] bombe n.15 explosee en (38.9, 8.0, 1.6)
+[faux J2] MTX n.1201 en (47.0, 6.0, 2.4) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1201 en (44.7, 6.0, 8.9) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1201 en (51.5, 6.0, 7.6) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.16 explosee en (41.7, 8.0, 14.3)
+[faux J3] bombe n.16 explosee en (57.6, 8.0, 7.6)
+[faux J2] bombe n.16 explosee en (43.8, 8.0, -2.9)
+[faux J4] MTX n.1301 en (51.5, 6.0, 5.0) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1301 en (44.7, 6.0, 3.7) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.1301 en (47.0, 6.0, 10.2) scene MainFieldDungeon/RemainsWater
+[faux J4] bombe n.17 explosee en (50.9, 8.0, -3.2)
+[faux J2] bombe n.17 explosee en (54.4, 8.0, 13.8)
+[faux J3] bombe n.17 explosee en (37.9, 8.0, 8.3)
+[faux J2] MTX n.1401 en (49.8, 6.0, 2.9) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1401 en (49.6, 6.0, 9.8) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1401 en (43.7, 6.0, 6.2) scene MainFieldDungeon/RemainsWater
+[faux J2] bombe n.18 explosee en (38.8, 8.0, 1.7)
+[faux J3] bombe n.18 explosee en (56.1, 8.0, 0.9)
+[faux J4] bombe n.18 explosee en (48.2, 8.0, 16.3)

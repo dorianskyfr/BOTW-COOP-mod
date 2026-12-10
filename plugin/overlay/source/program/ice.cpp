@@ -105,9 +105,10 @@ namespace coop::ice {
 
         bool Log() { return s_Logs++ < 60; }
 
-        void BreakOwned(int s, const coop::session::SpatialScope& scope, std::uint64_t now) {
+        /* Demande de n'importe quel partenaire encore la dans la visite ou il l'a faite (deux a quatre joueurs). */
+        void BreakOwned(int s, const coop::game::LoadedStage& stage, std::uint64_t now) {
             Shatter request;
-            if (!g_ShatterIncoming[s].TryLoad(request) || !request.m_Scope.Matches(scope)
+            if (!g_ShatterIncoming[s].TryLoad(request) || !coop::session::ScopeIsLive(request.m_Scope, stage)
                 || now - request.m_TimeMs > ShatterLifetimeMs || request.m_Serial == 0
                 || request.m_Serial != s_OwnSerial[s]
                 || s_Own[s] == 0 || !coop::game::IsActorListed(s_Own[s]))
@@ -407,7 +408,7 @@ namespace coop::ice {
         const auto peerStage = coop::session::g_Remote.ScopeInStage(stage);
         const auto now = coop::clock::NowMs();
         for (int s = 0; s < Slots; s++) {
-            BreakOwned(s, peerStage, now);
+            BreakOwned(s, stage, now);
             ApplyRemote(s, peerStage);
         }
     }

@@ -138,11 +138,12 @@ namespace coop::fire {
         }
 
         /* Creations en cours : l'acteur pret est reveille (il part comme une boule de feu lancee) et note comme le notre. */
-        void PollPending(const coop::session::SpatialScope& peerStage) {
+        /* Portee de chaque creation : celle de l'emetteur du depart de feu (deux a quatre joueurs). */
+        void PollPending(const coop::game::LoadedStage& stage) {
             for (Pending& p : s_Pending) {
                 if (!p.m_Used || p.m_Dead)
                     continue;
-                if (!p.m_Scope.Matches(peerStage)) {
+                if (!coop::session::ScopeIsLive(p.m_Scope, stage)) {
                     coop::game::CancelActorRequest(p.m_Handle);
                     p = Pending {};
                     continue;
@@ -176,8 +177,7 @@ namespace coop::fire {
         s_Frames++;
         g_GameFrame.store(s_Frames, std::memory_order_relaxed);
         const auto stage = coop::game::ReadLoadedStage();
-        const auto peerStage = coop::session::g_Remote.ScopeInStage(stage);
-        PollPending(peerStage);
+        PollPending(stage);
         if (stage.m_Revision == 0) {
             for (Tracked& t : s_Tracked)
                 t = Tracked {}; /* disparus avec le chargement : pas des impacts */
@@ -255,7 +255,9 @@ namespace coop::fire {
             return; /* creations encore en cours : les departs attendent en file */
         Event in;
         while (g_Incoming.Pop(in)) {
-            if (!in.m_Scope.Matches(peerStage) || in.m_Kind >= KindCount
+            /* Depart de feu de n'importe quel partenaire encore la dans la visite ou il l'a annonce. Nos creations ne
+               sont jamais renvoyees (s_Ours) : pas d'amplification entre trois ou quatre joueurs. */
+            if (!coop::session::ScopeIsLive(in.m_Scope, stage) || in.m_Kind >= KindCount
                 || Dist2(in.m_Pos, s_PlayerPos) > CreateRadius * CreateRadius)
                 continue;
             const float at[3] = { in.m_Pos[0], in.m_Pos[1] + DropHeight, in.m_Pos[2] };
@@ -264,7 +266,7 @@ namespace coop::fire {
             if (ok) {
                 slot->m_Used = true;
                 slot->m_Since = s_Frames;
-                slot->m_Scope = peerStage;
+                slot->m_Scope = in.m_Scope;
             }
             s_LastCreate = s_Frames;
             if (s_Logs++ < 40)

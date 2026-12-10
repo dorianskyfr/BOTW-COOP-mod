@@ -1,0 +1,130 @@
+﻿[botw-coop] messages : crochet pose sur main+0xe84870
+[botw-coop] net: nifm::Initialize -> 0x0, socket::Initialize -> 0x0
+[botw-coop] net: connecte au relais 127.0.0.1:47800 (apres 0 echec(s))
+[botw-coop] net: le relais nous attribue l'identifiant J1, reponse au defi envoyee
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: entree dans la session acceptee (J1)
+[botw-coop] messages : "Coop : connecté (joueur 1)"
+[botw-coop] net: etat complet demande au serveur
+[botw-coop] net: etat complet recu du serveur (0 drapeaux en memoire chez lui)
+[botw-coop] messages : bandeau indisponible pour l'instant, nouvel essai (n.1)
+[botw-coop] messages : bandeau demande (26 caracteres)
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 4/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] messages : "Joueur 2 a rejoint la partie"
+[botw-coop] messages : "Joueur 4 a rejoint la partie"
+[botw-coop] messages : "Joueur 3 a rejoint la partie"
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] bombe du partenaire : RemoteBomb n.1 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.1 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.1 CREEE apres 1 images
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] bombe du partenaire : RemoteBomb n.1 explosee en (57.7, 8.0, 6.7), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.1 explosee en (43.0, 8.0, -2.5), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.1 explosee en (42.4, 8.0, 14.8), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] bombe du partenaire : RemoteBomb n.2 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.2 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.2 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 98 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.2 explosee en (38.3, 8.0, 9.6), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.2 explosee en (55.3, 8.0, 12.9), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.2 explosee en (49.6, 8.0, -3.5), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : RemoteBomb n.3 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.3 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.3 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.3 explosee en (55.6, 8.0, 0.2), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.3 explosee en (38.5, 8.0, 2.5), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.3 explosee en (49.0, 8.0, 16.2), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : RemoteBomb n.4 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.4 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.4 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.4 explosee en (42.5, 8.0, 14.8), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.4 explosee en (57.7, 8.0, 6.6), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.4 explosee en (43.0, 8.0, -2.5), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : RemoteBomb n.5 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.5 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.5 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 98 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.5 explosee en (49.9, 8.0, -3.5), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.5 explosee en (38.2, 8.0, 9.3), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.5 explosee en (55.1, 8.0, 13.1), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : RemoteBomb n.6 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.6 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.6 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.6 explosee en (48.8, 8.0, 16.2), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.6 explosee en (55.8, 8.0, 0.4), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.6 explosee en (38.6, 8.0, 2.3), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : RemoteBomb n.7 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.7 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.7 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.7 explosee en (43.2, 8.0, -2.6), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.7 explosee en (42.3, 8.0, 14.7), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.7 explosee en (57.7, 8.0, 6.8), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : mise a feu prise par le jeu apres 1 images (explosion reservee)
+[botw-coop] bombe du partenaire : RemoteBomb n.8 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.8 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.8 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.8 explosee en (54.9, 8.0, 13.3), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.8 explosee en (50.2, 8.0, -3.4), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.8 explosee en (38.1, 8.0, 9.0), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : RemoteBomb n.9 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.9 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.9 CREEE apres 1 images
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : notre copie s'est supprimee apres 99 images (explosion finie)
+[botw-coop] bombe du partenaire : RemoteBomb n.9 explosee en (38.7, 8.0, 2.0), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.9 explosee en (48.6, 8.0, 16.3), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire (place 2) : RemoteBomb n.9 explosee en (55.9, 8.0, 0.6), notre copie mise a feu (rc=0)
+[botw-coop] bombe du partenaire : RemoteBomb n.10 CREEE apres 1 images
+[botw-coop] bombe du partenaire (place 1) : RemoteBomb n.10 CREEE apres 1 images
+[botw-coop] net: J4 devient le partenaire principal
+[botw-coop] messages : "Joueur 2 a quitté la partie"
+[botw-coop] net: J2 a quitte la session
+[botw-coop] net: session 3/4 joueurs, 2 partenaire(s) affiches
+[botw-coop] net: J3 devient le partenaire principal
+[botw-coop] net: J4 a quitte la session
+[botw-coop] net: session 2/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] messages : bandeau demande (27 caracteres)

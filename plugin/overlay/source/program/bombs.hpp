@@ -37,8 +37,10 @@ namespace coop::bombs {
 
     /* Ecrit par le fil du jeu, lu par le fil reseau. */
     inline SeqValue<State> g_Local[Slots];
-    /* Ecrit par le fil reseau (messages BOMB du partenaire), lu par le fil du jeu. */
-    inline SeqValue<State> g_Remote[Slots];
+    /* Ecrit par le fil reseau (messages BOMB d'un partenaire, rangees a la place de l'emetteur), lu par le fil du
+       jeu. Une copie par partenaire et par emplacement : deux partenaires ne s'ecrasent pas. g_Remote = place 0. */
+    inline SeqValue<State> g_RemoteBySlot[coop::session::MaxRemotePlayers][Slots];
+    inline SeqValue<State> (&g_Remote)[Slots] = g_RemoteBySlot[0];
 
     constexpr int KindCount = 5;
     /* Nom de l'acteur pour un type (nullptr pour 0 ou un type inconnu). */
