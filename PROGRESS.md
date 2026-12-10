@@ -1,13 +1,20 @@
 # PROGRESS
 
 Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
-Dernière mise à jour le 2026-12-09. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-12-10. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
 Depuis le 2026-11-11, l'image du jeu est vérifiable : captures par duplication de bureau (`tools/capture_dd.py`), écran allumé. Ce qui est marqué « vérifié à l'écran » a une capture dans `docs/evidence/`.
 
 **2026-12-09 — RC5 interne.** L’archive produite depuis `af12e58` passe les contrôles d’intégrité et d’empreintes. Le lanceur installe la candidate, restaure la RC4 avec son binaire d’origine et préserve les trois fichiers témoins d’un point solo. Deux profils Eden chargent Ruta et transmettent leurs positions. Le 10 décembre, deux profils Ryujinx se connectent au relais v7 et retrouvent leurs identités. Le chargement jusqu’au monde jouable reste à confirmer sous Ryujinx. Les 293 essais du relais et 150 tests Python passent, avec huit contrôles C++ compilés et 50 empreintes de reprise concordantes. [Journal RC5](docs/evidence/2026-12-09_rc5-archive-local.log)
+
+**2026-12-10 — Grande roue de Ruta, mesures en jeu.** Le troisième terminal n’est pas activé. Deux Eden, point `ruta-apres-gardien-j1`. Mesures relevées :
+- Trompe au cran du haut : la sphère ouvre naturellement la grille pendant environ 44 s murales, pendant que le terminal passe par son point bas.
+- Trompe au troisième cran (−125°) : la grande roue tourne en sens inverse chez les deux joueurs. Cet angle reste synchronisé après un rechargement.
+- Une sauvegarde de Créature divine reprend à l’entrée.
+
+Le pilote retrouve son cap par ZL : la montée à l’étage 30 tombe de 3 à 5 minutes, avec chutes, à environ 70 s. Le point de montée sur une pale reste à trouver ; la reprise exacte est dans NOTES. [Fenêtre de la grille](docs/evidence/2026-12-10_ruta-roue-fenetre-grille_eden.log) · [Pale au troisième cran](docs/evidence/2026-12-10_ruta-pale-sens-inverse_eden.png)
 
 **2026-12-10 — Sauvegarde RC5 sous Eden.** J2 charge dans Ruta un point sans annexe et le relais suspend ses échanges. La sauvegarde manuelle de J2 écrit et engage le point coop 2 en révision 1. Le relais reconnaît cette révision et lève la suspension liée à la provenance. J2 recharge le point depuis le menu de Zelda et revient dans Ruta avec l’annexe reconnue. Les six fichiers témoins solo conservent leurs empreintes. [Journal](docs/evidence/2026-12-09_rc5-archive-local.log) · [Capture du point](docs/evidence/2026-12-10_rc5-ruta-sauvegarde-j2.jpg)
 
