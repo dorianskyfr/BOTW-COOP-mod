@@ -29,7 +29,12 @@ if ($LASTEXITCODE -ne 0) { throw "installation J1 impossible" }
 & $python tools\checkpoint_lib.py install --id $Id --player 2 --dir $Dir2 --replace
 if ($LASTEXITCODE -ne 0) { throw "installation J2 impossible" }
 
-& powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-live.ps1') -Name $Name -Dir $Dir1 -Dir2 $Dir2 -Emu eden -Screen 1 -NoBuild -Defines '-DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA' -RelayArgs $RelayArgs
+# -RelayArgs n'est transmis que s'il est renseigne : une chaine vide passee a powershell -File
+# devient un argument manquant et run-live.ps1 refuse de demarrer.
+$live = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-live.ps1'), '-Name', $Name, '-Dir', $Dir1, '-Dir2', $Dir2,
+    '-Emu', 'eden', '-Screen', '1', '-NoBuild', '-Defines', '-DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA')
+if ($RelayArgs -ne '') { $live += @('-RelayArgs', $RelayArgs) }
+& powershell @live
 if ($LASTEXITCODE -ne 0) { throw "lancement impossible" }
 Start-Sleep -Seconds 30
 
