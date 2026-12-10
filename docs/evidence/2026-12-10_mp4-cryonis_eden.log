@@ -20,3 +20,25 @@ Ce relevé couvre la création et le retrait dans les deux jeux à partir
 de messages simulés. Les demandes de casse concurrentes ont ensuite été
 séparées par émetteur dans le module. La casse entre joueurs réels dans
 une session de quatre reste à vérifier.
+
+Essai mp4ice-duo, module de développement du commit 2152ddd, deux vrais
+Eden et relais --max-players 2. Les deux profils de test reprennent Ruta.
+SHA-256 du module installé sur J1 et J2 :
+bd06178dc7d456875756aaa7f64ae616586054b4d0ac1623baec8e56bb255652
+J2 se déplace vers (45.19, 6.09, 3.02), J1 vers (45.71, 6.00, 7.03).
+Chacun reçoit les poses de l'autre. Capture chez J1 :
+2026-12-10_mp4-cryonis-duo-j1_eden.jpg.
+
+J1 rejoint le pont en (7.71, 12.05, 3.69). Il utilise L puis « Freeze »
+avec A. Le relais annonce le pilier n.1 en (-11.091, 11.100, 17.383)
+à 12:29:04.655. J2 le crée en une image et s'en approche par le même pont.
+Sur J2, Cryonis propose « Shatter » à l'écran
+(2026-12-10_mp4-cryonis-casse-j2_eden.jpg). Après A :
+  J2 : casse native 2d3ffffffff type=1, demande de briser le pilier n.1.
+  J1 : demande de casse recue, puis notre pilier n.1 a disparu.
+  Relais : pilier n.1 devenu absent à 12:31:00.072.
+  J2 : pilier n.1 retiré.
+Les poses continuent de circuler sur les deux fenêtres. Lors du traitement
+de la demande, le journal de J1 contient un « Unmapped Read64 » isolé
+(0x3F80000000000000) avant la confirmation du module. La source exacte
+reste à isoler avant une validation de stabilité de la casse.
