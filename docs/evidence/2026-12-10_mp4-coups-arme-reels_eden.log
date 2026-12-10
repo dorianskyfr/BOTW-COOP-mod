@@ -1,0 +1,21 @@
+﻿# Coups d'arme reels (feature/multiplayer-4), 2026-12-10, essai tx4 (meme session que l'echange adresse)
+# Deux vrais Eden. J1 et J2 ramassent chacun une branche (Weapon_Sword_044), equipee par le jeu.
+# drive.py bring : le Bokoblin 52859ed1 (13 PV) est amene pres de J1 ; face puis Y (coups reels, sans essai de degats).
+# Resultat : 4 coups de branche de J1 (13 -> 11 -> 9 -> 7 -> 3, un coup critique de 4) appliques chez J1 et repris a
+# l'identique chez J2 par LIFE (protocole 8). Coups simultanes reels de J2 : non obtenus (Link de J2 contre un arbre,
+# pilote), a refaire. Capture J2 : 2026-12-10_mp4-coups-arme-j2-bokoblin_eden.png.
+## J1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 13 -> 11 chez nous (max 13), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 11 -> 9 chez nous (max 13), annonce, n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 9 -> 7 chez nous (max 13), annonce, n.3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 7 -> 3 chez nous (max 13), annonce, n.4
+## J2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 13 -> 11 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 11 -> 9 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 9 -> 7 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 7 -> 3 (1 annonce(s) des autres joueurs), n.4
+## Relais (vies)
+16:52:20.896 joueur 1 : vie d'ennemi n.1 = 52859ed1 11 13
+16:52:21.906 joueur 1 : vie d'ennemi n.2 = 52859ed1 9 11
+16:52:23.222 joueur 1 : vie d'ennemi n.3 = 52859ed1 7 9
+16:52:25.138 joueur 1 : vie d'ennemi n.4 = 52859ed1 3 7
