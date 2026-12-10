@@ -331,11 +331,25 @@ class Pilot:
         s = want / self.cam_forward  # = ly + i * handed * lx
         return (self.handed * s.imag, s.real)
 
-    def goto(self, x, z, tol=1.0, timeout=30, buttons=0, label="", slow_within=0.0):
-        """Marche vers (x, z). Renvoie 'arrive', 'bloque' ou 'delai'."""
+    def recenter(self):
+        """ZL bref : la camera se replace derriere Link, son avant devient celui de la camera."""
+        self.pad(buttons=ZL, ms=500)
+        time.sleep(1.0)
+        with self.lock:
+            f = self.fwd
+        if f and math.hypot(f[0], f[1]) > 0.5:
+            self.cam_forward = complex(f[0], f[1]) / math.hypot(f[0], f[1])
+            return True
+        return False
+
+    def goto(self, x, z, tol=1.0, timeout=30, buttons=0, label="", slow_within=0.0, recenter=False):
+        """Marche vers (x, z). Renvoie 'arrive', 'bloque' ou 'delai'.
+        Avec recenter, deux pas de suite a plus de 50 degres du cap voulu font replacer la camera par ZL :
+        la camera tourne en suivant Link et l'estimation apprise en marchant derive dans les couloirs."""
         start = time.time()
         last_p, last_t = self.where(), time.time()
         result = "delai"
+        off_course = 0
         while time.time() - start < timeout and self.alive:
             p = self.where()
             if p is None:
@@ -351,7 +365,21 @@ class Pilot:
             self.pad(buttons=buttons, lx=lx * STICK * k, ly=ly * STICK * k, ms=350)
             time.sleep(0.3)
             after = self.where()
-            self._learn_camera(lx, ly, (after[0] - before[0], 0.0, after[2] - before[2]))
+            moved = complex(after[0] - before[0], after[2] - before[2])
+            if recenter and abs(moved) > 0.15:
+                want = complex(dx, dz) / math.hypot(dx, dz)
+                cos = (moved.real * want.real + moved.imag * want.imag) / abs(moved)
+                off_course = off_course + 1 if cos < 0.64 else 0
+                if off_course == 0:
+                    self._learn_camera(lx, ly, (moved.real, 0.0, moved.imag))
+                elif off_course >= 2:
+                    off_course = 0
+                    if self.recenter():
+                        self.log(f"goto : cap perdu en {self.fmt()}, camera replacee par ZL")
+                        last_p, last_t = self.where(), time.time()
+                        continue
+            else:
+                self._learn_camera(lx, ly, (moved.real, 0.0, moved.imag))
             if dist(after, last_p) > 0.3:
                 last_p, last_t = after, time.time()
             elif time.time() - last_t > 2.5:

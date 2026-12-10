@@ -8,7 +8,9 @@ Usage : python tools/drive.py <nom> <commande> [args] [, <commande> [args] ...]
 Commandes :
   pos                      position du joueur
   calib                    calibrage de la camera (deux deplacements)
-  goto x z [tol] [lent]    marche vers (x, z) ; lent = distance sous laquelle ralentir
+  goto x z [tol] [lent]    marche vers (x, z) ; lent = distance sous laquelle ralentir ;
+                           deux pas hors cap font replacer la camera par ZL
+  zl                       camera replacee derriere Link (reference des commandes = son avant)
   face x z [s] [vitesse]   quelques pas vers (x, z) puis camera derriere Link
   push lx ly s [boutons]   stick gauche (-1..1) pendant s secondes
   camera rx ry s [boutons] stick droit (-1..1) pendant s secondes
@@ -122,7 +124,10 @@ def main():
             slow = float(args[3]) if len(args) > 3 else 0.0
             if p.cam_forward is None:
                 p.calibrate()
-            p.goto(float(args[0]), float(args[1]), tol=tol, slow_within=slow)
+            p.goto(float(args[0]), float(args[1]), tol=tol, slow_within=slow, recenter=True)
+        elif op == "zl":
+            # Camera replacee derriere Link : son avant devient la reference des commandes.
+            p.log(f"zl : {'camera replacee' if p.recenter() else 'avant inconnu'}, avant {p.cam_forward}")
         elif op == "face":
             s = float(args[2]) if len(args) > 2 else 0.4
             v = float(args[3]) if len(args) > 3 else 0.4
