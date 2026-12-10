@@ -918,6 +918,9 @@ public sealed class Setup
         var hosts = vpn == null ? ip : $"{ip},{vpn}";
         Directory.CreateDirectory(Path.GetDirectoryName(CoopSavePath)!);
         var args = $"-I \"{relay}\" --host {hosts} --state \"{CoopSavePath}\" --log \"{Path.Combine(Work, "relais.log")}\"";
+        // Places de la session (relais 2 a 4 joueurs). Un relais plus ancien ne connait pas l'option : il reste a deux.
+        if (s.SessionPlayers() != 2 && File.ReadAllText(relay).Contains("--max-players"))
+            args += $" --max-players {s.SessionPlayers()}";
         // Journal SQLite des transferts d'objets, a cote de la partie coop (relais plus ancien : absent).
         if (File.Exists(Path.Combine(Path.GetDirectoryName(relay)!, "coop_ledger.py")))
             args += $" --ledger \"{CoopLedgerPath}\"";

@@ -27,10 +27,17 @@ public sealed class MainForm : Form
     readonly FlatButton _hostBtn = new() { Kind = FlatButton.Kinds.Segment, Text = "J'héberge" };
     readonly FlatButton _guestBtn = new() { Kind = FlatButton.Kinds.Segment, Text = "Je rejoins un ami" };
     readonly FlatButton _duoBtn = new() { Kind = FlatButton.Kinds.Segment, Text = "À deux sur ce PC" };
+    // Places de la session hebergee : 3 et 4 restent experimentaux tant qu'ils ne sont pas valides en jeu.
+    readonly FlatButton[] _playersBtns =
+    {
+        new() { Kind = FlatButton.Kinds.Segment, Text = "2" },
+        new() { Kind = FlatButton.Kinds.Segment, Text = "3" },
+        new() { Kind = FlatButton.Kinds.Segment, Text = "4" },
+    };
     readonly InputBox _relayAddr = new() { Placeholder = "Adresse de l'hôte, ex. 192.168.1.20" };
     readonly Label _hostInfo = new() { AutoSize = false, ForeColor = Theme.Muted };
     readonly FlatButton _testBtn = new() { Text = "Tester" };
-    readonly InputBox _password = new() { Placeholder = "Facultatif, le même pour les deux" };
+    readonly InputBox _password = new() { Placeholder = "Facultatif, le même pour tous" };
     readonly FlatButton _play = new() { Kind = FlatButton.Kinds.Primary, Text = "JOUER", Radius = 10 };
     readonly FlatButton _install = new() { Text = "Installer / Mettre à jour", Radius = 10 };
     readonly ThinProgress _bar = new();
@@ -189,8 +196,16 @@ public sealed class MainForm : Form
         left.Controls.AddRange(new Control[] { _hostBtn, _guestBtn, _duoBtn, _relayAddr, _hostInfo });
 
         Caption("MOT DE PASSE DE LA PARTIE", left, S(24), S(182));
-        _password.SetBounds(S(22), S(204), S(516), S(38));
+        _password.SetBounds(S(22), S(204), S(340), S(38));
         left.Controls.Add(_password);
+        Caption("JOUEURS (3-4 : ESSAI)", left, S(374), S(182), S(164));
+        for (int i = 0; i < _playersBtns.Length; i++)
+        {
+            var count = i + 2;
+            _playersBtns[i].SetBounds(S(372 + i * 56), S(204), S(54), S(38));
+            _playersBtns[i].Click += (_, _) => SetPlayers(count);
+            left.Controls.Add(_playersBtns[i]);
+        }
 
         _play.Font = Theme.Font(14f, FontStyle.Bold);
         _play.SetBounds(S(22), S(260), S(250), S(56));
@@ -407,6 +422,17 @@ public sealed class MainForm : Form
 
     Role CurrentRole => _duoBtn.Selected ? Role.Duo : _guestBtn.Selected ? Role.Guest : Role.Host;
 
+    /// <summary>Places de la session hebergee (relais --max-players). Pris en compte au prochain lancement du relais.</summary>
+    void SetPlayers(int count)
+    {
+        _s.MaxPlayers = Math.Clamp(count, 2, 4);
+        for (int i = 0; i < _playersBtns.Length; i++)
+        {
+            _playersBtns[i].Selected = i + 2 == _s.MaxPlayers;
+            _playersBtns[i].Invalidate();
+        }
+    }
+
     void SetRole(Role role)
     {
         _hostBtn.Selected = role == Role.Host;
@@ -446,6 +472,7 @@ public sealed class MainForm : Form
         _vpn.Checked = _s.UseVpn;
         _immediate.Checked = _s.EdenImmediatePresent;
         SetRole(_s.LocalDuo ? Role.Duo : _s.Host ? Role.Host : Role.Guest);
+        SetPlayers(_s.MaxPlayers);
     }
 
     void ReadForm()

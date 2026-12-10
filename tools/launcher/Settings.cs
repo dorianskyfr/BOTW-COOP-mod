@@ -13,6 +13,9 @@ public sealed class Settings
     public string RelayAddress { get; set; } = "";
     public string Password { get; set; } = "";
     public bool FixIgnoreMissingServices { get; set; } = true;
+    /// <summary>Joueurs admis par le relais de l'hote : 2 (defaut), 3 ou 4 (experimental). Les outils de diagnostic ne comptent pas.</summary>
+    public int MaxPlayers { get; set; } = 2;
+    public int SessionPlayers() => Math.Clamp(MaxPlayers, 2, 4);
     /// <summary>Deux joueurs sur ce PC : deux fenetres Ryujinx, le joueur 1 heberge (Host vaut alors vrai).</summary>
     public bool LocalDuo { get; set; }
     /// <summary>Premiere preparation du joueur 2 : partir d'une copie des sauvegardes du joueur 1.</summary>
