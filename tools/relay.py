@@ -15,6 +15,8 @@ Protocole (lignes ASCII terminees par \\n) :
                      FLAGR <id> <hachage hex> 1  idem, drapeau remis a zero par le jeu a la lune de sang
                      STATEEND <n>          fin de l'etat complet demande par STATE
                      BYE <id>              un autre joueur s'est deconnecte
+                     ROSTER <places> <id>...  membres de la session (vrais joueurs), a chaque entree ou depart
+                     FULL <places>         session complete : le relais ferme la liaison
   client -> relais : VER <version>         premiere ligne d'un jeu : sa version du protocole
                      AUTH <empreinte>      apres HELLO : SHA-256 hexadecimal de (defi + mot de passe)
                      MTX <12 floats> <etat> <scene> | TIME ... | FLAG <hachage hex> 1
@@ -25,6 +27,9 @@ Protocole (lignes ASCII terminees par \\n) :
 
 Identifiants : le plus petit libre (1, 2, ...) ; un joueur qui revient retrouve
 en general le sien. Essais automatiques : tools/test_relay.py.
+
+Joueurs : --max-players 2, 3 ou 4 (2 par defaut) borne les vrais joueurs. Les outils de
+diagnostic (PILOT) n'en prennent pas la place ; MAX_CLIENTS borne seulement les connexions.
 
 Heure : le serveur tient l'heure de la session (jours * 360 + heure). Elle ne recule
 jamais ; le joueur le plus avance la fait avancer, un joueur dont le jeu est en
@@ -334,6 +339,10 @@ def main():
                         help="mot de passe de la session (sinon variable d'environnement COOP_PASSWORD ; vide = aucun)")
     parser.add_argument("--handshake-timeout", type=float, default=HANDSHAKE_TIMEOUT,
                         help="delai maximal d'entree dans la session (secondes)")
+    parser.add_argument("--max-players", type=int, choices=(2, 3, 4),
+                        default=int(os.environ.get("COOP_MAX_PLAYERS", "2")),
+                        help="nombre de vrais joueurs admis (2, 3 ou 4 ; sinon COOP_MAX_PLAYERS ; 2 par defaut). "
+                             "Les outils de diagnostic (PILOT) ne comptent pas.")
     args = parser.parse_args()
     ruta_enabled = getattr(args, "ruta_telemetry", False)
     if ruta_enabled and args.host != "127.0.0.1":
@@ -467,6 +476,29 @@ def main():
 
     def entered(client):
         return (client.pilot or client.version is not None) and (not password or client.authed)
+
+    def session_players(exclude=None):
+        """Vrais joueurs entres dans la session (jeu de la bonne version, defi accepte), hors diagnostic."""
+        return [c for c in clients.values()
+                if c is not exclude and not c.pilot and not c.closing and entered(c)]
+
+    def send_roster():
+        # Extension facultative : ROSTER <places> <identifiants...>. Un plugin qui ne la connait pas
+        # l'ignore ; le lanceur et le HUD y lisent les membres de la session.
+        members = sorted(c.pid for c in session_players())
+        line = f"ROSTER {args.max_players}{''.join(f' {pid}' for pid in members)}\n"
+        for other in list(clients.values()):
+            if not other.closing and entered(other):
+                send(other, line)
+
+    def admit(client):
+        """Appele quand un jeu devient joueur (VER, puis AUTH si mot de passe). Faux si la session est pleine."""
+        if len(session_players(exclude=client)) >= args.max_players:
+            log(f"joueur {client.pid} refuse : session complete ({args.max_players} joueurs)")
+            close_after(client, f"FULL {args.max_players}\n", "session complete")
+            return False
+        send_roster()
+        return True
 
     def entry_deadline(client):
         if client.closing:
@@ -915,6 +947,7 @@ def main():
             return
         for other in list(clients.values()):
             send(other, f"BYE {client.pid}\n")
+        send_roster()
 
     ticks = 0
     last_lease_tick = time.monotonic()
@@ -1034,6 +1067,9 @@ def main():
                         refuse(client, parts[1])
                         break
                     client.version = version
+                    if entered(client) and not admit(client):
+                        client.version = None  # jamais entre : ni BYE ni ROSTER a son depart
+                        break
                     continue
                 if len(parts) == 2 and parts[0] == "AUTH":
                     # Reponse au defi de HELLO. Sans mot de passe, toute reponse est acceptee.
@@ -1046,6 +1082,9 @@ def main():
                         if password:
                             # Client et non joueur : un outil de test repond au defi avant d'envoyer PILOT.
                             log(f"client {client.pid} : mot de passe accepte")
+                            if client.version is not None and not admit(client):
+                                client.version = None
+                                break
                         send(client, "WELCOME\n", always=True)
                         for other in list(clients.values()):
                             if other is not client and other.nickname and entered(other):

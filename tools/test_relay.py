@@ -110,7 +110,11 @@ class Fake:
         self.sock.close()
 
 
-def start_relay(port, state, *extra, limits=None, accept_error=False, shutdown_stdin=False):
+def start_relay(port, state, *extra, limits=None, accept_error=False, shutdown_stdin=False, relay_default=False):
+    """relay_default : garder le nombre de places par defaut du relais (2). Sinon, sans --max-players explicite,
+    les essais historiques (souvent trois faux joueurs) tournent avec 4 places."""
+    if not relay_default and "--max-players" not in extra:
+        extra = extra + ("--max-players", "4")
     command = [sys.executable, "-u"]
     if limits is not None or accept_error:
         # Bornes reduites dans le processus d'essai seulement, sans option publique supplementaire.
@@ -717,6 +721,97 @@ def nickname_tests(check):
         relay.wait()
 
 
+def player_limit_tests(check):
+    """Sessions de 2, 3 et 4 joueurs : place refusee au-dela, outils de diagnostic hors compte, ROSTER."""
+    for limit in (2, 3, 4):
+        port = free_port()
+        relay = start_relay(port, None, "--max-players", str(limit))
+        peers = []
+        try:
+            for _ in range(limit):
+                peers.append(Fake(port))
+                time.sleep(0.05)
+            ids = [p.pid for p in peers]
+            last = peers[-1].expect(f"ROSTER {limit} ")
+            check(f"{limit} joueurs : identifiants 1..{limit} et ROSTER complet",
+                  ids == list(range(1, limit + 1)) and last == f"ROSTER {limit} " + " ".join(map(str, ids)), f"{ids} {last}")
+            for p in peers:  # ROSTER intermediaires recus pendant les arrivees
+                p.pump(0.2)
+                p.take("ROSTER ")
+            pilot = Fake(port, version=None)
+            pilot.send("PILOT")
+            time.sleep(0.2)
+            extra = Fake(port)
+            refused = extra.closed()
+            check(f"{limit} joueurs : un joueur de plus recoit FULL {limit} et la liaison est fermee",
+                  refused and f"FULL {limit}" in extra.lines, str(extra.lines))
+            check(f"{limit} joueurs : le pilote reste connecte hors compte des places", not pilot.closed(0.3))
+            for p in peers:
+                p.pump(0.3)
+            check(f"{limit} joueurs : le joueur refuse n'est annonce ni par BYE ni par ROSTER",
+                  not any(p.take("BYE ") for p in peers)
+                  and all(l == "ROSTER " + str(limit) + " " + " ".join(map(str, ids)) for p in peers for l in p.take("ROSTER ")))
+            # Depart d'un joueur au milieu : les autres restent, la place se libere et se reprend.
+            gone = peers.pop(len(peers) // 2)
+            gone.close()
+            survivors = [p.pid for p in peers]
+            rosters = [p.expect("ROSTER ") for p in peers]
+            check(f"{limit} joueurs : depart d'un joueur, ROSTER des restants sans lui",
+                  all(r == f"ROSTER {limit} " + " ".join(map(str, survivors)) for r in rosters), str(rosters))
+            back = Fake(port)
+            peers.append(back)
+            check(f"{limit} joueurs : la place liberee est reprise avec le plus petit identifiant libre",
+                  back.pid == gone.pid and not back.closed(0.3), f"{back.pid} / {gone.pid}")
+            if limit >= 3:
+                # Une position de J1 parvient a chacun des autres, avec son identifiant.
+                peers[0].send(MTX)
+                got = [p.expect("MTX ") for p in peers[1:]]
+                check(f"{limit} joueurs : la pose d'un joueur parvient a tous les autres",
+                      all(g.startswith(f"MTX {peers[0].pid} ") for g in got), str(got))
+            pilot.close()
+        finally:
+            for p in peers:
+                p.close()
+            relay.kill()
+            relay.wait()
+    # Par defaut (version 1.0 a deux) : deux places.
+    port = free_port()
+    relay = start_relay(port, None, relay_default=True)
+    peers = []
+    try:
+        peers += [Fake(port), Fake(port)]
+        time.sleep(0.1)
+        third = Fake(port)
+        peers.append(third)
+        check("sans option, le relais garde deux places (FULL 2)", third.closed() and "FULL 2" in third.lines, str(third.lines))
+    finally:
+        for p in peers:
+            p.close()
+        relay.kill()
+        relay.wait()
+    # Mot de passe : la place n'est comptee qu'apres le defi.
+    port = free_port()
+    relay = start_relay(port, None, "--max-players", "2", "--password", "abc")
+    peers = []
+    try:
+        a, b = Fake(port, password="abc"), Fake(port, password="abc")
+        peers += [a, b]
+        a.expect("WELCOME")
+        b.expect("WELCOME")
+        wrong = Fake(port, password="zzz")
+        peers.append(wrong)
+        check("mot de passe : un intrus refuse par DENY sans FULL", wrong.closed() and "DENY" in wrong.lines, str(wrong.lines))
+        third = Fake(port, password="abc")
+        peers.append(third)
+        check("mot de passe : le troisieme joueur authentifie recoit FULL 2", third.closed() and "FULL 2" in third.lines,
+              str(third.lines))
+    finally:
+        for p in peers:
+            p.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_tests(check):
     """Rencontres communes : ouverture à deux présents, dégâts par tentative, fermeture au départ, rien pour un absent."""
     port = free_port()
@@ -1308,7 +1403,7 @@ def main():
     tmp = tempfile.mkdtemp(prefix="relaytest_")
     state = os.path.join(tmp, "state.json")
     port = free_port()
-    relay = start_relay(port, state)
+    relay = start_relay(port, state)  # 4 places : J3 plus bas
     try:
         time.sleep(0.3)  # la connexion de sonde de start_relay doit etre fermee cote relais
         a = Fake(port)
@@ -2156,6 +2251,7 @@ def main():
     ruta_release_tests(tmp, check)
     ledger_tests(tmp, check)
     nickname_tests(check)
+    player_limit_tests(check)
     encounter_tests(check)
     encounter_visit_tests(check)
     encounter_progress_tests(check)
