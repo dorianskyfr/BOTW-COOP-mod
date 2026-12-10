@@ -1,0 +1,75 @@
+﻿# Depart du joueur qui fait autorite et reconnexion en cours de combat (feature/multiplayer-4, protocole 8, Eden)
+# Suite de 2026-12-10_mp4-combat-reel-deux-instances_eden.log : deux vrais Eden (J1, J2) + J3/J4 simules.
+# 1. J1 tient les baux des ennemis proches. Son Eden est arrete a 16:08:22.592 (deconnexion brutale).
+#    Le relais donne les quatre baux a J2 dans la meme milliseconde ; J2 « notre copie fait foi » pour chacun.
+#    Aucune attente d'un maitre absent (waitingForOwner) : J2 est lui-meme le nouveau maitre.
+# 2. J1 est relance sur le meme relais : il reprend l'identifiant 1, recoit les baux de J2, la vie retenue du Bokoblin
+#    tue (13 -> 1) puis son drapeau (retire ici), et suit les copies de J2.
+# 3. J1 frappe 636d844c (bail de J2) : 13 -> 8 chez J1, applique chez J2.
+## Relais
+16:00:30.959 joueur 1 connecte depuis 127.0.0.1:41223 (1 en ligne)
+16:04:01.675 ennemi 636d844c : la main passe a J1 (bail n.2 ; J1 126.3 m)
+16:04:37.240 joueur 1 : animation d'ennemi n.1 = 636d844c ListenStart 0
+16:04:55.694 joueur 1 : animation d'ennemi n.2 = 636d844c Squat 0
+16:06:25.374 joueur 1 : animation d'ennemi n.5 = 636d844c Dance 0
+16:06:55.716 joueur 1 : animation d'ennemi n.9 = 636d844c ListenStart 0
+16:07:33.522 joueur 1 : animation d'ennemi n.11 = 636d844c Squat 0
+16:07:38.659 joueur 1 : animation d'ennemi n.13 = 636d844c Dance 0
+16:08:11.426 joueur 1 : animation d'ennemi n.15 = 636d844c DanceEnd 0
+16:08:22.728 joueur 1 deconnecte (erreur [WinError 10054] Une connexion existante a dû être fermée par l’hôte distant), 3100 positions recues, derniere 12 12
+16:08:22.729 ennemi c51a8ff8 : la main passe a J2 (bail n.6 ; J2 19.9 m)
+16:08:22.729 ennemi 636d844c : la main passe a J2 (bail n.7 ; J2 16.4 m)
+16:08:22.729 ennemi d72f6746 : la main passe a J2 (bail n.8 ; J2 142.8 m)
+16:08:22.729 ennemi 7f4657de : la main passe a J2 (bail n.9 ; J2 27.6 m)
+16:08:23.026 joueur 2 : animation d'ennemi n.2 = 636d844c DanceEnd 0
+16:08:36.712 joueur 2 : animation d'ennemi n.6 = 636d844c Squat 0
+16:08:37.818 joueur 2 : animation d'ennemi n.7 = 636d844c ListenStart 0
+16:08:50.908 joueur 2 : animation d'ennemi n.8 = 636d844c Squat 0
+16:08:56.775 joueur 1 connecte depuis 127.0.0.1:27428 (4 en ligne)
+16:09:15.256 joueur 2 : animation d'ennemi n.13 = 636d844c ListenStart 0
+16:09:24.207 joueur 2 : animation d'ennemi n.14 = 636d844c Squat 0
+16:10:05.356 joueur 2 : animation d'ennemi n.16 = 636d844c Dance 0
+16:10:37.949 joueur 2 : animation d'ennemi n.19 = 636d844c DanceEnd 0
+16:13:00.069 ennemi 636d844c : la main passe a J1 (bail n.11 ; J1 12.0 m, J2 16.4 m, calculees par le serveur)
+16:13:00.370 joueur 1 : animation d'ennemi n.1 = 636d844c ListenStart 0
+16:13:04.100 joueur 1 : vie d'ennemi n.1 = 636d844c 8 13
+16:13:04.402 joueur 1 : animation d'ennemi n.3 = 636d844c Notice 0
+16:13:07.928 joueur 1 : animation d'ennemi n.5 = 636d844c Turn 0
+16:13:12.363 joueur 1 : animation d'ennemi n.8 = 636d844c Search 0
+## J2
+J2 [botw-coop] position ennemi : 636d844c, source suivie J0 -> J1, n.2
+J2 [botw-coop] animation ennemi : 636d844c creneau 0 banque 0 "ListenStart" (copie suivie)
+J2 [botw-coop] animation ennemi : 636d844c creneau 0 banque 0 "Squat" (copie suivie)
+J2 [botw-coop] animation ennemi : 636d844c creneau 0 banque 0 "DanceEnd" (copie suivie)
+J2 [botw-coop] net: J1 a quitte la session
+J2 [botw-coop] position ennemi : c51a8ff8, le serveur donne la main a J2 (bail n.6)
+J2 [botw-coop] position ennemi : 636d844c, le serveur donne la main a J2 (bail n.7)
+J2 [botw-coop] position ennemi : 636d844c, source suivie J1 -> J0, n.7
+J2 [botw-coop] position ennemi : d72f6746, le serveur donne la main a J2 (bail n.8)
+J2 [botw-coop] position ennemi : 7f4657de, le serveur donne la main a J2 (bail n.9)
+J2 [botw-coop] position ennemi : Enemy_Bokoblin_Junior c51a8ff8, notre copie fait foi (nous a 19.9 m, J0 a 19.9 m)
+J2 [botw-coop] position ennemi : Enemy_Bokoblin_Junior 636d844c, notre copie fait foi (nous a 16.4 m, J0 a 16.4 m)
+J2 [botw-coop] position ennemi : Enemy_Golem_Junior d72f6746, notre copie fait foi (nous a 142.8 m, J0 a 142.8 m)
+J2 [botw-coop] position ennemi : Barrel 7f4657de, notre copie fait foi (nous a 27.6 m, J0 a 27.6 m)
+J2 [botw-coop] position ennemi : 636d844c, source suivie J0 -> J1, n.10
+J2 [botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 13 -> 8 (1 annonce(s) des autres joueurs), n.3
+## J1 apres reconnexion
+J1 [botw-coop] position ennemi : c51a8ff8, le serveur donne la main a J2 (bail n.6)
+J1 [botw-coop] position ennemi : 636d844c, le serveur donne la main a J2 (bail n.7)
+J1 [botw-coop] position ennemi : d72f6746, le serveur donne la main a J2 (bail n.8)
+J1 [botw-coop] position ennemi : 7f4657de, le serveur donne la main a J2 (bail n.9)
+J1 [botw-coop] net: etat complet demande au serveur
+J1 [botw-coop] net: etat complet recu du serveur (1 drapeaux en memoire chez lui)
+J1 [botw-coop] drapeau recu : n.1640 hachage=09ac3cb2 mis a 1 (octet 1 : categorie 0 gardee)
+J1 [botw-coop] position ennemi : Enemy_Bokoblin_Junior 636d844c, on suit la copie de l'autre joueur (nous a 126.3 m, J2 a 16.4 m)
+J1 [botw-coop] position ennemi : Enemy_Bokoblin_Junior c51a8ff8, on suit la copie de l'autre joueur (nous a 129.6 m, J2 a 19.9 m)
+J1 [botw-coop] position ennemi : 52859ed1, le serveur donne la main a J1 (bail n.10)
+J1 [botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 13 -> 1 (1 annonce(s) des autres joueurs), n.1
+J1 [botw-coop] objet : Enemy_Bokoblin_Junior pris, ouvert ou vaincu par l'autre joueur (drapeau 09ac3cb2) -> retire ici
+J1 [botw-coop] position ennemi : Enemy_Golem_Junior d72f6746, on suit la copie de l'autre joueur (nous a 144.3 m, J2 a 142.8 m)
+J1 [botw-coop] position ennemi : Barrel 7f4657de, on suit la copie de l'autre joueur (nous a 23.2 m, J2 a 27.6 m)
+J1 [botw-coop] position ennemi : 636d844c, le serveur donne la main a J1 (bail n.11)
+J1 [botw-coop] position ennemi : c51a8ff8, le serveur donne la main a J1 (bail n.12)
+J1 [botw-coop] position ennemi : 7f4657de, le serveur donne la main a J1 (bail n.13)
+J1 [botw-coop] vie ennemi : OUTIL DE TEST, Enemy_Bokoblin_Junior 636d844c 13 -> 8
+J1 [botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 13 -> 8 chez nous (max 13), annonce, n.1
