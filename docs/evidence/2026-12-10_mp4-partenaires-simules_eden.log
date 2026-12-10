@@ -1,0 +1,129 @@
+﻿# 2026-12-10 : une instance Eden reelle (J1, Ruta, t_mp4_1) + partenaires simules (tools/fake_partners.py), relais --max-players 4.
+# Simulation : les faux joueurs n'ont pas de jeu. Valide : places, pantins simultanes, departs, promotion, ROSTER. Pas une validation a quatre joueurs reels.
+
+-- Renderer.fullscreen_mode: Borderless
+[  64.864969] Service.SET <Info> core/hle/service/set/system_settings_server.cpp:1389:GetTouchScreenMode: called, touch_screen_mode=1
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 78722 us (12.7 img/s), mediane 32645 us, P95 140316 us, max 4621310 us | plugin moyen 83 us, mediane 93 us, P95 137 us, max 4519 us | lectures refusees 293
+[botw-coop] carte : reserve de 100 tampons, 1 tampon(s) du partenaire laisse(s) par une sauvegarde retire(s)
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] messages : "Joueur 2 a rejoint la partie"
+[botw-coop] messages : "Joueur 3 a rejoint la partie"
+[botw-coop] acteur distant : CREE apres 2 images, acteur=21b3baa1c8 nom="CoopPlayer" pos=(51.53, 6.00, 5.10)
+[botw-coop] acteur distant (place 1) : CREE apres 2 images, acteur=21b3ba0170 nom="CoopPlayer" pos=(43.90, 6.00, 7.50)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] acteur distant : vivant etat=1 lu=(48.38, 6.00, 10.25) pos=(48.24, 6.00, 10.27) avant=(-0.99, -0.13) | ecritures=62 interpolees=509 figees=1 pas max=0.261 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(47.06, 6.00, 2.36) pos=(47.20, 6.00, 2.34) avant=(0.99, 0.13) | ecritures=62 interpolees=509 figees=1 pas max=0.261 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(50.62, 6.00, 3.55) pos=(50.78, 6.00, 3.73) avant=(0.64, -0.77) | ecritures=212 interpolees=658 figees=2 pas max=0.349 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(44.82, 6.00, 9.06) pos=(44.65, 6.00, 8.87) avant=(-0.64, 0.77) | ecritures=212 interpolees=658 figees=2 pas max=0.349 m | deplace par le jeu=0
+[botw-coop] perf: 900 images, intervalle moyen 78530 us (12.7 img/s), mediane 50025 us, P95 140108 us, max 287104 us | plugin moyen 612 us, mediane 547 us, P95 962 us, max 10726 us | lectures refusees 293
+[botw-coop] acteur distant : vivant etat=1 lu=(43.83, 6.00, 5.37) pos=(43.88, 6.00, 5.18) avant=(0.28, 0.96) | ecritures=362 interpolees=808 figees=2 pas max=0.342 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(51.61, 6.00, 7.24) pos=(51.56, 6.00, 7.43) avant=(-0.28, -0.96) | ecritures=362 interpolees=808 figees=2 pas max=0.342 m | deplace par le jeu=0
+[botw-coop] net: J3 devient le partenaire principal
+[botw-coop] messages : "Joueur 2 a quitté la partie"
+[botw-coop] net: J2 a quitte la session
+[botw-coop] net: session 2/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] messages : "Joueur 3 a rejoint la partie"
+[botw-coop] acteur distant : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] armure du partenaire : piece 0 (CoopGear_Armor_Default_Head) retiree
+[botw-coop] acteur distant (place 1) : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] acteur distant : CREE apres 1 images, acteur=21b3c22fb8 nom="CoopPlayer" pos=(46.14, 6.00, 2.63)
+[botw-coop] acteur distant : vivant etat=1 lu=(46.41, 6.00, 2.52) pos=(46.58, 6.00, 2.47) avant=(0.96, 0.28) | ecritures=509 interpolees=956 figees=4 pas max=0.342 m | deplace par le jeu=0
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] acteur distant : vivant etat=1 lu=(45.12, 6.00, 9.34) pos=(45.10, 6.00, 9.32) avant=(-0.76, 0.65) | ecritures=659 interpolees=1104 figees=6 pas max=0.421 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(51.68, 6.00, 6.83) pos=(51.68, 6.00, 6.83) avant=(-0.13, -0.99) | ecritures=809 interpolees=1252 figees=8 pas max=0.529 m | deplace par le jeu=0
+[botw-coop] net: session 3/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] net: session 4/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] messages : "Joueur 2 a rejoint la partie"
+[botw-coop] messages : "Joueur 4 a rejoint la partie"
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b3baa1c8 nom="CoopPlayer" pos=(51.72, 6.00, 6.44)
+[botw-coop] acteur distant (place 2) : CREE apres 1 images, acteur=21b3ba0170 nom="CoopPlayer" pos=(45.60, 6.00, 9.69)
+[botw-coop] acteur distant : vivant etat=1 lu=(42.08, 6.00, 3.75) pos=(42.10, 6.00, 3.72) avant=(0.90, 0.44) | ecritures=959 interpolees=1402 figees=8 pas max=1.907 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(50.55, 6.00, 9.13) pos=(50.53, 6.00, 9.15) avant=(-0.71, -0.70) | ecritures=533 interpolees=980 figees=3 pas max=0.342 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(43.86, 6.00, 7.34) pos=(43.85, 6.00, 7.31) avant=(-0.25, 0.97) | ecritures=28 interpolees=29 figees=1 pas max=0.242 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(48.67, 6.00, 12.42) pos=(48.62, 6.00, 12.42) avant=(-0.86, 0.51) | ecritures=1109 interpolees=1552 figees=8 pas max=6.068 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(48.54, 6.00, 2.39) pos=(48.57, 6.00, 2.39) avant=(0.98, -0.21) | ecritures=683 interpolees=1129 figees=4 pas max=3.899 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(50.70, 6.00, 8.97) pos=(50.68, 6.00, 9.00) avant=(-0.67, -0.74) | ecritures=178 interpolees=178 figees=2 pas max=6.456 m | deplace par le jeu=0
+[botw-coop] perf: 900 images, intervalle moyen 78718 us (12.7 img/s), mediane 123283 us, P95 139796 us, max 146848 us | plugin moyen 664 us, mediane 628 us, P95 879 us, max 4857 us | lectures refusees 293
+[botw-coop] net: J2 devient le partenaire principal
+[botw-coop] messages : "Joueur 3 a quitté la partie"
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: session 3/4 joueurs, 2 partenaire(s) affiches
+[botw-coop] acteur distant : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] armure du partenaire : piece 0 (CoopGear_Armor_Default_Head) retiree
+[botw-coop] acteur distant (place 1) : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] messages : "Joueur 2 a rejoint la partie"
+[botw-coop] acteur distant : CREE apres 1 images, acteur=21b3baae60 nom="CoopPlayer" pos=(49.07, 6.00, 10.07)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] acteur distant : vivant etat=1 lu=(43.99, 6.00, 7.75) pos=(43.99, 6.00, 7.74) avant=(-0.36, 0.93) | ecritures=1256 interpolees=1700 figees=9 pas max=6.060 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(48.33, 6.00, 2.35) pos=(48.34, 6.00, 2.35) avant=(0.99, -0.16) | ecritures=328 interpolees=327 figees=3 pas max=6.427 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(50.94, 6.00, 8.67) pos=(50.92, 6.00, 8.70) avant=(-0.60, -0.80) | ecritures=1406 interpolees=1848 figees=11 pas max=0.530 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(44.11, 6.00, 8.03) pos=(44.10, 6.00, 8.01) avant=(-0.43, 0.90) | ecritures=478 interpolees=477 figees=3 pas max=0.340 m | deplace par le jeu=0
+
+# Faux joueurs, essai 1 (2 partenaires, J2 part a 75 s) :
+faux joueur 1 : identifiant 2
+faux joueur 2 : identifiant 3
+[faux J2] ROSTER 4 1 2
+[faux J2] WELCOME
+[faux J2] ROSTER 4 1 2 3
+[faux J2] MTX n.1 en (51.7, 6.0, 6.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1 en (43.7, 6.0, 6.2) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.101 en (44.0, 6.0, 4.7) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.101 en (51.4, 6.0, 7.9) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.201 en (50.6, 6.0, 9.1) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.201 en (44.9, 6.0, 3.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.301 en (49.4, 6.0, 9.9) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.301 en (46.1, 6.0, 2.7) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.401 en (47.5, 6.0, 2.3) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.401 en (48.0, 6.0, 10.3) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.501 en (48.9, 6.0, 2.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.501 en (46.5, 6.0, 10.1) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.601 en (45.2, 6.0, 9.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.601 en (50.2, 6.0, 3.2) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.701 en (51.2, 6.0, 4.3) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.701 en (44.2, 6.0, 8.3) scene MainFieldDungeon/RemainsWater
+[faux J2] depart
+python : Exception in thread Thread-2 (reader):
+Au caractère Ligne:1 : 353
++ ... da\wt\mp4"; python tools\fake_partners.py --count 2 --seconds 130 --l ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Exception in thread Thread-2 (reader)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+    self.run()
+    self._target(*self._args, **self._kwargs)
+    line = self.readline(0.5)
+[faux J3] MTX n.801 en (51.7, 6.0, 5.7) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.901 en (43.8, 6.0, 5.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1001 en (51.0, 6.0, 8.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1101 en (41.8, 6.0, 4.6) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1201 en (52.7, 6.0, 10.0) scene MainFieldDungeon/RemainsWater
+[faux J3] depart
+Exception in thread Thread-4 (reader):
+fin : joueur reel J4
+
+# Essai 2 (3 partenaires demandes ; J3 de l'essai 1 encore present : session 4/4) :
+faux joueur 1 : identifiant 2
+faux joueur 2 : identifiant 4
+faux joueur 3 : identifiant 5
+[faux J2] ROSTER 4 1 2 3
+[faux J2] WELCOME
+[faux J2] ROSTER 4 1 2 3 4
+[faux J4] MTX n.1 en (45.6, 6.0, 9.7) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.1 en (51.7, 6.0, 6.4) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.101 en (47.1, 6.0, 7.3) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.101 en (54.0, 6.0, 6.5) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.201 en (48.6, 6.0, 5.6) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.201 en (41.9, 6.0, 3.9) scene MainFieldDungeon/RemainsWater
+[faux J2] BYE 3
+[faux J2] ROSTER 4 1 2 4
+[faux J2] MTX n.301 en (46.0, 6.0, 2.7) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.301 en (51.7, 6.0, 6.7) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.401 en (48.0, 6.0, 10.3) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.401 en (44.1, 6.0, 4.5) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.501 en (50.4, 6.0, 9.3) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.501 en (48.9, 6.0, 2.5) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.601 en (46.3, 6.0, 2.6) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.601 en (45.2, 6.0, 9.4) scene MainFieldDungeon/RemainsWater
+fin : joueur reel J1
