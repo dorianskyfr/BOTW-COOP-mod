@@ -1,4 +1,5 @@
 #include "enemy_life.hpp"
+#include "enemy_authority.hpp"
 #include "encounters.hpp"
 
 #include "clock.hpp"
@@ -378,6 +379,34 @@ namespace coop::enemy_life {
             return &e;
         }
 
+        /* Trois ou quatre joueurs (enemy_authority.hpp) : lignes d'un autre que la source retenue, ignorees. */
+        std::uint64_t s_IgnoredFromOthers = 0, s_SourceSwitches = 0;
+
+        SourceView ViewOf(const Entry& e) {
+            SourceView v;
+            v.m_Leased = PositionFresh(e.m_LeaseAtUs);
+            v.m_LeaseOwner = e.m_LeaseOwner;
+            v.m_Source = e.m_RemoteFrom;
+            v.m_SourceFresh = PositionFresh(e.m_RemoteAtUs);
+            v.m_SourceDist = e.m_RemoteDist;
+            return v;
+        }
+
+        /* Nouvelle source pour la copie suivie : la matrice et les animations de l'ancienne ne valent plus. */
+        void SwitchSource(Entry& e, int to) {
+            s_SourceSwitches++;
+            if (s_SourceSwitches <= 30 || s_SourceSwitches % 100 == 0)
+                Logging.Log("[botw-coop] position ennemi : %08x, source suivie J%d -> J%d, n.%lu", e.m_Hash, e.m_RemoteFrom, to,
+                    s_SourceSwitches);
+            e.m_RemoteFrom = to;
+            e.m_RemoteAtUs = 0;
+            e.m_RemoteFollowing = false;
+            for (int s = 0; s < SeqSlots; s++) {
+                e.m_PlayedSeqCount[s] = e.m_RemoteSeqCount[s];
+                e.m_RemoteSeq[s][0] = '\0';
+            }
+        }
+
         bool OnActor(const coop::game::ActorInfo& info, void* context) {
             if (info.m_HashId == 0 || info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0)
                 return false;
@@ -742,17 +771,42 @@ namespace coop::enemy_life {
                 if ((e->m_LeaseOwner != pm.m_FromId || e->m_LeaseAtUs == 0) && s_LeaseLogs++ < 40)
                     Logging.Log("[botw-coop] position ennemi : %08x, le serveur donne la main a J%d (bail n.%u)", pm.m_Hash, pm.m_FromId,
                         pm.m_Epoch);
+                /* Trois ou quatre joueurs : une matrice gardee d'un autre que le nouveau maitre n'est plus suivie, et ses
+                   animations pas encore rejouees sont abandonnees (aucune animation perimee apres le changement de main). */
+                if (!KeepMatrixAfterLease(e->m_RemoteFrom, pm.m_FromId)) {
+                    if (e->m_RemoteFrom != 0)
+                        SwitchSource(*e, 0);
+                    e->m_RemoteAtUs = 0;
+                }
                 e->m_LeaseOwner = pm.m_FromId;
                 e->m_LeaseEpoch = pm.m_Epoch;
                 e->m_LeaseAtUs = s_PositionNowUs;
                 continue;
             }
+            const SourceView view = ViewOf(*e);
+            if (pm.m_DistOnly) {
+                /* EDST : ce joueur suit une copie ; seul celui dont on garde la matrice (ou, sans matrice fraiche, le premier
+                   venu) compte pour la regle locale. Un tiers qui suit ne remplace plus la distance du maitre. */
+                if (!AcceptFromSource(view, pm.m_FromId)) {
+                    s_IgnoredFromOthers++;
+                    continue;
+                }
+                if (pm.m_FromId != e->m_RemoteFrom)
+                    SwitchSource(*e, pm.m_FromId);
+                e->m_RemoteDist = pm.m_Dist;
+                e->m_RemoteDistAtUs = s_PositionNowUs;
+                e->m_RemoteFollowing = true;
+                continue;
+            }
+            if (!AcceptMatrix(view, pm.m_FromId, pm.m_Dist, PosHysteresis)) {
+                s_IgnoredFromOthers++;
+                continue;
+            }
+            if (pm.m_FromId != e->m_RemoteFrom)
+                SwitchSource(*e, pm.m_FromId);
             e->m_RemoteDist = pm.m_Dist;
-            e->m_RemoteFrom = pm.m_FromId;
             e->m_RemoteDistAtUs = s_PositionNowUs;
-            e->m_RemoteFollowing = pm.m_DistOnly;
-            if (pm.m_DistOnly)
-                continue; /* EDST : l'autre suit notre copie ; sa matrice n'a pas de sens */
+            e->m_RemoteFollowing = false;
             std::memcpy(e->m_RemoteMtx, pm.m_Mtx, sizeof(e->m_RemoteMtx));
             e->m_RemoteAtUs = s_PositionNowUs;
         }
@@ -763,6 +817,15 @@ namespace coop::enemy_life {
             if (sm.m_Slot < 0 || sm.m_Slot >= SeqSlots)
                 continue;
             Entry* e = Find(sm.m_Hash, true);
+            /* Trois ou quatre joueurs : seule l'animation du maitre (bail) ou de la source suivie est rejouee. */
+            if (!AcceptFromSource(ViewOf(*e), sm.m_FromId)) {
+                s_IgnoredFromOthers++;
+                continue;
+            }
+            if (sm.m_FromId != e->m_RemoteFrom && e->m_RemoteFrom != 0)
+                continue; /* source pas encore etablie par une matrice de ce joueur : son animation viendra avec */
+            if (e->m_RemoteFrom == 0)
+                e->m_RemoteFrom = sm.m_FromId;
             char* dst = e->m_RemoteSeq[sm.m_Slot];
             std::memcpy(dst, sm.m_Name, sizeof(e->m_RemoteSeq[0]));
             dst[sizeof(e->m_RemoteSeq[0]) - 1] = '\0';
@@ -779,8 +842,8 @@ namespace coop::enemy_life {
             HandleBeams();
             if (s_Frames % 900 == 0 && (s_RoleChanges != 0 || s_FollowedNow + s_LeadNow != 0)) {
                 s_RoleChangesTotal += s_RoleChanges;
-                Logging.Log("[botw-coop] ennemis : bilan %d suivi(s), %d fait(s) foi chez nous, %lu changement(s) de role depuis le dernier bilan (%lu en tout), %lu rayon(s) de Gardien retire(s)",
-                    s_FollowedNow, s_LeadNow, s_RoleChanges, s_RoleChangesTotal, s_BeamsRemoved);
+                Logging.Log("[botw-coop] ennemis : bilan %d suivi(s), %d fait(s) foi chez nous, %lu changement(s) de role depuis le dernier bilan (%lu en tout), %lu rayon(s) de Gardien retire(s), %lu changement(s) de source, %lu ligne(s) d'un tiers ignoree(s)",
+                    s_FollowedNow, s_LeadNow, s_RoleChanges, s_RoleChangesTotal, s_BeamsRemoved, s_SourceSwitches, s_IgnoredFromOthers);
                 s_RoleChanges = 0;
             }
         }

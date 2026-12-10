@@ -43,7 +43,7 @@ class FakePartner:
         self.send(f"AUTH {digest(challenge, args.password or '')}")
         if args.hud:
             # Pseudonyme UTF-8 en hexadecimal, comme nickname_hex= du module.
-            self.send("NICK " + f"Simulé {index + 1}".encode("utf-8").hex().upper())
+            self.send("NICK " + f"SimulÃƒÂ© {index + 1}".encode("utf-8").hex().upper())
         self.alive = True
         self.bomb_serial = 0
         self.bomb_logged = 0
@@ -51,6 +51,20 @@ class FakePartner:
         self.shatter_logged = None
         self.ice_serial = 0
         self.ice_at = (0.0, 0.0, 0.0)
+        self.enemy_logged = None
+
+    def enemy_target(self):
+        """Ennemi le plus proche du joueur reel, d'apres ses EMTX ; fige une fois choisi (sa copie cesse d'envoyer en suivant)."""
+        with self.shared["lock"]:
+            chosen = self.shared.get("target")
+            if chosen is not None and chosen in self.shared["enemies"]:
+                return chosen, self.shared["enemies"][chosen]
+            fresh = [(d, h) for h, (d, _, t) in self.shared["enemies"].items() if time.time() - t < 3.0 and d < 150.0]
+            if not fresh:
+                return None
+            chosen = min(fresh)[1]
+            self.shared["target"] = chosen
+            return chosen, self.shared["enemies"][chosen]
 
     def send(self, text):
         self.sock.sendall((text + "\n").encode("ascii"))
@@ -102,6 +116,19 @@ class FakePartner:
                         self.shared["real_ice"][slot] = (serial, time.time())
                     elif not alive and known is not None and known[0] == serial:
                         del self.shared["real_ice"][slot]
+            # Ennemis du joueur reel quand sa copie fait foi : EMTX <id> <hachage> <distance> <12 valeurs> <scene>.
+            if parts[0] == "EMTX" and len(parts) == 17 and int(parts[1]) == self.args.follow:
+                with self.shared["lock"]:
+                    self.shared["enemies"][parts[2]] = (float(parts[3]), [float(v) for v in parts[4:16]], time.time())
+            # Animations annoncees par le joueur reel : EAS <id> <hachage> <nom> <creneau> <scene>.
+            if parts[0] == "EAS" and len(parts) >= 5 and int(parts[1]) == self.args.follow:
+                with self.shared["lock"]:
+                    self.shared["sequences"][parts[2]] = (parts[3], parts[4])
+            if parts[0] == "EOWN" and len(parts) >= 4 and self.index == 0:
+                with self.shared["lock"]:
+                    if self.shared["owners"].get(parts[2]) != parts[1]:
+                        self.shared["owners"][parts[2]] = parts[1]
+                        print(f"[faux J{self.pid}] relais : ennemi {parts[2]} a J{parts[1]} (bail n.{parts[3]})", flush=True)
             if parts[0] == "MTX" and len(parts) == 16:
                 sender = int(parts[1])
                 if sender not in self.shared["fakes"] and sender == self.args.follow:
@@ -123,7 +150,12 @@ class FakePartner:
                 # Regard tangent au cercle (sens de la marche).
                 yaw = angle + math.pi
                 c, s = math.cos(yaw), math.sin(yaw)
-                mtx = [c, 0.0, s, x, 0.0, 1.0, 0.0, m[7], -s, 0.0, c, z]
+                y = m[7]
+                target = self.enemy_target() if self.args.enemy else None
+                if target is not None and self.index == 0:
+                    # Premier faux joueur : colle a l'ennemi, il doit recevoir la main du relais.
+                    x, y, z = target[1][1][3] + 0.5, target[1][1][7], target[1][1][11]
+                mtx = [c, 0.0, s, x, 0.0, 1.0, 0.0, y, -s, 0.0, c, z]
                 fields = " ".join(f"{v:.4f}" for v in mtx)
                 self.send(f"MTX {fields} {self.args.anim} {stage}")
                 sent += 1
@@ -179,6 +211,27 @@ class FakePartner:
                             if self.shatter_logged != (slot, serial):
                                 self.shatter_logged = (slot, serial)
                                 print(f"[faux J{self.pid}] casse demandee : pilier n.{serial} (emplacement {slot})", flush=True)
+                # Ennemi dispute (--enemy) : le premier faux joueur, colle a l'ennemi, envoie une copie decalee de +1 m en x
+                # (il doit faire foi) ; le deuxieme, plus loin, se croit encore maitre et envoie une copie decalee de -1 m et
+                # les memes animations (il doit etre ignore) ; le troisieme suit et annonce une distance minuscule (EDST).
+                if target is not None and sent % 2 == 0:
+                    h, (dist, em, _) = target
+                    shifted = list(em)
+                    if self.index == 0:
+                        shifted[3] += 1.0
+                        self.send(f"EMTX {h} 0.50 " + " ".join(f"{v:.5f}" for v in shifted))
+                    elif self.index == 1:
+                        shifted[3] -= 1.0
+                        self.send(f"EMTX {h} {dist + 6.0:.2f} " + " ".join(f"{v:.5f}" for v in shifted))
+                    else:
+                        self.send(f"EDST {h} 0.20")
+                    with self.shared["lock"]:
+                        seq = self.shared["sequences"].get(h) or ((self.args.enemy_seq, "0") if self.args.enemy_seq else None)
+                    if seq is not None and self.index < 2 and sent % 30 == self.index * 10:
+                        self.send(f"EAS {h} {seq[0]} {seq[1]}")
+                    if self.enemy_logged != h:
+                        self.enemy_logged = h
+                        print(f"[faux J{self.pid}] ennemi {h} : role {('maitre', 'ancien maitre', 'suiveur')[min(self.index, 2)]}", flush=True)
                 # Coeurs (quarts) une fois par seconde : plein, entame, a terre selon le rang.
                 if self.args.hud and sent % 10 == 3:
                     life = (40, 13, 0)[self.index]
@@ -214,9 +267,13 @@ def main():
     parser.add_argument("--shatter", type=float, default=0.0,
                         help="S > 0 : tous les faux joueurs demandent la casse (ICEX) des piliers du joueur suivi apres S secondes")
     parser.add_argument("--hud", action="store_true", help="pseudonyme (NICK) et coeurs (HP : plein, entame, a terre)")
+    parser.add_argument("--enemy", action="store_true",
+                        help="ennemi dispute : J+1 colle a l'ennemi (maitre), J+2 ancien maitre ignore, J+3 suiveur (EMTX, EAS, EDST)")
+    parser.add_argument("--enemy-seq", default="", help="avec --enemy : sequence annoncee si le joueur reel n'en a pas encore envoye (ex. TalkStart)")
     args = parser.parse_args()
 
-    shared = {"lock": threading.Lock(), "real": None, "gear": None, "weapons": {}, "fakes": set(), "real_ice": {}}
+    shared = {"lock": threading.Lock(), "real": None, "gear": None, "weapons": {}, "fakes": set(), "real_ice": {},
+              "enemies": {}, "sequences": {}, "owners": {}, "target": None}
     fakes = []
     for i in range(args.count):
         fake = FakePartner(i, args, shared)

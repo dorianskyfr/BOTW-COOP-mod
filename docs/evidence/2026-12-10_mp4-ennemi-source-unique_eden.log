@@ -1,0 +1,76 @@
+﻿# Ennemis a quatre : une seule source pour la copie suivie (feature/multiplayer-4, 2026-12-10, Eden)
+# Banc : J1 reel (sauvegarde t_mp4_en1, copie de t_en1, plateau des Bokoblins) + 3 faux joueurs (tools/fake_partners.py --enemy).
+#   J2 colle a l'ennemi 52859ed1 (Enemy_Bokoblin_Junior) : EMTX decale de +1 m, EAS TalkStart -> doit faire foi.
+#   J3 ancien maitre : EMTX decale de -1 m et EAS TalkStart -> doit etre ignore.
+#   J4 suiveur : EDST 0,20 m -> ne doit pas remplacer la distance du maitre.
+# Essai 3 : --leave-after 40 (le maitre J2 part en cours de combat), puis depart de J3 et J4.
+# Nature : 1 jeu reel + 3 emetteurs simules. Pas une session a 4 jeux reels.
+# Resultat : 'ramene vers la copie de J2' 3 fois, 'J3' jamais ; 13 animations rejouees, toutes 'annonce par J2' ;
+#   1576 lignes de tiers ignorees ; aucune copie suivie entre le depart de J2 et le premier EMTX de J4 ; 0 Unmapped.
+# Commandes : run-live.ps1 -Name enauth -Emu eden -Dir t_mp4_en1 -RelayArgs '--max-players 4' -Defines -DCOOP_REMOTE_PAD ;
+#   python tools/fake_partners.py --count 3 --enemy [--enemy-seq TalkStart --leave-after 40 --seconds 80]
+## Jeu J1 (extraits)
+[botw-coop] position ennemi : 52859ed1, le serveur donne la main a J1 (bail n.3)
+[botw-coop] ennemis : bilan 0 suivi(s), 3 fait(s) foi chez nous, 0 changement(s) de role depuis le dernier bilan (0 en tout), 0 rayon(s) de Gardien retire(s), 0 changement(s) de source, 0 ligne(s) d'un tiers ignoree(s)
+[botw-coop] ennemis : bilan 0 suivi(s), 3 fait(s) foi chez nous, 0 changement(s) de role depuis le dernier bilan (0 en tout), 0 rayon(s) de Gardien retire(s), 0 changement(s) de source, 0 ligne(s) d'un tiers ignoree(s)
+[botw-coop] animation ennemi : 52859ed1 creneau 0 banque 0 "TalkStart" (fait foi)
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: J2 a quitte la session
+[botw-coop] net: J4 a quitte la session
+[botw-coop] position ennemi : 52859ed1, le serveur donne la main a J2 (bail n.4)
+[botw-coop] position ennemi : 52859ed1, source suivie J0 -> J2, n.1
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1, on suit la copie de l'autre joueur (nous a 121.9 m, J2 a 0.5 m)
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1 ramene vers la copie de J2, ecart 1.00 m (rc=2), n.1
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1 ramene vers la copie de J2, ecart 0.34 m (rc=2), n.2
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1 ramene vers la copie de J2, ecart 0.24 m (rc=2), n.3
+[botw-coop] ennemis : bilan 1 suivi(s), 2 fait(s) foi chez nous, 1 changement(s) de role depuis le dernier bilan (1 en tout), 0 rayon(s) de Gardien retire(s), 1 changement(s) de source, 58 ligne(s) d'un tiers ignoree(s)
+[botw-coop] ennemis : bilan 1 suivi(s), 2 fait(s) foi chez nous, 0 changement(s) de role depuis le dernier bilan (1 en tout), 0 rayon(s) de Gardien retire(s), 1 changement(s) de source, 762 ligne(s) d'un tiers ignoree(s)
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: J4 a quitte la session
+[botw-coop] net: J2 a quitte la session
+[botw-coop] position ennemi : 52859ed1, le serveur donne la main a J1 (bail n.5)
+[botw-coop] position ennemi : 52859ed1, source suivie J2 -> J0, n.2
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1, notre copie fait foi (nous a 121.0 m, J0 a 0.5 m)
+[botw-coop] position ennemi : 52859ed1, le serveur donne la main a J2 (bail n.6)
+[botw-coop] position ennemi : 52859ed1, source suivie J0 -> J2, n.3
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1, on suit la copie de l'autre joueur (nous a 121.0 m, J2 a 0.5 m)
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1 ramene vers la copie de J2, ecart 1.00 m (rc=2), n.4
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1 ramene vers la copie de J2, ecart 0.34 m (rc=2), n.5
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1 ramene vers la copie de J2, ecart 0.28 m (rc=2), n.6
+[botw-coop] ennemis : bilan 1 suivi(s), 2 fait(s) foi chez nous, 2 changement(s) de role depuis le dernier bilan (3 en tout), 0 rayon(s) de Gardien retire(s), 3 changement(s) de source, 1007 ligne(s) d'un tiers ignoree(s)
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.1
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.2
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.3
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.4
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.5
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.6
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.7
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.8
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.9
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.10
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.11
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.12
+[botw-coop] animation ennemi : Enemy_Bokoblin_Junior 52859ed1 rejoue "TalkStart" creneau 0 (annonce par J2), n.13
+[botw-coop] net: J2 a quitte la session
+[botw-coop] position ennemi : 52859ed1, le serveur donne la main a J4 (bail n.7)
+[botw-coop] position ennemi : 52859ed1, source suivie J2 -> J0, n.4
+[botw-coop] position ennemi : Enemy_Bokoblin_Junior 52859ed1, notre copie fait foi (nous a 120.1 m, J0 a 0.5 m)
+[botw-coop] position ennemi : 52859ed1, source suivie J0 -> J4, n.5
+[botw-coop] ennemis : bilan 0 suivi(s), 3 fait(s) foi chez nous, 1 changement(s) de role depuis le dernier bilan (4 en tout), 0 rayon(s) de Gardien retire(s), 5 changement(s) de source, 1576 ligne(s) d'un tiers ignoree(s)
+[botw-coop] net: J4 a quitte la session
+[botw-coop] net: J3 a quitte la session
+[botw-coop] position ennemi : 52859ed1, le serveur donne la main a J1 (bail n.8)
+[botw-coop] position ennemi : 52859ed1, source suivie J4 -> J0, n.6
+## Relais (bail par ennemi ; les premieres lignes ignorees viennent du simulateur avant correction de son format)
+14:35:13.016 joueur 1 : ligne ignoree b'PROF dda990daf1eaf95ce868f4b49775a011'
+14:38:31.630 ennemi 52859ed1 : la main passe a J1 (bail n.3 ; J1 121.9 m)
+14:38:56.896 joueur 2 : ligne ignoree b'EMTX 52859ed1 0.50 -0.96680 0.00000 -0.25554 -1142.06000 0.00000 1.00000 0.00000'
+14:38:56.896 joueur 3 : ligne ignoree b'EMTX 52859ed1 127.91 -0.96680 0.00000 -0.25554 -1144.06000 0.00000 1.00000 0.000'
+14:38:56.898 joueur 4 : ligne ignoree b'EDST 52859ed1 0.20 MainField'
+14:38:57.098 joueur 2 : ligne ignoree b'EMTX 52859ed1 0.50 -0.96680 0.00000 -0.25554 -1142.06000 0.00000 1.00000 0.00000'
+14:38:57.098 joueur 3 : ligne ignoree b'EMTX 52859ed1 127.91 -0.96680 0.00000 -0.25554 -1144.06000 0.00000 1.00000 0.000'
+14:38:57.098 joueur 4 : ligne ignoree b'EDST 52859ed1 0.20 MainField'
+14:38:57.298 joueur 2 : ligne ignoree b'EMTX 52859ed1 0.50 -0.96680 0.00000 -0.25554 -1142.06000 0.00000 1.00000 0.00000'
+14:38:57.299 joueur 3 : ligne ignoree b'EMTX 52859ed1 127.91 -0.96680 0.00000 -0.25554 -1144.06000 0.00000 1.00000 0.000'
+14:38:57.299 joueur 4 : ligne ignoree b'EDST 52859ed1 0.20 MainField'
+14:38:57.501 joueur 2 : ligne ignoree b'EMTX 52859ed1 0.50 -0.96680 0.00000 -0.25554 -1142.06000 0.00000 1.00000 0.00000'
