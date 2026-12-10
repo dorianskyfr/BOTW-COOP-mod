@@ -1,0 +1,34 @@
+2026-12-10, essai ruta-pale. Branche main 2821cf8, deux Eden, BOTW 1.9.0.
+Point de reprise préparé ruta-apres-gardien-j1, chargé dans deux nouveaux
+profils de test. Module de développement installé :
+1822e5eace69c5d6d4eb70ba76c8f77f1ea4bcfbf6aade9ec47588da9cac79ad
+Commandes normales du jeu. Aucun drapeau, point de vie ou déplacement imposé.
+
+J2 oriente la trompe au cran supérieur depuis la tablette. J1 atteint
+l'étage 30 par la rampe ouest puis la salle des roues. J2 se rapproche
+par le pont intérieur et se place en (7.70, 12.05, 3.00).
+
+Relais, horloge murale, SwitchTimeLimited 7c8019ae :
+12:37:03.581 J1 On v1, J2 encore au point d'entrée.
+12:37:47.886 J1 Off v2, soit 44.305 s après On.
+12:38:37.769 J2 On v3. J1 applique la transition et journalise :
+  « active chez le partenaire (v3), active ici »
+  « active pour le partenaire (non renvoye) »
+12:39:21.673 J1 Off v4.
+12:39:21.732 J2 Off v4. Écart de réception des annonces de 59 ms.
+Durées murales du second cycle : 43.904 s et 43.963 s. La durée native
+en temps de jeu reste à mesurer.
+
+Accès par le bassin de la petite roue :
+- J1 traverse la salle côté nord : (-20.36, 30.01, -31.21), puis
+  (-6.70, 27.97, -30.53), en nage sous la petite roue.
+- Depuis (-8.30, 30.02, -24.67), J1 passe au sud de cette roue par
+  (-5.06, 28.29, -17.95), puis ressort à (8.77, 30.00, -18.29).
+  Capture de cette sortie : 2026-12-10_ruta-rebord-est_eden.jpg.
+- L'appui (15.00, 30.09, -11.93) permet d'approcher jusqu'à
+  (15.06, 29.96, -7.89). En tentant de s'orienter vers le centre depuis
+  ce dernier point, Link glisse vers (16.08, 12.05, -2.46).
+Le rebord est offre un autre poste d'observation. Le dernier mouvement
+vers le centre n'a pas atteint de pale. Aucun terminal supplémentaire.
+
+Les huit contrôles C++ de main ont été compilés.

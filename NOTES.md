@@ -5,6 +5,8 @@ Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, *
 
 ## Interruptions des mécanismes et des dialogues
 
+- [V] Ruta, deux Eden, branche `main` avec le filtrage `SWAI`. J2 atteint le pont à (7,70 ; 12,05 ; 3,00). Le cycle suivant, J2 envoie l’ouverture native et J1 l’applique sans écho. Les fermetures parviennent au relais à 59 ms d’intervalle. L’ouverture dure environ 44 s murales. Depuis le bassin de la petite roue, la traversée vers (8,77 ; 30,00 ; −18,29) mène au rebord est, puis à l’appui (15,00 ; 30,09 ; −11,93). Avancer vers le centre depuis (15,06 ; 29,96 ; −7,89) fait retomber à l’étage 12. Repartir du premier appui et mesurer le passage d’une pale à sa hauteur avant de tenter le saut. [Journal](docs/evidence/2026-12-10_ruta-filtrage-swai_eden.log)
+
 - [V] RC5, deux Eden. Un point sans `coop_tx.txt` déclenche `TXU`. Une sauvegarde native engage la révision 1 et le relais reconnaît à nouveau le point. Après relance, le don d’un Champi silencio passe par les révisions 2 et 3. Le rechargement du donneur renvoie l’intention et retrouve l’état `DELIVERED`. Inventaires et empreintes solo contrôlés en lecture seule. [Journal](docs/evidence/2026-12-09_rc5-archive-local.log)
 
 - [V] Le relais associe les transitions `SWAI` à la dernière pose valide de chaque joueur et écarte les messages retardés si l’un quitte la visite. Il ajoute la carte après les champs historiques du protocole v7. Le module borne ses files à la visite et rafraîchit les versions des impulsions au changement de partenaire. L’ouverture et la fermeture du signal natif 7c8019ae ont été observées sur deux Eden avec le binaire précédent. Le nouveau filtrage est vérifié sur sockets.
