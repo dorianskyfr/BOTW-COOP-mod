@@ -1,0 +1,60 @@
+﻿2026-12-10, BOTW 1.9.0, Eden, feature/multiplayer-4. Lecture Unmapped Read64 @ 0x3F80000000000000
+chez le proprietaire d'un pilier de Cryonis quand un partenaire en demande la casse (essai mp4ice-duo).
+
+Cause (desassemblage de main 1.9.0, build/dumps/main_1.9.0.bin) :
+- IceMakerMgr::BreakBlock (main+0xb2e03c) recoit l'identite de messagerie du pilier et la transmet
+  a la messagerie (main+0x140409c, appel virtuel), qui lit la structure entiere (0x18 octets).
+- Les appelants natifs (main+0xb2eadc, main+0xb2ed5c) passent le resultat de main+0x1070e58,
+  qui rend *(acteur+0x5f0) : un pointeur vers la structure du jeu.
+- Le module passait une copie de 8 octets sur sa pile (std::uint32_t id[2]). Les champs suivants
+  etaient nos variables locales ; 0x3F80000000000000 = flottants 0.0 et 1.0 lus comme pointeur.
+Correctif : ice.cpp ProcIdOf passe *(acteur+0x5f0), lisible sur 0x18 octets et relu identique.
+
+Banc reproductible : 1 Eden reel (J1, profil t_mp4_1, pont de Ruta) + 2 faux joueurs
+(tools/fake_partners.py --count 2 --shatter 3) qui demandent ensemble la casse de chaque pilier reel
+3 s apres son apparition ; J1 cree les piliers par la rune (tools/cryonis_shatter_loop.py).
+
+Avant (module sans correctif, essai icex-avant) : 2 piliers casses, 2 lectures Unmapped.
+[botw-coop] glace : notre pilier n.1 (emplacement 0)
+[ 311.034027] HW.Memory <Error> core/memory.cpp:624:operator(): Unmapped Read64 @ 0x3F80000000000000
+[botw-coop] glace : demande de casse recue pour notre pilier n.1
+[botw-coop] glace : notre pilier n.1 a disparu
+[botw-coop] glace : notre pilier n.2 (emplacement 0)
+[ 569.723097] HW.Memory <Error> core/memory.cpp:624:operator(): Unmapped Read64 @ 0x3F80000000000000
+[botw-coop] glace : demande de casse recue pour notre pilier n.2
+[botw-coop] glace : notre pilier n.2 a disparu
+
+Apres (correctif, essai icex-apres) : 6 piliers casses de suite, chacun demande par J2 et J3, 0 Unmapped.
+[botw-coop] glace : notre pilier n.1 (emplacement 0)
+[botw-coop] glace : demande de casse recue pour notre pilier n.1
+[botw-coop] glace : notre pilier n.1 a disparu
+[botw-coop] glace : notre pilier n.2 (emplacement 0)
+[botw-coop] glace : demande de casse recue pour notre pilier n.2
+[botw-coop] glace : notre pilier n.2 a disparu
+[botw-coop] glace : notre pilier n.3 (emplacement 0)
+[botw-coop] glace : demande de casse recue pour notre pilier n.3
+[botw-coop] glace : notre pilier n.3 a disparu
+[botw-coop] glace : notre pilier n.4 (emplacement 0)
+[botw-coop] glace : demande de casse recue pour notre pilier n.4
+[botw-coop] glace : notre pilier n.4 a disparu
+[botw-coop] glace : notre pilier n.5 (emplacement 0)
+[botw-coop] glace : demande de casse recue pour notre pilier n.5
+[botw-coop] glace : notre pilier n.5 a disparu
+[botw-coop] glace : notre pilier n.6 (emplacement 0)
+[botw-coop] glace : demande de casse recue pour notre pilier n.6
+[botw-coop] glace : notre pilier n.6 a disparu
+[faux J2] casse demandee : pilier n.1 (emplacement 0)
+[faux J3] casse demandee : pilier n.1 (emplacement 0)
+[faux J3] casse demandee : pilier n.2 (emplacement 0)
+[faux J2] casse demandee : pilier n.2 (emplacement 0)
+[faux J2] casse demandee : pilier n.3 (emplacement 0)
+[faux J3] casse demandee : pilier n.3 (emplacement 0)
+[faux J3] casse demandee : pilier n.4 (emplacement 0)
+[faux J2] casse demandee : pilier n.4 (emplacement 0)
+[faux J2] casse demandee : pilier n.5 (emplacement 0)
+[faux J3] casse demandee : pilier n.5 (emplacement 0)
+[faux J2] casse demandee : pilier n.6 (emplacement 0)
+[faux J3] casse demandee : pilier n.6 (emplacement 0)
+
+Limite : les demandes viennent de faux joueurs ; le chemin du proprietaire (BreakOwned puis BreakBlock)
+est le meme que pour un partenaire reel. La casse par un vrai J2 reste a refaire avec ce module.

@@ -48,6 +48,7 @@ class FakePartner:
         self.bomb_serial = 0
         self.bomb_logged = 0
         self.bomb_at = (0.0, 0.0, 0.0)
+        self.shatter_logged = None
         self.ice_serial = 0
         self.ice_at = (0.0, 0.0, 0.0)
 
@@ -92,6 +93,15 @@ class FakePartner:
             if parts[0] == "WPN" and len(parts) == 16 and int(parts[1]) == self.args.follow:
                 with self.shared["lock"]:
                     self.shared["weapons"][parts[2]] = " ".join(parts[2:])
+            # Piliers de glace du joueur reel : ICE <id> <emplacement> <numero> <present> <12 valeurs> <scene>.
+            if parts[0] == "ICE" and len(parts) == 18 and int(parts[1]) == self.args.follow:
+                slot, serial, alive = int(parts[2]), int(parts[3]), parts[4] == "1"
+                with self.shared["lock"]:
+                    known = self.shared["real_ice"].get(slot)
+                    if alive and (known is None or known[0] != serial):
+                        self.shared["real_ice"][slot] = (serial, time.time())
+                    elif not alive and known is not None and known[0] == serial:
+                        del self.shared["real_ice"][slot]
             if parts[0] == "MTX" and len(parts) == 16:
                 sender = int(parts[1])
                 if sender not in self.shared["fakes"] and sender == self.args.follow:
@@ -157,6 +167,18 @@ class FakePartner:
                     ix, iy, iz = self.ice_at
                     alive = 1 if phase < 7.0 else 0
                     self.send(f"ICE 0 {serial} {alive} 1 0 0 {ix:.3f} 0 1 0 {iy:.3f} 0 0 1 {iz:.3f} {stage}")
+                # Casse des piliers reels : chaque faux joueur demande, en meme temps que les autres, la casse de tout
+                # pilier du joueur suivi present depuis --shatter secondes (demandes concurrentes, plusieurs emetteurs).
+                if self.args.shatter > 0:
+                    with self.shared["lock"]:
+                        pillars = list(self.shared["real_ice"].items())
+                    for slot, (serial, seen) in pillars:
+                        age = time.time() - seen
+                        if self.args.shatter <= age <= self.args.shatter + 1.0:
+                            self.send(f"ICEX {self.args.follow} {slot} {serial} {stage}")
+                            if self.shatter_logged != (slot, serial):
+                                self.shatter_logged = (slot, serial)
+                                print(f"[faux J{self.pid}] casse demandee : pilier n.{serial} (emplacement {slot})", flush=True)
                 # Coeurs (quarts) une fois par seconde : plein, entame, a terre selon le rang.
                 if self.args.hud and sent % 10 == 3:
                     life = (40, 13, 0)[self.index]
@@ -189,10 +211,12 @@ def main():
     parser.add_argument("--gear", action="store_true", help="porter l'armure et les armes du joueur reel (GEAR, WPN)")
     parser.add_argument("--bombs", action="store_true", help="bombes simultanees de chaque faux joueur (BOMB, cycle de 8 s)")
     parser.add_argument("--ice", action="store_true", help="piliers de glace simultanes de chaque faux joueur (ICE, cycle de 10 s)")
+    parser.add_argument("--shatter", type=float, default=0.0,
+                        help="S > 0 : tous les faux joueurs demandent la casse (ICEX) des piliers du joueur suivi apres S secondes")
     parser.add_argument("--hud", action="store_true", help="pseudonyme (NICK) et coeurs (HP : plein, entame, a terre)")
     args = parser.parse_args()
 
-    shared = {"lock": threading.Lock(), "real": None, "gear": None, "weapons": {}, "fakes": set()}
+    shared = {"lock": threading.Lock(), "real": None, "gear": None, "weapons": {}, "fakes": set(), "real_ice": {}}
     fakes = []
     for i in range(args.count):
         fake = FakePartner(i, args, shared)

@@ -64,6 +64,24 @@ namespace coop::ice {
             return id[1] != 0 && (id[0] != UINT32_MAX || id[1] != UINT32_MAX);
         }
 
+        /* Identite de messagerie de l'acteur, telle que le jeu la passe a BreakBlock (main+0x1070e58 rend
+           *(acteur+0x5f0), appelants natifs main+0xb2eadc et 0xb2ed5c). BreakBlock la transmet a la messagerie
+           (main+0x140409c), qui lit la structure entiere, pas seulement ses deux premiers mots. Une copie de 8 octets
+           sur notre pile lui faisait lire nos variables locales comme des pointeurs : lecture Unmapped Read64 en
+           0x3F80000000000000 (deux flottants 0.0 et 1.0) chez le proprietaire, essai mp4ice-duo du 2026-12-10. */
+        constexpr std::size_t MesTransceiverIdSize = 0x18;
+        const std::uint32_t* ProcIdOf(std::uintptr_t actor) {
+            std::uint32_t id[2];
+            if (!ReadProcId(actor, id))
+                return nullptr;
+            const auto ptr = *reinterpret_cast<const std::uintptr_t*>(actor + ActorProcId);
+            if (!coop::game::CanReadMemory(ptr, MesTransceiverIdSize))
+                return nullptr;
+            const auto* live = reinterpret_cast<const std::uint32_t*>(ptr);
+            /* Relue apres la verification : l'acteur n'a pas change d'identite entre-temps. */
+            return live[0] == id[0] && live[1] == id[1] ? live : nullptr;
+        }
+
         /* Nos piliers, par emplacement. */
         std::uintptr_t s_Own[Slots] = {};
         std::uint32_t  s_OwnSerial[Slots] = {};
@@ -138,8 +156,8 @@ namespace coop::ice {
             }
             if (!requested || !coop::game::IsActorListed(s_Own[s]))
                 return;
-            std::uint32_t id[2];
-            if (!ReadProcId(s_Own[s], id))
+            const std::uint32_t* id = ProcIdOf(s_Own[s]);
+            if (id == nullptr)
                 return;
             const auto base = exl::util::GetMainModuleInfo().m_Total.m_Start;
             const auto manager = *reinterpret_cast<const std::uintptr_t*>(base + IceMakerMgr);
