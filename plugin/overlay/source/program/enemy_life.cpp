@@ -1,5 +1,6 @@
 #include "enemy_life.hpp"
 #include "enemy_authority.hpp"
+#include "enemy_life_rules.hpp"
 #include "encounters.hpp"
 
 #include "clock.hpp"
@@ -30,7 +31,10 @@ namespace coop::enemy_life {
         struct Entry {
             std::uint32_t m_Hash = 0;
             int m_LastLife = -1;  /* derniere vie lue chez nous, -1 si l'ennemi n'a pas encore ete vu */
-            int m_Pending = -1;   /* vie annoncee par un autre joueur, pas encore appliquee */
+            /* Vies annoncees par les autres joueurs, pas encore appliquees, dans l'ordre de reception. */
+            static constexpr int MaxPending = 8;
+            LifeReport m_Pending[MaxPending] = {};
+            int m_PendingCount = 0;
 
             /* Position : derniere matrice recue d'un autre joueur, et ce qu'on a envoye. */
             float         m_RemoteMtx[12] = {};
@@ -425,7 +429,24 @@ namespace coop::enemy_life {
                 if (Tracked* t = TrackedByHash(info.m_HashId))
                     t->m_HurtFrame.store(s_Frames, std::memory_order_release); /* mort chez nous : son IA joue la fin */
 
-            if (e->m_Pending >= 0) {
+            /* 1. Coup porte chez nous depuis le dernier releve : annonce de la vie avant et apres (protocole 8). Il passe
+                  avant les annonces recues : un coup local et un coup distant simultanes comptent tous les deux (avant,
+                  le coup local etait ecrase par la valeur recue et jamais annonce). */
+            if (e->m_LastLife >= 0 && life < e->m_LastLife) {
+                if (Tracked* t = TrackedByHash(info.m_HashId))
+                    t->m_HurtFrame.store(s_Frames, std::memory_order_release);
+                LifeMsg out { info.m_HashId, static_cast<std::uint32_t>(life < 0 ? 0 : life), s_StageRevision };
+                out.m_Prev = e->m_LastLife;
+                const bool pushed = g_Outgoing.Push(out);
+                s_Sent += pushed;
+                if (s_Sent <= 40 || s_Sent % 50 == 0)
+                    Logging.Log("[botw-coop] vie ennemi : %s %08x %d -> %d chez nous (max %d)%s, n.%lu",
+                        info.m_Name, info.m_HashId, e->m_LastLife, life, maxLife, pushed ? ", annonce" : ", file pleine", s_Sent);
+            }
+            e->m_LastLife = life; /* une remontee (ennemi reapparu) est simplement retenue */
+
+            /* 2. Annonces des autres joueurs, dans l'ordre de reception (enemy_life_rules.hpp). */
+            if (e->m_PendingCount > 0) {
                 /* Jamais moins de 1 : la mort passe par le drapeau de l'ennemi (objects.cpp). Sauf les Fleaux
                    (Enemy_SiteBoss_*) : ils n'ont pas de drapeau de carte (« ABSENT de la table », essai bc2) ;
                    tue chez J1, le Fleau du chateau restait a 1 point chez J2 pendant que J1 passait au Fleau
@@ -434,30 +455,23 @@ namespace coop::enemy_life {
                    combat pendant que J1 passait a la suite (essai bc3). */
                 const bool deathByLife = std::strncmp(info.m_Name, "Enemy_SiteBoss_", 15) == 0
                     || std::strcmp(info.m_Name, "Enemy_Ganon") == 0 || std::strcmp(info.m_Name, "Enemy_GanonBeast") == 0;
-                const int wanted = e->m_Pending < 1 ? (deathByLife ? 0 : 1) : e->m_Pending;
-                e->m_Pending = -1;
+                int wanted = life;
+                for (int i = 0; i < e->m_PendingCount; i++)
+                    wanted = ApplyLifeReport(wanted, e->m_Pending[i]);
+                const int reports = e->m_PendingCount;
+                e->m_PendingCount = 0;
+                const int floor = deathByLife ? 0 : 1;
+                if (wanted < floor)
+                    wanted = floor;
                 if (life > wanted) {
                     std::memcpy(reinterpret_cast<void*>(lifePtr), &wanted, sizeof(wanted));
                     s_Applied++;
                     if (s_Applied <= 40 || s_Applied % 50 == 0)
-                        Logging.Log("[botw-coop] vie ennemi : %s %08x %d -> %d (annonce par l'autre joueur), n.%lu",
-                            info.m_Name, info.m_HashId, life, wanted, s_Applied);
+                        Logging.Log("[botw-coop] vie ennemi : %s %08x %d -> %d (%d annonce(s) des autres joueurs), n.%lu",
+                            info.m_Name, info.m_HashId, life, wanted, reports, s_Applied);
                     e->m_LastLife = wanted; /* notre ecriture : pas de renvoi */
-                    return false;
                 }
             }
-
-            if (e->m_LastLife >= 0 && life < e->m_LastLife) {
-                if (Tracked* t = TrackedByHash(info.m_HashId))
-                    t->m_HurtFrame.store(s_Frames, std::memory_order_release);
-                const bool pushed = g_Outgoing.Push({ info.m_HashId, static_cast<std::uint32_t>(life < 0 ? 0 : life),
-                                                      s_StageRevision });
-                s_Sent += pushed;
-                if (s_Sent <= 40 || s_Sent % 50 == 0)
-                    Logging.Log("[botw-coop] vie ennemi : %s %08x %d -> %d chez nous (max %d)%s, n.%lu",
-                        info.m_Name, info.m_HashId, e->m_LastLife, life, maxLife, pushed ? ", annonce" : ", file pleine", s_Sent);
-            }
-            e->m_LastLife = life; /* une remontee (ennemi reapparu) est simplement retenue */
             return false;
         }
 
@@ -861,9 +875,14 @@ namespace coop::enemy_life {
             if (in.m_StageRevision != stage.m_Revision || coop::flags::IsQuestLocalEnemy(in.m_Hash, stage.m_Key))
                 continue;
             Entry* e = Find(in.m_Hash, true);
-            const int life = static_cast<int>(in.m_Value);
-            if (e->m_Pending < 0 || life < e->m_Pending)
-                e->m_Pending = life;
+            const LifeReport report { in.m_Prev, static_cast<int>(in.m_Value) };
+            if (e->m_PendingCount < Entry::MaxPending) {
+                e->m_Pending[e->m_PendingCount++] = report;
+            } else {
+                /* File pleine (8 coups en 6 images) : la derniere case devient la plus basse des valeurs absolues. */
+                LifeReport& last = e->m_Pending[Entry::MaxPending - 1];
+                last = { -1, ApplyLifeReport(ApplyLifeReport(1 << 30, last), report) };
+            }
         }
         coop::game::ForEachListedActor(OnActor, &stage);
     }

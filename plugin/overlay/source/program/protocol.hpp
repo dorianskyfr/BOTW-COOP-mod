@@ -17,7 +17,9 @@ namespace coop::protocol {
        5 : EAS porte le creneau de la sequence (0 ou 1) : EAS <hachage> <sequence> <creneau>.
        6 : MTX porte la matrice (12 floats), l'animation et la scene chargee.
        7 : BOMB, ICE et FIRE portent la scene ou l'objet est apparu.
-           Le relais peut ajouter la scene en fin de ligne LIFE. Les anciens modules v7 l'ignorent. */
-    inline constexpr int Version = 7;
+           Le relais peut ajouter la scene en fin de ligne LIFE. Les anciens modules v7 l'ignorent.
+       8 : LIFE porte la vie avant le coup chez l'emetteur (LIFE <hachage> <vie> <avant>), pour que deux coups
+           simultanes comptent tous les deux (enemy_life_rules.hpp). Branche feature/multiplayer-4. */
+    inline constexpr int Version = 8;
 
 }

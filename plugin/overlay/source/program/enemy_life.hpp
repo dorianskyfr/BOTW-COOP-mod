@@ -25,6 +25,7 @@ namespace coop::enemy_life {
         std::uint32_t m_Hash = 0;
         std::uint32_t m_Value = 0;
         std::uint64_t m_StageRevision = 0;
+        std::int32_t  m_Prev = -1; /* protocole 8 : vie avant le coup chez l'emetteur (-1 : inconnue), enemy_life_rules.hpp */
     };
 
     inline coop::flags::Queue<LifeMsg> g_Outgoing; /* fil du jeu -> fil reseau */

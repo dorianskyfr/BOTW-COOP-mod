@@ -19,7 +19,7 @@ import sys
 import threading
 import time
 
-PROTOCOL_VERSION = 7
+PROTOCOL_VERSION = 8
 
 
 def digest(challenge, password):

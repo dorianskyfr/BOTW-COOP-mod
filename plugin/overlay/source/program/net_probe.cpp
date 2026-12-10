@@ -890,8 +890,18 @@ namespace coop::net_probe {
                 int life = -1, stageAt = 0;
                 if (!Live() || std::sscanf(line, "LIFE %d %x %d %n", &id, &lifeHash, &life, &stageAt) != 3 || life < 0)
                     return;
-                if (const auto revision = RevisionFromSpatialMessage(line + stageAt); revision != 0)
-                    coop::enemy_life::g_Incoming.Push({ lifeHash, static_cast<std::uint32_t>(life), revision });
+                /* Protocole 8 : vie avant le coup, facultative (absente des vies rappelees par le relais). Une carte
+                   n'est jamais un nombre. */
+                int prev = -1, prevAt = 0;
+                if (std::sscanf(line + stageAt, "%d %n", &prev, &prevAt) == 1 && prev >= 0)
+                    stageAt += prevAt;
+                else
+                    prev = -1;
+                if (const auto revision = RevisionFromSpatialMessage(line + stageAt); revision != 0) {
+                    coop::enemy_life::LifeMsg in { lifeHash, static_cast<std::uint32_t>(life), revision };
+                    in.m_Prev = prev;
+                    coop::enemy_life::g_Incoming.Push(in);
+                }
             } else if (float t = 0, moon = -1.0f; std::sscanf(line, "TIME %d %f %d %d %f", &id, &t, &m_days, &m_weather, &moon) >= 4) {
                 /* 6e valeur facultative : climat du joueur de reference de la meteo (-1 inconnu). */
                 int climate = -1;
@@ -1626,11 +1636,13 @@ namespace coop::net_probe {
                                 : c.m_Value == coop::flags::Change_MoonSet ? "FLAGR %08x 1\n" : "FLAGR %08x 0\n",
                             c.m_Hash));
                     coop::enemy_life::LifeMsg life;
-                    for (int n = 0; n < 16 && used + 24 < sizeof(flagBuf) && coop::enemy_life::g_Outgoing.Pop(life); n++) {
+                    for (int n = 0; n < 16 && used + 36 < sizeof(flagBuf) && coop::enemy_life::g_Outgoing.Pop(life); n++) {
                         if (!canSendSpatial || life.m_StageRevision != spatialStage.m_Revision)
                             continue;
-                        used += static_cast<std::size_t>(std::snprintf(flagBuf + used, sizeof(flagBuf) - used,
-                            "LIFE %08x %u\n", life.m_Hash, life.m_Value));
+                        /* Protocole 8 : vie avant le coup (enemy_life_rules.hpp). */
+                        used += static_cast<std::size_t>(life.m_Prev >= 0
+                            ? std::snprintf(flagBuf + used, sizeof(flagBuf) - used, "LIFE %08x %u %d\n", life.m_Hash, life.m_Value, life.m_Prev)
+                            : std::snprintf(flagBuf + used, sizeof(flagBuf) - used, "LIFE %08x %u\n", life.m_Hash, life.m_Value));
                     }
                     if (used > 0 && !SendAll(s_Fd, flagBuf, used))
                         Disconnect("echec d'envoi");

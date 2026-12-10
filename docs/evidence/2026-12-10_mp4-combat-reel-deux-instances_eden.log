@@ -1,0 +1,73 @@
+﻿# Combat reel a deux instances + deux partenaires simules (feature/multiplayer-4, protocole 8, 2026-12-10, Eden)
+# Banc : J1 (t_mp4_en1) et J2 (t_mp4_en2), deux Eden reels sur la meme sauvegarde de plateau a Bokoblins ;
+#   J3 et J4 simules (tools/fake_partners.py --count 2 --hud) autour de J1. Relais --max-players 4.
+# Ennemi : Enemy_Bokoblin_Junior 52859ed1 (13 PV). Coups de 5 PV par l'outil de test COOP_REMOTE_PAD (drive.py hurt),
+#   qui ne descend jamais sous 1 ; mort reelle par chute de 40 m dans le jeu de J2 (drive.py drop).
+# Resultats :
+#   - coup seul de J1 : 13 -> 8 chez J1, LIFE 8 13 au relais, 13 -> 8 chez J2 ;
+#   - coups simultanes de J1 et J2 (260 ms d'ecart au relais) : chacun 8 -> 3 chez lui, puis 3 -> 1 a reception de
+#     l'autre (-2, borne a 1 : la mort d'un ennemi ordinaire passe par son drapeau). Les deux coups comptent ; avec
+#     l'ancien minimum absolu, le resultat aurait ete 3 ;
+#   - mort chez J2 (copie suivie, animation Die autorisee apres un coup local) : 1 -> 0 annonce ; drapeau 09ac3cb2 ;
+#     chez J1 « vaincu par l'autre joueur -> retire ici » : une seule mort ;
+#   - butin : Item_Enemy_00 seulement dans le jeu de J2 (celui qui tue). Rien chez J1. Non partage (limite connue).
+# Non couvert ici : coups a l'arme, a distance ou elementaires, bombes, migration de l'autorite entre instances reelles.
+J1 [botw-coop] position ennemi : 52859ed1, le serveur donne la main a J1 (bail n.3)
+J1 [botw-coop] vie ennemi : OUTIL DE TEST, Enemy_Bokoblin_Junior 52859ed1 13 -> 8
+J1 [botw-coop] vie ennemi : OUTIL DE TEST, Enemy_Bokoblin_Junior 52859ed1 8 -> 3
+J1 [botw-coop] drapeau recu : n.1640 hachage=09ac3cb2 mis a 1 (octet 1 : categorie 0 gardee)
+J1 [botw-coop] objet : Enemy_Bokoblin_Junior pris, ouvert ou vaincu par l'autre joueur (drapeau 09ac3cb2) -> retire ici
+J1 [botw-coop] drapeau d'acteur : MainField_Enemy_Bokoblin_Junior_1384488657 -> 09ac3cb2 existe, valeur 1, proprietes 0x27 | objet de carte n.1640 -> 09ac3cb2 (le meme)
+J1 [botw-coop] drapeau d'acteur : MainField_Enemy_Bokoblin_Junior_1384488657 -> 09ac3cb2 existe, valeur 1, proprietes 0x27 | objet de carte n.1640 -> 09ac3cb2 (le meme)
+J2 [botw-coop] position ennemi : 52859ed1, source suivie J0 -> J1, n.3
+J2 [botw-coop] position ennemi : 52859ed1, le serveur donne la main a J1 (bail n.3)
+J2 [botw-coop] animation ennemi : 52859ed1 creneau 0 banque 0 "ListenStart" (copie suivie)
+J2 [botw-coop] vie ennemi : OUTIL DE TEST, Enemy_Bokoblin_Junior 52859ed1 8 -> 3
+J2 [botw-coop] vie ennemi : OUTIL DE TEST, Enemy_Bokoblin_Junior 52859ed1 1 -> 1
+J2 [botw-coop] essai chute : Enemy_Bokoblin_Junior hash=52859ed1 etat=1 deplace de (-1143.06, 256.79, 1771.93) a (-1131.38, 296.92, 1780.69), controleur de personnage rc=1
+J2 [botw-coop] animation ennemi : 52859ed1 creneau 0 banque 0 "Fall" (copie suivie)
+J2 [botw-coop] essai chute : fin du maintien, l'acteur est en (-1133.99, 282.88, 1778.73)
+J2 [botw-coop] animation ennemi : 52859ed1 creneau 0 banque 0 "Die" (copie suivie)
+J2 [botw-coop] drapeau change : n.1640 hachage=09ac3cb2 0 -> 1 (envoye, lune de sang)
+J2 [botw-coop] drapeau d'acteur : MainField_Enemy_Bokoblin_Junior_1384488657 -> 09ac3cb2 existe, valeur 1, proprietes 0x27 | objet de carte n.1640 -> 09ac3cb2 (le meme)
+J2 [botw-coop] drapeau d'acteur : MainField_Enemy_Bokoblin_Junior_1384488657 -> 09ac3cb2 existe, valeur 1, proprietes 0x27 | objet de carte n.1640 -> 09ac3cb2 (le meme)
+R 16:00:30.959 joueur 1 connecte depuis 127.0.0.1:41223 (1 en ligne)
+R 16:01:01.051 joueur 2 connecte depuis 127.0.0.1:34412 (2 en ligne)
+R 16:03:03.489 joueur 3 connecte depuis 127.0.0.1:27175 (3 en ligne)
+R 16:03:18.695 joueur 3 connecte depuis 127.0.0.1:27209 (3 en ligne)
+R 16:04:01.675 ennemi 52859ed1 : la main passe a J1 (bail n.3 ; J1 121.9 m)
+R 16:04:18.902 joueur 3 connecte depuis 127.0.0.1:27242 (3 en ligne)
+R 16:04:23.917 joueur 3 connecte depuis 127.0.0.1:27246 (3 en ligne)
+R 16:04:24.606 joueur 3 connecte depuis 127.0.0.1:27247 (3 en ligne)
+R 16:04:33.270 joueur 3 connecte depuis 127.0.0.1:27252 (3 en ligne)
+R 16:04:36.963 joueur 3 connecte depuis 127.0.0.1:27254 (3 en ligne)
+R 16:04:40.678 joueur 3 connecte depuis 127.0.0.1:27258 (3 en ligne)
+R 16:04:40.679 joueur 4 connecte depuis 127.0.0.1:27259 (4 en ligne)
+R 16:04:54.197 joueur 5 connecte depuis 127.0.0.1:27265 (5 en ligne)
+R 16:04:54.990 joueur 1 : vie d'ennemi n.1 = 52859ed1 8 13
+R 16:04:57.408 joueur 1 : position d'ennemi n.200 = 52859ed1 a 12.00 m de lui
+R 16:05:11.208 joueur 5 connecte depuis 127.0.0.1:27277 (5 en ligne)
+R 16:05:11.219 joueur 5 connecte depuis 127.0.0.1:27278 (6 en ligne)
+R 16:05:11.963 joueur 2 : vie d'ennemi n.1 = 52859ed1 3 8
+R 16:05:12.224 joueur 1 : vie d'ennemi n.2 = 52859ed1 3 8
+R 16:05:27.150 joueur 5 connecte depuis 127.0.0.1:27285 (5 en ligne)
+R 16:05:35.993 joueur 5 connecte depuis 127.0.0.1:27289 (5 en ligne)
+R 16:05:36.680 joueur 5 connecte depuis 127.0.0.1:27290 (5 en ligne)
+R 16:05:41.043 joueur 1 : position d'ennemi n.400 = 52859ed1 a 12.00 m de lui
+R 16:05:47.783 joueur 1 : animation d'ennemi n.3 = 52859ed1 Squat 0
+R 16:05:55.148 joueur 5 connecte depuis 127.0.0.1:27299 (5 en ligne)
+R 16:05:59.307 joueur 2 : vie d'ennemi n.2 = 52859ed1 0 1
+R 16:06:04.649 joueur 2 : drapeau de lune de sang 09ac3cb2 a 1 (1 en memoire)
+R 16:06:26.825 joueur 5 connecte depuis 127.0.0.1:27318 (5 en ligne)
+R 16:06:27.507 joueur 5 connecte depuis 127.0.0.1:27320 (5 en ligne)
+R 16:06:31.033 joueur 5 connecte depuis 127.0.0.1:27322 (5 en ligne)
+R 16:06:31.717 joueur 5 connecte depuis 127.0.0.1:27323 (5 en ligne)
+R 16:06:35.558 joueur 5 connecte depuis 127.0.0.1:27325 (5 en ligne)
+R 16:06:36.243 joueur 5 connecte depuis 127.0.0.1:27326 (5 en ligne)
+R 16:06:36.926 joueur 5 connecte depuis 127.0.0.1:27328 (5 en ligne)
+R 16:06:42.358 joueur 5 connecte depuis 127.0.0.1:27331 (5 en ligne)
+R 16:06:48.666 joueur 5 connecte depuis 127.0.0.1:27336 (5 en ligne)
+R 16:06:51.354 joueur 5 connecte depuis 127.0.0.1:27337 (5 en ligne)
+R 16:07:06.647 joueur 5 connecte depuis 127.0.0.1:27347 (5 en ligne)
+R 16:07:07.331 joueur 5 connecte depuis 127.0.0.1:27349 (5 en ligne)
+R 16:07:11.021 joueur 5 connecte depuis 127.0.0.1:27355 (5 en ligne)

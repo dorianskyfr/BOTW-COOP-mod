@@ -1031,6 +1031,37 @@ def drop_four_tests(check):
         relay.wait()
 
 
+def life_prev_tests(check):
+    """Protocole 8 : LIFE porte la vie avant le coup ; coups simultanes de deux joueurs transmis une fois a chacun."""
+    port = free_port()
+    relay = start_relay(port, None, "--max-players", "4")
+    players = []
+    try:
+        a, b, c = players = [Fake(port) for _ in range(3)]
+        for p in players:
+            p.send(MTX)
+        time.sleep(0.2)
+        a.send("LIFE 52859ed1 8 13")
+        b.send("LIFE 52859ed1 11 13")
+        time.sleep(0.3)
+        for p in players:
+            p.pump(0.3)
+        seen = {p.pid: sorted(p.take("LIFE ")) for p in players}
+        check("vie a 3 : chaque coup simultane (avec la vie d'avant) atteint une fois les deux autres joueurs",
+              seen[a.pid] == [f"LIFE {b.pid} 52859ed1 11 13 MainField"]
+              and seen[b.pid] == [f"LIFE {a.pid} 52859ed1 8 13 MainField"]
+              and seen[c.pid] == sorted([f"LIFE {a.pid} 52859ed1 8 13 MainField", f"LIFE {b.pid} 52859ed1 11 13 MainField"]),
+              str(seen))
+        a.send("LIFE 52859ed1 x 13")
+        c.pump(0.3)
+        check("vie : une valeur non entiere est refusee", not c.take("LIFE"), str(c.lines))
+    finally:
+        for p in players:
+            p.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_progress_tests(check):
     """Un retour hors phase reste individuel et la nouvelle tentative ne rejoue rien."""
     port = free_port()
@@ -2416,6 +2447,7 @@ def main():
     encounter_tests(check)
     encounter_four_tests(check)
     drop_four_tests(check)
+    life_prev_tests(check)
     encounter_visit_tests(check)
     encounter_progress_tests(check)
     beast_eye_tests(check)
