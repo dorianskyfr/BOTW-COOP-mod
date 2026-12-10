@@ -432,17 +432,19 @@ sealed class PartnerHud : Form
     /// <summary>Partenaire secondaire : place 1 ou 2, joueur 0 = place vide. Mêmes bornes que HUD1.</summary>
     void ReadOther(ReadOnlySpan<char> payload)
     {
-        Span<Range> fields = stackalloc Range[6];
-        Span<int> values = stackalloc int[6];
-        if (payload.Split(fields, ' ') != fields.Length)
+        // 6 champs (module plus ancien) ou 7 : le dernier vaut 1 juste après un sauvetage de ce joueur.
+        Span<Range> fields = stackalloc Range[8];
+        Span<int> values = stackalloc int[7];
+        int count = payload.Split(fields, ' ');
+        if (count is not (6 or 7))
             return;
-        for (int i = 0; i < fields.Length; i++)
+        for (int i = 0; i < count; i++)
             if (!int.TryParse(payload[fields[i]], NumberStyles.Integer, CultureInfo.InvariantCulture, out values[i]))
                 return;
         if (values[0] is < 1 or > OtherSlots || values[1] < 0 || values[2] < -1 || values[3] is < -1 or > 1000
-            || values[4] < -1 || values[5] is < -1 or > 7)
+            || values[4] < -1 || values[5] is < -1 or > 7 || (count == 7 && values[6] is not (0 or 1)))
             return;
-        _others[values[0] - 1] = new(values[1], values[2], values[3], values[4], values[5], false);
+        _others[values[0] - 1] = new(values[1], values[2], values[3], values[4], values[5], count == 7 && values[6] == 1);
     }
 
     /// <summary>Nom d'un partenaire secondaire : pseudonyme reçu, sinon « Joueur n ».</summary>
@@ -545,8 +547,8 @@ sealed class PartnerHud : Form
             g.FillRectangle(slotBrush, 0, y, 3, OtherRowHeight);
             g.FillEllipse(slotBrush, 12, y + 9, 6, 6);
             g.DrawString(NameOf(o.Peer), detail, mainText, new RectangleF(24, y + 4, 70, 16), ellipsis);
-            string otherLife = o.Life == 0 ? "À terre" : o.Life > 0 && o.Max > 0 ? $"♥ {Hearts(o.Life)}/{Hearts(o.Max)}" : "♥ —";
-            g.DrawString(otherLife, detail, o.Life == 0 ? heart : mainText, 96, y + 4);
+            string otherLife = o.Revived ? "Réanimé" : o.Life == 0 ? "À terre" : o.Life > 0 && o.Max > 0 ? $"♥ {Hearts(o.Life)}/{Hearts(o.Max)}" : "♥ —";
+            g.DrawString(otherLife, detail, o.Revived || o.Life == 0 ? heart : mainText, 96, y + 4);
             string otherMeters = o.Meters >= 0 ? $"{o.Meters} m" : "—";
             if (o.Direction >= 0)
                 otherMeters += " " + Directions[o.Direction];

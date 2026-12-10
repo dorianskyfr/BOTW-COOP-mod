@@ -34,7 +34,9 @@ namespace coop::status {
     inline std::atomic<int>& g_RemoteMax = g_LifeBySlot[0].m_Max;
     inline std::atomic<int>& g_RemoteLifeFrom = g_LifeBySlot[0].m_From;
     inline std::atomic<std::uint64_t>& g_RemoteLifeAt = g_LifeBySlot[0].m_At;
+    /* Dernier sauvetage annonce (SAVED) : joueur releve, a n'importe quelle place, et instant. */
     inline std::atomic<std::uint64_t> g_RemoteRevivedAt { 0 };
+    inline std::atomic<int> g_RevivedPeer { 0 };
 
     /* Partenaire affiche dans le panneau Windows : ligne HUD1 (principal), HUD2 (places 1 et 2). */
     struct HudPartner {
@@ -43,6 +45,7 @@ namespace coop::status {
         int m_MaxLife = -1;
         int m_Meters = -1;
         int m_Direction = -1;
+        bool m_Revived = false;
     };
 
     struct HudSample {

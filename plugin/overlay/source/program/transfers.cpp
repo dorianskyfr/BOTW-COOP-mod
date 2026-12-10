@@ -51,7 +51,36 @@ namespace coop::transfers {
         constexpr std::uint64_t TradeChord = (1ull << 6) | (1ull << 7); /* L + R */
         constexpr std::uint64_t Accept = 1ull << 0, Decline = 1ull << 1, Reclaim = 1ull << 2, Offer = 1ull << 3;
         constexpr std::uint64_t Previous = 1ull << 12, Next = 1ull << 14, More = 1ull << 13, Less = 1ull << 15;
-        constexpr std::uint64_t ActionButtons = Accept | Decline | Reclaim | Offer | Previous | Next | More | Less;
+        constexpr std::uint64_t Recipient = 1ull << 11; /* L + R + − : destinataire suivant (2 a 4 joueurs) */
+        constexpr std::uint64_t ActionButtons = Accept | Decline | Reclaim | Offer | Previous | Next | More | Less | Recipient;
+
+        /* Destinataire choisi (identifiant reseau ; 0 : le premier partenaire qui accepte, comportement a deux joueurs).
+           Le relais l'enregistre par son profil durable (coop_ledger.py, champ target). */
+        int s_Target = 0;
+
+        bool PeerPresent(int id) {
+            for (const auto& remote : coop::session::g_Remotes)
+                if (id > 0 && remote.Id() == id)
+                    return true;
+            return false;
+        }
+
+        /* Destinataire suivant : tout partenaire, puis chaque partenaire present par numero croissant. */
+        void CycleRecipient() {
+            int next = 0;
+            for (const auto& remote : coop::session::g_Remotes) {
+                const int id = remote.Id();
+                if (id > s_Target && (next == 0 || id < next))
+                    next = id;
+            }
+            s_Target = next;
+            char msg[96];
+            if (s_Target == 0)
+                std::snprintf(msg, sizeof(msg), "Destinataire : premier partenaire qui accepte · L+R+Y proposer");
+            else
+                std::snprintf(msg, sizeof(msg), "Destinataire : Joueur %d · L+R+Y proposer", s_Target);
+            coop::notify::Post(msg);
+        }
         std::atomic<std::uint64_t> s_Pressed {0}, s_Actions {0};
         /* Types d'objets echangeables : 0 arme, 1 arc, 3 bouclier (un exemplaire, durabilite et bonus gardes), 7 materiau. */
         constexpr std::uint32_t TradeTypes = (1u << 0) | (1u << 1) | (1u << 3) | (1u << MaterialType);
@@ -85,6 +114,7 @@ namespace coop::transfers {
             int m_Value = 0;                 /* equipement : durabilite (0 : materiau) */
             std::uint32_t m_ModFlags = 0;    /* equipement : bonus */
             std::int32_t m_ModValue = 0;
+            int m_Target = 0;                /* donneur : destinataire choisi (0 : tout partenaire) */
         };
         Entry s_Entries[MaxEntries];
         std::uint32_t s_Counter = 0;
@@ -268,14 +298,23 @@ namespace coop::transfers {
 
         void SendIntent(const Entry& e) {
             char line[176];
-            std::snprintf(line, sizeof(line), "TXO %.32s %.47s %d %d %x %d\n", e.m_Id, e.m_Name, e.m_Count, e.m_Value, e.m_ModFlags,
-                          e.m_ModValue);
+            if (e.m_Target > 0)
+                std::snprintf(line, sizeof(line), "TXO %.32s %.47s %d %d %x %d %d\n", e.m_Id, e.m_Name, e.m_Count, e.m_Value,
+                              e.m_ModFlags, e.m_ModValue, e.m_Target);
+            else
+                std::snprintf(line, sizeof(line), "TXO %.32s %.47s %d %d %x %d\n", e.m_Id, e.m_Name, e.m_Count, e.m_Value,
+                              e.m_ModFlags, e.m_ModValue);
             s_Out.Push(line);
         }
 
         void Give() {
             if (!CanExchange())
                 return;
+            if (s_Target != 0 && !PeerPresent(s_Target)) {
+                s_Target = 0;
+                coop::notify::Post("Destinataire parti · L+R+− pour en choisir un autre");
+                return;
+            }
             const auto* sel = SelectItem(0);
             if (sel == nullptr) {
                 coop::notify::Post("Aucun objet à proposer");
@@ -332,15 +371,19 @@ namespace coop::transfers {
             e->m_Step = Step::AwaitIntent;
             e->m_SinceMs = coop::clock::NowMs();
             e->m_LoadEpoch = coop::saves::ReadEvents().m_Loaded;
+            e->m_Target = s_Target;
             SendIntent(*e);
             e->m_RetryAt = e->m_SinceMs + 1500;
             if (!equipment)
                 s_Quantity = 1;
-            Logging.Log("[botw-coop] transferts : don %.8s de %s x%d (durabilite %d, bonus %x/%d), envoye a la prochaine sauvegarde",
-                        id, item.m_Name, count, value, flags, modValue);
+            Logging.Log("[botw-coop] transferts : don %.8s de %s x%d (durabilite %d, bonus %x/%d, destinataire J%d), envoye a la prochaine sauvegarde",
+                        id, item.m_Name, count, value, flags, modValue, s_Target);
             char what[128], msg[192];
             DescribeItem(what, sizeof(what), Label(item.m_Name), count, value, flags, modValue);
-            std::snprintf(msg, sizeof(msg), "%s · proposé à la prochaine sauvegarde", what);
+            if (s_Target > 0)
+                std::snprintf(msg, sizeof(msg), "%s · pour Joueur %d à la prochaine sauvegarde", what, s_Target);
+            else
+                std::snprintf(msg, sizeof(msg), "%s · proposé à la prochaine sauvegarde", what);
             coop::notify::Post(msg);
         }
 
@@ -514,8 +557,13 @@ namespace coop::transfers {
                 if (e == nullptr)
                     return;
                 Logging.Log("[botw-coop] transferts : refus %.8s (%s)", id, word);
-                if (e->m_Role == Role::Giver && e->m_Step == Step::AwaitIntent)
+                if (e->m_Role == Role::Giver && e->m_Step == Step::AwaitIntent) {
                     e->m_Step = Step::Restore;
+                    if (std::strcmp(word, "destinataire") == 0) {
+                        s_Target = 0;
+                        coop::notify::Post("Destinataire absent ou sans journal · objet rendu");
+                    }
+                }
                 else if (e->m_Role == Role::Receiver && e->m_Step == Step::Claiming) {
                     e->m_Step = std::strcmp(word, "point_indetermine") == 0 ? Step::Offered : Step::Done;
                     coop::notify::Post("Échange indisponible · vérifiez le point sauvegardé ou l'état du dépôt");
@@ -614,6 +662,8 @@ namespace coop::transfers {
             ChangeQuantity(action == More ? 1 : -1);
         } else if (action == Offer) {
             Give();
+        } else if (action == Recipient) {
+            CycleRecipient();
         } else if (action == Accept || action == Decline || action == Reclaim) {
             ChooseOffer(action);
         }

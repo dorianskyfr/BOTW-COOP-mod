@@ -1,0 +1,46 @@
+﻿# Sauvetage a 2-4 joueurs (feature/multiplayer-4), 2026-12-10, essai rev4
+# Banc : deux vrais Eden (J1 t_mp4_en1, J2 t_mp4_en2, module de developpement -DCOOP_REMOTE_PAD), relais --max-players 4,
+# deux partenaires simules (tools/fake_partners.py --count 2 --hud --follow 2 : J3 vie 40, J4 vie 13, a ~4 m de J2).
+# Morts reelles de J2 : drive.py hpdown puis lift (chute de 50 m).
+# 1) J1 sur place (0 m) : J1 releve J2.  2) J1 a 21 m : J3 (4 m, egalite avec J4 -> plus petit numero) releve J2 ;
+#    J1 n'est pas credite.  3) Nouvelle chute dans le delai de 120 s : refus, Game Over chez J2 seul ; J1 continue ;
+#    J2 reprend au point sauvegarde et reste connecte. 0 lecture Unmapped.
+## J2 (celui qui tombe)
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] sauvetage : candidat J1 (en jeu 1, vie 12 quarts, 0 m)
+[botw-coop] sauvetage : candidat J4 (en jeu 1, vie 13 quarts, 5 m)
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 40 quarts, 5 m)
+[botw-coop] sauvetage : Link releve par le partenaire (J1 a 0 m, vie 12 quarts), vie 0 -> 12 quarts (n.1)
+[botw-coop] messages : "Sauvé par Joueur 1 ! (prochain dans 120 s)"
+[botw-coop] sauvetage : candidat J1 (en jeu 1, vie 12 quarts, 21 m)
+[botw-coop] sauvetage : candidat J4 (en jeu 1, vie 13 quarts, 4 m)
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 40 quarts, 4 m)
+[botw-coop] sauvetage : Link releve par le partenaire (J3 a 4 m, vie 40 quarts), vie 0 -> 12 quarts (n.2)
+[botw-coop] messages : "Sauvé par Joueur 3 ! (prochain dans 120 s)"
+[botw-coop] sauvetage : candidat J1 (en jeu 1, vie 12 quarts, 21 m)
+[botw-coop] sauvetage : candidat J4 (en jeu 1, vie 13 quarts, 4 m)
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 40 quarts, 4 m)
+[botw-coop] sauvetage : refuse (sauvetage trop recent, distance 4 m) -> Game Over
+## J1
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] messages : "Vous avez sauvé le joueur 2 !"
+[botw-coop] sauvetage : le joueur 2 a ete releve par J1 (nous) (0 m)
+[botw-coop] messages : "Joueur 2 relevé par Joueur 3"
+[botw-coop] sauvetage : le joueur 2 a ete releve par J3 (4 m)
+## Relais
+16:25:52.476 joueur 1 connecte depuis 127.0.0.1:54466 (1 en ligne)
+16:26:21.276 joueur 2 connecte depuis 127.0.0.1:54483 (2 en ligne)
+16:28:02.339 joueur 3 connecte depuis 127.0.0.1:22550 (3 en ligne)
+16:28:02.409 joueur 3 connecte depuis 127.0.0.1:22552 (4 en ligne)
+16:29:07.982 joueur 3 connecte depuis 127.0.0.1:22588 (3 en ligne)
+16:29:07.984 joueur 4 connecte depuis 127.0.0.1:22589 (4 en ligne)
+16:29:23.669 joueur 5 connecte depuis 127.0.0.1:22597 (5 en ligne)
+16:29:30.707 joueur 2 : releve par joueur 1 (0 m)
+16:30:01.534 joueur 5 connecte depuis 127.0.0.1:22635 (5 en ligne)
+16:30:10.083 joueur 5 connecte depuis 127.0.0.1:22654 (5 en ligne)
+16:33:42.406 joueur 5 connecte depuis 127.0.0.1:34264 (5 en ligne)
+16:33:49.633 joueur 2 : releve par joueur 3 (4 m)
+16:34:15.093 joueur 5 connecte depuis 127.0.0.1:34306 (5 en ligne)
+16:34:42.778 joueur 5 connecte depuis 127.0.0.1:34323 (5 en ligne)
+16:35:14.058 joueur 5 connecte depuis 127.0.0.1:34363 (5 en ligne)
+16:35:18.645 joueur 5 connecte depuis 127.0.0.1:34375 (5 en ligne)

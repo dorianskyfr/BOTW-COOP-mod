@@ -282,14 +282,14 @@ namespace coop::net_probe {
                 const int length = std::snprintf(name, sizeof(name), "HUDNAME %d %s", sample.m_Peer, NicknameOf(sample.m_Peer));
                 s_Api.m_Send(fd, name, static_cast<std::size_t>(length), 0);
             }
-            /* Partenaires des places 1 et 2 (jeu a 3 ou 4) : HUD2 <place> <joueur> <vie> <max> <metres> <cap> ;
+            /* Partenaires des places 1 et 2 (jeu a 3 ou 4) : HUD2 <place> <joueur> <vie> <max> <metres> <cap> <releve> ;
                joueur 0 = place vide. Un panneau plus ancien ignore ces lignes. */
             if (fd >= 0 && sample.m_Visible) {
                 for (int k = 0; k < coop::session::MaxRemotePlayers - 1; k++) {
                     const auto& o = sample.m_Others[k];
                     char line[96];
-                    const int n = std::snprintf(line, sizeof(line), "HUD2 %d %d %d %d %d %d", k + 1, o.m_Peer, o.m_Life,
-                        o.m_MaxLife, o.m_Meters, o.m_Direction);
+                    const int n = std::snprintf(line, sizeof(line), "HUD2 %d %d %d %d %d %d %d", k + 1, o.m_Peer, o.m_Life,
+                        o.m_MaxLife, o.m_Meters, o.m_Direction, o.m_Revived ? 1 : 0);
                     s_Api.m_Send(fd, line, static_cast<std::size_t>(n), 0);
                     if (o.m_Peer > 0) {
                         char name[224];
@@ -572,10 +572,9 @@ namespace coop::net_probe {
                 auto& life = coop::status::g_LifeBySlot[found > 0 ? found : 0];
                 life.m_Life.store(hpLife);
                 life.m_Max.store(hpMax);
-                if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) != 0) {
-                    life.m_At.store(coop::clock::NowMs());
-                    life.m_From.store(id);
-                }
+                /* Emetteur et instant : panneau Windows et choix du sauveteur (revive.cpp). */
+                life.m_At.store(coop::clock::NowMs());
+                life.m_From.store(id);
             } else if (coop::weapons::Gift gift; std::sscanf(line, "GIFT %d %47s %d %x %d", &id, gift.m_Name, &gift.m_Value,
                            &gift.m_BonusFlags, &gift.m_BonusValue) >= 3) {
                 /* Arme donnee par le partenaire (durabilite, bonus facultatif) : ajoutee a l'inventaire dans
@@ -616,14 +615,20 @@ namespace coop::net_probe {
                     coop::status::g_MealFrom.store(id);
                     coop::status::g_PendingMealIn.fetch_add(meal);
                 }
-            } else if (int savedDist = 0; std::sscanf(line, "SAVED %d %d", &id, &savedDist) == 2) {
-                /* Le partenaire vient d'etre releve grace a nous (revive.cpp). */
-                if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) != 0 && id == coop::session::g_Remote.Id())
-                    coop::status::g_RemoteRevivedAt.store(coop::clock::NowMs());
+            } else if (int savedDist = 0, savedBy = 0; std::sscanf(line, "SAVED %d %d %d", &id, &savedDist, &savedBy) >= 2) {
+                /* Le joueur id vient d'etre releve (revive.cpp) par savedBy (absent : module a deux joueurs, nous).
+                   Le sauvetage est decide par le jeu de celui qui tombe : un seul sauveteur par chute. */
+                coop::status::g_RevivedPeer.store(id);
+                coop::status::g_RemoteRevivedAt.store(coop::clock::NowMs());
+                const bool byUs = savedBy <= 0 || savedBy == coop::session::g_LocalId;
                 char msg[64];
-                std::snprintf(msg, sizeof(msg), "Vous avez sauvé le joueur %d !", id);
+                if (byUs)
+                    std::snprintf(msg, sizeof(msg), "Vous avez sauvé le joueur %d !", id);
+                else
+                    std::snprintf(msg, sizeof(msg), "Joueur %d relevé par Joueur %d", id, savedBy);
                 coop::notify::Post(msg);
-                Logging.Log("[botw-coop] sauvetage : le joueur %d a ete releve grace a nous (%d m)", id, savedDist);
+                Logging.Log("[botw-coop] sauvetage : le joueur %d a ete releve par J%d%s (%d m)", id, savedBy,
+                    byUs ? " (nous)" : "", savedDist);
             } else if (unsigned g0 = 0, g1 = 0, g2 = 0; std::sscanf(line, "GEAR %d %x %x %x", &id, &g0, &g1, &g2) == 4) {
                 /* Armure du partenaire : CRC32 des noms de pieces, 0 = rien (gear.hpp), rangee a sa place
                    (un identifiant sans place : place 0, comme a deux joueurs). Renvoyee chaque seconde :
@@ -1376,8 +1381,10 @@ namespace coop::net_probe {
 
                 /* Sauvetage par le partenaire : annonce une fois (revive.cpp). */
                 if (const int saved = coop::revive::g_PendingSaved.exchange(-1); saved >= 0 && Live()) {
-                    char msg[32];
-                    const int len = std::snprintf(msg, sizeof(msg), "SAVED %d\n", saved);
+                    char msg[40];
+                    const int by = coop::revive::g_PendingSavedBy.load();
+                    const int len = by > 0 ? std::snprintf(msg, sizeof(msg), "SAVED %d %d\n", saved, by)
+                                           : std::snprintf(msg, sizeof(msg), "SAVED %d\n", saved);
                     if (len > 0 && !SendAll(s_Fd, msg, static_cast<std::size_t>(len)))
                         Disconnect("echec d'envoi");
                 }

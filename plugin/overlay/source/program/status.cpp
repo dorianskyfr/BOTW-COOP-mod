@@ -43,6 +43,8 @@ namespace coop::status {
             const bool haveLife = lifeState.m_From.load() == out.m_Peer && now - lifeState.m_At.load() < 4000;
             out.m_Life = haveLife ? lifeState.m_Life.load() : -1;
             out.m_MaxLife = haveLife ? lifeState.m_Max.load() : -1;
+            const auto revivedAt = g_RemoteRevivedAt.load();
+            out.m_Revived = g_RevivedPeer.load() == out.m_Peer && revivedAt != 0 && now - revivedAt < 4500;
             coop::session::Sample prev, last;
             std::uint64_t updates = 0;
             if (player != nullptr && remote.Snapshot(prev, last, updates)) {
@@ -96,8 +98,7 @@ namespace coop::status {
             sample.m_MaxLife = primary.m_MaxLife;
             sample.m_Meters = primary.m_Meters;
             sample.m_Direction = primary.m_Direction;
-            const auto revivedAt = g_RemoteRevivedAt.load();
-            sample.m_Revived = primary.m_Peer != 0 && revivedAt != 0 && now - revivedAt < 4500;
+            sample.m_Revived = primary.m_Revived;
             for (int slot = 1; slot < coop::session::MaxRemotePlayers; slot++)
                 sample.m_Others[slot - 1] = HudPartnerAt(slot, now, havePlayer ? &player : nullptr);
             g_Hud.Store(sample);

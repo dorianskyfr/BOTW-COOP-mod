@@ -63,6 +63,7 @@ class Transfer:
     receiver_rev: int
     created_at: float
     updated_at: float
+    target: str = None  # destinataire choisi par le donneur (profil durable) ; None : tout partenaire
 
 
 @dataclass(frozen=True)
@@ -74,7 +75,7 @@ class Result:
 
 
 COLUMNS = ("transfer_id, giver, receiver, item, count, durability, modifier, modifier_value, state, "
-           "giver_rev, receiver_rev, created_at, updated_at")
+           "giver_rev, receiver_rev, created_at, updated_at, target")
 
 
 class Ledger:
@@ -98,6 +99,8 @@ class Ledger:
             for side in ("giver_settled", "receiver_settled"):  # journal créé avant le solde des marqueurs
                 if side not in columns:
                     self.conn.execute(f"ALTER TABLE transfers ADD COLUMN {side} INTEGER NOT NULL DEFAULT 0")
+            if "target" not in columns:  # journal créé avant le choix du destinataire (2 à 4 joueurs)
+                self.conn.execute("ALTER TABLE transfers ADD COLUMN target TEXT")
             row = self.conn.execute("SELECT value FROM meta WHERE key='session_id'").fetchone()
             if row is None:
                 self.conn.execute("INSERT INTO meta VALUES ('session_id', ?)", (new_id(),))
@@ -209,9 +212,13 @@ class Ledger:
             conn.execute("INSERT OR IGNORE INTO members (profile, joined_at) VALUES (?, ?)", (profile, time.time()))
         return Result(True)
 
-    def open_intent(self, tid, giver, item, count, durability, modifier=0, modifier_value=0):
+    def open_intent(self, tid, giver, item, count, durability, modifier=0, modifier_value=0, target=None):
+        """target : profil du destinataire choisi (2 à 4 joueurs), ou None pour tout partenaire (ancien comportement).
+        Une intention renvoyée sans destinataire (rechargement d'un point) garde celui qui est enregistré."""
         if not (valid_id(tid) and valid_id(giver)):
             return self._no("identifiant")
+        if target is not None and (not valid_id(target) or target == giver):
+            return self._no("destinataire")
         if not (isinstance(item, str) and ITEM_NAME.fullmatch(item) and isinstance(count, int) and 0 < count < 1000
                 and isinstance(durability, int) and 0 <= durability < 2**31
                 and isinstance(modifier, int) and 0 <= modifier < 2**32
@@ -221,14 +228,14 @@ class Ledger:
             t = self._row(conn, tid)
             if t is not None:
                 same = (t.giver, t.item, t.count, t.durability, t.modifier, t.modifier_value) == (
-                    giver, item, count, durability, modifier, modifier_value)
+                    giver, item, count, durability, modifier, modifier_value) and target in (None, t.target)
                 return self._ok(t) if same else self._no("conflit", t)
             if self._blocked(conn, giver):
                 return self._no("point_indetermine")
             now = time.time()
             conn.execute("INSERT OR IGNORE INTO members (profile, joined_at) VALUES (?, ?)", (giver, now))
-            conn.execute(f"INSERT INTO transfers ({COLUMNS}) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?)",
-                         (tid, giver, item, count, durability, modifier, modifier_value, INTENT, now, now))
+            conn.execute(f"INSERT INTO transfers ({COLUMNS}) VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, ?)",
+                         (tid, giver, item, count, durability, modifier, modifier_value, INTENT, now, now, target))
             conn.execute("INSERT INTO events (transfer_id, state, actor, detail, at) VALUES (?, ?, ?, ?, ?)",
                          (tid, INTENT, giver, item, now))
             return self._ok(self._row(conn, tid))
@@ -262,6 +269,11 @@ class Ledger:
                 return self._no("deja_debite", t)
             return self._ok(self._move(conn, t, CANCELLED, giver))
 
+    @staticmethod
+    def may_claim(t, profile):
+        """Un dépôt adressé ne se réclame que par son destinataire, ou par le donneur qui le reprend."""
+        return t.target is None or profile in (t.target, t.giver)
+
     def claim(self, tid, receiver):
         """Attribution unique : le premier receveur l'emporte, les suivants sont refusés."""
         if not valid_id(receiver):
@@ -274,6 +286,8 @@ class Ledger:
                 return self._ok(t) if t.receiver == receiver else self._no("deja_attribue", t)
             if t.state != ESCROW:
                 return self._no("pas_en_depot", t)
+            if not self.may_claim(t, receiver):
+                return self._no("pas_le_destinataire", t)
             if self._blocked(conn, receiver):
                 return self._no("point_indetermine", t)
             conn.execute("INSERT OR IGNORE INTO members (profile, joined_at) VALUES (?, ?)", (receiver, time.time()))
@@ -466,12 +480,24 @@ class LedgerProtocol:
         """Après PROF : dépôts réclamables, attributions en cours à ce profil, puis ses transferts ouverts.
         Le jeu reprend ainsi une réclamation interrompue sans renvoyer un rapport de point périmé."""
         for t in self.ledger.escrow():
-            self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
+            if self._sees(t, profile):
+                self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
         for t in self.ledger.pending(profile):
             if t.state == ASSIGNED and t.receiver == profile:
                 self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
         for t in self.ledger.pending(profile):
             self.send(client, f"TXP {t.transfer_id} {t.state} {'G' if t.giver == profile else 'R'}\n")
+
+    def _sees(self, t, profile):
+        """Un dépôt adressé n'est proposé qu'à son destinataire et à son donneur (TXV)."""
+        return Ledger.may_claim(t, profile)
+
+    def _target_of(self, client, pid):
+        """Identifiant réseau du destinataire -> son profil durable, enregistré dans le journal."""
+        for c in self.peers(client):
+            if c.pid == pid:
+                return self._profile(c)
+        return None
 
     def _giver_pid(self, t):
         for c in self.peers(None):
@@ -517,12 +543,20 @@ class LedgerProtocol:
             self.send(client, f"TXF {parts[1] if len(parts) > 1 else '-'} sans_profil\n")
             return True
         try:
-            if kind == "TXO" and len(parts) == 7:
-                tid = parts[1]
+            if kind == "TXO" and len(parts) in (7, 8):
+                # 8e champ facultatif : identifiant réseau du destinataire choisi (2 à 4 joueurs). Le journal garde
+                # son profil durable ; un destinataire absent ou sans journal est refusé, l'objet revient au donneur.
+                tid, target = parts[1], None
+                if len(parts) == 8:
+                    target = self._target_of(client, int(parts[7]))
+                    if target is None:
+                        self.send(client, f"TXF {tid} destinataire\n")
+                        return True
                 r = self._reply(client, tid, self.ledger.open_intent(
-                    tid, profile, parts[2], int(parts[3]), int(parts[4]), int(parts[5], 16), int(parts[6])))
+                    tid, profile, parts[2], int(parts[3]), int(parts[4]), int(parts[5], 16), int(parts[6]), target))
                 if r.ok:
-                    self.log(f"joueur {client.pid} : intention de don {tid[:8]} {parts[2]} x{parts[3]} -> {r.state}")
+                    to = f" pour le joueur {parts[7]}" if target else ""
+                    self.log(f"joueur {client.pid} : intention de don {tid[:8]} {parts[2]} x{parts[3]}{to} -> {r.state}")
             elif kind == "TXD" and len(parts) == 3:
                 tid = parts[1]
                 r = self._reply(client, tid, self.ledger.confirm_debit(tid, profile, int(parts[2])))
@@ -530,7 +564,8 @@ class LedgerProtocol:
                     self.log(f"joueur {client.pid} : débit sauvegardé {tid[:8]} (rev {parts[2]}), objet en dépôt")
                     self.send(client, f"TXV {tid} {client.pid} {self._offer(r.transfer)}\n")
                     for other in self.peers(client):
-                        self.send(other, f"TXV {tid} {client.pid} {self._offer(r.transfer)}\n")
+                        if self._sees(r.transfer, self._profile(other)):
+                            self.send(other, f"TXV {tid} {client.pid} {self._offer(r.transfer)}\n")
             elif kind == "TXC" and len(parts) == 2:
                 tid = parts[1]
                 r = self._reply(client, tid, self.ledger.claim(tid, profile))
@@ -598,7 +633,8 @@ class LedgerProtocol:
                 # Nouvel objet en dépôt : le partenaire peut le réclamer (essai tx1 : rien n'était annoncé après le
                 # débit confirmé par le point engagé du donneur).
                 for other in self.peers(client):
-                    self.send(other, f"TXV {tid} {self._giver_pid(t)} {self._offer(t)}\n")
+                    if self._sees(t, self._profile(other)):
+                        self.send(other, f"TXV {tid} {self._giver_pid(t)} {self._offer(t)}\n")
             elif action in ("rendu_au_donneur", "annule"):
                 for other in self.peers(client):
                     self.send(other, f"TXT {tid} {client.pid}\n")
@@ -615,8 +651,9 @@ class LedgerProtocol:
         for t in self.ledger.pending(profile):
             self.send(client, f"TXP {t.transfer_id} {t.state} {'G' if t.giver == profile else 'R'}\n")
         for t in self.ledger.escrow():
-            self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
-        disputes = [t for t in self.ledger.disputes() if profile in (t.giver, t.receiver)]
+            if self._sees(t, profile):
+                self.send(client, f"TXV {t.transfer_id} {self._giver_pid(t)} {self._offer(t)}\n")
+        disputes =[t for t in self.ledger.disputes() if profile in (t.giver, t.receiver)]
         for t in disputes:
             if t.transfer_id not in report:
                 self.send(client, f"TXR {t.transfer_id} divergence\n")

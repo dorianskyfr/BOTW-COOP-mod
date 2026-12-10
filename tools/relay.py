@@ -238,12 +238,12 @@ SCENE_POSE_LIFETIME = 3.0
 # DROT peut porter une 3e valeur : les drapeaux d'etat de la Creature chez l'emetteur (bits, hexadecimal).
 # GDRP peut porter 2 valeurs de plus : le bonus de l'arme (bits hexadecimaux, valeur) ; GPCK une 3e : 0 ramasse,
 #   1 detruit (NOTES 5.96).
-OPTIONAL_EXTRA = {"LIFE": 1, "TIME": 2, "GIFT": 2, "EAS": 1, "DROT": 1, "GDRP": 2, "GPCK": 1}
+OPTIONAL_EXTRA = {"LIFE": 1, "SAVED": 1, "TIME": 2, "GIFT": 2, "EAS": 1, "DROT": 1, "GDRP": 2, "GPCK": 1}
 
 # Nature de chaque valeur, valeurs facultatives comprises : f nombre fini, i entier, x hexadecimal,
 # n nom d'acteur, d entier decimal, s scene. Une ligne dont une valeur ne correspond pas est ignoree.
 FIELD_KINDS = {"MTX": "f" * 12 + "ds", "POS": "fff", "TIME": "fiifi", "FLAG": "xi", "FLAGR": "xi", "LIFE": "xii",
-               "EMTX": "x" + "f" * 13, "HP": "ii", "GEAR": "xxx", "WPN": "ix" + "f" * 12, "SAVED": "i",
+               "EMTX": "x" + "f" * 13, "HP": "ii", "GEAR": "xxx", "WPN": "ix" + "f" * 12, "SAVED": "ii",
                "GIFT": "nixi", "MEAL": "i", "EAS": "xni", "DEMO": "nn", "TALK": "nn", "ACT": "i", "DROT": "xfx", "EDST": "xf",
                "GDRP": "xnfffixi", "GPCK": "xii", "BOMB": "iii" + "f" * 12 + "is", "FIRE": "ifffs",
                "ICE": "iii" + "f" * 12 + "s", "ICEX": "iiis", "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i", "HROT": "xffs"}
@@ -1437,7 +1437,9 @@ def main():
                         if client.fires <= 20 or client.fires % 100 == 0:
                             log(f"joueur {client.pid} : depart de feu n.{client.fires} = {payload}")
                     elif parts[0] == "SAVED":
-                        log(f"joueur {client.pid} : releve par son partenaire ({payload} m)")
+                        # SAVED <metres> [<sauveteur>] : le sauveteur est choisi par le jeu de celui qui tombe.
+                        by = f"joueur {parts[2]}" if len(parts) > 2 else "son partenaire"
+                        log(f"joueur {client.pid} : releve par {by} ({parts[1]} m)")
                     elif parts[0] == "GIFT":
                         log(f"joueur {client.pid} : don {payload}")
                     elif parts[0] == "MEAL":

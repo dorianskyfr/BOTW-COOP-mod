@@ -16,6 +16,8 @@ namespace coop::revive {
 
     /* Sauvetage a annoncer au partenaire (message SAVED, net_probe.cpp) : distance en metres, -1 = rien. */
     inline std::atomic<int> g_PendingSaved { -1 };
+    /* Sauveteur retenu (numero du partenaire, revive_rules.hpp), envoye avec SAVED. Ecrit avant g_PendingSaved. */
+    inline std::atomic<int> g_PendingSavedBy { 0 };
 
     /* Instant (clock::NowMs) du dernier passage dans tryRevive (fee, Mipha ou partenaire) : la vie
        remonte alors sans repas (status.cpp). */

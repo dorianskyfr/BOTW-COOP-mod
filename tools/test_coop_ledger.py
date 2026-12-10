@@ -459,6 +459,68 @@ class Settlement(LedgerCase):
         self.assertTrue(all(self.led.get(tid).state == L.DELIVERED for tid in ids))
 
 
+D = "d" * 32   # quatrième profil
+
+
+class Recipient(LedgerCase):
+    """Deux à quatre joueurs : le donneur choisit un destinataire, enregistré par son profil durable."""
+
+    def test_targeted_deposit_is_claimed_only_by_its_recipient(self):
+        self.assertTrue(self.led.open_intent(T1, A, **ITEM, target=C).ok)
+        self.assertTrue(self.led.confirm_debit(T1, A, 10).ok)
+        for other in (B, D):
+            r = self.led.claim(T1, other)
+            self.assertFalse(r.ok)
+            self.assertEqual(r.reason, "pas_le_destinataire")
+            self.assertEqual(r.state, L.ESCROW)
+        self.assertEqual(self.led.claim(T1, C).state, L.ASSIGNED)
+        self.assertEqual(self.led.confirm_credit(T1, C, 4).state, L.DELIVERED)
+        self.assertEqual(self.led.get(T1).receiver, C)
+
+    def test_giver_can_take_back_a_targeted_deposit(self):
+        self.assertTrue(self.led.open_intent(T1, A, **ITEM, target=D).ok)
+        self.led.confirm_debit(T1, A, 10)
+        self.assertEqual(self.led.claim(T1, A).state, L.ASSIGNED)
+        self.assertEqual(self.led.claim(T1, D).reason, "deja_attribue")
+
+    def test_target_survives_restart_and_untargeted_resend(self):
+        self.assertTrue(self.led.open_intent(T1, A, **ITEM, target=C).ok)
+        self.restart()
+        self.assertEqual(self.led.get(T1).target, C)
+        # Rechargement d'un point : l'intention revient sans destinataire et garde celui enregistré.
+        self.assertTrue(self.led.open_intent(T1, A, **ITEM).ok)
+        self.assertEqual(self.led.get(T1).target, C)
+        r = self.led.open_intent(T1, A, **ITEM, target=B)
+        self.assertFalse(r.ok)
+        self.assertEqual(r.reason, "conflit")
+
+    def test_invalid_or_self_target_is_refused(self):
+        self.assertEqual(self.led.open_intent(T1, A, **ITEM, target="x").reason, "destinataire")
+        self.assertEqual(self.led.open_intent(T1, A, **ITEM, target=A).reason, "destinataire")
+        self.assertIsNone(self.led.get(T1))
+
+    def test_crossed_transfers_stay_separate(self):
+        self.assertTrue(self.led.open_intent(T1, A, **ITEM, target=B).ok)
+        self.assertTrue(self.led.open_intent(T2, B, **ITEM, target=A).ok)
+        self.led.confirm_debit(T1, A, 10)
+        self.led.confirm_debit(T2, B, 7)
+        self.assertEqual(self.led.claim(T2, A).state, L.ASSIGNED)
+        self.assertEqual(self.led.claim(T1, B).state, L.ASSIGNED)
+        self.assertEqual((self.led.get(T1).receiver, self.led.get(T2).receiver), (B, A))
+
+    def test_journal_without_target_column_is_upgraded(self):
+        self.assertTrue(self.led.open_intent(T1, A, **ITEM).ok)
+        self.led.close()
+        conn = sqlite3.connect(self.path)
+        conn.execute("ALTER TABLE transfers DROP COLUMN target")
+        conn.commit()
+        conn.close()
+        self.led = L.Ledger(self.path)
+        self.assertIsNone(self.led.get(T1).target)
+        self.assertEqual(self.led.confirm_debit(T1, A, 10).state, L.ESCROW)
+        self.assertEqual(self.led.claim(T1, D).state, L.ASSIGNED)  # ancien transfert : tout partenaire
+
+
 class Admin(LedgerCase):
     def test_admin_tool_lists_and_resolves_disputes(self):
         import contextlib

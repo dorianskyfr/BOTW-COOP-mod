@@ -1062,6 +1062,47 @@ def life_prev_tests(check):
         relay.wait()
 
 
+def saved_four_tests(check):
+    """Sauvetage a 2, 3 et 4 : SAVED <metres> [<sauveteur>] atteint une fois chacun des autres joueurs."""
+    port = free_port()
+    relay = start_relay(port, None, "--max-players", "4")
+    players = []
+    try:
+        a, b = Fake(port), Fake(port)
+        players = [a, b]
+        for p in players:
+            p.send(MTX)
+        time.sleep(0.2)
+        b.send("SAVED 9")
+        a.pump(0.4)
+        check("sauvetage a 2 : l'ancien format (sans sauveteur) passe tel quel",
+              a.take("SAVED ") == [f"SAVED {b.pid} 9"], str(a.lines))
+        c, d = Fake(port), Fake(port)
+        players += [c, d]
+        for p in (c, d):
+            p.send(MTX)
+        time.sleep(0.2)
+        d.send(f"SAVED 12 {c.pid}")
+        b.send(f"SAVED 40 {a.pid}")
+        time.sleep(0.3)
+        for p in players:
+            p.pump(0.3)
+        seen = {p.pid: sorted(p.take("SAVED ")) for p in players}
+        both = sorted([f"SAVED {d.pid} 12 {c.pid}", f"SAVED {b.pid} 40 {a.pid}"])
+        check("sauvetage a 4 : deux joueurs releves en meme temps, chacun annonce une fois aux trois autres avec son sauveteur",
+              seen[a.pid] == both and seen[c.pid] == both
+              and seen[b.pid] == [f"SAVED {d.pid} 12 {c.pid}"] and seen[d.pid] == [f"SAVED {b.pid} 40 {a.pid}"],
+              str(seen))
+        d.send("SAVED 12 x")
+        c.pump(0.3)
+        check("sauvetage : un sauveteur non entier est refuse", not c.take("SAVED"), str(c.lines))
+    finally:
+        for p in players:
+            p.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_progress_tests(check):
     """Un retour hors phase reste individuel et la nouvelle tentative ne rejoue rien."""
     port = free_port()
@@ -1397,6 +1438,93 @@ def encounter_visit_tests(check):
     finally:
         for peer in peers:
             peer.close()
+        relay.kill()
+        relay.wait()
+
+
+def ledger_four_tests(tmp, check):
+    """Échanges à 3 et 4 joueurs : destinataire choisi, dépôt proposé à lui seul, persistance au redémarrage."""
+    profiles = ["a" * 32, "b" * 32, "c" * 32, "d" * 32]
+    t13, t34, t21, bad, mine = "5" * 32, "6" * 32, "7" * 32, "8" * 32, "9" * 32
+    path = os.path.join(tmp, "ledger4.sqlite3")
+    port = free_port()
+    relay = start_relay(port, None, "--ledger", path, "--max-players", "4")
+    players = []
+    try:
+        players = [Fake(port) for _ in range(4)]
+        j1, j2, j3, j4 = players
+        for p, prof in zip(players, profiles):
+            p.send(f"PROF {prof}")
+            p.expect("CAP")
+        time.sleep(0.3)
+        for p in players:
+            p.pump(0.1)
+            p.take("TXPEER")
+        # J1 -> J3 : seul J3 (et le donneur) voit le dépôt ; J2 et J4 ne peuvent pas le réclamer.
+        j1.send(f"TXO {t13} Weapon_Sword_001 1 2200 0 0 {j3.pid}")
+        check("échange à 4 : intention adressée à J3 acceptée", j1.expect(f"TXA {t13}") == f"TXA {t13} INTENT")
+        j1.send(f"TXD {t13} 10")
+        j1.expect(f"TXA {t13} ESCROW")
+        offer = j3.expect(f"TXV {t13}")
+        for p in players:
+            p.pump(0.3)
+        check("échange à 4 : le dépôt J1 -> J3 n'est proposé qu'à J3 et au donneur",
+              offer.startswith(f"TXV {t13} {j1.pid} Weapon_Sword_001")
+              and not [l for l in j2.take("TXV") + j4.take("TXV") if t13 in l], offer)
+        j2.send(f"TXC {t13}")
+        j4.send(f"TXC {t13}")
+        check("échange à 4 : J2 et J4 ne peuvent pas réclamer un dépôt adressé à J3",
+              j2.expect(f"TXF {t13}").endswith("pas_le_destinataire") and j4.expect(f"TXF {t13}").endswith("pas_le_destinataire"))
+        j3.send(f"TXC {t13}")
+        check("échange à 4 : J3 obtient l'objet", j3.expect(f"TXA {t13}") == f"TXA {t13} ASSIGNED")
+        j3.send(f"TXK {t13} 5")
+        check("échange à 4 : crédit sauvegardé chez J3", j3.expect(f"TXA {t13}") == f"TXA {t13} DELIVERED")
+        # Croisés et simultanés : J3 -> J4 et J2 -> J1 en même temps.
+        j3.send(f"TXO {t34} Item_Fruit_A 3 0 0 0 {j4.pid}\nTXD {t34} 6")
+        j2.send(f"TXO {t21} Weapon_Bow_001 1 50 0 0 {j1.pid}\nTXD {t21} 8")
+        o4 = j4.expect(f"TXV {t34}")
+        o1 = j1.expect(f"TXV {t21}")
+        for p in players:
+            p.pump(0.3)
+        leaked = [l for l in j1.take("TXV") + j2.take("TXV") if t34 in l] + [l for l in j3.take("TXV") + j4.take("TXV") if t21 in l]
+        check("échange à 4 : deux dépôts croisés simultanés, chacun proposé à son seul destinataire",
+              o4.startswith(f"TXV {t34} {j3.pid} Item_Fruit_A 3") and o1.startswith(f"TXV {t21} {j2.pid} Weapon_Bow_001")
+              and not leaked, str(leaked))
+        # Destinataire absent ou soi-même : refus, l'objet reste chez le donneur.
+        j1.send(f"TXO {bad} Item_Fruit_A 1 0 0 0 99")
+        check("échange à 4 : destinataire absent refusé", j1.expect(f"TXF {bad}") == f"TXF {bad} destinataire")
+        j1.send(f"TXO {mine} Item_Fruit_A 1 0 0 0 {j1.pid}")
+        check("échange à 4 : se choisir soi-même est refusé", j1.expect(f"TXF {mine}") == f"TXF {mine} destinataire")
+        j1.send(f"TXO {bad} Item_Fruit_A 1 0 0 0 x")
+        check("échange à 4 : destinataire non entier refusé", j1.expect(f"TXF {bad}") == f"TXF {bad} format")
+    finally:
+        for p in players:
+            p.close()
+        relay.kill()
+        relay.wait()
+
+    # Redémarrage du relais : J4 revient (nouvelle connexion, même profil) et retrouve son dépôt ; J2 ne le voit pas.
+    relay = start_relay(port, None, "--ledger", path, "--max-players", "4")
+    players = []
+    try:
+        j2b, j4b = Fake(port), Fake(port)
+        players = [j2b, j4b]
+        j2b.send(f"PROF {profiles[1]}")
+        j2b.expect("CAP")
+        j4b.send(f"PROF {profiles[3]}")
+        j4b.expect("CAP")
+        back = j4b.expect(f"TXV {t34}")
+        j2b.pump(0.4)
+        check("échange à 4 : après redémarrage, le dépôt adressé revient à son seul destinataire",
+              back.startswith(f"TXV {t34} ") and not [l for l in j2b.take("TXV") if t34 in l], back)
+        j2b.send(f"TXC {t34}")
+        check("échange à 4 : le destinataire reste enregistré après redémarrage",
+              j2b.expect(f"TXF {t34}").endswith("pas_le_destinataire"))
+        j4b.send(f"TXC {t34}")
+        check("échange à 4 : J4 réclame son dépôt après redémarrage", j4b.expect(f"TXA {t34}") == f"TXA {t34} ASSIGNED")
+    finally:
+        for p in players:
+            p.close()
         relay.kill()
         relay.wait()
 
@@ -2442,12 +2570,14 @@ def main():
     ruta_telemetry_tests(check)
     ruta_release_tests(tmp, check)
     ledger_tests(tmp, check)
+    ledger_four_tests(tmp, check)
     nickname_tests(check)
     player_limit_tests(check)
     encounter_tests(check)
     encounter_four_tests(check)
     drop_four_tests(check)
     life_prev_tests(check)
+    saved_four_tests(check)
     encounter_visit_tests(check)
     encounter_progress_tests(check)
     beast_eye_tests(check)
