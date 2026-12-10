@@ -493,3 +493,58 @@
 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1140.4, 193.1, 1752.7), a 111.6 m de nous : copie demandee
 [botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
 [botw-coop] objet au sol : Item_Enemy_00 disparu a 112 m de nous (pas ramasse ici), non annonce
+
+# ---- Session r3d : la zone suit le corps (Bokoblin tue en haut, corne et croc a y = 189,6 partages) ; Item_Meat_01 d'un camp partage a tort (filtre resserre ensuite).
+# Arrets d'Eden (pile GPU corrompue : 'Unimplemented engine', assert memory_manager.cpp:255, puis APPCRASH 0x40000015) :
+#   r3c J2 : ramasse la copie d'une corne a 888,2 s (fiche de premier objet), arret a 970,0 s (82 s apres) ;
+#   r3d J1 : ramasse la copie d'une corne a 702,8 s (fiche de premier objet), arret a 791,7 s (89 s apres) ;
+#   r3d J2 : ramasse la copie d'un croc (fiche de premier objet), aucun arret 170 s apres. Cause non etablie.
+## jeu J1 (r3d)
+   351.8 [botw-coop] sauvetage : Link releve par le partenaire (J3 a 10 m, vie 12 quarts), vie 0 -> 12 quarts (n.1)
+   372.6 [botw-coop] sauvetage : refuse (sauvetage trop recent, distance 70 m) -> Game Over
+   536.3 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1147.0, 260.8, 1787.3), a 26.7 m de nous : copie demandee
+   536.3 [botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+   540.1 [botw-coop] sauvetage : Link releve par le partenaire (J2 a 17 m, vie 12 quarts), vie 0 -> 12 quarts (n.2)
+   574.0 [botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1151.1, 189.6, 1746.7), a 67.5 m de nous : copie demandee
+   574.0 [botw-coop] objet au sol : copie de Item_Enemy_01 creee (1 releve(s)), durabilite sans objet -> 100
+   577.1 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1150.3, 189.7, 1746.0), a 67.5 m de nous : copie demandee
+   577.1 [botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+   579.1 [botw-coop] objet au sol : Item_Meat_01 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1150.0, 255.5, 1767.9), a 11.5 m de nous : copie demandee
+   579.1 [botw-coop] objet au sol : copie de Item_Meat_01 creee (1 releve(s)), durabilite sans objet -> 100
+   702.8 [botw-coop] objet au sol : Item_Enemy_00 (n.1 du joueur 3) disparu a 0.8 m sans entrer dans l'inventaire (1 -> 1) : detruit -> annonce
+   791.7 [ 791.654417] Debug <Critical> video_core/engines/puller.cpp:58:operator(): D:/a/Workflow/Workflow/src/video_core/engines/puller.cpp: assert Unimplemented engine 1ACD
+## jeu J2 (r3d)
+   507.5 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1147.0, 260.8, 1787.3), a 12.7 m de nous : copie demandee
+   507.8 [botw-coop] objet au sol : copie de Item_Enemy_00 creee (1 releve(s)), durabilite sans objet -> 100
+   545.5 [botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1151.1, 189.6, 1746.7), a 77.2 m de nous : copie demandee
+   545.5 [botw-coop] objet au sol : copie de Item_Enemy_01 creee (1 releve(s)), durabilite sans objet -> 100
+   548.6 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1150.3, 189.7, 1746.0), a 77.3 m de nous : copie demandee
+   548.6 [botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+   550.5 [botw-coop] objet au sol : Item_Meat_01 (valeur 1, bonus 0/0) lache par le joueur 3 en (-1150.0, 255.5, 1767.9), a 16.5 m de nous : copie demandee
+   550.5 [botw-coop] objet au sol : copie de Item_Meat_01 creee (0 releve(s)), durabilite sans objet -> 100
+   674.4 [botw-coop] objet au sol : Item_Enemy_00 detruit (disparu pres de lui sans entrer dans son inventaire) par le joueur 1 -> notre copie retiree
+   883.3 [botw-coop] objet au sol : Item_Enemy_01 (n.2 du joueur 3) disparu a 1.1 m sans entrer dans l'inventaire (1 -> 1) : detruit -> annonce
+## jeu J3 (r3d)
+   405.4 [botw-coop] sauvetage : Link releve par le partenaire (J2 a 7 m, vie 12 quarts), vie 0 -> 12 quarts (n.1)
+   470.8 [botw-coop] butin : ennemi 636d844c tue chez nous en (-1146.9, 261.0, 1786.7), 2 objet(s) deja autour
+   475.9 [botw-coop] butin : Item_Enemy_00 pres de l'ennemi 636d844c, surveille pour partage
+   478.7 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1147.0, 260.8, 1787.3), partage n.1, partenaire a 12.7 m
+   496.6 [botw-coop] butin : ennemi c51a8ff8 tue chez nous en (-1148.8, 255.7, 1766.6), 3 objet(s) deja autour
+   503.0 [botw-coop] butin : Item_Enemy_00 pres de l'ennemi c51a8ff8, surveille pour partage
+   503.0 [botw-coop] butin : Item_Enemy_01 pres de l'ennemi c51a8ff8, surveille pour partage
+   506.3 [botw-coop] butin : ennemi 636d844c, 1 objet(s) surveille(s) pour partage
+   516.7 [botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache en (-1151.1, 189.6, 1746.7), partage n.2, partenaire a 67.5 m
+   519.5 [botw-coop] butin : Item_Meat_01 pres de l'ennemi c51a8ff8, surveille pour partage
+   519.8 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1150.3, 189.7, 1746.0), partage n.3, partenaire a 67.5 m
+   521.5 [botw-coop] objet au sol : Item_Meat_01 (valeur 1, bonus 0/0) lache en (-1150.0, 255.5, 1768.0), partage n.4, partenaire a 11.5 m
+   531.9 [botw-coop] butin : ennemi c51a8ff8, 3 objet(s) surveille(s) pour partage
+   645.8 [botw-coop] objet au sol : Item_Enemy_00 detruit (disparu pres de lui sans entrer dans son inventaire) par le joueur 1 -> notre copie retiree
+   854.6 [botw-coop] objet au sol : Item_Enemy_01 detruit (disparu pres de lui sans entrer dans son inventaire) par le joueur 2 -> notre copie retiree
+## jeu J2 (r3c), avant l'arret
+   795.9 [botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1141.1, 193.2, 1752.7), a 70.5 m de nous : copie demandee
+   795.9 [botw-coop] objet au sol : copie de Item_Enemy_01 creee (1 releve(s)), durabilite sans objet -> 100
+   798.8 [botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1140.4, 193.1, 1752.7), a 70.4 m de nous : copie demandee
+   798.8 [botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+   888.2 [botw-coop] objet au sol : Item_Enemy_00 (n.2 du joueur 1) disparu a 0.3 m sans entrer dans l'inventaire (1 -> 1) : detruit -> annonce
+   970.0 [ 970.019796] Debug <Critical> video_core/engines/puller.cpp:58:operator(): D:/a/Workflow/Workflow/src/video_core/engines/puller.cpp: assert Unimplemented engine 3F800000
+   970.0 [ 970.019908] Debug <Critical> video_core/memory_manager.cpp:255:operator(): D:/a/Workflow/Workflow/src/video_core/memory_manager.cpp: assert false

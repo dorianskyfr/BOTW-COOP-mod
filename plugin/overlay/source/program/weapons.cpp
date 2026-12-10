@@ -587,7 +587,12 @@ namespace coop::weapons {
         /* Releve de reference avant un eventuel ramassage : nombre d'exemplaires et, pour la copie d'une arme,
            les objets deja dans l'inventaire (pour retrouver ensuite celui qui arrive). */
         void NoteBaseline(Drop& d, int& pouchN) {
-            d.m_InPouch = CountInPouch(d.m_Name, PouchNow(pouchN));
+            /* Jamais a la hausse tant que l'objet est la : au premier ramassage d'un objet, la fiche du jeu le garde
+               liste alors que l'inventaire l'a deja (essais r3c, r3d : ramassage classe « detruit (1 -> 1) »). */
+            const int count = CountInPouch(d.m_Name, PouchNow(pouchN));
+            if (d.m_InPouch >= 0 && count > d.m_InPouch)
+                return;
+            d.m_InPouch = count;
             if (IsWeaponCopy(d))
                 d.m_KnownN = coop::game::ListPouchWeapons(d.m_Name, d.m_Known, 32);
         }
@@ -939,11 +944,12 @@ namespace coop::weapons {
         int s_LootWornN = 0;
 
         bool IsLootName(const char* name) {
-            /* Item_Conductor : acteur attache a Link (toujours a moins de 1 m de lui, essai r3c : pris 40 fois). */
-            if (name != nullptr && std::strcmp(name, "Item_Conductor") == 0)
-                return false;
-            return name != nullptr && (std::strncmp(name, "Item_", 5) == 0
-                || (std::strncmp(name, "Weapon_", 7) == 0 && std::strncmp(name, "Weapon_Sheath", 13) != 0));
+            /* Seulement ce qu'un ennemi lache : parties (Item_Enemy_*), gemmes des Talus et Molduga (Item_Ore_*),
+               armes. Pas la nourriture ni les fruits : la viande d'un camp, presente dans chaque monde, etait
+               partagee (essai r3d, Item_Meat_01) ; Item_Conductor, attache a Link, etait pris (essai r3c). */
+            return name != nullptr && (std::strncmp(name, "Item_Enemy_", 11) == 0 || std::strncmp(name, "Item_Ore_", 9) == 0
+                || (std::strncmp(name, "Weapon_", 7) == 0 && std::strncmp(name, "Weapon_Sheath", 13) != 0
+                    && std::strncmp(name, "Weapon_Lsheath", 14) != 0));
         }
 
         bool NearLoot(const LootWatch& w, const float p[3]) {
