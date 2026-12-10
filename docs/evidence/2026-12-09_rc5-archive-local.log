@@ -50,3 +50,17 @@ dans les quatre dossiers de mod Eden et Ryujinx.
 journal (b75f4d00, 5627e23b) sont retrouvees.
 Le premier profil ouvre la liste des points du Plateau. Le chargement du
 monde apres selection et un transfert en jeu restent a valider.
+
+[Duo Eden, reprise d'un point sans annexe, 2026-12-10]
+Relais local : J1 connecte a 08:18:54 et J2 a 08:19:02.
+08:19:54 J2 charge le point 2 sans annexe. Le relais annonce :
+« point chargé de provenance inconnue, échanges suspendus ».
+08:21:11 J2 sauvegarde via Systeme, puis confirme Sauvegarder.
+Le jeu engage coop/2/game_data.sav (1 027 248 octets) et coop/2/coop_tx.txt
+(COOPTX 1, revision 1, zero marqueur). Lecture seule de SQLite :
+le profil J2 est a loaded_rev=1, unknown=0.
+08:22:49 J2 revient dans Ruta apres avoir recharge le point du menu.
+Le module journalise « lecture du point 2 (lecture n.2) » puis
+« point charge, revision 1, 0 marqueur(s) ». Capture de la liste des points :
+2026-12-10_rc5-ruta-sauvegarde-j2.jpg.
+Six fichiers temoins solo sur les deux profils jetables conservent leurs SHA-256.
