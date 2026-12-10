@@ -121,6 +121,13 @@ namespace coop::weapons {
     /* Releve des objets portes par le joueur local, dons. Fil du jeu, chaque image. */
     void OnFrameLocal();
 
+    /* Butin commun : un ennemi vient de mourir sous nos coups en pos (fil du jeu, enemy_life.cpp). Les objets qui
+       apparaissent ou tombent pres de lui pendant 5 s sont partages comme un objet lache (GDRP) : chaque partenaire
+       present en recoit une copie et le premier qui ramasse retire les autres (GPCK, drop_rules.hpp). */
+    void NoteEnemyKill(const float pos[3], std::uint32_t hash);
+    /* Mort annoncee par le joueur `from` (LIFE avant > 0, apres 0) : departage une mort simultanee (butin). */
+    void NoteRemoteEnemyKill(std::uint32_t hash, int from);
+
     /* Essai (COOP_TEST_REMOVE_EQUIPPED) : appuis du bouton d'essai 46, lus par le fil du jeu. */
     inline std::atomic<int> g_TestRemoveEquipped { 0 };
 

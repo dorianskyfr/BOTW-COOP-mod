@@ -1,0 +1,495 @@
+# Session r3 (2026-12-10) : trois instances Eden reelles (t_mp4_en1/2/3), relais v8 --max-players 4, journal SQLite.
+# Module feature/multiplayer-4 (b01078d + suivi du butin non encore publie), -DCOOP_REMOTE_PAD. Extraits filtres, non modifies.
+# Mesures pendant la session : chaque Eden ~6,45 Go residents (7,2 Go prives), 3,1 Go libres sur 31,9 Go, CPU 42 %, VRAM 4,7/8 Go, 12-14 images/s par jeu.
+
+## relais
+17:31:11.807 joueur 1 connecte depuis 127.0.0.1:13821 (1 en ligne)
+17:31:11.919 joueur 1 : profil dda990da, journal des transferts actif
+17:31:41.109 joueur 2 connecte depuis 127.0.0.1:13840 (2 en ligne)
+17:31:41.221 joueur 2 : profil c7ca141f, journal des transferts actif
+17:32:12.722 joueur 3 connecte depuis 127.0.0.1:13856 (3 en ligne)
+17:32:12.835 joueur 3 : profil 6c5e0a40, journal des transferts actif
+17:37:12.392 joueur 3 : point chargé de provenance inconnue, échanges suspendus
+
+## jeu J1
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] acteur distant (place 1) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 2) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 1) : de nouveau affiche apres 44 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 2) : de nouveau affiche apres 44 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (-1053.67, 249.30, 1802.45)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b1990cb0 nom="CoopPlayer" pos=(-1053.67, 249.30, 1802.45)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "-")
+[botw-coop] acteur distant (place 1) : deplacement par le corps physique -> code -11
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=31 interpolees=623 figees=10 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=181 interpolees=758 figees=25 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=331 interpolees=908 figees=25 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=481 interpolees=1058 figees=25 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=631 interpolees=1208 figees=25 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=781 interpolees=1355 figees=28 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=931 interpolees=1502 figees=31 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=1081 interpolees=1652 figees=31 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1053.67, 249.30, 1802.45) pos=(-1053.67, 249.30, 1802.45) avant=(-1.00, -0.07) | ecritures=1231 interpolees=1802 figees=31 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Walk")
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Walk")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=1381 interpolees=1952 figees=31 pas max=0.491 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=1531 interpolees=2102 figees=31 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=1681 interpolees=2252 figees=31 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=1831 interpolees=2402 figees=31 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=1981 interpolees=2552 figees=31 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=2131 interpolees=2700 figees=33 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=2281 interpolees=2849 figees=34 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=2431 interpolees=2999 figees=34 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=2581 interpolees=3149 figees=34 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=2731 interpolees=3299 figees=34 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=2881 interpolees=3449 figees=34 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=3031 interpolees=3599 figees=34 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=3181 interpolees=3748 figees=35 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=3331 interpolees=3897 figees=36 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=3481 interpolees=4047 figees=36 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=3631 interpolees=4197 figees=36 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : masque (evenement local, dernier demande Demo048_0, personnage retire)
+[botw-coop] acteur distant (place 1) : masquage, personnage retire
+[botw-coop] acteur distant (place 2) : masque (evenement local, dernier demande Demo048_0)
+[botw-coop] acteur distant (place 1) : de nouveau affiche apres 139 images (dernier evenement Demo048_0)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (-1056.32, 249.22, 1800.15)
+[botw-coop] acteur distant (place 2) : de nouveau affiche apres 139 images (dernier evenement Demo048_0)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21af825708 nom="CoopPlayer" pos=(-1056.32, 249.22, 1800.15)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "-")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=3790 interpolees=4497 figees=36 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=3940 interpolees=4647 figees=36 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=4090 interpolees=4792 figees=41 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=4240 interpolees=4937 figees=46 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=4390 interpolees=5071 figees=62 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=4540 interpolees=5217 figees=66 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=4690 interpolees=5367 figees=66 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 13 -> 11 chez nous (max 13), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 11 -> 9 chez nous (max 13), annonce, n.2
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=4840 interpolees=5509 figees=74 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=4990 interpolees=5649 figees=84 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=5140 interpolees=5799 figees=84 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 12 quarts, 9 m)
+[botw-coop] sauvetage : candidat J2 (en jeu 1, vie 12 quarts, 1 m)
+[botw-coop] sauvetage : Link releve par le partenaire (J2 a 1 m, vie 12 quarts), vie 0 -> 12 quarts (n.1)
+[botw-coop] messages : "Sauvé par Joueur 2 ! (prochain dans 120 s)"
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1056.32, 249.22, 1800.15) pos=(-1056.32, 249.22, 1800.15) avant=(-0.99, -0.13) | ecritures=5290 interpolees=5945 figees=88 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Walk")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1055.02, 249.28, 1800.48) pos=(-1055.02, 249.28, 1800.48) avant=(-0.99, -0.13) | ecritures=5440 interpolees=6095 figees=88 pas max=0.293 m | deplace par le jeu=0
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 12 quarts, 50 m)
+[botw-coop] sauvetage : candidat J2 (en jeu 1, vie 11 quarts, 47 m)
+[botw-coop] sauvetage : refuse (sauvetage trop recent, distance 47 m) -> Game Over
+[botw-coop] acteur distant (place 1) : masque (evenement local, dernier demande Demo006_0, personnage retire)
+[botw-coop] acteur distant (place 1) : masquage, personnage retire
+[botw-coop] acteur distant (place 2) : masque (evenement local, dernier demande Demo006_0)
+[botw-coop] objet au sol : Weapon_Sword_044 (valeur 200, bonus 0/0) lache en (-1051.1, 204.5, 1783.8), partage n.1, partenaire a 48.2 m
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 9 -> 7 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] objet au sol : chargement, 1 objet(s) partage(s) oublie(s) sans annonce
+[botw-coop] acteur distant (place 1) : monde en chargement, personnage absent
+[botw-coop] acteur distant (place 2) : monde en chargement, personnage absent
+[botw-coop] sauvetage : le joueur 2 a ete releve par J3 (2 m)
+[botw-coop] acteur distant (place 1) : de nouveau affiche apres 2133 images (dernier evenement Demo006_0)
+[botw-coop] acteur distant (place 2) : de nouveau affiche apres 2133 images (dernier evenement Demo006_0)
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 13 -> 1 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] acteur distant (place 1) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 2) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 1) : de nouveau affiche apres 48 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 2) : de nouveau affiche apres 48 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (-1054.29, 249.26, 1802.28)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b275b278 nom="CoopPlayer" pos=(-1054.29, 249.26, 1802.28)
+[botw-coop] acteur distant (place 1) : action "CutS3" (700 ms)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS3")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=5554 interpolees=6897 figees=89 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=5704 interpolees=7047 figees=89 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=5854 interpolees=7197 figees=89 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=6004 interpolees=7346 figees=90 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=6154 interpolees=7496 figees=90 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=6304 interpolees=7646 figees=90 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=6454 interpolees=7796 figees=90 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=6604 interpolees=7946 figees=90 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=6754 interpolees=8093 figees=93 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1054.29, 249.26, 1802.28) pos=(-1054.29, 249.26, 1802.28) avant=(-0.93, -0.38) | ecritures=6904 interpolees=8242 figees=94 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : viv
+
+## jeu J2
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] acteur distant (place 1) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 2) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 1) : de nouveau affiche apres 43 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 2) : de nouveau affiche apres 43 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (-1132.80, 257.52, 1778.16)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b0eb26b8 nom="CoopPlayer" pos=(-1132.80, 257.52, 1778.16)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "-")
+[botw-coop] acteur distant (place 1) : deplacement par le corps physique -> code -11
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1132.80, 257.52, 1778.16) pos=(-1132.80, 257.52, 1778.16) avant=(0.19, -0.98) | ecritures=107 interpolees=681 figees=20 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1132.80, 257.52, 1778.16) pos=(-1132.80, 257.52, 1778.16) avant=(0.19, -0.98) | ecritures=257 interpolees=831 figees=20 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1132.80, 257.52, 1778.16) pos=(-1132.80, 257.52, 1778.16) avant=(0.19, -0.98) | ecritures=407 interpolees=981 figees=20 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Climb" (avant "Walk")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Climb")
+[botw-coop] acteur distant (place 1) : sequence "Fall" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Fall")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1120.68, 255.86, 1780.97) pos=(-1120.32, 255.79, 1780.92) avant=(0.98, -0.20) | ecritures=557 interpolees=1131 figees=20 pas max=0.482 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Run" (avant "Walk")
+[botw-coop] acteur distant (place 1) : sequence "Fall" (avant "Run")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1099.46, 27.10, 1784.22) pos=(-1099.35, 23.77, 1784.24) avant=(0.98, 0.19) | ecritures=707 interpolees=1281 figees=20 pas max=7.024 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "Fall")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.79, -1.41, 1786.79) pos=(-1093.79, -1.41, 1786.79) avant=(0.37, 0.93) | ecritures=857 interpolees=1429 figees=22 pas max=4.557 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.79, -1.41, 1786.79) pos=(-1093.79, -1.41, 1786.79) avant=(0.37, 0.93) | ecritures=1007 interpolees=1579 figees=22 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.79, -1.41, 1786.79) pos=(-1093.79, -1.41, 1786.79) avant=(0.37, 0.93) | ecritures=1157 interpolees=1729 figees=22 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1307 interpolees=1879 figees=22 pas max=0.004 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1457 interpolees=2029 figees=22 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1607 interpolees=2179 figees=22 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1757 interpolees=2329 figees=22 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.83) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=1907 interpolees=2479 figees=22 pas max=0.005 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2057 interpolees=2629 figees=22 pas max=0.003 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2207 interpolees=2775 figees=26 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2357 interpolees=2925 figees=26 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2507 interpolees=3075 figees=26 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2657 interpolees=3225 figees=26 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2807 interpolees=3375 figees=26 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.77, -1.41, 1786.86) pos=(-1093.77, -1.41, 1786.86) avant=(0.10, 0.99) | ecritures=2957 interpolees=3525 figees=26 pas max=0.005 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.77, -1.41, 1786.86) pos=(-1093.77, -1.41, 1786.86) avant=(0.10, 0.99) | ecritures=3107 interpolees=3675 figees=26 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimDash" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.00, -1.41, 1794.23) pos=(-1092.97, -1.41, 1794.51) avant=(0.10, 0.99) | ecritures=3257 interpolees=3823 figees=28 pas max=0.878 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "SwimDash")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1092.23, -1.41, 1801.52) pos=(-1092.23, -1.41, 1801.52) avant=(0.10, 0.99) | ecritures=3407 interpolees=3973 figees=28 pas max=0.620 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1092.23, -1.41, 1801.52) pos=(-1092.23, -1.41, 1801.52) avant=(0.10, 0.99) | ecritures=3557 interpolees=4123 figees=28 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimDash" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1090.73, -1.41, 1815.76) pos=(-1090.72, -1.41, 1815.80) avant=(0.10, 0.99) | ecritures=3707 interpolees=4273 figees=28 pas max=0.779 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "SwimDash")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.31, 255.56, 1780.26) pos=(-1119.31, 255.56, 1780.26) avant=(0.98, -0.22) | ecritures=3857 interpolees=4423 figees=28 pas max=133.508 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.31, 255.56, 1780.26) pos=(-1119.31, 255.56, 1780.26) avant=(0.98, -0.22) | ecritures=4007 interpolees=4573 figees=28 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Fall" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Fall")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(0.98, -0.22) | ecritures=4157 interpolees=4721 figees=30 pas max=63.326 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4307 interpolees=4869 figees=32 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4457 interpolees=5012 figees=39 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4607 interpolees=5155 figees=46 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4757 interpolees=5305 figees=46 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Run" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Run")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Walk")
+[botw-coop] acteur distant (place 1) : action "CutS1" (600 ms)
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1057.02, 249.10, 1798.54) pos=(-1057.02, 249.10, 1798.54) avant=(0.98, -0.21) | ecritures=4907 interpolees=5455 figees=46 pas max=0.400 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS1")
+[botw-coop] acteur distant (place 1) : action "CutS2" (600 ms)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS2")
+[botw-coop] acteur distant (place 1) : action "CutS3" (700 ms)
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 13 -> 11 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS3")
+[botw-coop] acteur distant (place 1) : action "CutSF" (900 ms)
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "CutSF")
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 11 -> 9 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Walk")
+[botw-coop] acteur distant (place 1) : action "CutS1" (600 ms)
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.38, 249.26, 1802.09) pos=(-1058.38, 249.26, 1802.09) avant=(-0.36, 0.93) | ecritures=5057 interpolees=5597 figees=54 pas max=0.532 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.16, 249.29, 1799.95) pos=(-1058.16, 249.29, 1799.95) avant=(-0.36, 0.93) | ecritures=5207 interpolees=5738 figees=63 pas max=0.453 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1057.03, 249.13, 1799.21) pos=(-1057.03, 249.13, 1799.21) avant=(-0.36, 0.93) | ecritures=5357 interpolees=5884 figees=67 pas max=0.450 m | deplace par le jeu=0
+[botw-coop] messages : "Vous avez sauvé le joueur 1 !"
+[botw-coop] sauvetage : le joueur 1 a ete releve par J2 (nous) (1 m)
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1057.45, 249.03, 1797.92) pos=(-1057.45, 249.03, 1797.92) avant=(-0.36, 0.93) | ecritures=5507 interpolees=6034 figees=67 pas max=0.455 m | deplace par le jeu=0
+[botw-coop] objet au sol : Weapon_Sword_044 (valeur 200, bonus 0/0) lache par le joueur 1 en (-1051.1, 204.5, 1783.8), a 48.2 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Weapon_Sword_044 creee (0 releve(s)), durabilite ecrite -> 200
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1049.23, 204.38, 1784.91) pos=(-1049.23, 204.38, 1784.91) avant=(0.10, 0.81) | ecritures=5657 interpolees=6184 figees=67 pas max=3.610 m | deplace par le jeu=0
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 9 -> 7 chez nous (max 13), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 7 -> 5 chez nous (max 13), annonce, n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 5 -> 3 chez nous (max 13), annonce, n.3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 3 -> 1 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] acteur distant (place 1) : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 12 quarts, 2 m)
+[botw-coop] sauvetage : candidat J1 (en jeu 0, vie -1 quarts, -1 m)
+[botw-coop] sauvetage : Link releve par le partenaire (J3 a 2 m, vie 12 quarts), vie 0 -> 12 quarts (n.1)
+[botw-coop] messages : "Sauvé par Joueur 3 ! (prochain dans 120 s)"
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (-1119.31, 255.56, 1780.26)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b1d76890 nom="CoopPlayer" pos=(-1119.31, 255.56, 1780.26)
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.31, 255.56, 1780.26) pos=(-1119.31, 255.56, 1780.26) avant=(0.98, -0.22) | ecritures=5745 interpolees=6236 figees=105 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=5895 interpolees=6386 figees=105 pas max=0.008 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6045 interpolees=6536 figees=105 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6195 interpolees=6686 figees=105 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6345 interpolees=6836 figees=105 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6495 interpolees=6986 figees=105 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6645 interpolees=7136 figees=105 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6795 interpolees=7285 figees=106 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6945 interpolees=7435 figees=106 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7095 interpolees=7585 figees=106 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7245 interpolees=7735 figees=106 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7395 interpolees=7885 figees=106 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7545 interpolees=8035 figees=106 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7695 interpolees=8184 figees=107 pas max=0.000 m | deplace par le jeu=0
+
+## jeu J3
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] acteur distant (place 1) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 2) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 1) : de nouveau affiche apres 43 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 2) : de nouveau affiche apres 43 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (-1132.80, 257.52, 1778.16)
+[botw-coop] acteur distant (place 1) : CREE apres 2 images, acteur=21b0bcb0a0 nom="CoopPlayer" pos=(-1132.80, 257.52, 1778.16)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "-")
+[botw-coop] acteur distant (place 1) : deplacement par le corps physique -> code -11
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1132.80, 257.52, 1778.16) pos=(-1132.80, 257.52, 1778.16) avant=(0.19, -0.98) | ecritures=62 interpolees=641 figees=15 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1132.80, 257.52, 1778.16) pos=(-1132.80, 257.52, 1778.16) avant=(0.19, -0.98) | ecritures=212 interpolees=788 figees=18 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1132.80, 257.52, 1778.16) pos=(-1132.80, 257.52, 1778.16) avant=(0.19, -0.98) | ecritures=362 interpolees=938 figees=18 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Climb" (avant "Walk")
+[botw-coop] acteur distant (place 1) : sequence "Fall" (avant "Climb")
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Fall")
+[botw-coop] acteur distant (place 1) : sequence "Run" (avant "Walk")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1127.88, 256.89, 1778.08) pos=(-1127.71, 256.88, 1778.23) avant=(0.76, 0.65) | ecritures=512 interpolees=1088 figees=18 pas max=0.610 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "Run")
+[botw-coop] acteur distant (place 1) : sequence "Fall" (avant "Walk")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1103.56, 115.77, 1783.42) pos=(-1103.55, 115.46, 1783.42) avant=(0.98, 0.19) | ecritures=662 interpolees=1238 figees=18 pas max=5.256 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "Fall")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1095.04, -1.41, 1785.05) pos=(-1095.04, -1.41, 1785.05) avant=(0.78, 0.63) | ecritures=812 interpolees=1388 figees=18 pas max=5.091 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.79, -1.41, 1786.79) pos=(-1093.79, -1.41, 1786.79) avant=(0.37, 0.93) | ecritures=962 interpolees=1538 figees=18 pas max=0.165 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.79, -1.41, 1786.79) pos=(-1093.79, -1.41, 1786.79) avant=(0.37, 0.93) | ecritures=1112 interpolees=1688 figees=18 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1262 interpolees=1837 figees=19 pas max=0.004 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1412 interpolees=1987 figees=19 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1562 interpolees=2135 figees=21 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1712 interpolees=2285 figees=21 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.81) pos=(-1093.78, -1.41, 1786.81) avant=(0.14, 0.99) | ecritures=1862 interpolees=2435 figees=21 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2012 interpolees=2585 figees=21 pas max=0.005 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2162 interpolees=2735 figees=21 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2312 interpolees=2877 figees=29 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2462 interpolees=3027 figees=29 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2612 interpolees=3177 figees=29 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.84) pos=(-1093.78, -1.41, 1786.84) avant=(0.10, 0.99) | ecritures=2762 interpolees=3327 figees=29 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.78, -1.41, 1786.85) pos=(-1093.78, -1.41, 1786.85) avant=(0.10, 0.99) | ecritures=2912 interpolees=3477 figees=29 pas max=0.003 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Swim" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "Swim")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.77, -1.41, 1786.86) pos=(-1093.77, -1.41, 1786.86) avant=(0.10, 0.99) | ecritures=3062 interpolees=3627 figees=29 pas max=0.005 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimDash" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1093.72, -1.41, 1787.37) pos=(-1093.69, -1.41, 1787.66) avant=(0.10, 0.99) | ecritures=3212 interpolees=3776 figees=30 pas max=0.283 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "SwimDash")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1092.23, -1.41, 1801.52) pos=(-1092.23, -1.41, 1801.52) avant=(0.10, 0.99) | ecritures=3362 interpolees=3925 figees=31 pas max=0.783 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1092.23, -1.41, 1801.52) pos=(-1092.23, -1.41, 1801.52) avant=(0.10, 0.99) | ecritures=3512 interpolees=4074 figees=32 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimDash" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1091.26, -1.41, 1810.67) pos=(-1091.26, -1.41, 1810.67) avant=(0.10, 0.99) | ecritures=3662 interpolees=4224 figees=32 pas max=0.592 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "SwimWait" (avant "SwimDash")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "SwimWait")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1090.19, -1.41, 1820.84) pos=(-1090.19, -1.41, 1820.84) avant=(0.10, 0.99) | ecritures=3812 interpolees=4374 figees=32 pas max=0.647 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.31, 255.56, 1780.26) pos=(-1119.31, 255.56, 1780.26) avant=(0.98, -0.22) | ecritures=3962 interpolees=4523 figees=33 pas max=261.779 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.31, 255.56, 1780.26) pos=(-1119.31, 255.56, 1780.26) avant=(0.98, -0.22) | ecritures=4112 interpolees=4673 figees=33 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : sequence "Fall" (avant "Wait")
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "Fall")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4262 interpolees=4819 figees=37 pas max=31.359 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4412 interpolees=4967 figees=39 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4562 interpolees=5112 figees=44 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4712 interpolees=5262 figees=44 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.87, 249.41, 1798.95) pos=(-1058.87, 249.41, 1798.95) avant=(-0.16, 0.99) | ecritures=4862 interpolees=5412 figees=44 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : action "CutS1" (600 ms)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS1")
+[botw-coop] acteur distant (place 1) : action "CutS2" (600 ms)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS2")
+[botw-coop] acteur distant (place 1) : action "CutS3" (700 ms)
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 13 -> 11 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS3")
+[botw-coop] acteur distant (place 1) : action "CutSF" (900 ms)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutSF")
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 11 -> 9 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] acteur distant (place 1) : action "CutS1" (600 ms)
+[botw-coop] acteur distant (place 1) : sequence "Wait" (avant "CutS1")
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.38, 249.26, 1802.09) pos=(-1058.38, 249.26, 1802.09) avant=(-0.36, 0.93) | ecritures=5012 interpolees=5561 figees=45 pas max=0.674 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1058.16, 249.29, 1799.95) pos=(-1058.16, 249.29, 1799.95) avant=(-0.36, 0.93) | ecritures=5162 interpolees=5711 figees=45 pas max=0.480 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1057.03, 249.13, 1799.21) pos=(-1057.03, 249.13, 1799.21) avant=(-0.36, 0.93) | ecritures=5312 interpolees=5857 figees=49 pas max=0.418 m | deplace par le jeu=0
+[botw-coop] sauvetage : le joueur 1 a ete releve par J2 (1 m)
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1057.45, 249.03, 1797.92) pos=(-1057.45, 249.03, 1797.92) avant=(-0.36, 0.93) | ecritures=5462 interpolees=6007 figees=49 pas max=0.364 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1049.99, 204.50, 1784.78) pos=(-1049.94, 204.52, 1784.78) avant=(-0.41, 0.63) | ecritures=5612 interpolees=6147 figees=59 pas max=3.082 m | deplace par le jeu=0
+[botw-coop] objet au sol : Weapon_Sword_044 (valeur 200, bonus 0/0) lache par le joueur 1 en (-1051.1, 204.5, 1783.8), a 49.1 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Weapon_Sword_044 creee (0 releve(s)), durabilite ecrite -> 200
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 9 -> 7 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 7 -> 5 (1 annonce(s) des autres joueurs), n.4
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 5 -> 3 (1 annonce(s) des autres joueurs), n.5
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 3 -> 1 chez nous (max 13), annonce, n.1
+[botw-coop] acteur distant (place 1) : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] butin : ennemi 52859ed1 tue chez nous en (-1059.2, 250.0, 1799.2), 0 objet(s) deja autour
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 52859ed1 1 -> 0 chez nous (max 13), annonce, n.2
+[botw-coop] butin : ennemi 52859ed1, 0 objet(s) surveille(s) pour partage
+[botw-coop] messages : "Vous avez sauvé le joueur 2 !"
+[botw-coop] sauvetage : le joueur 2 a ete releve par J3 (nous) (2 m)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (-1119.31, 255.56, 1780.26)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b236d648 nom="CoopPlayer" pos=(-1119.31, 255.56, 1780.26)
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=5851 interpolees=6350 figees=97 pas max=0.161 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6001 interpolees=6500 figees=97 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6151 interpolees=6650 figees=97 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6301 interpolees=6800 figees=97 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6451 interpolees=6946 figees=101 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6601 interpolees=7089 figees=108 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6751 interpolees=7236 figees=111 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=6901 interpolees=7384 figees=113 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7051 interpolees=7533 figees=114 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7201 interpolees=7683 figees=114 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7351 interpolees=7833 figees=114 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7501 interpolees=7983 figees=114 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7651 interpolees=8133 figees=114 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(-1119.30, 255.55, 1780.26) pos=(-1119.30, 255.55, 1780.26) avant=(0.98, -0.22) | ecritures=7801 interpolees=8282 figees=115 pas max=0.000 m | deplace par le jeu=0
+
+# ---- Session r3b (meme jour) : relance des trois instances, J3 charge son point sauvegarde (plus de provenance inconnue).
+# Combat au camp de Bokoblins : J1, J2, J3 frappent c51a8ff8 ensemble ; J1 et J2 portent le dernier coup dans la meme image.
+# Releve d'acteurs apres la mort : monde J1 = Item_Enemy_00, Item_Enemy_01, Weapon_Sword_004 ; monde J2 = Item_Enemy_01, Weapon_Sword_004 ;
+# monde J3 = aucun butin (ennemi retire par le drapeau). Le suivi du butin ne voyait rien : rappel ForEachListedActor qui rendait true (arret au premier acteur), corrige ensuite.
+## relais
+17:55:13.695 joueur 1 : profil dda990da, journal des transferts actif
+17:55:42.142 joueur 2 : profil c7ca141f, journal des transferts actif
+17:56:10.944 joueur 3 : profil 6c5e0a40, journal des transferts actif
+## jeu J1
+[botw-coop] objet : Enemy_Bokoblin_Junior pris, ouvert ou vaincu par l'autre joueur (drapeau 09ac3cb2) -> retire ici
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 11 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 11 -> 9 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 9 -> 7 chez nous (max 13), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 7 -> 5 chez nous (max 13), annonce, n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 5 -> 1 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] butin : ennemi c51a8ff8 tue chez nous en (-1146.8, 255.7, 1765.7), 0 objet(s) deja autour
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 1 -> 0 chez nous (max 13), annonce, n.3
+[botw-coop] butin : ennemi c51a8ff8, 0 objet(s) surveille(s) pour partage
+## jeu J2
+[botw-coop] objet : Enemy_Bokoblin_Junior pris, ouvert ou vaincu par l'autre joueur (drapeau 09ac3cb2) -> retire ici
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 11 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 11 -> 9 chez nous (max 13), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 9 -> 5 (2 annonce(s) des autres joueurs), n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 5 -> 1 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] butin : ennemi c51a8ff8 tue chez nous en (-1146.9, 255.7, 1765.6), 0 objet(s) deja autour
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 1 -> 0 chez nous (max 13), annonce, n.2
+[botw-coop] butin : ennemi c51a8ff8, 0 objet(s) surveille(s) pour partage
+[botw-coop] objet : Weapon_Sword_004 pris, ouvert ou vaincu par l'autre joueur (drapeau b1244194) -> retire ici
+## jeu J3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 11 chez nous (max 13), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 11 -> 9 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 9 -> 7 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 7 -> 3 chez nous (max 13), annonce, n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 3 -> 1 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] objet : Enemy_Bokoblin_Junior pris, ouvert ou vaincu par l'autre joueur (drapeau 2f15a0ad) -> retire ici
+
+# ---- Session r3c (meme jour) : module avec le parcours corrige, la fenetre de 15 s et le departage des morts simultanees.
+# Bokoblins c51a8ff8 et 636d844c mis a 1 PV par l'outil de test (weaken, combat deja valide par de vrais coups), J1 frappe.
+# Les deux tombent de la falaise a 1 PV et meurent aussi chez J2 : J2 cede. J2 ramasse ensuite la corne (copie) ; l'original de J1 disparait.
+# Item_Conductor (acteur attache a Link) etait pris pour du butin : exclu ensuite. Lignes Item_Conductor omises ici.
+## jeu J1
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] sauvetage : candidat J2 (en jeu 1, vie 11 quarts, 14 m)
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 12 quarts, 9 m)
+[botw-coop] sauvetage : Link releve par le partenaire (J3 a 9 m, vie 12 quarts), vie 0 -> 12 quarts (n.1)
+[botw-coop] messages : "Sauvé par Joueur 3 ! (prochain dans 120 s)"
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 7 chez nous (max 13), annonce, n.1
+[botw-coop] sauvetage : candidat J2 (en jeu 1, vie 11 quarts, 15 m)
+[botw-coop] sauvetage : candidat J3 (en jeu 1, vie 12 quarts, 9 m)
+[botw-coop] sauvetage : refuse (sauvetage trop recent, distance 9 m) -> Game Over
+[botw-coop] messages : "Joueur 3 relevé par Joueur 2"
+[botw-coop] sauvetage : le joueur 3 a ete releve par J2 (15 m)
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 7 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 13 -> 3 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] vie ennemi : OUTIL DE TEST, Enemy_Bokoblin_Junior c51a8ff8 7 -> 1
+[botw-coop] vie ennemi : OUTIL DE TEST, Enemy_Bokoblin_Junior 636d844c 3 -> 1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 7 -> 1 chez nous (max 13), annonce, n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 3 -> 1 chez nous (max 13), annonce, n.3
+[botw-coop] butin : ennemi 636d844c tue chez nous en (-1148.9, 255.3, 1761.5), 3 objet(s) deja autour
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 1 -> 0 chez nous (max 13), annonce, n.4
+[botw-coop] butin : ennemi c51a8ff8 tue chez nous en (-1141.0, 194.2, 1755.4), 0 objet(s) deja autour
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 1 -> 0 chez nous (max 13), annonce, n.5
+[botw-coop] butin : ennemi 636d844c, 76 objet(s) surveille(s) pour partage
+[botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache en (-1141.1, 193.2, 1752.6), partage n.1, partenaire a 70.5 m
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1140.5, 193.1, 1752.7), partage n.2, partenaire a 70.4 m
+[botw-coop] butin : ennemi c51a8ff8, 2 objet(s) surveille(s) pour partage
+[botw-coop] objet au sol : Item_Enemy_00 detruit (disparu pres de lui sans entrer dans son inventaire) par le joueur 2 -> notre copie retiree
+## jeu J2
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] messages : "Joueur 1 relevé par Joueur 3"
+[botw-coop] sauvetage : le joueur 1 a ete releve par J3 (9 m)
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 7 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 13 -> 11 chez nous (max 13), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 11 -> 9 chez nous (max 13), annonce, n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 9 -> 7 chez nous (max 13), annonce, n.3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 7 -> 3 chez nous (max 13), annonce, n.4
+[botw-coop] messages : "Vous avez sauvé le joueur 3 !"
+[botw-coop] sauvetage : le joueur 3 a ete releve par J2 (nous) (15 m)
+[botw-coop] sauvetage : candidat J1 (en jeu 0, vie -1 quarts, -1 m)
+[botw-coop] sauvetage : candidat J3 (en jeu 0, vie -1 quarts, -1 m)
+[botw-coop] sauvetage : refuse (pas de partenaire en jeu, distance -1 m) -> Game Over
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 7 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 13 -> 3 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 7 -> 1 (1 annonce(s) des autres joueurs), n.4
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 3 -> 1 (1 annonce(s) des autres joueurs), n.5
+[botw-coop] butin : ennemi 636d844c tue chez nous en (-1163.5, 189.0, 1744.2), 0 objet(s) deja autour
+[botw-coop] butin : ennemi 636d844c tue aussi par un joueur de plus petit numero, nous cedons (0 objet(s) surveille(s) retire(s))
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 1 -> 0 chez nous (max 13), annonce, n.5
+[botw-coop] butin : Item_Enemy_00 de l'ennemi 636d844c retire ici (mort simultanee, un autre joueur garde le sien)
+[botw-coop] butin : ennemi c51a8ff8 tue chez nous en (-1141.0, 193.4, 1754.5), 0 objet(s) deja autour
+[botw-coop] butin : ennemi c51a8ff8 tue aussi par un joueur de plus petit numero, nous cedons (0 objet(s) surveille(s) retire(s))
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 1 -> 0 chez nous (max 13), annonce, n.6
+[botw-coop] butin : Item_Enemy_00 de l'ennemi c51a8ff8 retire ici (mort simultanee, un autre joueur garde le sien)
+[botw-coop] butin : ennemi 636d844c, 0 objet(s) surveille(s) pour partage
+[botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1141.1, 193.2, 1752.7), a 70.5 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Enemy_01 creee (1 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1140.4, 193.1, 1752.7), a 70.4 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] butin : ennemi c51a8ff8, 0 objet(s) surveille(s) pour partage
+[botw-coop] objet au sol : Item_Enemy_00 (n.2 du joueur 1) disparu a 0.3 m sans entrer dans l'inventaire (1 -> 1) : detruit -> annonce
+## jeu J3
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] messages : "Vous avez sauvé le joueur 1 !"
+[botw-coop] sauvetage : le joueur 1 a ete releve par J3 (nous) (9 m)
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 7 (1 annonce(s) des autres joueurs), n.1
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 13 -> 11 (1 annonce(s) des autres joueurs), n.2
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 11 -> 9 (1 annonce(s) des autres joueurs), n.3
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 9 -> 7 (1 annonce(s) des autres joueurs), n.4
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 7 -> 3 (1 annonce(s) des autres joueurs), n.5
+[botw-coop] sauvetage : candidat J2 (en jeu 1, vie 10 quarts, 15 m)
+[botw-coop] sauvetage : candidat J1 (en jeu 0, vie -1 quarts, -1 m)
+[botw-coop] sauvetage : Link releve par le partenaire (J2 a 15 m, vie 10 quarts), vie 0 -> 12 quarts (n.1)
+[botw-coop] messages : "Sauvé par Joueur 2 ! (prochain dans 120 s)"
+[botw-coop] sauvetage : candidat J2 (en jeu 1, vie 4 quarts, 23 m)
+[botw-coop] sauvetage : candidat J1 (en jeu 0, vie -1 quarts, -1 m)
+[botw-coop] sauvetage : refuse (sauvetage trop recent, distance 23 m) -> Game Over
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 13 -> 7 (1 annonce(s) des autres joueurs), n.6
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 13 -> 3 (1 annonce(s) des autres joueurs), n.7
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior c51a8ff8 7 -> 1 (1 annonce(s) des autres joueurs), n.8
+[botw-coop] vie ennemi : Enemy_Bokoblin_Junior 636d844c 3 -> 1 (1 annonce(s) des autres joueurs), n.9
+[botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1141.1, 193.2, 1752.7), a 112.1 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Enemy_01 creee (1 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : Item_Enemy_01 disparu a 112 m de nous (pas ramasse ici), non annonce
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1140.4, 193.1, 1752.7), a 111.6 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : Item_Enemy_00 disparu a 112 m de nous (pas ramasse ici), non annonce

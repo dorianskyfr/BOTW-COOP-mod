@@ -99,6 +99,8 @@ namespace coop::config {
                 g_PartnerHide = flag != 0;
             if (std::sscanf(line, "meal=%u", &flag) == 1)
                 g_Meal = flag != 0;
+            if (std::sscanf(line, "loot_share=%u", &flag) == 1)
+                g_LootShare = flag != 0;
             if (std::sscanf(line, "map=%u", &flag) == 1)
                 g_Map = flag != 0;
             if (std::sscanf(line, "desktop_hud_port=%u", &flag) == 1 && flag <= 65535)

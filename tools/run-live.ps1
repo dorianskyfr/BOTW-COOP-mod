@@ -13,6 +13,9 @@ param(
     [string]$Dir = '',
     # Second joueur : nom de son dossier de test (vide = une seule instance).
     [string]$Dir2 = '',
+    # Troisieme et quatrieme joueurs (session a 3 ou 4, relais --max-players). Chaque dossier garde son profil coop.
+    [string]$Dir3 = '',
+    [string]$Dir4 = '',
     # Dossier de test dont on reprend la sauvegarde quand un dossier doit etre cree.
     [string]$From = '',
     [switch]$NoBuild,
@@ -82,7 +85,8 @@ if ($relay.HasExited) { Write-Output 'LE RELAIS NE DEMARRE PAS (port 47800 deja 
 $ids = @($relay.Id)
 $gamePids = @()
 $n = 0
-foreach ($d in @($Dir, $Dir2)) {
+$dirs = @($Dir, $Dir2, $Dir3, $Dir4) | Where-Object { $_ -ne '' }
+foreach ($d in $dirs) {
     if ($d -eq '') { continue }
     $n++
     if ($Emu -eq 'eden') {
@@ -144,8 +148,8 @@ foreach ($d in @($Dir, $Dir2)) {
     $gamePids += $p.Id
     if ($Screen -gt 0) { & $python (Join-Path $project 'tools\place_windows.py') $Screen $p.Id | Out-Null }
     Write-Output "joueur $n : PID $($p.Id), donnees $d"
-    # Le premier jeu doit se connecter au relais avant le second (identifiants 1 puis 2).
-    if ($n -eq 1 -and $Dir2 -ne '') { Start-Sleep -Seconds 12 }
+    # Chaque jeu se connecte au relais avant le suivant (identifiants 1, 2, 3, 4 dans l'ordre des dossiers).
+    if ($n -lt $dirs.Count) { Start-Sleep -Seconds 12 }
 }
 if ($Screen -gt 0) { & $python (Join-Path $project 'tools\place_windows.py') $Screen @gamePids }
 $ids | Set-Content $pidFile

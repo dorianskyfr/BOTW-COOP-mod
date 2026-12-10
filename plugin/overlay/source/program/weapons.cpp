@@ -173,6 +173,7 @@ namespace coop::weapons {
             int m_Still = 0;
             coop::game::WeaponBonus m_Bonus;
             bool m_FromPouch = false;   /* sortie de l'inventaire constatee (arme) */
+            std::uint32_t m_Loot = 0;   /* butin : ennemi (hachage) qui l'a lache chez nous, 0 sinon */
         };
         LetGo s_LetGo[Slots];
         int s_GiftLogs = 0;
@@ -883,6 +884,189 @@ namespace coop::weapons {
             }
         }
 
+        /* ---- Butin des ennemis tues chez nous ----
+         * A la mort, on note les objets deja presents autour de l'ennemi (position comprise). Ensuite, tout Item_* ou
+         * Weapon_* nouveau, ou qui a bouge de plus de 30 cm (arme lachee par l'ennemi en tombant), est surveille comme
+         * un objet lache (s_LetGo, sortie d'inventaire non exigee) : HandleLetGo le partage une fois immobile. Un
+         * objet du decor immobile n'est jamais pris. Le bonus d'une arme d'ennemi n'est pas lu sur l'acteur : sans bonus. */
+        constexpr int LootWatches = 4;
+        /* 15 s apres la mort (releves a 10 Hz). Essai r3 : a 14 images/s, le jeu tourne a moitie vitesse ;
+           la corne d'un Bokoblin parait apres l'animation de mort et la fumee, au-dela de 5 s. */
+        constexpr int LootScans = 150;
+        constexpr float LootRadius = 6.0f;
+        constexpr int LootBaseline = 24;
+
+        struct LootWatch {
+            std::uint32_t m_Hash = 0;
+            float m_Pos[3] = {};
+            int m_Scans = -1;                  /* -1 : libre */
+            std::uintptr_t m_Seen[LootBaseline] = {};
+            float m_SeenPos[LootBaseline][3] = {};
+            int m_SeenN = 0;
+            int m_Shared = 0;
+            /* Mort simultanee (essai r3b : J1 et J2 portent le dernier coup dans la meme image, chacun voit 1 -> 0
+               chez lui et le jeu lache un butin dans les deux mondes). Le plus petit numero garde le sien et le
+               partage ; l'autre cede : son butin nouveau est retire, il recoit les copies du premier. */
+            bool m_Yield = false;
+            bool m_Rebase = false;             /* l'ennemi a bouge : noter les objets deja autour de sa nouvelle place */
+            std::uintptr_t m_Gone[8] = {};
+            int m_GoneN = 0;
+        };
+        LootWatch s_Loot[LootWatches];
+        int s_LootLogs = 0;
+
+        /* Morts annoncees par les autres joueurs (LIFE avant > 0, apres 0), gardees 10 s : l'annonce peut arriver
+           avant que notre propre coup fatal soit releve. */
+        struct RemoteKill {
+            std::uint32_t m_Hash = 0;
+            int m_From = 0;
+            std::uint64_t m_AtMs = 0;
+        };
+        RemoteKill s_RemoteKills[8];
+        int s_RemoteKillNext = 0;
+
+        bool YieldsTo(std::uint32_t hash) {
+            const std::uint64_t now = coop::clock::NowMs();
+            for (const RemoteKill& k : s_RemoteKills)
+                if (k.m_Hash == hash && YieldsLoot(coop::session::g_LocalId, k.m_From) && now - k.m_AtMs < 10000)
+                    return true;
+            return false;
+        }
+
+        void Yield(struct LootWatch& w);
+        /* Armes portees par notre Link a ce releve : elles bougent avec lui, ce n'est jamais du butin. */
+        const std::uintptr_t* s_LootWorn = nullptr;
+        int s_LootWornN = 0;
+
+        bool IsLootName(const char* name) {
+            /* Item_Conductor : acteur attache a Link (toujours a moins de 1 m de lui, essai r3c : pris 40 fois). */
+            if (name != nullptr && std::strcmp(name, "Item_Conductor") == 0)
+                return false;
+            return name != nullptr && (std::strncmp(name, "Item_", 5) == 0
+                || (std::strncmp(name, "Weapon_", 7) == 0 && std::strncmp(name, "Weapon_Sheath", 13) != 0));
+        }
+
+        bool NearLoot(const LootWatch& w, const float p[3]) {
+            const float dx = p[0] - w.m_Pos[0], dy = p[1] - w.m_Pos[1], dz = p[2] - w.m_Pos[2];
+            return dx * dx + dz * dz <= LootRadius * LootRadius && dy > -6.0f && dy < 6.0f;
+        }
+
+        /* Rappels de ForEachListedActor : rendre true arrete le parcours ; on rend toujours false. */
+        bool CollectLootBaseline(const coop::game::ActorInfo& info, void* user) {
+            auto& w = *static_cast<LootWatch*>(user);
+            if (w.m_SeenN >= LootBaseline || !IsLootName(info.m_Name))
+                return false;
+            for (int i = 0; i < w.m_SeenN; i++)
+                if (w.m_Seen[i] == info.m_Actor)
+                    return false;  /* deja note : sa position d'origine reste la reference */
+            float p[3];
+            coop::game::GetActorPos(info.m_Actor, p);
+            if (NearLoot(w, p)) {
+                w.m_Seen[w.m_SeenN] = info.m_Actor;
+                std::memcpy(w.m_SeenPos[w.m_SeenN], p, sizeof(p));
+                w.m_SeenN++;
+            }
+            return false;
+        }
+
+        bool WatchLootActor(const coop::game::ActorInfo& info, void* user) {
+            auto& w = *static_cast<LootWatch*>(user);
+            if (w.m_Hash != 0 && info.m_HashId == w.m_Hash) {
+                /* Le corps glisse ou tombe (essai r3c : tue en haut de la falaise, corne apparue 67 m plus bas) : la
+                   zone suit l'ennemi tant qu'il existe ; les objets deja la autour de sa nouvelle place sont notes. */
+                const float dx = info.m_Pos[0] - w.m_Pos[0], dy = info.m_Pos[1] - w.m_Pos[1], dz = info.m_Pos[2] - w.m_Pos[2];
+                if (dx * dx + dy * dy + dz * dz > 1.0f) {
+                    std::memcpy(w.m_Pos, info.m_Pos, sizeof(w.m_Pos));
+                    w.m_Rebase = true;
+                }
+                return false;
+            }
+            if (!IsLootName(info.m_Name) || DropTracked(info.m_Actor) || IsPartnerDropCopy(info.m_Actor, info.m_Name))
+                return false;
+            for (int i = 0; i < s_LootWornN; i++)
+                if (s_LootWorn[i] == info.m_Actor)
+                    return false;
+            float p[3];
+            coop::game::GetActorPos(info.m_Actor, p);
+            if (!NearLoot(w, p))
+                return false;
+            for (int i = 0; i < w.m_SeenN; i++)
+                if (w.m_Seen[i] == info.m_Actor) {
+                    const float dx = p[0] - w.m_SeenPos[i][0], dy = p[1] - w.m_SeenPos[i][1], dz = p[2] - w.m_SeenPos[i][2];
+                    if (dx * dx + dy * dy + dz * dz < 0.3f * 0.3f)
+                        return false;  /* deja la et immobile : decor */
+                }
+            for (const LetGo& lg : s_LetGo)
+                if (lg.m_Actor == info.m_Actor)
+                    return false;
+            if (w.m_Yield) {
+                /* Nous cedons : ce butin nouveau est retire ici (l'autre monde partage le sien). Jamais un objet
+                   qui vient de sortir de notre inventaire. */
+                for (int i = 0; i < w.m_GoneN; i++)
+                    if (w.m_Gone[i] == info.m_Actor)
+                        return false;
+                if (RecentlyRemoved(info.m_Name) || w.m_GoneN >= 8)
+                    return false;
+                const bool deleted = coop::game::DeleteActor(info.m_Actor);
+                w.m_Gone[w.m_GoneN++] = info.m_Actor;
+                if (s_LootLogs++ < 40)
+                    Logging.Log("[botw-coop] butin : %s de l'ennemi %08x retire ici (mort simultanee, un autre joueur garde le sien)%s",
+                        info.m_Name, w.m_Hash, deleted ? "" : ", retrait refuse");
+                return false;
+            }
+            for (LetGo& lg : s_LetGo)
+                if (lg.m_Actor == 0) {
+                    lg = LetGo {};
+                    lg.m_Actor = info.m_Actor;
+                    std::strncpy(lg.m_Name, info.m_Name, sizeof(lg.m_Name) - 1);
+                    std::memcpy(lg.m_Pos, p, sizeof(p));
+                    lg.m_FromPouch = true;  /* butin : pas d'inventaire a consulter */
+                    lg.m_Loot = w.m_Hash;
+                    w.m_Shared++;
+                    if (s_LootLogs++ < 40)
+                        Logging.Log("[botw-coop] butin : %s pres de l'ennemi %08x, surveille pour partage", lg.m_Name, w.m_Hash);
+                    return false;
+                }
+            return false;
+        }
+
+        void UpdateLoot(const std::uintptr_t* worn, int wornN) {
+            s_LootWorn = worn;
+            s_LootWornN = wornN;
+            for (LootWatch& w : s_Loot) {
+                if (w.m_Scans < 0)
+                    continue;
+                if (++w.m_Scans > LootScans) {
+                    Logging.Log("[botw-coop] butin : ennemi %08x, %d objet(s) surveille(s) pour partage", w.m_Hash, w.m_Shared);
+                    w = LootWatch {};
+                    continue;
+                }
+                coop::game::ForEachListedActor(WatchLootActor, &w);
+                if (w.m_Rebase) {
+                    w.m_Rebase = false;
+                    coop::game::ForEachListedActor(CollectLootBaseline, &w);
+                }
+            }
+        }
+
+        void Yield(LootWatch& w) {
+            if (w.m_Yield)
+                return;
+            w.m_Yield = true;
+            int removed = 0;
+            for (LetGo& lg : s_LetGo)
+                if (lg.m_Actor != 0 && lg.m_Loot == w.m_Hash) {
+                    /* Surveille mais pas encore partage (HandleLetGo vide la case au partage). */
+                    if (w.m_GoneN < 8)
+                        w.m_Gone[w.m_GoneN++] = lg.m_Actor;
+                    coop::game::DeleteActor(lg.m_Actor);
+                    lg = LetGo {};
+                    removed++;
+                }
+            Logging.Log("[botw-coop] butin : ennemi %08x tue aussi par un joueur de plus petit numero, nous cedons (%d objet(s) surveille(s) retire(s))",
+                w.m_Hash, removed);
+        }
+
         bool CollectNear(const coop::game::ActorInfo& info, void* user) {
             auto& ctx = *static_cast<NearCtx*>(user);
             const bool weapon = std::strncmp(info.m_Name, "Weapon_", 7) == 0;
@@ -1147,6 +1331,7 @@ namespace coop::weapons {
             std::memcpy(s_PrevHeldName[i], heldName[i], sizeof(s_PrevHeldName[i]));
         }
 
+        UpdateLoot(actors, n);
         HandleLetGo(link);
         UpdateDrops(link);
 
@@ -1212,6 +1397,41 @@ namespace coop::weapons {
             if (count == 0)
                 Logging.Log("[botw-coop] armes : plus aucun objet porte");
         }
+    }
+
+    void NoteEnemyKill(const float pos[3], std::uint32_t hash) {
+        if (coop::session::g_LocalId == 0)
+            return;
+        for (LootWatch& w : s_Loot)
+            if (w.m_Scans >= 0 && w.m_Hash == hash)
+                return;  /* deja surveille */
+        for (LootWatch& w : s_Loot)
+            if (w.m_Scans < 0) {
+                w = LootWatch {};
+                w.m_Hash = hash;
+                std::memcpy(w.m_Pos, pos, sizeof(w.m_Pos));
+                w.m_Scans = 0;
+                coop::game::ForEachListedActor(CollectLootBaseline, &w);
+                Logging.Log("[botw-coop] butin : ennemi %08x tue chez nous en (%.1f, %.1f, %.1f), %d objet(s) deja autour", hash,
+                    static_cast<double>(pos[0]), static_cast<double>(pos[1]), static_cast<double>(pos[2]), w.m_SeenN);
+                if (YieldsTo(hash))
+                    Yield(w);
+                return;
+            }
+    }
+
+    void NoteRemoteEnemyKill(std::uint32_t hash, int from) {
+        if (from <= 0 || coop::session::g_LocalId == 0 || from == coop::session::g_LocalId)
+            return;
+        RemoteKill& k = s_RemoteKills[s_RemoteKillNext];
+        s_RemoteKillNext = (s_RemoteKillNext + 1) % 8;
+        k.m_Hash = hash;
+        k.m_From = from;
+        k.m_AtMs = coop::clock::NowMs();
+        if (YieldsLoot(coop::session::g_LocalId, from))
+            for (LootWatch& w : s_Loot)
+                if (w.m_Scans >= 0 && w.m_Hash == hash)
+                    Yield(w);
     }
 
     void OnFramePuppet(int owner, const float puppetMtx[12]) {

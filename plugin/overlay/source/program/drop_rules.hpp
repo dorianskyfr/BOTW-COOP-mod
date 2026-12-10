@@ -21,4 +21,10 @@ namespace coop::weapons {
         return local < from;
     }
 
+    /* Butin d'un ennemi mort a la fois chez `local` et chez `from` (annonce LIFE avant > 0, apres 0) : `local`
+       cede-t-il le sien (retire ici, remplace par les copies de l'autre) ? Le plus petit numero garde. */
+    constexpr bool YieldsLoot(int local, int from) {
+        return local > 0 && from > 0 && from != local && from < local;
+    }
+
 }

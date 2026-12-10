@@ -5,6 +5,7 @@
 #include "config.hpp"
 #include "cutscene.hpp"
 #include "game.hpp"
+#include "net_probe.hpp"
 #include "notify.hpp"
 #include "saves.hpp"
 #include "session.hpp"
@@ -74,11 +75,14 @@ namespace coop::transfers {
                     next = id;
             }
             s_Target = next;
-            char msg[96];
-            if (s_Target == 0)
+            char msg[192];
+            if (s_Target == 0) {
                 std::snprintf(msg, sizeof(msg), "Destinataire : premier partenaire qui accepte · L+R+Y proposer");
-            else
-                std::snprintf(msg, sizeof(msg), "Destinataire : Joueur %d · L+R+Y proposer", s_Target);
+            } else {
+                char who[112];
+                coop::net_probe::DisplayNameOf(s_Target, who, sizeof(who));
+                std::snprintf(msg, sizeof(msg), "Destinataire : %s (J%d) · L+R+Y proposer", who, s_Target);
+            }
             coop::notify::Post(msg);
         }
         std::atomic<std::uint64_t> s_Pressed {0}, s_Actions {0};
@@ -378,10 +382,13 @@ namespace coop::transfers {
                 s_Quantity = 1;
             Logging.Log("[botw-coop] transferts : don %.8s de %s x%d (durabilite %d, bonus %x/%d, destinataire J%d), envoye a la prochaine sauvegarde",
                         id, item.m_Name, count, value, flags, modValue, s_Target);
-            char what[128], msg[192];
+            char what[128], msg[256];
             DescribeItem(what, sizeof(what), Label(item.m_Name), count, value, flags, modValue);
-            if (s_Target > 0)
-                std::snprintf(msg, sizeof(msg), "%s · pour Joueur %d à la prochaine sauvegarde", what, s_Target);
+            if (s_Target > 0) {
+                char who[64];
+                coop::net_probe::DisplayNameOf(s_Target, who, sizeof(who));
+                std::snprintf(msg, sizeof(msg), "%s · pour %s à la prochaine sauvegarde", what, who);
+            }
             else
                 std::snprintf(msg, sizeof(msg), "%s · proposé à la prochaine sauvegarde", what);
             coop::notify::Post(msg);

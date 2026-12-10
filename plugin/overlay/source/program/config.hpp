@@ -119,6 +119,8 @@ namespace coop::config {
 
     /* Repas partages (status.cpp, NOTES 5.39) : un repas mange par l'un soigne aussi l'autre. */
     inline bool g_Meal = true;
+    /* Butin commun (weapons.cpp, NoteEnemyKill) : le butin d'un ennemi tue chez nous est partage, un seul ramassage. */
+    inline bool g_LootShare = true;
     /* Partenaire montre sur la carte par un tampon (map_marker.hpp). */
     inline bool g_Map = true;
     /* Panneau de bureau optionnel : port UDP sur la boucle locale Windows (0 : désactivé). */

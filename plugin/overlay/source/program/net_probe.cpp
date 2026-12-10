@@ -905,6 +905,7 @@ namespace coop::net_probe {
                 if (const auto revision = RevisionFromSpatialMessage(line + stageAt); revision != 0) {
                     coop::enemy_life::LifeMsg in { lifeHash, static_cast<std::uint32_t>(life), revision };
                     in.m_Prev = prev;
+                    in.m_FromId = id;
                     coop::enemy_life::g_Incoming.Push(in);
                 }
             } else if (float t = 0, moon = -1.0f; std::sscanf(line, "TIME %d %f %d %d %f", &id, &t, &m_days, &m_weather, &moon) >= 4) {
@@ -1774,6 +1775,25 @@ namespace coop::net_probe {
             }
         }
 
+    }
+
+    void DisplayNameOf(int id, char* out, unsigned cap) {
+        if (out == nullptr || cap < 16)
+            return;
+        std::snprintf(out, cap, "Joueur %d", id);
+        char hex[coop::config::MaxNicknameHex + 1];
+        std::snprintf(hex, sizeof(hex), "%s", NicknameOf(id));
+        const std::size_t len = std::strlen(hex);
+        if (len < 2 || len % 2 != 0 || len / 2 + 1 > cap)
+            return;
+        char name[coop::config::MaxNicknameHex / 2 + 1] = {};
+        for (std::size_t i = 0; i < len / 2; i++) {
+            unsigned v = 0;
+            if (std::sscanf(hex + 2 * i, "%2x", &v) != 1 || v < 0x20 || v == 0x7f)
+                return;  /* illisible ou caractere de controle : nom par defaut */
+            name[i] = static_cast<char>(v);
+        }
+        std::snprintf(out, cap, "%s", name);
     }
 
     void Start() {

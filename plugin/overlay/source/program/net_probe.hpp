@@ -11,4 +11,8 @@ namespace coop::net_probe {
 
     void Start();
 
+    /* Pseudonyme du joueur id (NICK, UTF-8 decode), « Joueur id » s'il est inconnu ou illisible. Pour les
+       messages a l'ecran (destinataire d'un echange) ; lecture sans verrou d'une table ecrite rarement. */
+    void DisplayNameOf(int id, char* out, unsigned cap);
+
 }

@@ -9,6 +9,7 @@
 #include "position_correction.hpp"
 #include "puzzle_names.hpp"
 #include "session.hpp"
+#include "weapons.hpp"
 
 #include "lib.hpp"
 #include <lib/log/logger_mgr.hpp>
@@ -437,6 +438,14 @@ namespace coop::enemy_life {
                     t->m_HurtFrame.store(s_Frames, std::memory_order_release);
                 LifeMsg out { info.m_HashId, static_cast<std::uint32_t>(life < 0 ? 0 : life), s_StageRevision };
                 out.m_Prev = e->m_LastLife;
+                /* Mort sous nos coups (une annonce recue ne descend jamais sous 1) : son butin est partage. */
+                /* Boss (Fleaux, Ganon, Bete) : recompenses personnelles, jamais partagees. */
+                const bool boss = std::strncmp(info.m_Name, "Enemy_SiteBoss", 14) == 0 || std::strncmp(info.m_Name, "Enemy_Ganon", 11) == 0;
+                if (life <= 0 && !boss && coop::config::g_LootShare) {
+                    float pos[3];
+                    coop::game::GetActorPos(info.m_Actor, pos);
+                    coop::weapons::NoteEnemyKill(pos, info.m_HashId);
+                }
                 const bool pushed = g_Outgoing.Push(out);
                 s_Sent += pushed;
                 if (s_Sent <= 40 || s_Sent % 50 == 0)
@@ -876,6 +885,8 @@ namespace coop::enemy_life {
                 continue;
             Entry* e = Find(in.m_Hash, true);
             const LifeReport report { in.m_Prev, static_cast<int>(in.m_Value) };
+            if (in.m_Value == 0 && in.m_Prev > 0 && coop::config::g_LootShare)
+                coop::weapons::NoteRemoteEnemyKill(in.m_Hash, in.m_FromId);
             if (e->m_PendingCount < Entry::MaxPending) {
                 e->m_Pending[e->m_PendingCount++] = report;
             } else {
