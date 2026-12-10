@@ -41,6 +41,9 @@ class FakePartner:
         challenge = parts[3] if len(parts) > 3 else ""
         self.send(f"VER {PROTOCOL_VERSION}")
         self.send(f"AUTH {digest(challenge, args.password or '')}")
+        if args.hud:
+            # Pseudonyme UTF-8 en hexadecimal, comme nickname_hex= du module.
+            self.send("NICK " + f"Simulé {index + 1}".encode("utf-8").hex().upper())
         self.alive = True
 
     def send(self, text):
@@ -120,6 +123,10 @@ class FakePartner:
                         weapons = list(self.shared["weapons"].values())
                     for w in weapons:
                         self.send(f"WPN {w}")
+                # Coeurs (quarts) une fois par seconde : plein, entame, a terre selon le rang.
+                if self.args.hud and sent % 10 == 3:
+                    life = (40, 13, 0)[self.index]
+                    self.send(f"HP {life} 40")
                 if sent % 100 == 1:
                     print(f"[faux J{self.pid}] MTX n.{sent} en ({x:.1f}, {m[7]:.1f}, {z:.1f}) scene {stage}", flush=True)
             time.sleep(0.1)
@@ -146,6 +153,7 @@ def main():
     parser.add_argument("--anim", type=int, default=0, help="etat d'animation annonce (anim_state.hpp, 0 = au sol)")
     parser.add_argument("--follow", type=int, default=1, help="identifiant du joueur reel suivi (1 par defaut)")
     parser.add_argument("--gear", action="store_true", help="porter l'armure et les armes du joueur reel (GEAR, WPN)")
+    parser.add_argument("--hud", action="store_true", help="pseudonyme (NICK) et coeurs (HP : plein, entame, a terre)")
     args = parser.parse_args()
 
     shared = {"lock": threading.Lock(), "real": None, "gear": None, "weapons": {}, "fakes": set()}

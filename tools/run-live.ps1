@@ -28,6 +28,9 @@ param(
     # Emulateur : ryujinx (dossiers build\ryu\<Dir>) ou eden (dossiers build\eden\<Dir>, tools\new-eden-dir.ps1).
     # Avec eden, -From peut nommer un dossier de test Ryujinx (sa sauvegarde est recopiee) ou Eden.
     [ValidateSet('ryujinx', 'eden')][string]$Emu = 'ryujinx',
+    # Port UDP local du panneau partenaire (desktop_hud_port=) : joueur 1 sur HudPort, joueur 2 sur HudPort+1.
+    # 0 = ligne retiree. Ecoute : python tools\hud_listen.py <port>.
+    [int]$HudPort = 0,
     [switch]$Stop
 )
 
@@ -111,8 +114,9 @@ foreach ($d in @($Dir, $Dir2)) {
     $cfgDir = Join-Path (Split-Path $modDir -Parent) 'romfs'
     $cfg = Join-Path $cfgDir 'botw-coop.txt'
     $lines = @()
-    if (Test-Path $cfg) { $lines = @(Get-Content $cfg | Where-Object { $_ -notmatch '^password=' }) }
+    if (Test-Path $cfg) { $lines = @(Get-Content $cfg | Where-Object { $_ -notmatch '^(password|desktop_hud_port)=' }) }
     if ($pw -ne '') { $lines += "password=$pw" }
+    if ($HudPort -gt 0) { $lines += "desktop_hud_port=$($HudPort + $n - 1)" }
     if ($lines.Count -gt 0) {
         New-Item -ItemType Directory -Force $cfgDir | Out-Null
         $lines | Set-Content $cfg -Encoding ascii

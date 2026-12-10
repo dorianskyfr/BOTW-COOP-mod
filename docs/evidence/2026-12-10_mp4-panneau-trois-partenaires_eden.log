@@ -1,0 +1,168 @@
+﻿[botw-coop] messages : crochet pose sur main+0xe84870
+[botw-coop] net: nifm::Initialize -> 0x0, socket::Initialize -> 0x0
+[botw-coop] net: connecte au relais 127.0.0.1:47800 (apres 0 echec(s))
+[botw-coop] net: le relais nous attribue l'identifiant J1, reponse au defi envoyee
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: entree dans la session acceptee (J1)
+[botw-coop] messages : "Coop : connecté (joueur 1)"
+[botw-coop] net: etat complet demande au serveur
+[botw-coop] net: etat complet recu du serveur (0 drapeaux en memoire chez lui)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 1) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] acteur distant (place 2) : masque (evenement local, dernier demande Demo025_0)
+[botw-coop] messages : bandeau indisponible pour l'instant, nouvel essai (n.1)
+[botw-coop] messages : bandeau demande (26 caracteres)
+[botw-coop] acteur distant : de nouveau affiche apres 45 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 1) : de nouveau affiche apres 45 images (dernier evenement Demo025_0)
+[botw-coop] acteur distant (place 2) : de nouveau affiche apres 45 images (dernier evenement Demo025_0)
+[botw-coop] armes : emplacement 0 = Weapon_Sword_003 (7e800885), position dans le repere de Link (-0.18, 1.44, -0.06)
+[botw-coop] armes : emplacement 1 = Weapon_Shield_002 (e2dcd0a1), position dans le repere de Link (0.12, 1.15, -0.11)
+[botw-coop] armes : emplacement 2 = Weapon_Bow_014 (c4170b81), position dans le repere de Link (-0.09, 1.08, -0.10)
+[botw-coop] armes : emplacement 3 = Weapon_Sheath_003 (1c4ebc9c), position dans le repere de Link (-0.18, 1.44, -0.06)
+[botw-coop] armes : emplacement 4 = Weapon_Quiver_001 (bc3641b9), position dans le repere de Link (-0.12, 0.89, -0.05)
+[botw-coop] armure : portee - (00000000) / Armor_006_Upper (a6b11554) / - (00000000)
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] messages : "Joueur 2 a rejoint la partie"
+[botw-coop] messages : "Joueur 3 a rejoint la partie"
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] acteur distant : creation de "CoopPlayer" demandee en (51.14, 6.00, 8.37)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (44.30, 6.00, 4.23)
+[botw-coop] acteur distant : CREE apres 2 images, acteur=21b47b3428 nom="CoopPlayer" pos=(51.14, 6.00, 8.37)
+[botw-coop] acteur distant (place 1) : CREE apres 2 images, acteur=21b47ab5b8 nom="CoopPlayer" pos=(44.30, 6.00, 4.23)
+[botw-coop] acteur distant : sequence "Walk" (avant "-")
+[botw-coop] acteur distant : deplacement par le corps physique -> code -11
+[botw-coop] armure du partenaire : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "-")
+[botw-coop] acteur distant (place 1) : deplacement par le corps physique -> code -11
+[botw-coop] armure du partenaire (place 1) : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] armure du partenaire : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire (place 1) : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 1)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] acteur distant : vivant etat=1 lu=(44.40, 6.00, 8.53) pos=(44.30, 6.00, 8.38) avant=(-0.52, 0.86) | ecritures=72 interpolees=320 figees=3 pas max=0.414 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(51.04, 6.00, 4.07) pos=(51.14, 6.00, 4.23) avant=(0.52, -0.86) | ecritures=72 interpolees=318 figees=5 pas max=0.414 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(51.41, 6.00, 7.83) pos=(51.32, 6.00, 8.03) avant=(-0.43, -0.90) | ecritures=222 interpolees=468 figees=5 pas max=0.496 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(44.02, 6.00, 4.77) pos=(44.11, 6.00, 4.57) avant=(0.43, 0.90) | ecritures=222 interpolees=466 figees=7 pas max=0.495 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(46.91, 6.00, 2.38) pos=(47.12, 6.00, 2.35) avant=(0.99, 0.15) | ecritures=372 interpolees=618 figees=5 pas max=0.261 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(48.53, 6.00, 10.22) pos=(48.31, 6.00, 10.26) avant=(-0.99, -0.15) | ecritures=372 interpolees=615 figees=8 pas max=0.395 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(44.89, 6.00, 9.13) pos=(44.79, 6.00, 9.03) avant=(-0.68, 0.73) | ecritures=522 interpolees=766 figees=7 pas max=0.421 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(50.55, 6.00, 3.47) pos=(50.65, 6.00, 3.58) avant=(0.68, -0.73) | ecritures=522 interpolees=763 figees=10 pas max=0.514 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(51.59, 6.00, 7.31) pos=(51.59, 6.00, 7.31) avant=(-0.25, -0.97) | ecritures=672 interpolees=915 figees=8 pas max=0.347 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(43.85, 6.00, 5.30) pos=(43.85, 6.00, 5.29) avant=(0.25, 0.97) | ecritures=672 interpolees=912 figees=11 pas max=0.387 m | deplace par le jeu=0
+[botw-coop] messages : "Joueur 3 a quitté la partie"
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: session 2/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] messages : "Joueur 2 a quitté la partie"
+[botw-coop] net: J2 a quitte la session
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] acteur distant : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] armure du partenaire : piece 0 (CoopGear_Armor_Default_Head) retiree
+[botw-coop] armure du partenaire : piece 1 (CoopGear_Armor_006_Upper) retiree
+[botw-coop] armes du partenaire : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire : objet 1 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire : objet 2 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] acteur distant (place 1) : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] armure du partenaire (place 1) : piece 0 (CoopGear_Armor_Default_Head) retiree
+[botw-coop] armure du partenaire (place 1) : piece 1 (CoopGear_Armor_006_Upper) retiree
+[botw-coop] armes du partenaire (place 1) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 1 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 1) : objet 2 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 1) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] messages : bandeau demande (27 caracteres)
+[botw-coop] messages : bandeau demande (27 caracteres)
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 4/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] messages : "Joueur 2 a rejoint la partie"
+[botw-coop] messages : "Joueur 3 a rejoint la partie"
+[botw-coop] messages : "Joueur 4 a rejoint la partie"
+[botw-coop] acteur distant : creation de "CoopPlayer" demandee en (51.72, 6.00, 6.44)
+[botw-coop] acteur distant (place 1) : creation de "CoopPlayer" demandee en (45.60, 6.00, 9.69)
+[botw-coop] acteur distant (place 2) : creation de "CoopPlayer" demandee en (45.84, 6.00, 2.77)
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] acteur distant : CREE apres 1 images, acteur=21b4921320 nom="CoopPlayer" pos=(51.72, 6.00, 6.44)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b48a8798 nom="CoopPlayer" pos=(45.60, 6.00, 9.69)
+[botw-coop] acteur distant (place 2) : CREE apres 1 images, acteur=21b47ab5b8 nom="CoopPlayer" pos=(45.84, 6.00, 2.77)
+[botw-coop] acteur distant : sequence "Walk" (avant "-")
+[botw-coop] armure du partenaire : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] acteur distant (place 1) : sequence "Walk" (avant "-")
+[botw-coop] armure du partenaire (place 1) : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] acteur distant (place 2) : sequence "Walk" (avant "-")
+[botw-coop] acteur distant (place 2) : deplacement par le corps physique -> code -11
+[botw-coop] armure du partenaire (place 2) : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armure du partenaire : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire (place 1) : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire (place 2) : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] acteur distant : vivant etat=1 lu=(48.21, 6.00, 10.27) pos=(48.02, 6.00, 10.29) avant=(-1.00, -0.08) | ecritures=862 interpolees=1105 figees=10 pas max=0.421 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(44.04, 6.00, 4.74) pos=(44.11, 6.00, 4.57) avant=(0.43, 0.90) | ecritures=862 interpolees=1102 figees=13 pas max=0.421 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(50.91, 6.00, 3.90) pos=(51.02, 6.00, 4.05) avant=(0.56, -0.83) | ecritures=53 interpolees=55 figees=0 pas max=0.247 m | deplace par le jeu=0
+[botw-coop] messages : bandeau demande (28 caracteres)
+[botw-coop] acteur distant : vivant etat=1 lu=(50.78, 6.00, 3.73) pos=(50.90, 6.00, 3.88) avant=(0.61, -0.80) | ecritures=1012 interpolees=1255 figees=10 pas max=0.282 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(48.41, 6.00, 10.24) pos=(48.22, 6.00, 10.27) avant=(-0.99, -0.13) | ecritures=1012 interpolees=1252 figees=13 pas max=0.380 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(43.96, 6.00, 4.93) pos=(44.03, 6.00, 4.76) avant=(0.39, 0.92) | ecritures=203 interpolees=205 figees=0 pas max=0.382 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(43.85, 6.00, 5.29) pos=(43.95, 6.00, 4.96) avant=(0.34, 0.94) | ecritures=1162 interpolees=1405 figees=10 pas max=0.360 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(50.62, 6.00, 3.55) pos=(50.76, 6.00, 3.71) avant=(0.65, -0.76) | ecritures=1162 interpolees=1402 figees=13 pas max=0.360 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(48.65, 6.00, 10.19) pos=(48.45, 6.00, 10.24) avant=(-0.98, -0.18) | ecritures=353 interpolees=353 figees=2 pas max=0.514 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(48.88, 6.00, 10.13) pos=(48.74, 6.00, 10.17) avant=(-0.97, -0.26) | ecritures=1312 interpolees=1555 figees=10 pas max=0.253 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(43.82, 6.00, 5.39) pos=(43.86, 6.00, 5.25) avant=(0.26, 0.96) | ecritures=1312 interpolees=1552 figees=13 pas max=0.253 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(50.46, 6.00, 3.39) pos=(50.56, 6.00, 3.49) avant=(0.70, -0.71) | ecritures=503 interpolees=503 figees=2 pas max=0.253 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(50.23, 6.00, 3.19) pos=(50.38, 6.00, 3.31) avant=(0.75, -0.66) | ecritures=1462 interpolees=1705 figees=10 pas max=0.281 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(49.15, 6.00, 10.04) pos=(48.98, 6.00, 10.10) avant=(-0.95, -0.31) | ecritures=1462 interpolees=1702 figees=13 pas max=0.355 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(43.77, 6.00, 5.68) pos=(43.80, 6.00, 5.49) avant=(0.20, 0.98) | ecritures=653 interpolees=653 figees=2 pas max=0.355 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(43.74, 6.00, 5.94) pos=(43.76, 6.00, 5.71) avant=(0.15, 0.99) | ecritures=1612 interpolees=1854 figees=11 pas max=0.346 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(50.02, 6.00, 3.03) pos=(50.21, 6.00, 3.17) avant=(0.78, -0.62) | ecritures=1612 interpolees=1851 figees=14 pas max=0.339 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(49.40, 6.00, 9.93) pos=(49.19, 6.00, 10.02) avant=(-0.93, -0.37) | ecritures=803 interpolees=803 figees=2 pas max=0.246 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(49.71, 6.00, 9.77) pos=(49.56, 6.00, 9.85) avant=(-0.89, -0.46) | ecritures=1762 interpolees=2002 figees=13 pas max=0.421 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(43.72, 6.00, 6.30) pos=(43.72, 6.00, 6.12) avant=(0.04, 1.00) | ecritures=1762 interpolees=1999 figees=16 pas max=0.421 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(49.73, 6.00, 2.84) pos=(49.87, 6.00, 2.93) avant=(0.84, -0.54) | ecritures=953 interpolees=951 figees=4 pas max=0.422 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(49.45, 6.00, 2.69) pos=(49.59, 6.00, 2.77) avant=(0.88, -0.47) | ecritures=1912 interpolees=2152 figees=13 pas max=0.351 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(49.98, 6.00, 9.60) pos=(49.84, 6.00, 9.69) avant=(-0.85, -0.53) | ecritures=1912 interpolees=2149 figees=16 pas max=0.345 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(43.73, 6.00, 6.61) pos=(43.72, 6.00, 6.45) avant=(-0.04, 1.00) | ecritures=1103 interpolees=1100 figees=5 pas max=0.365 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(43.77, 6.00, 6.91) pos=(43.74, 6.00, 6.73) avant=(-0.11, 0.99) | ecritures=2062 interpolees=2298 figees=17 pas max=0.365 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(49.17, 6.00, 2.57) pos=(49.34, 6.00, 2.64) avant=(0.91, -0.40) | ecritures=2062 interpolees=2297 figees=18 pas max=0.411 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(50.22, 6.00, 9.42) pos=(50.08, 6.00, 9.53) avant=(-0.81, -0.59) | ecritures=1253 interpolees=1249 figees=6 pas max=0.365 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(50.45, 6.00, 9.23) pos=(50.34, 6.00, 9.32) avant=(-0.75, -0.66) | ecritures=2212 interpolees=2448 figees=17 pas max=0.342 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(43.82, 6.00, 7.20) pos=(43.79, 6.00, 7.07) avant=(-0.19, 0.98) | ecritures=2212 interpolees=2446 figees=19 pas max=0.358 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(48.89, 6.00, 2.48) pos=(49.02, 6.00, 2.52) avant=(0.95, -0.33) | ecritures=1403 interpolees=1399 figees=6 pas max=0.342 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(48.37, 6.00, 2.36) pos=(48.59, 6.00, 2.40) avant=(0.98, -0.22) | ecritures=2362 interpolees=2598 figees=17 pas max=0.247 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 1) : vivant etat=1 lu=(50.81, 6.00, 8.84) pos=(50.66, 6.00, 9.01) avant=(-0.68, -0.74) | ecritures=2362 interpolees=2596 figees=19 pas max=0.247 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(43.98, 6.00, 7.71) pos=(43.90, 6.00, 7.50) avant=(-0.30, 0.95) | ecritures=1553 interpolees=1549 figees=6 pas max=0.379 m | deplace par le jeu=0
