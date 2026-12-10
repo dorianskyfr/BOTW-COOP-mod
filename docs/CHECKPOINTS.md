@@ -11,7 +11,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 |---|---|---|---|---|---|
 | `ruta-interieur-debut` | ruta | interieur | natural | oui | Ruta, entree de la creature, aucun terminal active |
 | `ruta-apres-gardien-j1` | ruta | avant-mecanisme | prepared | oui | Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 |
-| `ruta-plateforme-ouest-j1` | ruta | avant-mecanisme | prepared | non | Ruta : deux terminaux, J1 sur la plateforme ouest de l'etage 30 face aux roues |
+| `ruta-plateforme-ouest-j1` | ruta | avant-mecanisme | prepared | non | Ruta : deux terminaux, J1 soigne 4/4 coeurs (reprise a l'entree) |
 | `ruta-t2-equipe` | ruta | avant-mecanisme | prepared | non | Ruta, deux terminaux, inventaire de combat prepare |
 | `ruta-t2-naturel` | ruta | avant-mecanisme | natural | non | Ruta, deux terminaux actives, avant la grande roue |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
@@ -422,8 +422,8 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 
 ## ruta-plateforme-ouest-j1
 
-- Ruta : deux terminaux, J1 sur la plateforme ouest de l'etage 30 face aux roues (prepared, ruta, avant-mecanisme), cree le 2026-12-10, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
-- Conditions : Derive de ruta-apres-gardien-j1. J1 marche jusqu'a (-16.62, 30.00, -12.94) aux commandes du jeu, mange six pommes, sauvegarde manuelle. J2 reste a l'entree. Aucun drapeau ni position modifies.
+- Ruta : deux terminaux, J1 soigne 4/4 coeurs (reprise a l'entree) (prepared, ruta, avant-mecanisme), cree le 2026-12-10, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Derive de ruta-apres-gardien-j1. J1 a marche jusqu'a la plateforme ouest (-16.62, 30.00, -12.94) aux commandes du jeu, mange six pommes, sauvegarde manuelle. Le jeu reprend une sauvegarde de Creature divine a l'entree : verifie le 2026-12-10 par un chargement en jeu, J1 en (47.72, 6.00, 6.30). Seul gain : 4/4 coeurs. J2 a l'entree. Aucun drapeau ni position modifies.
 - **J1** : source `build/eden/t_lib_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `fc36e4be718080f6...`), copie SHA-256 `fc36e4be718080f630ede3b88b758f212adeffdd11bfb1674e974e1cc425586f`.
   Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100 (equipe), Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Bow_014 2000 (equipe), NormalArrow 30, ElectricArrow 1 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x22, Item_Cook_C_17 x1.
