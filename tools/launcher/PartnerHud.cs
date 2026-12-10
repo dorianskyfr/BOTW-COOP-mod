@@ -11,6 +11,9 @@ namespace BotwCoopLauncher;
 sealed class PartnerHud : Form
 {
     const string Marker = "HUD1 ";
+    // Partenaires des places 1 et 2 (jeu à 3 ou 4) : HUD2 <place> <joueur> <vie> <max> <mètres> <cap>.
+    const string OtherMarker = "HUD2 ";
+    const int OtherSlots = 2, OtherRowHeight = 24;
     const string NameMarker = "HUDNAME ";
     const string DialogueMarker = "HUDD ";
     const string DialogueRevealMarker = "HUDR ";
@@ -49,6 +52,12 @@ sealed class PartnerHud : Form
     string _nicknameHex = "";
 
     readonly record struct HudSample(int Peer, int Life, int Max, int Meters, int Direction, bool Revived);
+    readonly HudSample[] _others = new HudSample[OtherSlots];
+    // Pseudonymes reçus par joueur (HUDNAME), y compris ceux des partenaires secondaires.
+    readonly Dictionary<int, string> _names = [];
+    // Couleur propre à chaque place : principal, place 1, place 2.
+    static readonly Color[] SlotColors = [Color.FromArgb(116, 218, 210), Color.FromArgb(240, 190, 96), Color.FromArgb(178, 150, 240)];
+    int OtherRows => _others.Count(o => o.Peer > 0);
     sealed record WindowOwner(IntPtr Handle) : IWin32Window;
 
     public static int Run(int pid, int port, string alias)
@@ -128,6 +137,7 @@ sealed class PartnerHud : Form
             return;
         }
         var previous = _sample;
+        var previousOthers = (HudSample[])_others.Clone();
         string previousNickname = _nickname;
         ReadDatagrams();
         ReadDialogueStream();
@@ -172,7 +182,7 @@ sealed class PartnerHud : Form
             return;
         }
         double scale = width * _scale / 128000.0;
-        int panelWidth = (int)(PanelWidth * scale), panelHeight = (int)(PanelHeight * scale);
+        int panelWidth = (int)(PanelWidth * scale), panelHeight = (int)(LogicalHeight * scale);
         var placement = new Rectangle(
             imageX + Math.Min(width * _x / 100, width - panelWidth),
             imageY + Math.Min(height * _y / 100, height - panelHeight),
@@ -188,7 +198,7 @@ sealed class PartnerHud : Form
         }
         if (!Visible)
             Show(new WindowOwner(window));
-        else if (_sample != previous || _nickname != previousNickname)
+        else if (_sample != previous || _nickname != previousNickname || !_others.SequenceEqual(previousOthers))
             Invalidate();
     }
 
@@ -212,12 +222,18 @@ sealed class PartnerHud : Form
             ReadNickname(line[NameMarker.Length..]);
             return;
         }
+        if (line.StartsWith(OtherMarker, StringComparison.Ordinal))
+        {
+            ReadOther(line[OtherMarker.Length..]);
+            return;
+        }
         if (!line.StartsWith(Marker, StringComparison.Ordinal))
             return;
         var payload = line[Marker.Length..];
         if (payload.SequenceEqual("HIDE"))
         {
             _lastSample = 0;
+            Array.Clear(_others);
             return;
         }
         Span<Range> fields = stackalloc Range[6];
@@ -413,11 +429,48 @@ sealed class PartnerHud : Form
         }
     }
 
+    /// <summary>Partenaire secondaire : place 1 ou 2, joueur 0 = place vide. Mêmes bornes que HUD1.</summary>
+    void ReadOther(ReadOnlySpan<char> payload)
+    {
+        Span<Range> fields = stackalloc Range[6];
+        Span<int> values = stackalloc int[6];
+        if (payload.Split(fields, ' ') != fields.Length)
+            return;
+        for (int i = 0; i < fields.Length; i++)
+            if (!int.TryParse(payload[fields[i]], NumberStyles.Integer, CultureInfo.InvariantCulture, out values[i]))
+                return;
+        if (values[0] is < 1 or > OtherSlots || values[1] < 0 || values[2] < -1 || values[3] is < -1 or > 1000
+            || values[4] < -1 || values[5] is < -1 or > 7)
+            return;
+        _others[values[0] - 1] = new(values[1], values[2], values[3], values[4], values[5], false);
+    }
+
+    /// <summary>Nom d'un partenaire secondaire : pseudonyme reçu, sinon « Joueur n ».</summary>
+    string NameOf(int peer) => _names.TryGetValue(peer, out var name) ? name : $"Joueur {peer}";
+
     void ReadNickname(ReadOnlySpan<char> payload)
     {
         int separator = payload.IndexOf(' ');
-        if (separator <= 0 || !int.TryParse(payload[..separator], out int peer) || peer <= 0 || peer != _sample.Peer)
+        if (separator <= 0 || !int.TryParse(payload[..separator], out int peer) || peer <= 0)
             return;
+        if (peer != _sample.Peer)
+        {
+            // Partenaire secondaire : pseudonyme rangé par joueur, effacé par « - ».
+            var otherHex = payload[(separator + 1)..];
+            if (otherHex.SequenceEqual("-"))
+                _names.Remove(peer);
+            else if (otherHex.Length is >= 2 and <= 192)
+            {
+                try
+                {
+                    var otherName = NicknameEncoding.GetString(Convert.FromHexString(otherHex));
+                    if (!otherName.Any(char.IsControl))
+                        _names[peer] = otherName;
+                }
+                catch (Exception e) when (e is FormatException or DecoderFallbackException) { }
+            }
+            return;
+        }
         var hex = payload[(separator + 1)..];
         if (hex.SequenceEqual("-"))
         {
@@ -444,7 +497,7 @@ sealed class PartnerHud : Form
     {
         base.OnPaint(e);
         var g = e.Graphics;
-        g.ScaleTransform((float)Width / PanelWidth, (float)Height / PanelHeight);
+        g.ScaleTransform((float)Width / PanelWidth, (float)Height / LogicalHeight);
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.AntiAliasGridFit;
         var online = _sample.Peer > 0;
@@ -459,7 +512,7 @@ sealed class PartnerHud : Form
         using var detail = new Font("Segoe UI", 11, FontStyle.Regular, GraphicsUnit.Pixel);
         using var ellipsis = new StringFormat { Trimming = StringTrimming.EllipsisCharacter, FormatFlags = StringFormatFlags.NoWrap };
 
-        g.DrawRectangle(border, 0, 0, PanelWidth - 1, PanelHeight - 1);
+        g.DrawRectangle(border, 0, 0, PanelWidth - 1, LogicalHeight - 1);
         g.FillRectangle(accentBrush, 0, 0, 3, PanelHeight);
         g.FillEllipse(accentBrush, 12, 12, 6, 6);
         string name = _alias.Length > 0 ? _alias : _nickname.Length > 0 ? _nickname : online ? $"Joueur {_sample.Peer}" : "Partenaire";
@@ -479,7 +532,30 @@ sealed class PartnerHud : Form
         string status = _sample.Revived ? "Réanimé" : _sample.Life == 0 ? "À terre" :
             online && _sample.Meters < 0 ? "Position indisponible" : "";
         g.DrawString(status, detail, _sample.Revived || _sample.Life == 0 ? heart : mutedText, 12, 52);
+
+        // Partenaires secondaires (jeu à 3 ou 4) : une ligne chacun, couleur de sa place.
+        int row = 0;
+        for (int i = 0; i < _others.Length; i++)
+        {
+            var o = _others[i];
+            if (o.Peer <= 0)
+                continue;
+            float y = PanelHeight + row++ * OtherRowHeight;
+            using var slotBrush = new SolidBrush(SlotColors[i + 1]);
+            g.FillRectangle(slotBrush, 0, y, 3, OtherRowHeight);
+            g.FillEllipse(slotBrush, 12, y + 9, 6, 6);
+            g.DrawString(NameOf(o.Peer), detail, mainText, new RectangleF(24, y + 4, 70, 16), ellipsis);
+            string otherLife = o.Life == 0 ? "À terre" : o.Life > 0 && o.Max > 0 ? $"♥ {Hearts(o.Life)}/{Hearts(o.Max)}" : "♥ —";
+            g.DrawString(otherLife, detail, o.Life == 0 ? heart : mainText, 96, y + 4);
+            string otherMeters = o.Meters >= 0 ? $"{o.Meters} m" : "—";
+            if (o.Direction >= 0)
+                otherMeters += " " + Directions[o.Direction];
+            g.DrawString(otherMeters, detail, mutedText, 152, y + 4);
+        }
     }
+
+    /// <summary>Hauteur logique du panneau : bloc du partenaire principal et une ligne par partenaire secondaire.</summary>
+    int LogicalHeight => PanelHeight + OtherRows * OtherRowHeight;
 
     static string Hearts(int quarters) => (quarters / 4m).ToString("0.##", French);
 

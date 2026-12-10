@@ -31,6 +31,36 @@ namespace coop::status {
         float s_MealPrevTime = -1.0f;
         int s_MealLogs = 0;
 
+        /* Ligne du panneau pour le partenaire de la place slot : vie fraiche (moins de 4 s), distance et
+           cap (huitiemes de tour, 0 = nord) depuis le joueur local. */
+        HudPartner HudPartnerAt(int slot, std::uint64_t now, const coop::game::PlayerState* player) {
+            HudPartner out;
+            const auto& remote = coop::session::g_Remotes[slot];
+            const auto& lifeState = g_LifeBySlot[slot];
+            out.m_Peer = remote.Id();
+            if (out.m_Peer == 0)
+                return out;
+            const bool haveLife = lifeState.m_From.load() == out.m_Peer && now - lifeState.m_At.load() < 4000;
+            out.m_Life = haveLife ? lifeState.m_Life.load() : -1;
+            out.m_MaxLife = haveLife ? lifeState.m_Max.load() : -1;
+            coop::session::Sample prev, last;
+            std::uint64_t updates = 0;
+            if (player != nullptr && remote.Snapshot(prev, last, updates)) {
+                const float dx = last.m_Mtx[3] - player->m_Pos[0];
+                const float dy = last.m_Mtx[7] - player->m_Pos[1];
+                const float dz = last.m_Mtx[11] - player->m_Pos[2];
+                const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+                if (std::isfinite(distance) && distance < 200000.0f) {
+                    out.m_Meters = static_cast<int>(std::lround(distance));
+                    if (dx * dx + dz * dz >= 1.0f) {
+                        constexpr float OctantsPerRadian = 1.27323954f;
+                        out.m_Direction = (static_cast<int>(std::lround(std::atan2(dx, -dz) * OctantsPerRadian)) + 8) % 8;
+                    }
+                }
+            }
+            return out;
+        }
+
         void PublishDesktopHud(int localLife) {
             if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) == 0)
                 return;
@@ -55,32 +85,22 @@ namespace coop::status {
                 return;
             }
 
-            const int peer = coop::session::g_Remote.Id();
-            const auto lifeAt = g_RemoteLifeAt.load();
-            const bool haveLife = peer != 0 && g_RemoteLifeFrom.load() == peer && now - lifeAt < 4000;
-            const int life = haveLife ? g_RemoteLife.load() : -1;
-            const int maxLife = haveLife ? g_RemoteMax.load() : -1;
-            const auto revivedAt = g_RemoteRevivedAt.load();
-            const bool revived = peer != 0 && revivedAt != 0 && now - revivedAt < 4500;
-            int meters = -1;
-            int direction = -1;
             coop::game::PlayerState player;
-            coop::session::Sample prev, last;
-            std::uint64_t updates = 0;
-            if (peer != 0 && coop::game::ReadPlayer(player) && coop::session::g_Remote.Snapshot(prev, last, updates)) {
-                const float dx = last.m_Mtx[3] - player.m_Pos[0];
-                const float dy = last.m_Mtx[7] - player.m_Pos[1];
-                const float dz = last.m_Mtx[11] - player.m_Pos[2];
-                const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
-                if (std::isfinite(distance) && distance < 200000.0f) {
-                    meters = static_cast<int>(std::lround(distance));
-                    if (dx * dx + dz * dz >= 1.0f) {
-                        constexpr float OctantsPerRadian = 1.27323954f;
-                        direction = (static_cast<int>(std::lround(std::atan2(dx, -dz) * OctantsPerRadian)) + 8) % 8;
-                    }
-                }
-            }
-            g_Hud.Store({now, true, peer, life, maxLife, meters, direction, revived});
+            const bool havePlayer = coop::game::ReadPlayer(player);
+            HudSample sample {};
+            sample.m_TimeMs = now;
+            sample.m_Visible = true;
+            const HudPartner primary = HudPartnerAt(0, now, havePlayer ? &player : nullptr);
+            sample.m_Peer = primary.m_Peer;
+            sample.m_Life = primary.m_Life;
+            sample.m_MaxLife = primary.m_MaxLife;
+            sample.m_Meters = primary.m_Meters;
+            sample.m_Direction = primary.m_Direction;
+            const auto revivedAt = g_RemoteRevivedAt.load();
+            sample.m_Revived = primary.m_Peer != 0 && revivedAt != 0 && now - revivedAt < 4500;
+            for (int slot = 1; slot < coop::session::MaxRemotePlayers; slot++)
+                sample.m_Others[slot - 1] = HudPartnerAt(slot, now, havePlayer ? &player : nullptr);
+            g_Hud.Store(sample);
             shown = true;
         }
 

@@ -1,0 +1,48 @@
+﻿# 2026-12-10 : non-regression a deux, deux instances Eden reelles, branche feature/multiplayer-4 (7a5e5f0), Ruta (t_mp4_1, t_mp4_2).
+
+# J1 (build 7a5e5f0, COOP_REMOTE_PAD)
+[botw-coop] net: session 1/2 joueurs, 0 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 79542 us (12.5 img/s), mediane 32657 us, P95 138591 us, max 4935530 us | plugin moyen 98 us, mediane 104 us, P95 180 us, max 5002 us | lectures refusees 293
+[botw-coop] net: session 2/2 joueurs, 0 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 78279 us (12.7 img/s), mediane 120381 us, P95 138450 us, max 148865 us | plugin moyen 112 us, mediane 97 us, P95 191 us, max 313 us | lectures refusees 293
+[botw-coop] messages : "Joueur 2 a rejoint la partie"
+[botw-coop] perf: 900 images, intervalle moyen 78548 us (12.7 img/s), mediane 66954 us, P95 140333 us, max 340463 us | plugin moyen 471 us, mediane 258 us, P95 1033 us, max 11552 us | lectures refusees 293
+[botw-coop] acteur distant : CREE apres 2 images, acteur=21b45afd80 nom="CoopPlayer" pos=(48.00, 6.28, 3.00)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sword_027" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Bow_001" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sheath_027" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] acteur distant : vivant etat=1 lu=(48.00, 6.28, 3.00) pos=(48.00, 6.28, 3.00) avant=(1.00, 0.00) | ecritures=71 interpolees=449 figees=21 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(48.00, 6.28, 3.00) pos=(48.00, 6.28, 3.00) avant=(1.00, 0.00) | ecritures=221 interpolees=599 figees=21 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(48.00, 6.28, 3.00) pos=(48.00, 6.28, 3.00) avant=(1.00, 0.00) | ecritures=371 interpolees=749 figees=21 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(52.83, 6.00, 3.00) pos=(52.83, 6.00, 3.00) avant=(1.00, 0.00) | ecritures=521 interpolees=891 figees=29 pas max=0.892 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(52.83, 6.00, 3.00) pos=(52.83, 6.00, 3.00) avant=(1.00, 0.00) | ecritures=671 interpolees=1041 figees=29 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(52.74, 6.00, 3.06) pos=(52.74, 6.00, 3.06) avant=(-0.84, 0.54) | ecritures=821 interpolees=1191 figees=29 pas max=0.064 m | deplace par le jeu=0
+[botw-coop] perf: 900 images, intervalle moyen 78142 us (12.7 img/s), mediane 111766 us, P95 141105 us, max 164144 us | plugin moyen 923 us, mediane 730 us, P95 1171 us, max 11812 us | lectures refusees 293
+[botw-coop] acteur distant : vivant etat=1 lu=(52.74, 6.00, 3.06) pos=(52.74, 6.00, 3.06) avant=(-0.84, 0.54) | ecritures=971 interpolees=1341 figees=29 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(52.74, 6.00, 3.06) pos=(52.74, 6.00, 3.06) avant=(-0.84, 0.54) | ecritures=1121 interpolees=1490 figees=30 pas max=0.000 m | deplace par le jeu=0
+# J2 (build 7a5e5f0, COOP_REMOTE_PAD)
+[botw-coop] net: session 2/2 joueurs, 0 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 79889 us (12.5 img/s), mediane 32642 us, P95 138909 us, max 5363054 us | plugin moyen 85 us, mediane 94 us, P95 149 us, max 4862 us | lectures refusees 293
+[botw-coop] messages : "Joueur 1 a rejoint la partie"
+[botw-coop] perf: 900 images, intervalle moyen 78455 us (12.7 img/s), mediane 50376 us, P95 139510 us, max 298321 us | plugin moyen 393 us, mediane 179 us, P95 893 us, max 14250 us | lectures refusees 293
+[botw-coop] acteur distant : CREE apres 2 images, acteur=21b0562358 nom="CoopPlayer" pos=(47.72, 6.00, 6.30)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=93 interpolees=680 figees=16 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=243 interpolees=829 figees=17 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=393 interpolees=979 figees=17 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=543 interpolees=1129 figees=17 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=693 interpolees=1279 figees=17 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] perf: 900 images, intervalle moyen 78165 us (12.7 img/s), mediane 37158 us, P95 138787 us, max 290497 us | plugin moyen 765 us, mediane 716 us, P95 1078 us, max 5351 us | lectures refusees 293
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=843 interpolees=1424 figees=22 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=993 interpolees=1574 figees=22 pas max=0.000 m | deplace par le jeu=0
+[botw-coop] acteur distant : vivant etat=1 lu=(47.72, 6.00, 6.30) pos=(47.72, 6.00, 6.30) avant=(-0.94, 0.34) | ecritures=1143 interpolees=1722 figees=24 pas max=0.000 m | deplace par le jeu=0

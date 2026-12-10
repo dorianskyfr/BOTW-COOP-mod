@@ -91,8 +91,42 @@ namespace coop::net_probe {
         };
 
         Api s_Api {};
-        int s_NicknameFrom = 0;
-        char s_NicknameHex[coop::config::MaxNicknameHex + 1] = {};
+        /* Pseudonymes des autres joueurs (NICK <id> <hex>), un par identifiant reseau : efface au depart du
+           joueur et a la fin de la liaison, pour qu'un identifiant reutilise ne reprenne pas l'ancien nom. */
+        struct Nickname {
+            int m_Id = 0;
+            char m_Hex[coop::config::MaxNicknameHex + 1] = {};
+        };
+        Nickname s_Nicknames[coop::session::MaxRemotePlayers + 1];
+
+        const char* NicknameOf(int id) {
+            for (const auto& n : s_Nicknames)
+                if (id > 0 && n.m_Id == id)
+                    return n.m_Hex;
+            return "-";
+        }
+
+        void ForgetNickname(int id) {
+            for (auto& n : s_Nicknames)
+                if (n.m_Id == id)
+                    n = Nickname {};
+        }
+
+        void SetNickname(int id, const char* hex) {
+            Nickname* free = nullptr;
+            for (auto& n : s_Nicknames) {
+                if (n.m_Id == id) {
+                    free = &n;
+                    break;
+                }
+                if (n.m_Id == 0 && free == nullptr)
+                    free = &n;
+            }
+            if (free == nullptr)
+                free = &s_Nicknames[0]; /* table pleine (identifiants anciens) : on remplace le premier */
+            free->m_Id = id;
+            std::strcpy(free->m_Hex, hex);
+        }
 
         template<typename T>
         bool Resolve(T& out, const char* name) {
@@ -245,9 +279,24 @@ namespace coop::net_probe {
             }
             if (fd >= 0 && sample.m_Visible && sample.m_Peer > 0) {
                 char name[224];
-                const int length = std::snprintf(name, sizeof(name), "HUDNAME %d %s", sample.m_Peer,
-                    sample.m_Peer == s_NicknameFrom ? s_NicknameHex : "-");
+                const int length = std::snprintf(name, sizeof(name), "HUDNAME %d %s", sample.m_Peer, NicknameOf(sample.m_Peer));
                 s_Api.m_Send(fd, name, static_cast<std::size_t>(length), 0);
+            }
+            /* Partenaires des places 1 et 2 (jeu a 3 ou 4) : HUD2 <place> <joueur> <vie> <max> <metres> <cap> ;
+               joueur 0 = place vide. Un panneau plus ancien ignore ces lignes. */
+            if (fd >= 0 && sample.m_Visible) {
+                for (int k = 0; k < coop::session::MaxRemotePlayers - 1; k++) {
+                    const auto& o = sample.m_Others[k];
+                    char line[96];
+                    const int n = std::snprintf(line, sizeof(line), "HUD2 %d %d %d %d %d %d", k + 1, o.m_Peer, o.m_Life,
+                        o.m_MaxLife, o.m_Meters, o.m_Direction);
+                    s_Api.m_Send(fd, line, static_cast<std::size_t>(n), 0);
+                    if (o.m_Peer > 0) {
+                        char name[224];
+                        const int length = std::snprintf(name, sizeof(name), "HUDNAME %d %s", o.m_Peer, NicknameOf(o.m_Peer));
+                        s_Api.m_Send(fd, name, static_cast<std::size_t>(length), 0);
+                    }
+                }
             }
         }
 
@@ -316,8 +365,10 @@ namespace coop::net_probe {
             for (auto& remote : coop::session::g_Remotes)
                 remote.SetInactive();
             coop::session::g_Slots.Clear();
-            s_NicknameFrom = 0;
-            coop::status::g_RemoteLifeFrom.store(0);
+            for (auto& n : s_Nicknames)
+                n = Nickname {};
+            for (auto& life : coop::status::g_LifeBySlot)
+                life.m_From.store(0);
             coop::status::g_RemoteRevivedAt.store(0);
             coop::champion_fx::ClearRemote();
             Logging.Log("[botw-coop] net: liaison fermee (%s), reconnexion automatique", why);
@@ -409,21 +460,15 @@ namespace coop::net_probe {
             return nameSize != 0 && name[nameSize] == '\0';
         }
 
-        /* Message d'un partenaire secondaire (place 1 ou 2) : ignore par les systemes encore prevus pour un
-           seul partenaire. Un identifiant sans place (pas encore de position) passe, comme a deux joueurs. */
-        bool FromSecondary(int id) {
-            return coop::session::g_Slots.Find(id) > 0;
-        }
-
         /* Depart d'un partenaire (BYE, ou absent du ROSTER) : les autres gardent leur place. Si le principal
            part, le partenaire promu en place 0 (remote_slots.hpp) reprend avec sa prochaine position. */
         void ForgetPartner(int id) {
             if (id <= 0)
                 return;
-            if (s_NicknameFrom == id)
-                s_NicknameFrom = 0;
-            if (id == coop::status::g_RemoteLifeFrom.load())
-                coop::status::g_RemoteLifeFrom.store(0);
+            ForgetNickname(id);
+            for (auto& life : coop::status::g_LifeBySlot)
+                if (life.m_From.load() == id)
+                    life.m_From.store(0);
             int promotedFrom = -1;
             const int slot = coop::session::g_Slots.Release(id, promotedFrom);
             bool wasActive = false;
@@ -433,12 +478,17 @@ namespace coop::net_probe {
                 coop::anim_state::g_Remotes[slot].store(coop::anim_state::Ground);
                 for (auto& piece : coop::gear::g_RemoteBySlot[slot])
                     piece.store(0);
+                for (auto& object : coop::weapons::g_RemoteBySlot[slot])
+                    object.Write({});
             }
             if (promotedFrom > 0) {
                 coop::session::g_Remotes[promotedFrom].SetInactive();
                 coop::anim_state::g_Remotes[promotedFrom].store(coop::anim_state::Ground);
                 for (int k = 0; k < coop::gear::Slots; k++)
                     coop::gear::g_RemoteBySlot[0][k].store(coop::gear::g_RemoteBySlot[promotedFrom][k].exchange(0));
+                /* Armes : renvoyees a 10 Hz, la place 0 les recoit a l'envoi suivant ; l'ancienne rangee est videe. */
+                for (auto& object : coop::weapons::g_RemoteBySlot[promotedFrom])
+                    object.Write({});
                 Logging.Log("[botw-coop] net: J%d devient le partenaire principal", coop::session::g_Slots.Owner(0));
             }
             if (slot == 0)
@@ -507,18 +557,18 @@ namespace coop::net_probe {
                 coop::anim_state::g_Remotes[slot].store(anim < coop::anim_state::Count ? static_cast<std::uint8_t>(anim) : 0);
                 remote.Push(id, m, stage, coop::clock::NowMs());
             } else if (int hpLife = 0, hpMax = 0; std::sscanf(line, "HP %d %d %d", &id, &hpLife, &hpMax) == 3) {
-                /* Coeurs affiches : partenaire principal seulement (un seul jeu de valeurs pour l'instant). */
-                if (FromSecondary(id))
-                    return;
                 /* Bornes (quarts de coeur ; borne choisie, bien au-dessus du jeu) : status.cpp calcule
                    max * 2 / 5, qui debordait avec un maximum enorme (audit Codex 2026-11-16). */
                 if (hpLife < 0 || hpMax <= 0 || hpMax > 1000 || hpLife > hpMax + 1000)
                     return;
-                coop::status::g_RemoteLife.store(hpLife);
-                coop::status::g_RemoteMax.store(hpMax);
+                /* Coeurs ranges a la place de l'emetteur (sans place : place 0, comme a deux joueurs). */
+                const int found = coop::session::g_Slots.Find(id);
+                auto& life = coop::status::g_LifeBySlot[found > 0 ? found : 0];
+                life.m_Life.store(hpLife);
+                life.m_Max.store(hpMax);
                 if (coop::config::g_DesktopHudPort.load(std::memory_order_relaxed) != 0) {
-                    coop::status::g_RemoteLifeAt.store(coop::clock::NowMs());
-                    coop::status::g_RemoteLifeFrom.store(id);
+                    life.m_At.store(coop::clock::NowMs());
+                    life.m_From.store(id);
                 }
             } else if (coop::weapons::Gift gift; std::sscanf(line, "GIFT %d %47s %d %x %d", &id, gift.m_Name, &gift.m_Value,
                            &gift.m_BonusFlags, &gift.m_BonusValue) >= 3) {
@@ -711,9 +761,11 @@ namespace coop::net_probe {
                 float* o = p.m_Rel;
                 if (std::sscanf(line, "WPN %d %d %x %f %f %f %f %f %f %f %f %f %f %f %f", &id, &slot, &crc,
                         &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7], &o[8], &o[9], &o[10], &o[11]) == 15
-                    && slot >= 0 && slot < coop::weapons::Slots && SaneMtx(o, 1000.0f) && !FromSecondary(id)) {
+                    && slot >= 0 && slot < coop::weapons::Slots && SaneMtx(o, 1000.0f)) {
+                    /* Rangee a la place de l'emetteur (sans place : place 0, comme a deux joueurs). */
                     p.m_Crc = crc;
-                    coop::weapons::g_Remote[slot].Write(p);
+                    const int found = coop::session::g_Slots.Find(id);
+                    coop::weapons::g_RemoteBySlot[found > 0 ? found : 0][slot].Write(p);
                 }
             } else if (std::sscanf(line, "STATEEND %d", &id) == 1) {
                 Logging.Log("[botw-coop] net: etat complet recu du serveur (%d drapeaux en memoire chez lui)", id);
@@ -887,8 +939,7 @@ namespace coop::net_probe {
                 if (Live() && std::sscanf(line, "NICK %d %192s%n", &id, nickname, &end) == 2
                     && line[end] == '\0' && id > 0 && id != coop::session::g_LocalId
                     && coop::config::IsNicknameHex(nickname)) {
-                    s_NicknameFrom = id;
-                    std::strcpy(s_NicknameHex, nickname);
+                    SetNickname(id, nickname);
                 }
             } else if (std::strcmp(line, "WELCOME") == 0) {
                 /* Mot de passe accepte (ou relais sans mot de passe) : on entre dans la session. */

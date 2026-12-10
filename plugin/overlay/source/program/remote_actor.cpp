@@ -177,14 +177,14 @@ namespace coop::remote_actor {
             p.s_UpgradeFrame = 0;
         }
 
-        /* Pieces portees par le pantin : armure pour chaque place ; armes et pouvoirs des Prodiges,
+        /* Pieces portees par le pantin : armure et armes pour chaque place ; pouvoirs des Prodiges,
            place 0 seulement. */
         void RemovePrimaryParts(const Puppet& p, bool deleteActors) {
             coop::gear::RemoveAll(SlotOf(p), deleteActors);
+            coop::weapons::RemoveAll(SlotOf(p), deleteActors);
             if (!IsPrimary(p))
                 return;
             coop::champion_fx::ForgetPuppet();
-            coop::weapons::RemoveAll(deleteActors);
         }
 
         const char* WantedSequence(const Puppet& p) {
@@ -714,9 +714,9 @@ namespace coop::remote_actor {
                         if (IsPuppet(p) && coop::gear::OnFramePuppet(SlotOf(p), p.s_Actor, target, p.s_Sequence, sequencePlayed)
                             && p.s_Sequence != nullptr)
                             coop::game::PlayActorSequence(p.s_Actor, p.s_Sequence);
-                        /* Armes, bouclier, arc : poses dans le repere du pantin (weapons.hpp). */
-                        if (primary && IsPuppet(p))
-                            coop::weapons::OnFramePuppet(target);
+                        /* Armes, bouclier, arc : poses dans le repere du pantin (weapons.hpp, une rangee par place). */
+                        if (IsPuppet(p))
+                            coop::weapons::OnFramePuppet(SlotOf(p), target);
                     }
 
                     if (primary && IsPuppet(p))

@@ -58,8 +58,10 @@ namespace coop::weapons {
 
     /* Ecrit par le fil du jeu (objets du joueur local), lu par le fil reseau. */
     inline PoseSlot g_Local[Slots];
-    /* Ecrit par le fil reseau (messages WPN du partenaire), lu par le fil du jeu. */
-    inline PoseSlot g_Remote[Slots];
+    /* Ecrit par le fil reseau (messages WPN de chaque partenaire, ranges a sa place : remote_slots.hpp),
+       lu par le fil du jeu. g_Remote : place 0, partenaire principal. */
+    inline PoseSlot g_RemoteBySlot[coop::session::MaxRemotePlayers][Slots];
+    inline PoseSlot (&g_Remote)[Slots] = g_RemoteBySlot[0];
 
     /*
      * Dons (NOTES 5.38, plus envoyes depuis 5.95, encore recus d'un plugin plus ancien) : GIFT <nom>
@@ -122,10 +124,10 @@ namespace coop::weapons {
     /* Essai (COOP_TEST_REMOVE_EQUIPPED) : appuis du bouton d'essai 46, lus par le fil du jeu. */
     inline std::atomic<int> g_TestRemoveEquipped { 0 };
 
-    /* Objets du partenaire, poses sur le pantin (puppetMtx : sa matrice de cette image). */
-    void OnFramePuppet(const float puppetMtx[12]);
+    /* Objets du partenaire de la place owner, poses sur son pantin (puppetMtx : sa matrice de cette image). */
+    void OnFramePuppet(int owner, const float puppetMtx[12]);
 
-    /* Le pantin disparait (ou le partenaire part) : retire les objets crees. */
-    void RemoveAll(bool deleteActors);
+    /* Le pantin de la place owner disparait (ou le partenaire part) : retire ses objets. */
+    void RemoveAll(int owner, bool deleteActors);
 
 }

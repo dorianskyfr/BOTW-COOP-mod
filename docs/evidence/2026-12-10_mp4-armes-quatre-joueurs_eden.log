@@ -1,0 +1,230 @@
+﻿# 2026-12-10 essai mp4q : deux instances Eden reelles (J1, J2) + deux partenaires simules (J3, J4) qui portent l'armure et les armes de J1 (tools/fake_partners.py --gear --follow 1), relais --max-players 4, Ruta.
+# Simulation partielle : J3 et J4 n'ont pas de jeu.
+
+# J1
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 79493 us (12.5 img/s), mediane 32581 us, P95 138242 us, max 4695445 us | plugin moyen 96 us, mediane 98 us, P95 178 us, max 4410 us | lectures refusees 293
+[botw-coop] perf: 900 images, intervalle moyen 78720 us (12.7 img/s), mediane 51274 us, P95 139397 us, max 289543 us | plugin moyen 352 us, mediane 170 us, P95 822 us, max 16780 us | lectures refusees 293
+[botw-coop] net: session 3/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] net: session 4/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] acteur distant : CREE apres 2 images, acteur=21b402a320 nom="CoopPlayer" pos=(48.00, 6.28, 3.00)
+[botw-coop] acteur distant (place 1) : CREE apres 2 images, acteur=21b3fa8288 nom="CoopPlayer" pos=(47.92, 6.00, 3.31)
+[botw-coop] acteur distant (place 2) : CREE apres 2 images, acteur=21b3fb1918 nom="CoopPlayer" pos=(47.52, 6.00, 9.30)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sword_027" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 1)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sheath_027" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Bow_001" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] perf: 900 images, intervalle moyen 78027 us (12.8 img/s), mediane 111660 us, P95 142051 us, max 166542 us | plugin moyen 1025 us, mediane 818 us, P95 1274 us, max 12075 us | lectures refusees 293
+[botw-coop] perf: 900 images, intervalle moyen 78039 us (12.8 img/s), mediane 111460 us, P95 141247 us, max 151231 us | plugin moyen 1033 us, mediane 880 us, P95 1259 us, max 12629 us | lectures refusees 293
+[botw-coop] messages : "Joueur 3 a quitté la partie"
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: session 3/4 joueurs, 2 partenaire(s) affiches
+[botw-coop] armes du partenaire (place 1) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 1) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 1) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] perf: 900 images, intervalle moyen 77996 us (12.8 img/s), mediane 96828 us, P95 143020 us, max 163761 us | plugin moyen 894 us, mediane 873 us, P95 1273 us, max 3435 us | lectures refusees 293
+[botw-coop] messages : "Joueur 4 a quitté la partie"
+[botw-coop] net: J4 a quitte la session
+[botw-coop] net: session 2/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] armes du partenaire (place 2) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 2) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 2) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+# J2
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 79238 us (12.6 img/s), mediane 32743 us, P95 139370 us, max 4747163 us | plugin moyen 95 us, mediane 96 us, P95 175 us, max 5559 us | lectures refusees 293
+[botw-coop] monde : drapeau FirstTouchdown (plateau quitte) = 1 ; a 0, le jeu ne declenche aucune lune de sang
+[botw-coop] net: session 3/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] net: session 4/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 78538 us (12.7 img/s), mediane 50157 us, P95 139668 us, max 351263 us | plugin moyen 508 us, mediane 285 us, P95 982 us, max 19809 us | lectures refusees 293
+[botw-coop] acteur distant : CREE apres 1 images, acteur=21b02adff0 nom="CoopPlayer" pos=(47.72, 6.00, 6.30)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b02ad358 nom="CoopPlayer" pos=(45.50, 6.00, 4.28)
+[botw-coop] acteur distant (place 2) : CREE apres 1 images, acteur=21b02aec88 nom="CoopPlayer" pos=(49.94, 6.00, 8.32)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 1) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 1) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 1) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b02ad358 nom="CoopPlayer" pos=(49.83, 6.00, 4.17)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 2) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 2) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 2) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] acteur distant (place 2) : CREE apres 1 images, acteur=21b02aec88 nom="CoopPlayer" pos=(49.95, 6.00, 4.30)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 1) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 1) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 1) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b02ad358 nom="CoopPlayer" pos=(49.86, 6.00, 4.20)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 2) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 2) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 2) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] acteur distant (place 2) : CREE apres 1 images, acteur=21b02aec88 nom="CoopPlayer" pos=(49.82, 6.00, 4.16)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 1) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 1) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 1) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b02ad358 nom="CoopPlayer" pos=(49.83, 6.00, 4.17)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 1) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] armes du partenaire (place 2) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 2) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 2) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] acteur distant (place 2) : CREE apres 1 images, acteur=21b02aec88 nom="CoopPlayer" pos=(49.85, 6.00, 4.19)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sword_003" CREE apres 5 images (objet 0)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Bow_014" CREE apres 5 images (objet 1)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Shield_002" CREE apres 5 images (objet 2)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Sheath_003" CREE apres 5 images (objet 3)
+[botw-coop] armes du partenaire (place 2) : "CoopWeapon_Weapon_Quiver_001" CREE apres 5 images (objet 4)
+[botw-coop] perf: 900 images, intervalle moyen 78018 us (12.8 img/s), mediane 110756 us, P95 138133 us, max 182750 us | plugin moyen 941 us, mediane 860 us, P95 1290 us, max 7049 us | lectures refusees 293
+[botw-coop] perf: 900 images, intervalle moyen 78031 us (12.8 img/s), mediane 119289 us, P95 143460 us, max 150842 us | plugin moyen 866 us, mediane 840 us, P95 1279 us, max 3391 us | lectures refusees 293
+[botw-coop] messages : "Joueur 3 a quitté la partie"
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: session 3/4 joueurs, 2 partenaire(s) affiches
+[botw-coop] armes du partenaire (place 1) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 1) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 1) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 1) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] messages : "Joueur 4 a quitté la partie"
+[botw-coop] net: J4 a quitte la session
+[botw-coop] net: session 2/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] armes du partenaire (place 2) : objet 0 (CoopWeapon_Weapon_Sword_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 1 (CoopWeapon_Weapon_Bow_014) retire
+[botw-coop] armes du partenaire (place 2) : objet 2 (CoopWeapon_Weapon_Shield_002) retire
+[botw-coop] armes du partenaire (place 2) : objet 3 (CoopWeapon_Weapon_Sheath_003) retire
+[botw-coop] armes du partenaire (place 2) : objet 4 (CoopWeapon_Weapon_Quiver_001) retire
+[botw-coop] perf: 900 images, intervalle moyen 78034 us (12.8 img/s), mediane 94186 us, P95 143265 us, max 161776 us | plugin moyen 821 us, mediane 813 us, P95 1177 us, max 1706 us | lectures refusees 293
+
+# Faux joueurs :
+faux joueur 1 : identifiant 3
+faux joueur 2 : identifiant 4
+[faux J3] ROSTER 4 1 2 3
+[faux J3] WELCOME
+[faux J3] ROSTER 4 1 2 3 4
+[faux J3] MTX n.1 en (50.7, 6.0, 6.4) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1 en (44.7, 6.0, 6.2) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.101 en (45.0, 6.0, 5.1) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.101 en (50.5, 6.0, 7.5) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.201 en (45.6, 6.0, 4.2) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.201 en (49.8, 6.0, 8.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.301 en (46.5, 6.0, 3.6) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.301 en (48.9, 6.0, 9.0) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.401 en (47.6, 6.0, 3.3) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.401 en (47.8, 6.0, 9.3) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.501 en (46.7, 6.0, 9.1) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.501 en (48.7, 6.0, 3.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.601 en (45.8, 6.0, 8.6) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.601 en (49.7, 6.0, 4.0) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.701 en (50.4, 6.0, 4.9) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.701 en (45.1, 6.0, 7.7) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.801 en (50.7, 6.0, 5.9) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.801 en (44.7, 6.0, 6.7) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.901 en (50.6, 6.0, 7.1) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.901 en (44.8, 6.0, 5.5) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1001 en (50.1, 6.0, 8.1) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1001 en (45.3, 6.0, 4.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1101 en (49.3, 6.0, 8.8) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1101 en (46.1, 6.0, 3.8) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1201 en (48.3, 6.0, 9.2) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1201 en (47.2, 6.0, 3.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1301 en (47.2, 6.0, 9.3) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1301 en (48.3, 6.0, 3.4) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1401 en (46.1, 6.0, 8.8) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1401 en (49.3, 6.0, 3.8) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1501 en (50.1, 6.0, 4.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1501 en (45.3, 6.0, 8.1) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.1601 en (50.6, 6.0, 5.5) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1601 en (44.8, 6.0, 7.0) scene MainFieldDungeon/RemainsWater
+[faux J3] depart
+[faux J4] MTX n.1701 en (50.7, 6.0, 6.7) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1801 en (45.1, 6.0, 4.9) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1901 en (49.6, 6.0, 8.6) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.2001 en (46.8, 6.0, 3.5) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.2101 en (47.6, 6.0, 9.3) scene MainFieldDungeon/RemainsWater
+[faux J4] depart
+fin : joueur reel J1

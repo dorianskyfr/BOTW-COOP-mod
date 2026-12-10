@@ -3,6 +3,7 @@
 #include <atomic>
 #include <cstdint>
 
+#include "remote_slots.hpp"
 #include "seqvalue.hpp"
 
 /*
@@ -20,12 +21,29 @@ namespace coop::status {
     inline std::atomic<int> g_LocalLife { -1 };
     inline std::atomic<int> g_LocalMax { -1 };
 
-    /* Vie annoncee par le partenaire (fil reseau -> fil du jeu). */
-    inline std::atomic<int> g_RemoteLife { -1 };
-    inline std::atomic<int> g_RemoteMax { -1 };
-    inline std::atomic<int> g_RemoteLifeFrom { 0 };
-    inline std::atomic<std::uint64_t> g_RemoteLifeAt { 0 };
+    /* Vie annoncee par chaque partenaire, rangee a sa place (remote_slots.hpp ; fil reseau -> fil du jeu).
+       g_Remote* : place 0, partenaire principal. */
+    struct PartnerLife {
+        std::atomic<int> m_Life { -1 };
+        std::atomic<int> m_Max { -1 };
+        std::atomic<int> m_From { 0 };
+        std::atomic<std::uint64_t> m_At { 0 };
+    };
+    inline PartnerLife g_LifeBySlot[coop::session::MaxRemotePlayers];
+    inline std::atomic<int>& g_RemoteLife = g_LifeBySlot[0].m_Life;
+    inline std::atomic<int>& g_RemoteMax = g_LifeBySlot[0].m_Max;
+    inline std::atomic<int>& g_RemoteLifeFrom = g_LifeBySlot[0].m_From;
+    inline std::atomic<std::uint64_t>& g_RemoteLifeAt = g_LifeBySlot[0].m_At;
     inline std::atomic<std::uint64_t> g_RemoteRevivedAt { 0 };
+
+    /* Partenaire affiche dans le panneau Windows : ligne HUD1 (principal), HUD2 (places 1 et 2). */
+    struct HudPartner {
+        int m_Peer = 0;
+        int m_Life = -1;
+        int m_MaxLife = -1;
+        int m_Meters = -1;
+        int m_Direction = -1;
+    };
 
     struct HudSample {
         std::uint64_t m_TimeMs = 0;
@@ -36,6 +54,7 @@ namespace coop::status {
         int m_Meters = -1;
         int m_Direction = -1;
         bool m_Revived = false;
+        HudPartner m_Others[coop::session::MaxRemotePlayers - 1];
     };
     inline coop::SeqValue<HudSample> g_Hud;
 
