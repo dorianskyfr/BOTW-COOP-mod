@@ -1113,6 +1113,10 @@ def main():
                         client.pilot = True
                         client.pid = next_pilot_id
                         next_pilot_id += 1
+                        if entered(client):
+                            # Le lanceur lit ainsi les membres de la session (et leurs NICK, deja envoyes).
+                            members = sorted(c.pid for c in session_players())
+                            send(client, f"ROSTER {args.max_players}{''.join(f' {pid}' for pid in members)}\n")
                 elif len(parts) == 2 and parts[0] == "NICK" and not client.pilot:
                     # Extension facultative de v7. Le nom appartient à la connexion, pas au profil sauvegardé.
                     if not 2 <= len(parts[1]) <= 192:

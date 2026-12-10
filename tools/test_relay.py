@@ -740,7 +740,9 @@ def player_limit_tests(check):
                 p.take("ROSTER ")
             pilot = Fake(port, version=None)
             pilot.send("PILOT")
-            time.sleep(0.2)
+            line = pilot.expect("ROSTER ")
+            check(f"{limit} joueurs : un outil de diagnostic recoit les membres en entrant",
+                  line == f"ROSTER {limit} " + " ".join(map(str, ids)), line)
             extra = Fake(port)
             refused = extra.closed()
             check(f"{limit} joueurs : un joueur de plus recoit FULL {limit} et la liaison est fermee",
