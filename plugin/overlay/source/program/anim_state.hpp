@@ -4,6 +4,8 @@
 #include <cstddef>
 #include <cstdint>
 
+#include "remote_slots.hpp"
+
 /*
  * Etat d'animation du joueur local, envoye avec sa position (message MTX, 13e valeur),
  * pour que le pantin de l'autre joueur montre escalade, nage, vol plane, chute, surf.
@@ -40,8 +42,11 @@ namespace coop::anim_state {
     /* Nom de la sequence du pantin pour un etat recu (nullptr pour Ground). */
     const char* PuppetSequence(std::uint8_t category);
 
-    /* Etat annonce par le joueur distant (fil reseau -> fil du jeu). */
-    inline std::atomic<std::uint8_t> g_Remote { Ground };
+    /* Etat annonce par chaque partenaire distant, par place (remote_slots.hpp ; fil reseau -> fil du
+       jeu). g_Remote : place 0, partenaire principal. Ground vaut 0 : initialisation a zero. */
+    inline std::atomic<std::uint8_t> g_Remotes[coop::session::MaxRemotePlayers] {};
+    inline std::atomic<std::uint8_t>& g_Remote = g_Remotes[0];
+    static_assert(Ground == 0);
 
     /*
      * Actions ponctuelles du joueur (attaques, tir, saut, parade ; NOTES 5.59) : code 1..N, message
@@ -52,9 +57,12 @@ namespace coop::anim_state {
     /* Derniere action locale et compteur (fil du jeu -> fil reseau). */
     inline std::atomic<std::uint8_t> g_LocalAction { 0 };
     inline std::atomic<std::uint32_t> g_LocalActions { 0 };
-    /* Derniere action du joueur distant et compteur (fil reseau -> fil du jeu). */
-    inline std::atomic<std::uint8_t> g_RemoteAction { 0 };
-    inline std::atomic<std::uint32_t> g_RemoteActions { 0 };
+    /* Derniere action de chaque partenaire distant et compteur, par place (fil reseau -> fil du jeu).
+       g_RemoteAction(s) : place 0, partenaire principal. */
+    inline std::atomic<std::uint8_t> g_RemoteActionBySlot[coop::session::MaxRemotePlayers] {};
+    inline std::atomic<std::uint32_t> g_RemoteActionsBySlot[coop::session::MaxRemotePlayers] {};
+    inline std::atomic<std::uint8_t>& g_RemoteAction = g_RemoteActionBySlot[0];
+    inline std::atomic<std::uint32_t>& g_RemoteActions = g_RemoteActionsBySlot[0];
 
     /*
      * Outil de developpement (telemetrie de combat) : derniere sequence du creneau 0 d'une liste

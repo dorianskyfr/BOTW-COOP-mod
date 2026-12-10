@@ -6,6 +6,7 @@
 
 #include "clock.hpp"
 #include "game.hpp"
+#include "remote_slots.hpp"
 #include "seqvalue.hpp"
 #include "spatial_scope.hpp"
 
@@ -181,6 +182,13 @@ namespace coop::session {
     /* Identifiant attribue par le relais (0 tant que non connecte). */
     inline int g_LocalId = 0;
 
-    inline RemotePlayer g_Remote;
+    /*
+     * Partenaires distants, un par place de g_Slots (remote_slots.hpp). La place 0 est le
+     * partenaire principal, g_Remote, lu par les systemes encore prevus pour un seul partenaire :
+     * a deux joueurs, c'est le seul utilise et le comportement est celui d'avant.
+     */
+    inline RemotePlayer g_Remotes[MaxRemotePlayers];
+    inline RemotePlayer& g_Remote = g_Remotes[0];
+    inline RemoteSlots g_Slots;
 
 }

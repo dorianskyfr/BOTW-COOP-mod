@@ -284,6 +284,9 @@ namespace coop::net_probe {
         std::uint64_t s_RefusedUntilMs = 0;
         bool          s_RefusedShown = false;
         bool          s_DeniedShown = false;
+        /* Session complete (FULL, relais 2 a 4 joueurs) : nouvel essai plus frequent. */
+        constexpr std::uint64_t FullRetryMs = 15000;
+        bool          s_FullShown = false;
 
         /* Entre dans la session (WELCOME du relais, protocole v4) : avant, on n'envoie que VER et AUTH. */
         bool s_Joined = false;
@@ -310,7 +313,9 @@ namespace coop::net_probe {
 #endif
             s_RxLen = 0;
             s_RxSkip = false;
-            coop::session::g_Remote.SetInactive();
+            for (auto& remote : coop::session::g_Remotes)
+                remote.SetInactive();
+            coop::session::g_Slots.Clear();
             s_NicknameFrom = 0;
             coop::status::g_RemoteLifeFrom.store(0);
             coop::status::g_RemoteRevivedAt.store(0);
@@ -404,6 +409,48 @@ namespace coop::net_probe {
             return nameSize != 0 && name[nameSize] == '\0';
         }
 
+        /* Message d'un partenaire secondaire (place 1 ou 2) : ignore par les systemes encore prevus pour un
+           seul partenaire. Un identifiant sans place (pas encore de position) passe, comme a deux joueurs. */
+        bool FromSecondary(int id) {
+            return coop::session::g_Slots.Find(id) > 0;
+        }
+
+        /* Depart d'un partenaire (BYE, ou absent du ROSTER) : les autres gardent leur place. Si le principal
+           part, le partenaire promu en place 0 (remote_slots.hpp) reprend avec sa prochaine position. */
+        void ForgetPartner(int id) {
+            if (id <= 0)
+                return;
+            if (s_NicknameFrom == id)
+                s_NicknameFrom = 0;
+            if (id == coop::status::g_RemoteLifeFrom.load())
+                coop::status::g_RemoteLifeFrom.store(0);
+            int promotedFrom = -1;
+            const int slot = coop::session::g_Slots.Release(id, promotedFrom);
+            bool wasActive = false;
+            if (slot >= 0) {
+                wasActive = coop::session::g_Remotes[slot].IsActive();
+                coop::session::g_Remotes[slot].SetInactive();
+                coop::anim_state::g_Remotes[slot].store(coop::anim_state::Ground);
+            }
+            if (promotedFrom > 0) {
+                coop::session::g_Remotes[promotedFrom].SetInactive();
+                coop::anim_state::g_Remotes[promotedFrom].store(coop::anim_state::Ground);
+                Logging.Log("[botw-coop] net: J%d devient le partenaire principal", coop::session::g_Slots.Owner(0));
+            }
+            if (slot == 0)
+                coop::status::g_RemoteRevivedAt.store(0);
+            if (wasActive) {
+                char msg[48];
+                std::snprintf(msg, sizeof(msg), "Joueur %d a quitté la partie", id);
+                coop::notify::Post(msg);
+            }
+            if (id == s_LastRemoteId) {
+                coop::champion_fx::ClearRemote();
+                s_LastRemoteId = 0;
+            }
+            Logging.Log("[botw-coop] net: J%d a quitte la session", id);
+        }
+
         coop::session::SpatialScope ScopeFromPeer(int id, const char* receivedStage) {
             const auto stage = coop::game::ReadLoadedStage();
             if (id != coop::session::g_Remote.Id() || (receivedStage != nullptr && std::strcmp(stage.m_Key, receivedStage) != 0))
@@ -437,17 +484,28 @@ namespace coop::net_probe {
                         &m[0], &m[1], &m[2], &m[3], &m[4], &m[5], &m[6], &m[7], &m[8], &m[9], &m[10], &m[11], &anim,
                         stage, &end) != 15 || line[end] != '\0' || id <= 0 || !IsStageKey(stage) || !SaneMtx(m, 100000.0f))
                     return;
-                if (id != s_LastRemoteId)
-                    coop::champion_fx::ClearRemote();
-                s_LastRemoteId = id;
-                if (!coop::session::g_Remote.IsActive()) {
+                /* Place du partenaire (remote_slots.hpp) : a deux joueurs, toujours la place 0 (g_Remote).
+                   Au-dela de trois partenaires, la position est ignoree. */
+                const int slot = coop::session::g_Slots.Claim(id);
+                if (slot < 0)
+                    return;
+                auto& remote = coop::session::g_Remotes[slot];
+                if (slot == 0) {
+                    if (id != s_LastRemoteId)
+                        coop::champion_fx::ClearRemote();
+                    s_LastRemoteId = id;
+                }
+                if (!remote.IsActive()) {
                     char msg[48];
                     std::snprintf(msg, sizeof(msg), "Joueur %d a rejoint la partie", id);
                     coop::notify::Post(msg);
                 }
-                coop::anim_state::g_Remote.store(anim < coop::anim_state::Count ? static_cast<std::uint8_t>(anim) : 0);
-                coop::session::g_Remote.Push(id, m, stage, coop::clock::NowMs());
+                coop::anim_state::g_Remotes[slot].store(anim < coop::anim_state::Count ? static_cast<std::uint8_t>(anim) : 0);
+                remote.Push(id, m, stage, coop::clock::NowMs());
             } else if (int hpLife = 0, hpMax = 0; std::sscanf(line, "HP %d %d %d", &id, &hpLife, &hpMax) == 3) {
+                /* Coeurs affiches : partenaire principal seulement (un seul jeu de valeurs pour l'instant). */
+                if (FromSecondary(id))
+                    return;
                 /* Bornes (quarts de coeur ; borne choisie, bien au-dessus du jeu) : status.cpp calcule
                    max * 2 / 5, qui debordait avec un maximum enorme (audit Codex 2026-11-16). */
                 if (hpLife < 0 || hpMax <= 0 || hpMax > 1000 || hpLife > hpMax + 1000)
@@ -509,7 +567,10 @@ namespace coop::net_probe {
                 coop::notify::Post(msg);
                 Logging.Log("[botw-coop] sauvetage : le joueur %d a ete releve grace a nous (%d m)", id, savedDist);
             } else if (unsigned g0 = 0, g1 = 0, g2 = 0; std::sscanf(line, "GEAR %d %x %x %x", &id, &g0, &g1, &g2) == 4) {
-                /* Armure du partenaire : CRC32 des noms de pieces, 0 = rien (gear.hpp). */
+                /* Armure du partenaire : CRC32 des noms de pieces, 0 = rien (gear.hpp). Un seul pantin habille
+                   pour l'instant : celui du partenaire principal. */
+                if (FromSecondary(id))
+                    return;
                 coop::gear::g_Remote[0].store(g0);
                 coop::gear::g_Remote[1].store(g1);
                 coop::gear::g_Remote[2].store(g2);
@@ -645,7 +706,7 @@ namespace coop::net_probe {
                 float* o = p.m_Rel;
                 if (std::sscanf(line, "WPN %d %d %x %f %f %f %f %f %f %f %f %f %f %f %f", &id, &slot, &crc,
                         &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7], &o[8], &o[9], &o[10], &o[11]) == 15
-                    && slot >= 0 && slot < coop::weapons::Slots && SaneMtx(o, 1000.0f)) {
+                    && slot >= 0 && slot < coop::weapons::Slots && SaneMtx(o, 1000.0f) && !FromSecondary(id)) {
                     p.m_Crc = crc;
                     coop::weapons::g_Remote[slot].Write(p);
                 }
@@ -682,8 +743,12 @@ namespace coop::net_probe {
                 if (sm.m_StageRevision != 0 && sm.m_Slot >= 0 && sm.m_Slot < coop::enemy_life::SeqSlots)
                     coop::enemy_life::g_SeqIncoming.Push(sm);
             } else if (unsigned actCode = 0; std::sscanf(line, "ACT %d %u", &id, &actCode) == 2) {
-                coop::anim_state::g_RemoteAction.store(static_cast<std::uint8_t>(actCode));
-                coop::anim_state::g_RemoteActions.fetch_add(1, std::memory_order_release);
+                /* Action rangee a la place du partenaire ; avant sa premiere position (aucune place), place 0
+                   comme avant. */
+                const int found = coop::session::g_Slots.Find(id);
+                const int slot = found > 0 ? found : 0;
+                coop::anim_state::g_RemoteActionBySlot[slot].store(static_cast<std::uint8_t>(actCode));
+                coop::anim_state::g_RemoteActionsBySlot[slot].fetch_add(1, std::memory_order_release);
             } else if (unsigned fx = 0; std::sscanf(line, "KAGO %d %u", &id, &fx) == 2) {
                 if (!coop::session::g_Remote.IsActive() || id != coop::session::g_Remote.Id())
                     return;
@@ -825,6 +890,7 @@ namespace coop::net_probe {
                 s_Joined = true;
                 s_RefusedShown = false;
                 s_DeniedShown = false;
+                s_FullShown = false;
                 if (coop::config::g_BeastEyes) {
                     constexpr char request[] = "CAP BEAST 1\n";
                     if (!SendAll(s_Fd, request, sizeof(request) - 1)) {
@@ -888,22 +954,42 @@ namespace coop::net_probe {
                 if (!SendAll(s_Fd, auth, 70))
                     Disconnect("echec d'envoi");
             } else if (std::sscanf(line, "BYE %d", &id) == 1) {
-                if (s_NicknameFrom == id)
-                    s_NicknameFrom = 0;
-                if (id == coop::status::g_RemoteLifeFrom.load())
-                    coop::status::g_RemoteLifeFrom.store(0);
-                if (coop::session::g_Remote.Id() == id && coop::session::g_Remote.IsActive()) {
-                    coop::session::g_Remote.SetInactive();
-                    coop::status::g_RemoteRevivedAt.store(0);
-                    char msg[48];
-                    std::snprintf(msg, sizeof(msg), "Joueur %d a quitté la partie", id);
+                ForgetPartner(id);
+            } else if (std::strncmp(line, "ROSTER ", 7) == 0) {
+                /* Membres de la session (relais 2 a 4 joueurs). Un partenaire absent de la liste perd sa place,
+                   meme si son BYE s'est perdu : un partenaire revenu sous un autre identifiant reprend la
+                   place 0 au lieu de rester secondaire derriere une place fantome. */
+                int places = 0, members[4] = {}, consumed = 0, count = 0;
+                const char* cursor = line + 7;
+                if (std::sscanf(cursor, "%d%n", &places, &consumed) != 1 || places < 2 || places > 4)
+                    return;
+                cursor += consumed;
+                while (count < 4 && std::sscanf(cursor, "%d%n", &members[count], &consumed) == 1) {
+                    cursor += consumed;
+                    count++;
+                }
+                for (int s = 0; s < coop::session::MaxRemotePlayers; s++) {
+                    const int owner = coop::session::g_Slots.Owner(s);
+                    bool listed = owner == 0;
+                    for (int k = 0; k < count && !listed; k++)
+                        listed = members[k] == owner;
+                    if (!listed)
+                        ForgetPartner(owner);
+                }
+                Logging.Log("[botw-coop] net: session %d/%d joueurs, %d partenaire(s) affiches", count, places,
+                    coop::session::g_Slots.Count());
+            } else if (int places = 0; std::sscanf(line, "FULL %d", &places) == 1) {
+                /* Session complete : nouvel essai plus tot qu'un refus de version, une place peut se liberer. */
+                Logging.Log("[botw-coop] net: session complete (%d joueurs), nouvel essai dans %u s", places,
+                    static_cast<unsigned>(FullRetryMs / 1000));
+                if (!s_FullShown) {
+                    char msg[64];
+                    std::snprintf(msg, sizeof(msg), "Coop : session complète (%d joueurs)", places);
                     coop::notify::Post(msg);
+                    s_FullShown = true;
                 }
-                if (id == s_LastRemoteId) {
-                    coop::champion_fx::ClearRemote();
-                    s_LastRemoteId = 0;
-                }
-                Logging.Log("[botw-coop] net: J%d a quitte la session", id);
+                s_RefusedUntilMs = coop::clock::NowMs() + FullRetryMs;
+                Disconnect("session complete", true);
             }
         }
 
