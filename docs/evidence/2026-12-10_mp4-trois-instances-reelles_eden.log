@@ -548,3 +548,34 @@
    888.2 [botw-coop] objet au sol : Item_Enemy_00 (n.2 du joueur 1) disparu a 0.3 m sans entrer dans l'inventaire (1 -> 1) : detruit -> annonce
    970.0 [ 970.019796] Debug <Critical> video_core/engines/puller.cpp:58:operator(): D:/a/Workflow/Workflow/src/video_core/engines/puller.cpp: assert Unimplemented engine 3F800000
    970.0 [ 970.019908] Debug <Critical> video_core/memory_manager.cpp:255:operator(): D:/a/Workflow/Workflow/src/video_core/memory_manager.cpp: assert false
+
+# ---- Session r2x : deux instances seulement (J1, J2), module avec le filtre resserre et le compte de reference corrige.
+# J1 tue deux Bokoblins (mis a 1 PV par l'outil de test) : massue, deux cornes et un croc partages, ni viande ni Item_Conductor.
+# J2 ramasse la copie d'une corne (fiche de premier objet) : 'ramasse ici, inventaire 0 -> 1' ; aucun arret d'Eden 180 s apres.
+## jeu J1 (r2x)
+[  11.310488] Debug <Critical> core/internal_network/network.cpp:617:operator(): D:/a/Workflow/Workflow/src/core/internal_network/network.cpp: assert Unimplemented protocol=1
+[botw-coop] butin : ennemi c51a8ff8 tue chez nous en (-1147.1, 256.6, 1766.0), 2 objet(s) deja autour
+[botw-coop] butin : ennemi 636d844c tue chez nous en (-1146.6, 255.5, 1763.1), 1 objet(s) deja autour
+[botw-coop] butin : Weapon_Sword_004 pres de l'ennemi c51a8ff8, surveille pour partage
+[botw-coop] butin : Item_Enemy_00 pres de l'ennemi c51a8ff8, surveille pour partage
+[botw-coop] butin : Item_Enemy_00 pres de l'ennemi 636d844c, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 636d844c, surveille pour partage
+[botw-coop] objet au sol : Weapon_Sword_004 (valeur 1200, bonus 0/0) lache en (-1151.3, 255.1, 1762.1), partage n.1, partenaire a 21.7 m
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1150.9, 255.3, 1763.0), partage n.2, partenaire a 20.7 m
+[botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache en (-1143.9, 255.2, 1759.9), partage n.3, partenaire a 20.1 m
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1143.9, 255.2, 1760.4), partage n.4, partenaire a 19.6 m
+[botw-coop] butin : ennemi c51a8ff8, 2 objet(s) surveille(s) pour partage
+[botw-coop] butin : ennemi 636d844c, 2 objet(s) surveille(s) pour partage
+[botw-coop] objet au sol : Item_Enemy_00 ramasse par le joueur 2 -> notre copie retiree
+[botw-coop] objet au sol : Weapon_Sword_004 disparu a 6 m de nous (pas ramasse ici), non annonce
+## jeu J2 (r2x)
+[  11.314628] Debug <Critical> core/internal_network/network.cpp:617:operator(): D:/a/Workflow/Workflow/src/core/internal_network/network.cpp: assert Unimplemented protocol=1
+[botw-coop] objet au sol : Weapon_Sword_004 (valeur 1200, bonus 0/0) lache par le joueur 1 en (-1151.3, 255.1, 1762.1), a 21.7 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Weapon_Sword_004 creee (1 releve(s)), durabilite ecrite -> 1200
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1150.9, 255.3, 1763.0), a 20.7 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1143.9, 255.2, 1759.9), a 20.1 m de nous : copie demandee
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1143.9, 255.2, 1760.4), a 19.6 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Enemy_01 creee (1 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (1 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : Item_Enemy_00 (n.2 du joueur 1) ramasse ici, a 1.8 m, inventaire 0 -> 1 -> annonce
