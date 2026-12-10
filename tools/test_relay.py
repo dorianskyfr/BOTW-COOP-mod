@@ -753,6 +753,28 @@ def player_limit_tests(check):
             check(f"{limit} joueurs : le joueur refuse n'est annonce ni par BYE ni par ROSTER",
                   not any(p.take("BYE ") for p in peers)
                   and all(l == "ROSTER " + str(limit) + " " + " ".join(map(str, ids)) for p in peers for l in p.take("ROSTER ")))
+            owner, *senders = peers
+            for peer in peers:
+                peer.send(MTX)
+                for other in peers:
+                    if other is not peer:
+                        other.expect(f"MTX {peer.pid} ")
+            for sender in senders:
+                sender.send(f"ICE 0 1 1 1 0 0 {sender.pid} 0 1 0 6 0 0 1 0 MainField")
+                sender.send(f"ICEX {owner.pid} 0 1 MainField")
+                sender.send("HP 12 16")
+            ice = [owner.expect(f"ICE {sender.pid} ") for sender in senders]
+            check(f"{limit} joueurs : l'emplacement et le numéro du pilier sont indépendants par émetteur",
+                  all(row.split()[2:7] == ["0", "1", "1", "1", "0"] and int(row.split()[8]) == sender.pid
+                      for sender, row in zip(senders, ice)), str(ice))
+            shatters = [owner.expect(f"ICEX {sender.pid} ") for sender in senders]
+            for sender in senders:
+                for other in senders:
+                    if other is not sender:
+                        other.expect(f"HP {sender.pid} ")
+            check(f"{limit} joueurs : les demandes de casse concurrentes ciblent uniquement le propriétaire",
+                  all(row == f"ICEX {sender.pid} {owner.pid} 0 1 MainField" for sender, row in zip(senders, shatters))
+                  and not any(sender.take("ICEX ") for sender in senders), str(shatters))
             # Depart d'un joueur au milieu : les autres restent, la place se libere et se reprend.
             gone = peers.pop(len(peers) // 2)
             gone.close()

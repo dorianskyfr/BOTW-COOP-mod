@@ -48,6 +48,8 @@ class FakePartner:
         self.bomb_serial = 0
         self.bomb_logged = 0
         self.bomb_at = (0.0, 0.0, 0.0)
+        self.ice_serial = 0
+        self.ice_at = (0.0, 0.0, 0.0)
 
     def send(self, text):
         self.sock.sendall((text + "\n").encode("ascii"))
@@ -143,6 +145,18 @@ class FakePartner:
                             print(f"[faux J{self.pid}] bombe n.{serial} explosee en ({bx:.1f}, {by:.1f}, {bz:.1f})", flush=True)
                     elif sent % 5 == 0:
                         self.send(f"BOMB 0 0 {serial} 1 0 0 0 0 1 0 0 0 0 1 0 0 {stage}")
+                # Piliers de glace simultanes : chacun un pilier a 7 m du joueur reel, present 7 s puis absent 3 s,
+                # nouveau numero a chaque cycle de 10 s.
+                if self.args.ice:
+                    cycle, phase = divmod(time.time() - start, 10.0)
+                    serial = int(cycle) + 1
+                    if self.ice_serial != serial:
+                        self.ice_serial = serial
+                        a = self.index * 2 * math.pi / count + 0.6
+                        self.ice_at = (m[3] + 7.0 * math.cos(a), m[7], m[11] + 7.0 * math.sin(a))
+                    ix, iy, iz = self.ice_at
+                    alive = 1 if phase < 7.0 else 0
+                    self.send(f"ICE 0 {serial} {alive} 1 0 0 {ix:.3f} 0 1 0 {iy:.3f} 0 0 1 {iz:.3f} {stage}")
                 # Coeurs (quarts) une fois par seconde : plein, entame, a terre selon le rang.
                 if self.args.hud and sent % 10 == 3:
                     life = (40, 13, 0)[self.index]
@@ -174,6 +188,7 @@ def main():
     parser.add_argument("--follow", type=int, default=1, help="identifiant du joueur reel suivi (1 par defaut)")
     parser.add_argument("--gear", action="store_true", help="porter l'armure et les armes du joueur reel (GEAR, WPN)")
     parser.add_argument("--bombs", action="store_true", help="bombes simultanees de chaque faux joueur (BOMB, cycle de 8 s)")
+    parser.add_argument("--ice", action="store_true", help="piliers de glace simultanes de chaque faux joueur (ICE, cycle de 10 s)")
     parser.add_argument("--hud", action="store_true", help="pseudonyme (NICK) et coeurs (HP : plein, entame, a terre)")
     args = parser.parse_args()
 

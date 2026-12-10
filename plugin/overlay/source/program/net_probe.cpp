@@ -513,8 +513,7 @@ namespace coop::net_probe {
             return coop::session::ScopeOfPeer(id, stage);
         }
 
-        /* Meme chose, reservee au partenaire principal : systemes qui n'ont encore qu'un etat recu (glace, repliques
-           de dialogue). Un partenaire secondaire n'ecrase pas l'etat du principal. */
+        /* Reservee aux repliques de dialogue, dont le spectateur ne suit encore qu'un partenaire. */
         coop::session::SpatialScope PrimaryScopeFromPeer(int id, const char* receivedStage) {
             return coop::session::ActiveSlotOf(id) == 0 ? ScopeFromPeer(id, receivedStage) : coop::session::SpatialScope {};
         }
@@ -727,7 +726,7 @@ namespace coop::net_probe {
                     && slot >= 0 && slot < coop::ice::Slots
                     && (request.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
                     request.m_TimeMs = coop::clock::NowMs();
-                    coop::ice::g_ShatterIncoming[slot].Store(request);
+                    coop::ice::g_ShatterIncoming[coop::session::ActiveSlotOf(id)][slot].Store(request);
                 }
             } else if (std::strncmp(line, "ICE ", 4) == 0) {
                 /* Pilier de glace du partenaire (ice.hpp, NOTES 6.25) : emplacement 0..2, numero, present, matrice monde. */
@@ -741,10 +740,11 @@ namespace coop::net_probe {
                         &id, &slot, &serial, &alive, &o[0], &o[1], &o[2], &o[3], &o[4], &o[5], &o[6], &o[7],
                         &o[8], &o[9], &o[10], &o[11], sourceStage, &end) == 17 && line[end] == '\0'
                     && Live() && slot >= 0 && slot < coop::ice::Slots && alive <= 1 && SaneMtx(o, 20000.0f)
-                    && (st.m_Scope = PrimaryScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
+                    && (st.m_Scope = ScopeFromPeer(id, sourceStage)).m_PeerTrack != 0) {
                     st.m_Serial = serial;
                     st.m_Alive = alive;
-                    coop::ice::g_Remote[slot].Store(st);
+                    /* Une portée valide implique une place active. */
+                    coop::ice::g_RemoteBySlot[coop::session::ActiveSlotOf(id)][slot].Store(st);
                 }
             } else if (std::strncmp(line, "FIRE ", 5) == 0) {
                 /* Depart de feu du partenaire (fire.hpp, NOTES 6.24) : type de projectile, position monde bornee comme BOMB. */
@@ -1448,20 +1448,23 @@ namespace coop::net_probe {
                    apres sa disparition, puis une fois par seconde. */
                 if (canSendSpatial && Live()) {
                     static int s_IceQuiet[coop::ice::Slots] = {};
-                    const auto scope = coop::session::g_Remote.ScopeInStage(spatialStage);
-                    for (int k = 0; k < coop::ice::Slots && Live(); k++) {
-                        coop::ice::Shatter request;
-                        if (coop::ice::g_ShatterOutgoing[k].TryLoad(request) && request.m_Scope.Matches(scope)
-                            && request.m_Owner == coop::session::g_Remote.Id()
-                            && coop::clock::NowMs() - request.m_TimeMs <= coop::ice::ShatterLifetimeMs) {
-                            char line[128];
-                            const int len = std::snprintf(line, sizeof(line), "ICEX %d %d %u %s\n", request.m_Owner,
-                                k, request.m_Serial, spatialStage.m_Key);
-                            if (len > 0 && len < static_cast<int>(sizeof(line)) && !SendAll(s_Fd, line, static_cast<std::size_t>(len)))
-                                Disconnect("echec d'envoi");
+                    /* Demandes de casse : une par proprietaire (place) et emplacement, a son proprietaire encore la. */
+                    for (int o = 0; o < coop::session::MaxRemotePlayers && Live(); o++) {
+                        const auto scope = coop::session::g_Remotes[o].ScopeInStage(spatialStage);
+                        for (int k = 0; k < coop::ice::Slots && Live(); k++) {
+                            coop::ice::Shatter request;
+                            if (coop::ice::g_ShatterOutgoing[o][k].TryLoad(request) && request.m_Scope.Matches(scope)
+                                && request.m_Owner == coop::session::g_Remotes[o].Id()
+                                && coop::clock::NowMs() - request.m_TimeMs <= coop::ice::ShatterLifetimeMs) {
+                                char line[128];
+                                const int len = std::snprintf(line, sizeof(line), "ICEX %d %d %u %s\n", request.m_Owner,
+                                    k, request.m_Serial, spatialStage.m_Key);
+                                if (len > 0 && len < static_cast<int>(sizeof(line)) && !SendAll(s_Fd, line, static_cast<std::size_t>(len)))
+                                    Disconnect("echec d'envoi");
+                            }
                         }
-                        if (!Live())
-                            break;
+                    }
+                    for (int k = 0; k < coop::ice::Slots && Live(); k++) {
                         coop::ice::State st;
                         if (!coop::ice::g_Local[k].TryLoad(st) || st.m_Scope.m_StageRevision != spatialStage.m_Revision)
                             continue;

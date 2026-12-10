@@ -1,0 +1,22 @@
+2026-12-10, essai ice4, BOTW 1.9.0. Deux Eden réels et deux clients
+simulés sur feature/multiplayer-4, base bf96520 avec Cryonis par partenaire.
+Profils jetables t_mp4_1 et t_mp4_2 dans Ruta. Relais --max-players 4.
+Les clients de tools/fake_partners.py --count 2 --bombs --ice --follow 1
+publient chacun un pilier dans l'emplacement 0 avec les mêmes numéros.
+
+Chez J1 et J2, chaque partenaire simulé a donné lieu à 10 créations
+et 10 retraits de copies dans sa propre place. Exemples des journaux :
+  pilier n.5 du partenaire (place 1) demande en (53.5, 6.0, 10.3)
+  pilier n.5 du partenaire (place 2) demande en (41.9, 6.0, 2.3)
+  pilier n.5 du partenaire (place 1) CREE apres 1 images
+  pilier n.5 du partenaire (place 2) CREE apres 1 images
+  pilier n.5 du partenaire (place 1) retire (disparu chez le partenaire)
+  pilier n.5 du partenaire (place 2) retire (disparu chez le partenaire)
+Aucune ligne Unmapped dans les deux journaux de jeu. Capture de J1 à
+(47.72, 6.00, 6.30) au retrait des copies :
+2026-12-10_mp4-cryonis-fragments_eden.png.
+
+Ce relevé couvre la création et le retrait dans les deux jeux à partir
+de messages simulés. Les demandes de casse concurrentes ont ensuite été
+séparées par émetteur dans le module. La casse entre joueurs réels dans
+une session de quatre reste à vérifier.

@@ -47,7 +47,8 @@ Branche `feature/multiplayer-4`, fusionnée par étapes sans changer le jeu à d
 
 - **Fait, testé automatiquement** — relais de 2, 3 ou 4 places (`--max-players`, 2 par défaut), refus `FULL` au-delà, liste `ROSTER` des membres, outils de diagnostic hors compte. Module : registre de trois partenaires distants, départs indépendants, promotion du partenaire principal. Lanceur : choix 2, 3 ou 4.
 - **Fait, vu en jeu avec des partenaires simulés** — trois Link de partenaires affichés en même temps, chacun avec son armure, dans une instance Eden réelle. Départ et promotion vérifiés. Les faux joueurs n’ont pas de jeu : ce n’est pas une validation à quatre. [Captures et journal](docs/evidence/2026-12-10_mp4-armures-partenaires-simules_eden.log)
-- **À faire** — non-régression à deux avec deux instances réelles sur cette branche ; armes et pouvoirs des partenaires secondaires ; HUD de trois partenaires ; événements du monde (bombes, feu, glace, interrupteurs, dialogues, cinématiques) envoyés par tous les partenaires ; autorité des ennemis à quatre ; réanimation et dons avec choix du destinataire ; essais à deux, puis trois et quatre instances réelles.
+- **Vu en jeu** — présence et déplacements dans deux Eden. Armes et Cryonis des deux partenaires simulés supplémentaires reçus dans les deux jeux. Le HUD affiche trois partenaires simulés dans un Eden. [État des essais](PROGRESS.md)
+- **À faire** — valider les pouvoirs, les différents mécanismes du monde, les dialogues et les cinématiques des partenaires secondaires. Généraliser l’autorité des ennemis, la réanimation et les dons avec choix du destinataire. Tester la casse de piliers et les interactions avec trois puis quatre instances réelles.
 
 ## À étudier ensuite
 

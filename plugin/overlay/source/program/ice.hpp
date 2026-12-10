@@ -29,8 +29,8 @@ namespace coop::ice {
 
     /* Ecrit par le fil du jeu, lu par le fil reseau. */
     inline SeqValue<State> g_Local[Slots];
-    /* Ecrit par le fil reseau (messages ICE du partenaire), lu par le fil du jeu. */
-    inline SeqValue<State> g_Remote[Slots];
+    /* Ecrit par le fil reseau (messages ICE ranges a la place de l'emetteur), lu par le fil du jeu. */
+    inline SeqValue<State> g_RemoteBySlot[coop::session::MaxRemotePlayers][Slots];
 
     // Demande de briser le pilier d'origine après une commande native sur sa copie.
     constexpr std::uint64_t ShatterLifetimeMs = 3000;
@@ -40,8 +40,10 @@ namespace coop::ice {
         std::uint32_t m_Serial = 0;
         int m_Owner = 0;
     };
-    inline SeqValue<Shatter> g_ShatterOutgoing[Slots];
-    inline SeqValue<Shatter> g_ShatterIncoming[Slots];
+    /* Sortantes : par place du proprietaire du pilier et emplacement chez lui.
+       Entrantes : par place du demandeur et emplacement chez nous. */
+    inline SeqValue<Shatter> g_ShatterOutgoing[coop::session::MaxRemotePlayers][Slots];
+    inline SeqValue<Shatter> g_ShatterIncoming[coop::session::MaxRemotePlayers][Slots];
 
     void Install();
 
