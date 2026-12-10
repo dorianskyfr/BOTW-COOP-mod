@@ -3,6 +3,15 @@
 Dernière mise à jour : 2026-11-10 (session 1, Phase 0 en cours).
 Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, **[?]** inconnu.
 
+## Deux à quatre joueurs (branche `feature/multiplayer-4`, 2026-12-10)
+
+- [V] Relais : `--max-players 2|3|4` (2 par défaut, variable `COOP_MAX_PLAYERS`). Une entrée au-delà reçoit `FULL <places>` puis la fermeture, sans `BYE` ni `ROSTER` pour les autres. `ROSTER <places> <id>...` part à chaque entrée et départ, et vers l’outil de diagnostic qui entre. Les connexions `PILOT` ne comptent pas. Une place libérée redonne le plus petit identifiant libre. 321 essais.
+- [V] Module (`remote_slots.hpp`, `session.hpp`) : trois places. La place 0 est `g_Remote`, le partenaire principal lu par tous les systèmes encore prévus pour un seul partenaire ; à deux joueurs, seule elle sert. Une place s’attribue au premier `MTX`. `BYE` ou une absence dans `ROSTER` la libère. Si la place 0 part, la plus petite autre place occupée y est promue ; son pantin est recréé à la position suivante (une image dans l’essai).
+- [V] `HP`, `GEAR` et `WPN` d’un partenaire secondaire sont ignorés : un seul jeu de valeurs existe encore. `ACT` et l’état d’animation sont rangés par place. Un identifiant sans place passe comme avant.
+- [V] Trois acteurs `CoopPlayer` coexistent dans la même scène (Ruta, Eden) : le jeu accepte plusieurs instances du même nom. Création en 1 ou 2 images.
+- [S] Les événements du monde (`BOMB`, `SWAI`, `SWST`, `HROT`, `ICE`, `FIRE`, `TLINE`, `TREAD`, `DEMO`) d’un partenaire secondaire sont ignorés : `ScopeFromPeer` et les comparaisons de `ScopeInStage` ne connaissent que la place 0. Il faut une portée par partenaire dans chaque sous-système.
+- Outil : `tools/fake_partners.py --count 1..3` fait tourner des partenaires simulés autour du joueur réel, dans sa scène. Il essaie l’affichage et les places, sans gameplay.
+
 ## Interruptions des mécanismes et des dialogues
 
 - [V] RC5, deux Eden. Un point sans `coop_tx.txt` déclenche `TXU`. Une sauvegarde native engage la révision 1 et le relais reconnaît à nouveau le point. Après relance, le don d’un Champi silencio passe par les révisions 2 et 3. Le rechargement du donneur renvoie l’intention et retrouve l’état `DELIVERED`. Inventaires et empreintes solo contrôlés en lecture seule. [Journal](docs/evidence/2026-12-09_rc5-archive-local.log)

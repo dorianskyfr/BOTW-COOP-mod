@@ -41,6 +41,14 @@ Suivez les jalons et les validations en jeu sur le [tableau Trello public](https
 - **Candidate interne 1.0.0-rc.4** · archives contrôlées par SHA-256. Mise à jour locale et retour à la RC3 vérifiés sur un profil Eden jetable. Connexion avec deux profils vérifiée sous Eden et Ryujinx, et retour des deux identités après relance sous Ryujinx. Les quatre Créatures divines, la fin de la Bête et l’endurance restent à valider. [Journal de la candidate](docs/evidence/2026-12-09_rc4-archive-local.log)
 - **Candidate 1.0.0-rc.3** · archive locale contrôlée par SHA-256. Son lanceur démarre les deux profils jetables sous Eden. Pseudonymes, sauvegardes et transfert durable vérifiés. Mise à jour locale depuis la RC2 et retour à la RC2 vérifiés sur un profil indépendant. Les essais du parcours complet et la comparaison d’endurance des émulateurs restent ouverts. [Preuves de la candidate](docs/evidence/2026-12-08_rc3-archive-local.log)
 
+## Version 1.1 expérimentale : jusqu’à quatre joueurs
+
+Branche `feature/multiplayer-4`, fusionnée par étapes sans changer le jeu à deux. La 1.0 reste à deux joueurs. Le jeu à trois ou quatre reste expérimental tant qu’il n’a pas été validé avec de vraies instances. Objectif : un prototype jouable à quatre avant Noël 2026.
+
+- **Fait, testé automatiquement** — relais de 2, 3 ou 4 places (`--max-players`, 2 par défaut), refus `FULL` au-delà, liste `ROSTER` des membres, outils de diagnostic hors compte. Module : registre de trois partenaires distants, départs indépendants, promotion du partenaire principal. Lanceur : choix 2, 3 ou 4.
+- **Fait, vu en jeu avec des partenaires simulés** — trois Link de partenaires affichés en même temps, avec départ et promotion, dans une instance Eden réelle. Les faux joueurs n’ont pas de jeu : ce n’est pas une validation à quatre. [Captures et journal](docs/evidence/2026-12-10_mp4-partenaires-simules_eden.log)
+- **À faire** — équipement, armes et pouvoirs des partenaires secondaires ; HUD de trois partenaires ; événements du monde (bombes, feu, glace, interrupteurs, dialogues, cinématiques) envoyés par tous les partenaires ; autorité des ennemis à quatre ; réanimation et dons avec choix du destinataire ; essais à deux, puis trois et quatre instances réelles.
+
 ## À étudier ensuite
 
 Les contenus additionnels, les outils de communication et les activités annexes seront évalués séparément. Les propositions de la communauté sont regroupées dans [l’issue des idées](https://github.com/dorianskyfr/BOTW-COOP-mod/issues/3).
