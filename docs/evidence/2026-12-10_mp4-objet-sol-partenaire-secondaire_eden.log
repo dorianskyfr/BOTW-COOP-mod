@@ -1,0 +1,16 @@
+﻿# Objets au sol a trois ou quatre joueurs (feature/multiplayer-4, 2026-12-10, Eden)
+# Avant : GDRP n'etait accepte que du partenaire principal (place 0). La chute d'un partenaire secondaire n'apparaissait chez personne.
+# Banc : J1 reel (t_mp4_en1) + 2 faux joueurs (tools/fake_partners.py --count 2 --drop).
+#   J3 (place secondaire) lache Weapon_Sword_001 n.51 a 2 m de J1 ; J2 (principal) annonce l'avoir ramassee 15 s plus tard.
+# Attendu : copie creee chez J1 a partir de la chute de J3, puis retiree a l'annonce de J2.
+# Nature : 1 jeu reel + emetteurs simules. Le ramassage simultane par deux vrais joueurs n'est pas encore essaye en jeu ;
+#   sa regle (drop_rules.hpp) est verifiee a la compilation (tools/test_drop_rules.cpp) et le relais par drop_four_tests.
+## Faux joueurs
+faux joueur 1 : identifiant 2
+faux joueur 2 : identifiant 3
+[faux J3] objet lache : Weapon_Sword_001 n.51 en (-1022.5, 252.6, 1800.0)
+[faux J2] ramassage annonce : n.51 du joueur 3
+## Jeu J1
+[botw-coop] objet au sol : Weapon_Sword_001 (valeur 1800, bonus 0/0) lache par le joueur 3 en (-1022.5, 253.1, 1799.9), a 2.1 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Weapon_Sword_001 creee (0 releve(s)), durabilite ecrite -> 1800
+[botw-coop] objet au sol : Weapon_Sword_001 ramasse par le joueur 2 -> notre copie retiree

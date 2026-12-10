@@ -994,6 +994,43 @@ def encounter_four_tests(check):
         relay.wait()
 
 
+def drop_four_tests(check):
+    """Objets au sol a quatre : la chute d'un partenaire secondaire atteint chaque joueur de sa carte une fois ;
+    les annonces de ramassage simultanees de deux non-lanceurs parviennent a tous (chacun applique drop_rules.hpp)."""
+    port = free_port()
+    relay = start_relay(port, None, "--max-players", "4")
+    players = []
+    try:
+        a, b, c, d = players = [Fake(port) for _ in range(4)]
+        for p in (a, b, c):
+            p.send(MTX)
+        d.send(f"{MTX_MATRIX} 0 Dungeon/Remains")
+        time.sleep(0.2)
+        c.send("GDRP 5 Weapon_Sword_001 10 20 30 1800")
+        got = [p.expect(f"GDRP {c.pid} ") for p in (a, b)]
+        check("objet au sol a 4 : la chute de J3 atteint J1 et J2 avec sa carte",
+              all(l == f"GDRP {c.pid} 5 Weapon_Sword_001 10 20 30 1800 0 0 MainField" for l in got), " / ".join(got))
+        for p in (a, b, c, d):
+            p.pump(0.3)
+        check("objet au sol a 4 : une seule copie chez chacun, rien pour l'emetteur ni pour un joueur d'une autre carte",
+              not a.take("GDRP") and not b.take("GDRP") and not c.take("GDRP") and not d.take("GDRP"), f"{d.lines}")
+        # J1 et J2 ramassent ensemble l'objet de J3 : chaque annonce parvient a tous les autres.
+        a.send(f"GPCK 5 {c.pid} 0")
+        b.send(f"GPCK 5 {c.pid} 0")
+        time.sleep(0.3)
+        for p in (a, b, c, d):
+            p.pump(0.3)
+        seen = {p.pid: sorted(l.split()[1] for l in p.take("GPCK ")) for p in (a, b, c, d)}
+        check("ramassage simultane a 4 : chacun recoit l'annonce des autres ramasseurs, une fois",
+              seen[a.pid] == [str(b.pid)] and seen[b.pid] == [str(a.pid)]
+              and seen[c.pid] == sorted([str(a.pid), str(b.pid)]) and seen[d.pid] == sorted([str(a.pid), str(b.pid)]), str(seen))
+    finally:
+        for p in players:
+            p.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_progress_tests(check):
     """Un retour hors phase reste individuel et la nouvelle tentative ne rejoue rien."""
     port = free_port()
@@ -2378,6 +2415,7 @@ def main():
     player_limit_tests(check)
     encounter_tests(check)
     encounter_four_tests(check)
+    drop_four_tests(check)
     encounter_visit_tests(check)
     encounter_progress_tests(check)
     beast_eye_tests(check)

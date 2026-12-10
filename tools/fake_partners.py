@@ -52,6 +52,7 @@ class FakePartner:
         self.ice_serial = 0
         self.ice_at = (0.0, 0.0, 0.0)
         self.enemy_logged = None
+        self.drop_sent = False
 
     def enemy_target(self):
         """Ennemi le plus proche du joueur reel, d'apres ses EMTX ; fige une fois choisi (sa copie cesse d'envoyer en suivant)."""
@@ -232,6 +233,20 @@ class FakePartner:
                     if self.enemy_logged != h:
                         self.enemy_logged = h
                         print(f"[faux J{self.pid}] ennemi {h} : role {('maitre', 'ancien maitre', 'suiveur')[min(self.index, 2)]}", flush=True)
+                # Objet au sol (--drop) : le deuxieme faux joueur (place secondaire) lache une epee a 2 m du joueur reel
+                # apres 10 s ; le premier annonce l'avoir ramassee apres 25 s (la copie du joueur reel doit partir).
+                if self.args.drop and self.index in (0, 1):
+                    elapsed = time.time() - start
+                    if self.index == 1 and elapsed >= 10.0 and not self.drop_sent:
+                        self.drop_sent = True
+                        self.send(f"GDRP 51 Weapon_Sword_001 {m[3] + 2.0:.2f} {m[7] + 0.5:.2f} {m[11]:.2f} 1800")
+                        print(f"[faux J{self.pid}] objet lache : Weapon_Sword_001 n.51 en ({m[3] + 2.0:.1f}, {m[7]:.1f}, {m[11]:.1f})", flush=True)
+                    if self.index == 0 and elapsed >= 25.0 and not self.drop_sent:
+                        self.drop_sent = True
+                        with self.shared["lock"]:
+                            owner = sorted(self.shared["fakes"])[1]
+                        self.send(f"GPCK 51 {owner} 0")
+                        print(f"[faux J{self.pid}] ramassage annonce : n.51 du joueur {owner}", flush=True)
                 # Coeurs (quarts) une fois par seconde : plein, entame, a terre selon le rang.
                 if self.args.hud and sent % 10 == 3:
                     life = (40, 13, 0)[self.index]
@@ -267,6 +282,8 @@ def main():
     parser.add_argument("--shatter", type=float, default=0.0,
                         help="S > 0 : tous les faux joueurs demandent la casse (ICEX) des piliers du joueur suivi apres S secondes")
     parser.add_argument("--hud", action="store_true", help="pseudonyme (NICK) et coeurs (HP : plein, entame, a terre)")
+    parser.add_argument("--drop", action="store_true",
+                        help="le 2e faux joueur (place secondaire) lache une epee pres du joueur reel, le 1er annonce l'avoir ramassee")
     parser.add_argument("--enemy", action="store_true",
                         help="ennemi dispute : J+1 colle a l'ennemi (maitre), J+2 ancien maitre ignore, J+3 suiveur (EMTX, EAS, EDST)")
     parser.add_argument("--enemy-seq", default="", help="avec --enemy : sequence annoncee si le joueur reel n'en a pas encore envoye (ex. TalkStart)")

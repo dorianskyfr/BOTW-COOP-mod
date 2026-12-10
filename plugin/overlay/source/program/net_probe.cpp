@@ -600,11 +600,9 @@ namespace coop::net_probe {
                 bool sane = true;
                 for (const float v : drop.m_Pos)
                     sane = sane && std::isfinite(v) && std::fabs(v) < 20000.0f;
-                const auto stage = coop::game::ReadLoadedStage();
                 // Les anciens relais transmettent GDRP sans carte. Leur dernière pose sert de référence.
-                if (id == coop::session::g_Remote.Id() && (dropStageAt == 0 || line[dropStageAt] == '\0'
-                        || std::strcmp(line + dropStageAt, stage.m_Key) == 0))
-                    drop.m_DropScope = coop::session::g_Remote.ScopeInStage(stage);
+                // Trois ou quatre joueurs : la visite de l'émetteur, quelle que soit sa place (ScopeFromPeer).
+                drop.m_DropScope = ScopeFromPeer(id, dropStageAt == 0 || line[dropStageAt] == '\0' ? nullptr : line + dropStageAt);
                 if (named && sane && drop.m_Value > 0 && drop.m_Value < 1000000 && drop.m_DropScope.m_StageRevision != 0)
                     coop::weapons::g_GiftIn.Push(drop);
             } else if (coop::weapons::Gift pick; std::sscanf(line, "GPCK %d %x %d %d", &id, &pick.m_DropId, &pick.m_Owner, &pick.m_Reason) >= 3) {
@@ -1273,7 +1271,7 @@ namespace coop::net_probe {
                     char msg[128];
                     int len = 0;
                     if (gift.m_Kind == coop::weapons::Gift::Kind::Drop) {
-                        if (!canSendSpatial || !gift.m_DropScope.Matches(coop::session::g_Remote.ScopeInStage(spatialStage)))
+                        if (!canSendSpatial || !gift.m_DropScope.Matches(coop::session::PresenceScope(spatialStage)))
                             continue;
                         len = std::snprintf(msg, sizeof(msg), "GDRP %x %s %.2f %.2f %.2f %d %x %d\n", static_cast<unsigned>(gift.m_DropId), gift.m_Name,
                             static_cast<double>(gift.m_Pos[0]), static_cast<double>(gift.m_Pos[1]), static_cast<double>(gift.m_Pos[2]), gift.m_Value,

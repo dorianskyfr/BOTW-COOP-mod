@@ -2,6 +2,7 @@
 
 #include "clock.hpp"
 #include "config.hpp"
+#include "drop_rules.hpp"
 #include "game.hpp"
 #include "notify.hpp"
 #include "session.hpp"
@@ -314,6 +315,7 @@ namespace coop::weapons {
             std::uintptr_t m_PickedItem = 0;  /* arme : objet de l'inventaire arrive au ramassage de la copie */
             bool m_PeerPicked = false;        /* l'autre a annonce le ramassage alors que notre copie venait de
                                                  disparaitre sans etre encore comptee : doublon a regler si elle arrive */
+            int m_PeerPickedBy = 0;           /* joueur qui l'a annoncee ramassee (trois ou quatre joueurs) */
         };
 
         bool IsWeaponCopy(const Drop& d) {
@@ -483,11 +485,13 @@ namespace coop::weapons {
          * l'objet le garde ; l'autre retire la copie qu'il vient de ramasser de son inventaire
          * (PauseMenuDataMgr::removeItem ; pour une arme, l'objet precis arrive au ramassage). Fil du jeu.
          */
-        void ResolveDuplicate(const char* name, std::uintptr_t item, int owner, int from) {
-            if (owner == coop::session::g_LocalId) {
-                Logging.Log("[botw-coop] objet au sol : %s ramasse aussi par le joueur %d au meme moment : DOUBLON, on le garde "
-                    "(nous l'avions lache), l'autre retire le sien", name, from);
-                return;
+        /* Vrai : nous gardons notre exemplaire (drop_rules.hpp), l'autre retire le sien a reception de notre GPCK. */
+        bool ResolveDuplicate(const char* name, std::uintptr_t item, int owner, int from) {
+            if (KeepsDuplicate(coop::session::g_LocalId, owner, from)) {
+                Logging.Log("[botw-coop] objet au sol : %s (lache par le joueur %d) ramasse aussi par le joueur %d au meme moment : "
+                    "DOUBLON, on le garde (%s), l'autre retire le sien", name, owner, from,
+                    owner == coop::session::g_LocalId ? "nous l'avions lache" : "plus petit numero");
+                return true;
             }
             const bool weapon = std::strncmp(name, "Weapon_", 7) == 0;
             int before = -1, after = -1;
@@ -500,7 +504,7 @@ namespace coop::weapons {
                 for (Picked& p : s_Picked)
                     if (p.m_Item == removed)
                         p.m_Item = item;
-            Logging.Log("[botw-coop] objet au sol : %s ramasse aussi par le joueur %d (qui l'avait lache) au meme moment : DOUBLON, "
+            Logging.Log("[botw-coop] objet au sol : %s ramasse aussi par le joueur %d (qui le garde) au meme moment : DOUBLON, "
                 "notre exemplaire %s%s (objets %d -> %d)", name, from, ok ? "retire de l'inventaire" : "NON RETIRE (introuvable)",
                 weapon && item == 0 ? " (arme precise inconnue : une de ce nom)" : "", before, after);
             char msg[96];
@@ -509,6 +513,7 @@ namespace coop::weapons {
             else
                 std::snprintf(msg, sizeof(msg), "Ramassé en même temps : l'objet reste au joueur %d", from);
             coop::notify::Post(msg);
+            return false;
         }
 
         /* Le partenaire a ramasse un objet partage : notre copie est retiree. */
@@ -516,8 +521,9 @@ namespace coop::weapons {
             for (Picked& p : s_Picked)
                 if (!p.m_Done && p.m_Owner == g.m_Owner && p.m_Id == g.m_DropId && p.m_Scan != 0 && s_DropScans - p.m_Scan <= 50
                     && g.m_Reason != 1) {
-                    p.m_Done = true;
-                    ResolveDuplicate(p.m_Name, p.m_Item, p.m_Owner, g.m_From);
+                    /* Gagne contre cet emetteur : on reste attentif a l'annonce d'un ramasseur de plus petit numero. */
+                    if (!ResolveDuplicate(p.m_Name, p.m_Item, p.m_Owner, g.m_From))
+                        p.m_Done = true;
                 }
             for (Drop& d : s_Drops) {
                 if ((d.m_Actor == 0 && !d.m_Pending) || d.m_Owner != g.m_Owner || d.m_Id != g.m_DropId)
@@ -536,13 +542,15 @@ namespace coop::weapons {
                     if (CountInPouch(d.m_Name, PouchNow(pouchN)) > d.m_InPouch) {
                         const std::uintptr_t item = IsWeaponCopy(d) && d.m_KnownN >= 0
                             ? coop::game::FindNewPouchWeapon(d.m_Name, d.m_Known, d.m_KnownN) : 0;
-                        ResolveDuplicate(d.m_Name, item, d.m_Owner, g.m_From);
-                        d = Drop {};
+                        /* Gardee : notre annonce part au releve suivant et le perdant retire la sienne. */
+                        if (!ResolveDuplicate(d.m_Name, item, d.m_Owner, g.m_From))
+                            d = Drop {};
                         return;
                     }
                     /* Disparue mais pas encore comptee (l'inventaire peut la montrer jusqu'a 1 s plus tard) : on
                        garde l'entree ; si elle arrive, doublon a regler, sinon on l'oublie (relecture Gemini). */
                     d.m_PeerPicked = true;
+                    d.m_PeerPickedBy = g.m_From;
                     Logging.Log("[botw-coop] objet au sol : %s ramasse par le joueur %d pendant que notre copie disparaissait : on attend "
                         "l'inventaire", d.m_Name, g.m_From);
                     return;
@@ -672,14 +680,20 @@ namespace coop::weapons {
                 const int now = CountInPouch(d.m_Name, PouchNow(pouchN));
                 const bool gained = d.m_InPouch >= 0 && now > d.m_InPouch;
                 if (d.m_PeerPicked && (gained || (!listed && d.m_GoneScans >= 10))) {
-                    /* L'autre l'a deja annoncee ramassee : rien a annoncer ; si nous l'avons aussi, doublon. */
+                    /* L'autre l'a deja annoncee ramassee : si nous l'avons aussi, doublon. Perdu : rien a annoncer.
+                       Gagne (trois ou quatre joueurs, plus petit numero) : annonce normale ci-dessous, pour que
+                       l'autre retire le sien. */
+                    bool kept = false;
                     if (gained) {
                         const std::uintptr_t item = IsWeaponCopy(d) && d.m_KnownN >= 0
                             ? coop::game::FindNewPouchWeapon(d.m_Name, d.m_Known, d.m_KnownN) : 0;
-                        ResolveDuplicate(d.m_Name, item, d.m_Owner, d.m_Owner);
+                        kept = ResolveDuplicate(d.m_Name, item, d.m_Owner, d.m_PeerPickedBy != 0 ? d.m_PeerPickedBy : d.m_Owner);
                     }
-                    d = Drop {};
-                    continue;
+                    if (!kept) {
+                        d = Drop {};
+                        continue;
+                    }
+                    d.m_PeerPicked = false;
                 }
                 if (!gained && ++d.m_GoneScans <= 10)
                     continue;
@@ -741,7 +755,8 @@ namespace coop::weapons {
             while (g_GiftIn.Pop(g)) {
                 if (g.m_Kind == Gift::Kind::Drop) {
                     const auto stage = coop::game::ReadLoadedStage();
-                    if (g.m_DropScope.Matches(coop::session::g_Remote.ScopeInStage(stage)))
+                    /* Trois ou quatre joueurs : la visite de celui qui a lache l'objet, quelle que soit sa place. */
+                    if (g.m_DropScope.Matches(coop::session::ScopeOfPeer(g.m_Owner, stage)))
                         ReceiveDrop(g);
                     continue;
                 }
@@ -773,10 +788,21 @@ namespace coop::weapons {
 
         /* Armes lachees : donnees au partenaire s'il passe a portee. */
         void HandleLetGo(const float link[12]) {
-            coop::session::Sample prev, last;
-            std::uint64_t updates = 0;
-            const bool partner = coop::session::g_Remote.Snapshot(prev, last, updates)
-                && coop::clock::NowMs() - last.m_TimeMs < 2000;
+            /* Partenaires a jour (moins de 2 s) : un objet est partage si l'un d'eux est assez pres (trois ou quatre
+               joueurs : n'importe lequel, plus seulement le principal). */
+            float partners[coop::session::MaxRemotePlayers][3] = {};
+            int partnerCount = 0;
+            for (auto& remote : coop::session::g_Remotes) {
+                coop::session::Sample prev, last;
+                std::uint64_t updates = 0;
+                if (remote.Id() > 0 && remote.Snapshot(prev, last, updates) && coop::clock::NowMs() - last.m_TimeMs < 2000) {
+                    partners[partnerCount][0] = last.m_Mtx[3];
+                    partners[partnerCount][1] = last.m_Mtx[7];
+                    partners[partnerCount][2] = last.m_Mtx[11];
+                    partnerCount++;
+                }
+            }
+            const bool partner = partnerCount > 0;
             for (LetGo& lg : s_LetGo) {
                 if (lg.m_Actor == 0)
                     continue;
@@ -809,8 +835,11 @@ namespace coop::weapons {
                     continue;
                 /* Immobile au sol : partage avec le partenaire s'il est assez pres pour que la zone soit
                    chargee chez lui (avant : retire et donne dans son inventaire a moins de 3 m, NOTES 5.38). */
-                const float dx = m[3] - last.m_Mtx[3], dy = m[7] - last.m_Mtx[7], dz = m[11] - last.m_Mtx[11];
-                const float toPartner = std::sqrt(dx * dx + dy * dy + dz * dz);
+                float toPartner = 1.0e9f;
+                for (int k = 0; k < partnerCount; k++) {
+                    const float dx = m[3] - partners[k][0], dy = m[7] - partners[k][1], dz = m[11] - partners[k][2];
+                    toPartner = std::fmin(toPartner, std::sqrt(dx * dx + dy * dy + dz * dz));
+                }
                 if (toPartner > DropShareRange) {
                     if (s_DropLogs++ < 40)
                         Logging.Log("[botw-coop] objet au sol : %s lache a %.0f m du partenaire, non partage", lg.m_Name,
@@ -823,7 +852,7 @@ namespace coop::weapons {
                     continue;
                 Gift g;
                 g.m_Kind = Gift::Kind::Drop;
-                g.m_DropScope = coop::session::g_Remote.ScopeInStage(coop::game::ReadLoadedStage());
+                g.m_DropScope = coop::session::PresenceScope(coop::game::ReadLoadedStage());
                 if (g.m_DropScope.m_StageRevision == 0)
                     continue;
                 std::strncpy(g.m_Name, lg.m_Name, sizeof(g.m_Name) - 1);
