@@ -41,6 +41,9 @@ class FakePartner:
         challenge = parts[3] if len(parts) > 3 else ""
         self.send(f"VER {PROTOCOL_VERSION}")
         self.send(f"AUTH {digest(challenge, args.password or '')}")
+        if args.prof:
+            # Profil durable fixe par rang (32 chiffres hexadécimaux) : reconnu d'un lancement à l'autre.
+            self.send("PROF " + f"f{index:x}" * 16)
         if args.hud:
             # Pseudonyme UTF-8 en hexadecimal, comme nickname_hex= du module.
             self.send("NICK " + f"SimulÃƒÂ© {index + 1}".encode("utf-8").hex().upper())
@@ -101,6 +104,9 @@ class FakePartner:
                 print(f"[faux J{self.pid}] {line}", flush=True)
             if parts[0] == "FULL" or parts[0] == "DENY":
                 self.alive = False
+            # --prof : journal des transferts, chaque offre ou décision reçue est affichée (destinataire choisi).
+            if self.args.prof and parts[0] in ("CAP", "TXPEER", "TXV", "TXT", "TXF", "TXA"):
+                print(f"[faux J{self.pid}] journal : {line}", flush=True)
             if parts[0] == "GEAR" and len(parts) == 5 and int(parts[1]) == self.args.follow:
                 with self.shared["lock"]:
                     self.shared["gear"] = " ".join(parts[2:5])
@@ -281,6 +287,8 @@ def main():
     parser.add_argument("--ice", action="store_true", help="piliers de glace simultanes de chaque faux joueur (ICE, cycle de 10 s)")
     parser.add_argument("--shatter", type=float, default=0.0,
                         help="S > 0 : tous les faux joueurs demandent la casse (ICEX) des piliers du joueur suivi apres S secondes")
+    parser.add_argument("--prof", action="store_true",
+                        help="annonce un profil au journal des transferts (PROF) et affiche les offres recues (TXV)")
     parser.add_argument("--hud", action="store_true", help="pseudonyme (NICK) et coeurs (HP : plein, entame, a terre)")
     parser.add_argument("--drop", action="store_true",
                         help="le 2e faux joueur (place secondaire) lache une epee pres du joueur reel, le 1er annonce l'avoir ramassee")

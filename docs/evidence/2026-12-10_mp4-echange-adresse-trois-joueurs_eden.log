@@ -1,0 +1,49 @@
+﻿# Echange adresse a trois joueurs (feature/multiplayer-4), 2026-12-10, essai tx4
+# Banc : deux vrais Eden (J1 t_mp4_en1, J2 t_mp4_en2), relais --max-players 4 --ledger (journal SQLite neuf),
+# J3 simule inscrit au journal (tools/fake_partners.py --count 1 --prof : PROF puis affichage de toute offre recue).
+# Commandes reelles du jeu via le pilote : L+R+- (destinataire), L+R+Y (proposer), L+R+A (accepter), menu Systeme > Save.
+# Points de depart sans annexe : TXU, echanges suspendus ; une sauvegarde de chaque joueur les reprend (revision 1).
+# J1 ramasse un Champi d'Hyrule (Item_Mushroom_E), choisit Joueur 2, propose ; sa sauvegarde engage le debit (rev 3).
+# J2 seul recoit l'offre ; J3 ne recoit aucun TXV. J2 accepte, l'objet apparait dans son inventaire natif
+# (capture 2026-12-10_mp4-echange-adresse-j2-inventaire_eden.png) ; sa sauvegarde engage le credit (rev 2).
+# Etat final du journal (profils tronques a 8 chiffres) :
+#   2d40e5d0 donneur dda990da receveur c7ca141f destinataire c7ca141f Item_Mushroom_E x1 DELIVERED (giver_rev 3, receiver_rev 2)
+#   evenements : INTENT (dda990da) -> ESCROW (point rev 3) -> ASSIGNED (c7ca141f) -> DELIVERED (point rev 2)
+## J1 (donneur)
+[botw-coop] transferts : point charge sans annexe, revision 0, 0 marqueur(s) (provenance inconnue)
+[botw-coop] transferts : point engage, revision 1, 0 marqueur(s)
+[botw-coop] transferts : point engage, revision 2, 0 marqueur(s)
+[botw-coop] messages : "Destinataire : Joueur 2 · L+R+Y proposer"
+[botw-coop] messages : "Aucun objet à proposer"
+[botw-coop] transferts : don 2d40e5d0 de Item_Mushroom_E x1 (durabilite 0, bonus 0/0, destinataire J2), envoye a la prochaine sauvegarde
+[botw-coop] transferts : intention 2d40e5d0 enregistree (INTENT)
+[botw-coop] transferts : point engage, revision 3, 1 marqueur(s)
+[botw-coop] transferts : reconciliation 2d40e5d0 -> debit_confirme
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 1), offre 2d40e5d0
+## J2 (destinataire)
+[botw-coop] transferts : point charge sans annexe, revision 0, 0 marqueur(s) (provenance inconnue)
+[botw-coop] transferts : point engage, revision 1, 0 marqueur(s)
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 1), offre 2d40e5d0
+[botw-coop] messages : "Offre : 1 × Champi d'Hyrule · L+R+A accepter, L+R+B refuser"
+[botw-coop] transferts : offre acceptee 2d40e5d0
+[botw-coop] transferts : Item_Mushroom_E recu (transfert 2d40e5d0), livre a la prochaine sauvegarde
+[botw-coop] messages : "Reçu : 1 × Champi d'Hyrule"
+[botw-coop] transferts : point engage, revision 2, 1 marqueur(s)
+[botw-coop] transferts : reconciliation 2d40e5d0 -> credit_confirme
+## J3 simule (lignes du journal recues)
+[faux J3] journal : CAP TXN 1 488e0e4de25cbbf95a9b78d4030137b4
+[faux J3] journal : TXPEER 1 1
+[faux J3] journal : TXPEER 2 1
+[faux J3] journal : TXT 2d40e5d0eb02c4276a385f876c4996f2 2
+## Relais
+16:38:52.809 journal des transferts : C:\Users\gcdor\AppData\Local\Temp\claude\a24557d4f27a6a58\f459da7b-961f-44d6-aec6-12528ba8c6e2\scratchpad\tx4.sqlite3 (partie 488e0e4de25cbbf95a9b78d4030137b4, 0 objet(s) en depot, 0 divergence(s))
+16:39:07.789 joueur 1 : profil dda990da, journal des transferts actif
+16:39:36.634 joueur 2 : profil c7ca141f, journal des transferts actif
+16:40:23.331 joueur 1 : point chargé de provenance inconnue, échanges suspendus
+16:40:23.424 joueur 2 : point chargé de provenance inconnue, échanges suspendus
+16:43:36.690 joueur 3 : profil f0f0f0f0, journal des transferts actif
+16:46:06.027 joueur 1 : intention de don 2d40e5d0 Item_Mushroom_E x1 pour le joueur 2 -> INTENT
+16:46:54.969 joueur 1 : intention de don 2d40e5d0 Item_Mushroom_E x1 -> INTENT
+16:46:54.970 joueur 1 : point rev 3 chargé, 1 transfert(s) réconcilié(s) {'2d40e5d0eb02c4276a385f876c4996f2': 'debit_confirme'}, 0 divergence(s) en attente
+16:47:32.005 joueur 2 : objet 2d40e5d0 attribué
+16:48:14.439 joueur 2 : point rev 2 chargé, 1 transfert(s) réconcilié(s) {'2d40e5d0eb02c4276a385f876c4996f2': 'credit_confirme'}, 0 divergence(s) en attente
