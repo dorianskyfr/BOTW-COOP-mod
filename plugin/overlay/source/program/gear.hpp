@@ -3,6 +3,8 @@
 #include <atomic>
 #include <cstdint>
 
+#include "remote_slots.hpp"
+
 /*
  * Armure portee, montree sur le personnage du partenaire.
  *
@@ -21,21 +23,23 @@ namespace coop::gear {
 
     /* Ecrits par le fil du jeu (pieces du joueur local), lus par le fil reseau. */
     inline std::atomic<std::uint32_t> g_Local[Slots] = {};
-    /* Ecrits par le fil reseau (message GEAR du partenaire), lus par le fil du jeu. */
-    inline std::atomic<std::uint32_t> g_Remote[Slots] = {};
+    /* Ecrits par le fil reseau (message GEAR de chaque partenaire, rangé à sa place : remote_slots.hpp),
+       lus par le fil du jeu. g_Remote : place 0, partenaire principal. */
+    inline std::atomic<std::uint32_t> g_RemoteBySlot[coop::session::MaxRemotePlayers][Slots] = {};
+    inline std::atomic<std::uint32_t> (&g_Remote)[Slots] = g_RemoteBySlot[0];
 
     /* Releve des pieces portees par le joueur local. Fil du jeu, chaque image. */
     void OnFrameLocal();
 
     /*
-     * Pieces du partenaire, posees sur le pantin. Fil du jeu, chaque image ou le pantin est vivant.
-     * sequence : celle que joue le pantin ; restart : vrai si elle vient d'etre (re)lancee.
-     * Renvoie vrai si une piece vient d'apparaitre : l'appelant relance alors la sequence du
-     * pantin pour que corps et armure repartent ensemble.
+     * Pieces du partenaire de la place owner, posees sur son pantin. Fil du jeu, chaque image ou le
+     * pantin est vivant. sequence : celle que joue le pantin ; restart : vrai si elle vient d'etre
+     * (re)lancee. Renvoie vrai si une piece vient d'apparaitre : l'appelant relance alors la sequence
+     * du pantin pour que corps et armure repartent ensemble.
      */
-    bool OnFramePuppet(std::uintptr_t puppet, const float mtx[12], const char* sequence, bool restart);
+    bool OnFramePuppet(int owner, std::uintptr_t puppet, const float mtx[12], const char* sequence, bool restart);
 
-    /* Le pantin disparait (ou le partenaire part) : retire les pieces creees. */
-    void RemoveAll(bool deleteActors);
+    /* Le pantin de la place owner disparait (ou le partenaire part) : retire ses pieces. */
+    void RemoveAll(int owner, bool deleteActors);
 
 }

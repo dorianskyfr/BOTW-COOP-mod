@@ -88,9 +88,28 @@ namespace coop::gear {
             int            m_Failures = 0;
         };
 
-        Piece s_Pieces[Slots];
-        std::uint64_t s_Frames = 0;
+        /* Pieces de chaque pantin (une rangee par place de partenaire). */
+        constexpr int Owners = coop::session::MaxRemotePlayers;
+        Piece s_Pieces[Owners][Slots];
+        std::uint64_t s_Frames[Owners] = {};
         int s_UnknownLogs = 0;
+
+        /* Suffixe des journaux : rien pour le partenaire principal (journaux identiques a deux joueurs). */
+        const char* Tag(int owner) {
+            static const char* const tags[] = { "", " (place 1)", " (place 2)" };
+            static_assert(sizeof(tags) / sizeof(tags[0]) == Owners);
+            return tags[owner];
+        }
+
+        /* Acteur deja tenu par une piece d'un pantin : plusieurs partenaires peuvent porter la meme piece,
+           FindActor par nom pourrait rendre celle d'un autre. */
+        bool HeldByAnotherPiece(std::uintptr_t actor, int owner, int slot) {
+            for (int o = 0; o < Owners; o++)
+                for (int s = 0; s < Slots; s++)
+                    if ((o != owner || s != slot) && s_Pieces[o][s].m_Actor == actor)
+                        return true;
+            return false;
+        }
 
         constexpr std::uint64_t FindTimeout = 600; /* images sans trouver l'acteur demande */
         constexpr std::uint64_t RetryAfter = 300;
@@ -109,14 +128,14 @@ namespace coop::gear {
             return false;
         }
 
-        /* Une seule traversee de la liste pour les trois pieces. */
-        void RefreshListed(bool listed[Slots]) {
+        /* Une seule traversee de la liste pour les trois pieces d'un pantin. */
+        void RefreshListed(int owner, bool listed[Slots]) {
             ListedCtx ctx {};
             for (int s = 0; s < Slots; s++)
-                ctx.m_Actors[s] = s_Pieces[s].m_Actor;
+                ctx.m_Actors[s] = s_Pieces[owner][s].m_Actor;
             coop::game::ForEachListedActor(CheckListed, &ctx);
             for (int s = 0; s < Slots; s++)
-                listed[s] = ctx.m_Listed[s] && coop::game::GetActorState(s_Pieces[s].m_Actor) != 3;
+                listed[s] = ctx.m_Listed[s] && coop::game::GetActorState(s_Pieces[owner][s].m_Actor) != 3;
         }
 
     }
@@ -288,19 +307,22 @@ namespace coop::gear {
                 s_Worn[2] ? ctx.m_Names[2] : "-", s_Worn[2]);
     }
 
-    bool OnFramePuppet(std::uintptr_t puppet, const float mtx[12], const char* sequence, bool restart) {
+    bool OnFramePuppet(int owner, std::uintptr_t puppet, const float mtx[12], const char* sequence, bool restart) {
         (void)puppet;
-        s_Frames++;
+        if (owner < 0 || owner >= Owners)
+            return false;
+        auto& pieces = s_Pieces[owner];
+        const std::uint64_t frames = ++s_Frames[owner];
         bool listed[Slots];
-        RefreshListed(listed);
+        RefreshListed(owner, listed);
         const float pos[3] = { mtx[3], mtx[7], mtx[11] };
         bool appeared = false;
         bool requestedThisFrame = false;
 
         for (int s = 0; s < Slots; s++) {
-            Piece& p = s_Pieces[s];
+            Piece& p = pieces[s];
             if (p.m_Actor != 0 && !listed[s]) {
-                Logging.Log("[botw-coop] armure du partenaire : piece %d (%s) detruite par le jeu, elle sera recreee", s, p.m_Name);
+                Logging.Log("[botw-coop] armure du partenaire%s : piece %d (%s) detruite par le jeu, elle sera recreee", Tag(owner), s, p.m_Name);
                 p.m_Actor = 0;
                 p.m_State = PieceState::Idle;
             }
@@ -309,13 +331,13 @@ namespace coop::gear {
                du releve local ; sans elle, le partenaire etait chauve (essai mk1). constexpr obligatoire : une
                variable static calculee au premier appel figeait le jeu (essais go2, ch1, ch2, ch4, NOTES 5.50). */
             static constexpr std::uint32_t DefaultHead = Crc32("Armor_Default_Head");
-            std::uint32_t want = g_Remote[s].load();
+            std::uint32_t want = g_RemoteBySlot[owner][s].load();
             if (s == 0 && want == 0)
                 want = DefaultHead;
             if (want != p.m_Crc) {
                 if (p.m_Actor != 0) {
                     coop::game::DeleteActor(p.m_Actor);
-                    Logging.Log("[botw-coop] armure du partenaire : piece %d (%s) retiree", s, p.m_Name);
+                    Logging.Log("[botw-coop] armure du partenaire%s : piece %d (%s) retiree", Tag(owner), s, p.m_Name);
                 }
                 p = Piece {};
                 p.m_Crc = want;
@@ -330,7 +352,7 @@ namespace coop::gear {
 #endif
                 p.m_State = p.m_Name != nullptr ? PieceState::Idle : PieceState::None;
                 if (want != 0 && p.m_Name == nullptr && s_UnknownLogs++ < 10)
-                    Logging.Log("[botw-coop] armure du partenaire : piece %d inconnue (%08x), non montree", s, want);
+                    Logging.Log("[botw-coop] armure du partenaire%s : piece %d inconnue (%08x), non montree", Tag(owner), s, want);
             }
 
             switch (p.m_State) {
@@ -345,40 +367,39 @@ namespace coop::gear {
                     if (coop::game::RequestCreateActorAwake(p.m_Name, pos)) {
                         requestedThisFrame = true;
                         p.m_State = PieceState::Requested;
-                        p.m_Since = s_Frames;
+                        p.m_Since = frames;
                         std::memcpy(p.m_RequestPos, pos, sizeof(pos));
-                        Logging.Log("[botw-coop] armure du partenaire : creation de \"%s\" demandee (piece %d)", p.m_Name, s);
+                        Logging.Log("[botw-coop] armure du partenaire%s : creation de \"%s\" demandee (piece %d)", Tag(owner), p.m_Name, s);
                     } else {
                         p.m_State = PieceState::GaveUp;
-                        Logging.Log("[botw-coop] armure du partenaire : le jeu refuse de creer \"%s\"", p.m_Name);
+                        Logging.Log("[botw-coop] armure du partenaire%s : le jeu refuse de creer \"%s\"", Tag(owner), p.m_Name);
                     }
                     break;
 
                 case PieceState::Requested: {
-                    if ((s_Frames - p.m_Since) % 5 != 0)
+                    if ((frames - p.m_Since) % 5 != 0)
                         break;
                     std::uintptr_t actor = coop::game::FindActor(p.m_Name, p.m_RequestPos, 8.0f);
-                    for (int o = 0; o < Slots; o++)
-                        if (o != s && actor != 0 && s_Pieces[o].m_Actor == actor)
-                            actor = 0;
+                    if (actor != 0 && HeldByAnotherPiece(actor, owner, s))
+                        actor = 0;
                     if (actor != 0) {
                         p.m_Actor = actor;
                         p.m_State = PieceState::Alive;
                         appeared = true;
-                        Logging.Log("[botw-coop] armure du partenaire : \"%s\" CREE apres %lu images (piece %d)",
-                            p.m_Name, s_Frames - p.m_Since, s);
-                    } else if (s_Frames - p.m_Since > FindTimeout) {
+                        Logging.Log("[botw-coop] armure du partenaire%s : \"%s\" CREE apres %lu images (piece %d)", Tag(owner),
+                            p.m_Name, frames - p.m_Since, s);
+                    } else if (frames - p.m_Since > FindTimeout) {
                         p.m_Failures++;
                         p.m_State = p.m_Failures >= MaxFailures ? PieceState::GaveUp : PieceState::Failed;
-                        p.m_Since = s_Frames;
-                        Logging.Log("[botw-coop] armure du partenaire : \"%s\" introuvable apres %lu images (echec %d/%d)",
+                        p.m_Since = frames;
+                        Logging.Log("[botw-coop] armure du partenaire%s : \"%s\" introuvable apres %lu images (echec %d/%d)", Tag(owner),
                             p.m_Name, FindTimeout, p.m_Failures, MaxFailures);
                     }
                     break;
                 }
 
                 case PieceState::Failed:
-                    if (s_Frames - p.m_Since > RetryAfter)
+                    if (frames - p.m_Since > RetryAfter)
                         p.m_State = PieceState::Idle;
                     break;
 
@@ -391,21 +412,23 @@ namespace coop::gear {
         /* Corps et pieces repartent ensemble : meme sequence lancee a la meme image. */
         if ((restart || appeared) && sequence != nullptr)
             for (int s = 0; s < Slots; s++)
-                if (s_Pieces[s].m_State == PieceState::Alive)
-                    coop::game::PlayActorSequence(s_Pieces[s].m_Actor, sequence);
+                if (pieces[s].m_State == PieceState::Alive)
+                    coop::game::PlayActorSequence(pieces[s].m_Actor, sequence);
         return appeared;
     }
 
-    void RemoveAll(bool deleteActors) {
+    void RemoveAll(int owner, bool deleteActors) {
+        if (owner < 0 || owner >= Owners)
+            return;
         bool listed[Slots] = {};
         if (deleteActors)
-            RefreshListed(listed);
+            RefreshListed(owner, listed);
         for (int s = 0; s < Slots; s++) {
-            Piece& p = s_Pieces[s];
+            Piece& p = s_Pieces[owner][s];
             if (p.m_Actor != 0 && deleteActors && listed[s])
                 coop::game::DeleteActor(p.m_Actor);
             if (p.m_Actor != 0)
-                Logging.Log("[botw-coop] armure du partenaire : piece %d (%s) %s", s, p.m_Name,
+                Logging.Log("[botw-coop] armure du partenaire%s : piece %d (%s) %s", Tag(owner), s, p.m_Name,
                     deleteActors && listed[s] ? "retiree" : "oubliee");
             p = Piece {};
         }

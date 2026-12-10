@@ -77,6 +77,9 @@ class FakePartner:
                 print(f"[faux J{self.pid}] {line}", flush=True)
             if parts[0] == "FULL" or parts[0] == "DENY":
                 self.alive = False
+            if parts[0] == "GEAR" and len(parts) == 5 and int(parts[1]) not in self.shared["fakes"]:
+                with self.shared["lock"]:
+                    self.shared["gear"] = " ".join(parts[2:5])
             if parts[0] == "MTX" and len(parts) == 16:
                 sender = int(parts[1])
                 if sender not in self.shared["fakes"]:
@@ -102,6 +105,11 @@ class FakePartner:
                 fields = " ".join(f"{v:.4f}" for v in mtx)
                 self.send(f"MTX {fields} {self.args.anim} {stage}")
                 sent += 1
+                # Armure : celle du joueur reel, une fois par seconde (comme le module).
+                with self.shared["lock"]:
+                    gear = self.shared["gear"]
+                if self.args.gear and gear and sent % 10 == 5:
+                    self.send(f"GEAR {gear}")
                 if sent % 100 == 1:
                     print(f"[faux J{self.pid}] MTX n.{sent} en ({x:.1f}, {m[7]:.1f}, {z:.1f}) scene {stage}", flush=True)
             time.sleep(0.1)
@@ -126,9 +134,10 @@ def main():
     parser.add_argument("--password", default="")
     parser.add_argument("--leave-after", type=float, default=0.0)
     parser.add_argument("--anim", type=int, default=0, help="etat d'animation annonce (anim_state.hpp, 0 = au sol)")
+    parser.add_argument("--gear", action="store_true", help="porter l'armure du joueur reel (message GEAR)")
     args = parser.parse_args()
 
-    shared = {"lock": threading.Lock(), "real": None, "fakes": set()}
+    shared = {"lock": threading.Lock(), "real": None, "gear": None, "fakes": set()}
     fakes = []
     for i in range(args.count):
         fake = FakePartner(i, args, shared)

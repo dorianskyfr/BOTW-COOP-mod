@@ -177,12 +177,13 @@ namespace coop::remote_actor {
             p.s_UpgradeFrame = 0;
         }
 
-        /* Pieces portees par le pantin (armure, armes) et pouvoirs des Prodiges : place 0 seulement. */
+        /* Pieces portees par le pantin : armure pour chaque place ; armes et pouvoirs des Prodiges,
+           place 0 seulement. */
         void RemovePrimaryParts(const Puppet& p, bool deleteActors) {
+            coop::gear::RemoveAll(SlotOf(p), deleteActors);
             if (!IsPrimary(p))
                 return;
             coop::champion_fx::ForgetPuppet();
-            coop::gear::RemoveAll(deleteActors);
             coop::weapons::RemoveAll(deleteActors);
         }
 
@@ -707,10 +708,10 @@ namespace coop::remote_actor {
                         p.s_HasWritten = true;
                         p.s_Writes++;
 
-                        /* Armure du partenaire, posee sur le pantin (gear.hpp). Une piece qui apparait
-                           fait relancer la sequence du pantin : corps et armure repartent ensemble.
-                           Place 0 seulement (un seul jeu de pieces pour l'instant). */
-                        if (primary && IsPuppet(p) && coop::gear::OnFramePuppet(p.s_Actor, target, p.s_Sequence, sequencePlayed)
+                        /* Armure du partenaire, posee sur son pantin (gear.hpp, une rangee par place). Une
+                           piece qui apparait fait relancer la sequence du pantin : corps et armure repartent
+                           ensemble. */
+                        if (IsPuppet(p) && coop::gear::OnFramePuppet(SlotOf(p), p.s_Actor, target, p.s_Sequence, sequencePlayed)
                             && p.s_Sequence != nullptr)
                             coop::game::PlayActorSequence(p.s_Actor, p.s_Sequence);
                         /* Armes, bouclier, arc : poses dans le repere du pantin (weapons.hpp). */

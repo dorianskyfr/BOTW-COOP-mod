@@ -1,0 +1,83 @@
+﻿# 2026-12-10 essai mp4b : Eden reel (J1, Ruta) + 3 partenaires simules portant l'armure de J1 (tools/fake_partners.py --gear). Simulation, pas une validation a quatre joueurs reels.
+
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] perf: 900 images, intervalle moyen 79807 us (12.5 img/s), mediane 32927 us, P95 139942 us, max 4563943 us | plugin moyen 82 us, mediane 93 us, P95 115 us, max 4234 us | lectures refusees 293
+[botw-coop] perf: 900 images, intervalle moyen 79206 us (12.6 img/s), mediane 123282 us, P95 140117 us, max 145354 us | plugin moyen 99 us, mediane 95 us, P95 128 us, max 513 us | lectures refusees 293
+[botw-coop] net: session 2/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 3/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] net: session 4/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] acteur distant : CREE apres 1 images, acteur=21b491c320 nom="CoopPlayer" pos=(46.36, 6.00, 9.53)
+[botw-coop] acteur distant (place 1) : CREE apres 1 images, acteur=21b47a6ab0 nom="CoopPlayer" pos=(51.19, 6.00, 5.87)
+[botw-coop] acteur distant (place 2) : CREE apres 1 images, acteur=21b47ae920 nom="CoopPlayer" pos=(45.61, 6.00, 3.51)
+[botw-coop] armure du partenaire : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] armure du partenaire (place 1) : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] armure du partenaire (place 2) : creation de "CoopGear_Armor_Default_Head" demandee (piece 0)
+[botw-coop] armure du partenaire : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire (place 1) : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire (place 2) : creation de "CoopGear_Armor_006_Upper" demandee (piece 1)
+[botw-coop] armure du partenaire : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_Default_Head" CREE apres 5 images (piece 0)
+[botw-coop] armure du partenaire : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armure du partenaire (place 1) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] armure du partenaire (place 2) : "CoopGear_Armor_006_Upper" CREE apres 5 images (piece 1)
+[botw-coop] perf: 900 images, intervalle moyen 78821 us (12.6 img/s), mediane 50208 us, P95 139706 us, max 338661 us | plugin moyen 564 us, mediane 511 us, P95 973 us, max 8585 us | lectures refusees 293
+[botw-coop] messages : "Joueur 2 a quitté la partie"
+[botw-coop] net: J2 a quitte la session
+[botw-coop] net: session 3/4 joueurs, 2 partenaire(s) affiches
+[botw-coop] acteur distant (place 1) : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] armure du partenaire (place 1) : piece 0 (CoopGear_Armor_Default_Head) retiree
+[botw-coop] armure du partenaire (place 1) : piece 1 (CoopGear_Armor_006_Upper) retiree
+[botw-coop] messages : "Joueur 4 a quitté la partie"
+[botw-coop] net: J4 a quitte la session
+[botw-coop] net: session 2/4 joueurs, 1 partenaire(s) affiches
+[botw-coop] messages : "Joueur 3 a quitté la partie"
+[botw-coop] net: J3 a quitte la session
+[botw-coop] net: session 1/4 joueurs, 0 partenaire(s) affiches
+[botw-coop] acteur distant : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] armure du partenaire : piece 0 (CoopGear_Armor_Default_Head) retiree
+[botw-coop] armure du partenaire : piece 1 (CoopGear_Armor_006_Upper) retiree
+[botw-coop] acteur distant (place 2) : position du partenaire indisponible ou autre scene, personnage retire
+[botw-coop] armure du partenaire (place 2) : piece 0 (CoopGear_Armor_Default_Head) retiree
+[botw-coop] armure du partenaire (place 2) : piece 1 (CoopGear_Armor_006_Upper) retiree
+[botw-coop] perf: 900 images, intervalle moyen 78445 us (12.7 img/s), mediane 111826 us, P95 139680 us, max 149093 us | plugin moyen 692 us, mediane 642 us, P95 956 us, max 7881 us | lectures refusees 293
+
+# Faux joueurs :
+faux joueur 1 : identifiant 2
+faux joueur 2 : identifiant 3
+faux joueur 3 : identifiant 4
+[faux J2] ROSTER 4 1 2
+[faux J2] WELCOME
+[faux J2] ROSTER 4 1 2 3
+[faux J2] ROSTER 4 1 2 3 4
+[faux J3] MTX n.1 en (45.9, 6.0, 9.3) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.1 en (51.2, 6.0, 6.4) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.1 en (46.1, 6.0, 3.2) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.101 en (48.1, 6.0, 9.8) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.101 en (50.5, 6.0, 4.2) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.101 en (44.5, 6.0, 4.9) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.201 en (50.2, 6.0, 8.7) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.201 en (48.6, 6.0, 2.9) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.201 en (44.4, 6.0, 7.3) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.301 en (46.3, 6.0, 3.1) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.301 en (45.7, 6.0, 9.2) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.301 en (51.2, 6.0, 6.6) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.401 en (50.6, 6.0, 4.4) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.401 en (44.6, 6.0, 4.7) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.401 en (47.9, 6.0, 9.8) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.501 en (48.8, 6.0, 3.0) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.501 en (44.3, 6.0, 7.0) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.501 en (50.1, 6.0, 8.9) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.601 en (51.2, 6.0, 6.9) scene MainFieldDungeon/RemainsWater
+[faux J2] MTX n.601 en (45.5, 6.0, 9.0) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.601 en (46.5, 6.0, 3.0) scene MainFieldDungeon/RemainsWater
+[faux J2] depart
+[faux J4] MTX n.701 en (44.7, 6.0, 4.5) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.701 en (47.7, 6.0, 9.8) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.801 en (49.9, 6.0, 9.0) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.801 en (49.0, 6.0, 3.0) scene MainFieldDungeon/RemainsWater
+[faux J4] MTX n.901 en (46.7, 6.0, 3.0) scene MainFieldDungeon/RemainsWater
+[faux J3] MTX n.901 en (45.3, 6.0, 8.9) scene MainFieldDungeon/RemainsWater
+[faux J4] depart
+[faux J3] depart
+fin : joueur reel J1

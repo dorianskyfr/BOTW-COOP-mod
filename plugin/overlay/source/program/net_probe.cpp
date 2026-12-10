@@ -431,10 +431,14 @@ namespace coop::net_probe {
                 wasActive = coop::session::g_Remotes[slot].IsActive();
                 coop::session::g_Remotes[slot].SetInactive();
                 coop::anim_state::g_Remotes[slot].store(coop::anim_state::Ground);
+                for (auto& piece : coop::gear::g_RemoteBySlot[slot])
+                    piece.store(0);
             }
             if (promotedFrom > 0) {
                 coop::session::g_Remotes[promotedFrom].SetInactive();
                 coop::anim_state::g_Remotes[promotedFrom].store(coop::anim_state::Ground);
+                for (int k = 0; k < coop::gear::Slots; k++)
+                    coop::gear::g_RemoteBySlot[0][k].store(coop::gear::g_RemoteBySlot[promotedFrom][k].exchange(0));
                 Logging.Log("[botw-coop] net: J%d devient le partenaire principal", coop::session::g_Slots.Owner(0));
             }
             if (slot == 0)
@@ -567,13 +571,14 @@ namespace coop::net_probe {
                 coop::notify::Post(msg);
                 Logging.Log("[botw-coop] sauvetage : le joueur %d a ete releve grace a nous (%d m)", id, savedDist);
             } else if (unsigned g0 = 0, g1 = 0, g2 = 0; std::sscanf(line, "GEAR %d %x %x %x", &id, &g0, &g1, &g2) == 4) {
-                /* Armure du partenaire : CRC32 des noms de pieces, 0 = rien (gear.hpp). Un seul pantin habille
-                   pour l'instant : celui du partenaire principal. */
-                if (FromSecondary(id))
-                    return;
-                coop::gear::g_Remote[0].store(g0);
-                coop::gear::g_Remote[1].store(g1);
-                coop::gear::g_Remote[2].store(g2);
+                /* Armure du partenaire : CRC32 des noms de pieces, 0 = rien (gear.hpp), rangee a sa place
+                   (un identifiant sans place : place 0, comme a deux joueurs). Renvoyee chaque seconde :
+                   un partenaire promu retrouve la sienne en place 0 a l'envoi suivant. */
+                const int found = coop::session::g_Slots.Find(id);
+                auto& gear = coop::gear::g_RemoteBySlot[found > 0 ? found : 0];
+                gear[0].store(g0);
+                gear[1].store(g1);
+                gear[2].store(g2);
             } else if (std::strncmp(line, "BOMB ", 5) == 0) {
                 /* Bombe de la tablette du partenaire : emplacement (0 ronde, 1 cube), type (0 aucune), matrice monde
                    3x4 (bombs.hpp). Position bornee comme GDRP (la carte fait ~12 km). */
