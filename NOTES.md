@@ -5,6 +5,8 @@ Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, *
 
 ## Interruptions des mécanismes et des dialogues
 
+- [V] RC5, deux Eden. Un point sans `coop_tx.txt` déclenche `TXU`. Une sauvegarde native engage la révision 1 et le relais reconnaît à nouveau le point. Après relance, le don d’un Champi silencio passe par les révisions 2 et 3. Le rechargement du donneur renvoie l’intention et retrouve l’état `DELIVERED`. Inventaires et empreintes solo contrôlés en lecture seule. [Journal](docs/evidence/2026-12-09_rc5-archive-local.log)
+
 - [V] Le relais associe les transitions `SWAI` à la dernière pose valide de chaque joueur et écarte les messages retardés si l’un quitte la visite. Il ajoute la carte après les champs historiques du protocole v7. Le module borne ses files à la visite et rafraîchit les versions des impulsions au changement de partenaire. L’ouverture et la fermeture du signal natif 7c8019ae ont été observées sur deux Eden avec le binaire précédent. Le nouveau filtrage est vérifié sur sockets.
 
 

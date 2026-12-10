@@ -64,3 +64,20 @@ Le module journalise « lecture du point 2 (lecture n.2) » puis
 « point charge, revision 1, 0 marqueur(s) ». Capture de la liste des points :
 2026-12-10_rc5-ruta-sauvegarde-j2.jpg.
 Six fichiers temoins solo sur les deux profils jetables conservent leurs SHA-256.
+
+[Duo Eden, don apres relance complete, 2026-12-10]
+08:23:37 redemarrage du lanceur, du relais et des deux instances du jeu.
+J2 charge le point 2 rev 1 et J1 le point 2 rev 2. Le journal est vide.
+08:24:51 J2 propose un Champi silencio avec L+R+Y (7a7d1e93, INTENT).
+08:25:19 J2 sauvegarde le debit, revision 2 (ESCROW, marqueur D).
+08:25:26 J1 accepte avec L+R+A (ASSIGNED). Le module confirme le credit.
+08:25:57 J1 sauvegarde le credit, revision 3 (DELIVERED, marqueur C).
+J1 et J2 rechargent leurs points via Systeme > Charger, retrouvent les
+revisions 3 et 2 et reviennent dans Ruta. A 08:26:44 le nouvel envoi de
+l'intention de J2 obtient le meme etat DELIVERED.
+Lecture seule des fichiers : Item_Mushroom_J absent du point 2 de J2 et
+present une fois dans celui de J1. SHA-256 des fichiers game_data.sav :
+J2 265bf71b5c250350862b8d2712e401e6874e33a1860c9486536c33f0d8e7f5f5
+J1 10925d04e32faf4e7457f06afd5da3647a0e7b68be6c170e798bb6939776a4ff
+Le journal garde un seul transfert, sans divergence. Les six fichiers
+temoins solo restent inchanges. Capture : 2026-12-10_rc5-ruta-offre-j1.jpg.
