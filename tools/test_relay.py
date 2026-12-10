@@ -894,6 +894,106 @@ def encounter_tests(check):
         relay.wait()
 
 
+def encounter_four_tests(check):
+    """Rencontre commune a trois puis quatre joueurs : degats transmis une fois a chaque autre membre, jamais a
+    l'emetteur ni a un non-membre ; entree et depart d'un membre ouvrent une nouvelle tentative."""
+    port = free_port()
+    relay = start_relay(port, None, "--max-players", "4")
+    foe = "5a5a0001"  # ennemi ordinaire (pas de phase de boss)
+    players = []
+
+    def latest_open(group):
+        """Derniere tentative ouverte chez chacun (une entree ou un depart peut en ouvrir plusieurs de suite)."""
+        time.sleep(0.4)
+        seen = []
+        for p in group:
+            p.pump(0.3)
+            opened = p.take(f"ENCON 0 {foe} ")
+            p.take("ENCOFF")
+            seen.append(opened[-1] if opened else "(aucune)")
+        return seen
+    try:
+        a, b, c, d = players = [Fake(port) for _ in range(4)]
+        for p in players:
+            p.send(MTX)
+        time.sleep(0.2)
+        for p, life in ((a, 300), (b, 280), (c, 300)):
+            p.send(f"ENC {foe} {life} 300")
+        # Selon l'ordre d'arrivee, deux joueurs ouvrent d'abord, puis le troisieme rouvre une tentative a trois.
+        time.sleep(0.4)
+        opened = []
+        for p in (a, b, c):
+            p.pump(0.3)
+            opened.append(p.take(f"ENCON 0 {foe} ")[-1])
+            p.take("ENCOFF")
+        attempt = opened[0].split()[3]
+        check("rencontre a 3 : meme tentative chez les trois, vie de depart minimale",
+              len(set(opened)) == 1 and opened[0].split()[4] == "280", " / ".join(opened))
+        d.pump(0.3)
+        check("rencontre a 3 : le quatrieme, dans la carte mais absent du combat, n'y entre pas", not d.take("ENCON"), str(d.lines))
+        c.send(f"ENCD {foe} {attempt} 40")
+        got_a, got_b = a.expect("ENCD"), b.expect("ENCD")
+        check("rencontre a 3 : coup de J3 recu par J1 et J2",
+              got_a.split()[1:5] == [str(c.pid), foe, attempt, "40"] and got_a == got_b, f"{got_a} / {got_b}")
+        for p in (a, b, c):
+            p.pump(0.3)
+        check("rencontre a 3 : le coup n'est transmis qu'une fois et pas renvoye a l'emetteur",
+              not a.take("ENCD") and not b.take("ENCD") and not c.take("ENCD"), f"{a.lines} {b.lines} {c.lines}")
+        # Coups simultanes de J1 et J3 : J2 recoit les deux, une fois chacun ; J1 et J3 recoivent celui de l'autre.
+        # Presence rafraichie comme le fait le module (ENC chaque seconde) ; si elle avait expire, on suit la tentative rouverte.
+        for p, life in ((a, 300), (b, 280), (c, 300)):
+            p.send(MTX)
+            p.send(f"ENC {foe} {life} 300")
+        reopened = latest_open((a, b, c))
+        if reopened[0] != "(aucune)":
+            attempt = reopened[0].split()[3]
+        a.send(f"ENCD {foe} {attempt} 15")
+        c.send(f"ENCD {foe} {attempt} 25")
+        time.sleep(0.3)
+        for p in (a, b, c, d):
+            p.pump(0.3)
+        on_b = sorted((l.split()[1], l.split()[4]) for l in b.take("ENCD"))
+        on_a = [(l.split()[1], l.split()[4]) for l in a.take("ENCD")]
+        on_c = [(l.split()[1], l.split()[4]) for l in c.take("ENCD")]
+        check("rencontre a 3 : coups simultanes, chacun recoit une fois les coups des autres",
+              on_b == sorted([(str(a.pid), "15"), (str(c.pid), "25")]) and on_a == [(str(c.pid), "25")]
+              and on_c == [(str(a.pid), "15")], f"J2 {on_b} J1 {on_a} J3 {on_c}")
+        check("rencontre a 3 : aucun degat pour le joueur hors du combat", not d.take("ENCD"), str(d.lines))
+        # J4 entre : nouvelle tentative a quatre, l'ancienne ne vaut plus.
+        for p in players:
+            p.send(MTX)
+        d.send(f"ENC {foe} 300 300")
+        for p in (a, b, c):
+            p.send(f"ENC {foe} 220 300")
+        four = latest_open((d, a, b, c))
+        attempt4 = four[0].split()[3]
+        check("rencontre a 4 : l'entree de J4 ferme l'ancienne tentative et en ouvre une commune aux quatre",
+              len(set(four)) == 1 and int(attempt4) > int(attempt), " / ".join(four))
+        b.send(f"ENCD {foe} {attempt} 99\nENCD {foe} {attempt4} 10")
+        firsts = [p.expect("ENCD") for p in (a, c, d)]
+        check("rencontre a 4 : seul le coup de la tentative en cours atteint les trois autres",
+              all(l.split()[1:5] == [str(b.pid), foe, attempt4, "10"] for l in firsts), " / ".join(firsts))
+        # J3 quitte le combat : les trois restants repartent sur une nouvelle tentative, sans J3.
+        for p in players:
+            p.send(MTX)
+        c.send(f"ENC {foe} 0 0")
+        for p in (a, b, d):
+            p.send(f"ENC {foe} 210 300")
+        after = latest_open((a, b, d))
+        attempt3 = after[0].split()[3]
+        d.send(f"ENCD {foe} {attempt3} 5")
+        a.expect("ENCD")
+        b.expect("ENCD")
+        c.pump(0.4)
+        check("rencontre : depart de J3 -> tentative a trois sans lui, il ne recoit plus de degats",
+              len(set(after)) == 1 and int(attempt3) > int(attempt4) and not c.take("ENCD"), f"{after} {c.lines}")
+    finally:
+        for p in players:
+            p.close()
+        relay.kill()
+        relay.wait()
+
+
 def encounter_progress_tests(check):
     """Un retour hors phase reste individuel et la nouvelle tentative ne rejoue rien."""
     port = free_port()
@@ -2277,6 +2377,7 @@ def main():
     nickname_tests(check)
     player_limit_tests(check)
     encounter_tests(check)
+    encounter_four_tests(check)
     encounter_visit_tests(check)
     encounter_progress_tests(check)
     beast_eye_tests(check)
