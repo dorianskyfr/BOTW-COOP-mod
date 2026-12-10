@@ -1117,7 +1117,7 @@ def encounter_visit_tests(check):
 def ledger_tests(tmp, check):
     """Journal des transferts (--ledger) : négociation, dépôt, attribution unique, redémarrage, réconciliation."""
     pa, pb, pc = "a" * 32, "b" * 32, "c" * 32
-    tid, tid2 = "1" * 32, "2" * 32
+    tid, tid2, resumed = "1" * 32, "2" * 32, "4" * 32
     path = os.path.join(tmp, "ledger.sqlite3")
     port = free_port()
     relay = start_relay(port, None, "--ledger", path)
@@ -1251,9 +1251,20 @@ def ledger_tests(tmp, check):
         check("journal : ligne mal formée refusée sans effet", x.expect("TXF").startswith("TXF zz"))
         x.send("TXU 4")
         x.expect("TXRE")
-        x.send(f"TXO {'4' * 32} Weapon_Sword_001 1 10 0 0")
+        resume_offer = f"TXO {resumed} Item_Mushroom_J 1 0 0 0"
+        x.send(resume_offer)
         check("journal : point de provenance inconnue, dons suspendus",
-              x.expect("TXF") == f"TXF {'4' * 32} point_indetermine")
+              x.expect("TXF") == f"TXF {resumed} point_indetermine")
+        x.send("TXL 31")
+        x.send(f"TXM C {tid}")
+        x.send(resume_offer)
+        check("journal : rapport incomplet, dons toujours suspendus",
+              x.expect("TXF") == f"TXF {resumed} point_indetermine")
+        x.send("TXE")
+        x.expect("TXRE")
+        x.send(resume_offer)
+        check("journal : point identifié après TXU, don de nouveau accepté",
+              x.expect("TXA") == f"TXA {resumed} INTENT")
         sans = Fake(port)
         sans.send(f"TXC {tid2}")
         check("journal : sans profil, aucune opération", sans.expect("TXF") == f"TXF {tid2} sans_profil")
