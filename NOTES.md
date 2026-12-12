@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — sélection automatique de Sidon
+
+Le chemin ouvert par le jeu est `content:/Event/Demo344_4.sbeventpack`. La scène est préchargée avant le premier relevé du monde prêt. Cinq lectures de huit octets sur le fichier coop déjà ouvert distinguent les placements. Toute lecture courte, clé inattendue, valeur non booléenne ou variante absente conserve l'original. Un numéro de lecture invalide le choix sur rechargement du même emplacement. Si le joueur libère Ruta sans recharger, le module observe les drapeaux actifs pour reconnaître la transition. Cette dernière branche reste à éprouver en jeu.
+
+Le lanceur extrait déjà `/Event/Demo`. Seul le script de génération est inclus dans la liste des fichiers à distribuer. L'ancien lanceur ne génère pas cette ressource. Le nouveau conserve les anciens paquets sans exiger `evfl` pour ceux-ci. [Essais rrw14 à rrw16](docs/evidence/2026-12-12_ruta-sidon-automatique_eden.log)
+
 ## 12 décembre 2026 — quête de Medoh
 
 Kaneli et Saki sont les acteurs `Npc_HighMountain004` et `Npc_HighMountain005`. Les dialogues des deux joueurs se déroulent séparément. Après le souvenir, la réplique de Saki change de `Saki_…` à `Step1_…`. Le jeu laisse `Wind_Relic_Step1` et `IsPlayed_Demo174_0` à zéro dans les deux points. Pour trouver Teba, viser la variante `Teba_FlightTraining` en B-2. Les points d'essai, les acteurs, les commandes et les limites sont dans le [journal de mdh12a](docs/evidence/2026-12-12_medoh-kaneli-saki_eden.log).

@@ -23,6 +23,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ruta-ombre-debut` | ruta | avant-boss | prepared | oui | Ruta, sauvegardes automatiques du combat de l’Ombre d’eau |
 | `ruta-ombre-equipe` | ruta | avant-boss | prepared | non | Ruta, début du combat avec armure et arc multiple |
 | `ruta-liberee-mipha` | ruta | apres-liberation | prepared | oui | Ruta libérée à deux, cinq cœurs et Prière de Mipha au domaine Zora |
+| `ruta-roi-automatique` | ruta | apres-liberation | prepared | oui | Retour auprès de Dorefah, même module et sélection automatique des scènes |
 | `ruta-roi-deux` | ruta | apres-liberation | prepared | oui | Retour auprès de Dorefah et trident de Mipha chez les deux joueurs |
 | `ruta-roi-j1` | ruta | apres-liberation | prepared | non | Retour de J1 auprès de Dorefah, quête et lance acquises |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
@@ -555,6 +556,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 - **J2** : source `build/eden/t_lib_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `d4393a8eae6ada89...`), copie SHA-256 `d4393a8eae6ada895b885a2bd01738d0733d00d8a100b818ab906c81bc970f3f`.
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+
+## ruta-roi-automatique
+
+- Retour auprès de Dorefah, même module et sélection automatique des scènes (prepared, ruta, apres-liberation), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rrw16. Les deux joueurs repartent de ruta-liberee-mipha, placements assistés, puis marchent vers la cour. Sélection automatique du scénario, répliques et ouverture des coffres par le jeu. Armure et équipement de test. Étapes 2 et 4 de J2 toujours absentes.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `5ce1d98d0263acb6...`), copie SHA-256 `5ce1d98d0263acb6596d950c0304928d0297c13a0c94aec91672fca8f95bf8a0`.
+  Carte MainField/I-4 [3333.17, 270.16, -541.83], coeurs 20/20 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100, Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Sword_018 3700 (equipe), Weapon_Spear_050 7000, Weapon_Bow_014 1900, Weapon_Bow_032 4000 (equipe), NormalArrow 30, ElectricArrow 0, BombArrow_A 35 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `ae06904f41f9f7c5...`), copie SHA-256 `ae06904f41f9f7c5b7871555e32f57e12510a30fd0e198a1e7adc21735495138`.
+  Carte MainField/I-4 [3333.17, 270.16, -541.83], coeurs 20/20 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Sword_018 3700 (equipe), Weapon_Spear_050 7000, Weapon_Bow_001 2000, Weapon_Bow_032 3800 (equipe), NormalArrow 30, ElectricArrow 20, BombArrow_A 33 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : rrw16. Rechargement des sauvegardes manuelles 24 et 19, un trident dans chaque inventaire, retour automatique au scénario original chez les deux. ([preuve](evidence/2026-12-12_ruta-sidon-automatique_eden.jpg))
 
 ## ruta-roi-deux
 

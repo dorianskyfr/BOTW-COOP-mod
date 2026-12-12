@@ -297,13 +297,19 @@ public sealed class Setup
         var scripts = Path.Combine(modDir, "scripts");
         var questAudit = Path.Combine(scripts, "audit_quest_objects.py");
         var hasQuestAudit = File.Exists(questAudit);
+        var ruta = Path.Combine(scripts, "build_ruta_return.py");
+        var hasRuta = File.Exists(ruta);
+        var rutaScene = Path.Combine(generated, "botw-coop-ruta.sbeventpack");
         var questLocal = Path.Combine(Work, "generated", "quest-local.tsv");
         var syncFlags = Path.Combine(generated, "botw-coop", "sync-flags.bin");
         var key = GenerationKey(s, modDir);
         if (s.GeneratedKey != key || !File.Exists(Path.Combine(generated, "Actor", "ActorInfo.product.sbyml"))
-            || !File.Exists(syncFlags) || (hasQuestAudit && !File.Exists(questLocal)))
+            || !File.Exists(syncFlags) || (hasQuestAudit && !File.Exists(questLocal))
+            || (hasRuta && !File.Exists(rutaScene)))
         {
             var python = await EnsurePythonAsync();
+            if (hasRuta && !await TryRunAsync(python, "-I -c \"import evfl\""))
+                await RunAsync(python, "-I -m pip install --no-warn-script-location evfl==1.3.0", "lecture de la scène de Sidon");
             _progress(30);
             var romfs = Path.Combine(Work, "romfs-1.9.0");
             ExtractRomfs(keys, s.BaseNsp, s.UpdateNsp, romfs, hasQuestAudit);
@@ -328,6 +334,8 @@ public sealed class Setup
             await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_item_names.py")}\" \"{romfs}\" EUfr \"{generated}\"", "noms des objets");
             if (File.Exists(Path.Combine(scripts, "build_cutscenes.py")))
                 await RunAsync(python, $"-I \"{Path.Combine(scripts, "build_cutscenes.py")}\" \"{romfs}\" \"{generated}\"", "liste des cinématiques");
+            if (hasRuta)
+                await RunAsync(python, $"-I \"{ruta}\" \"{romfs}\" \"{generated}\"", "retour au domaine Zora");
             s.GeneratedKey = key;
         }
         else
@@ -341,6 +349,8 @@ public sealed class Setup
         Directory.CreateDirectory(Path.Combine(target, "exefs"));
         File.Copy(Path.Combine(modDir, "subsdk9"), Path.Combine(target, "exefs", "subsdk9"), true);
         CopyTree(generated, Path.Combine(target, "romfs"));
+        if (!hasRuta)
+            File.Delete(Path.Combine(target, "romfs", Path.GetFileName(rutaScene)));
         WriteModConfig(target, s);
         _log($"Mod installé dans {target}");
         if (Eden.IsEdenDataDir(dataDir))

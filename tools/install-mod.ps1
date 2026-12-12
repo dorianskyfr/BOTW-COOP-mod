@@ -28,7 +28,8 @@ $mod = Join-Path $DataDir 'mods\contents\01007ef00011e000\botw-coop'
 
 if ($Uninstall) {
     $generated = @('romfs\botw-coop.txt', 'romfs\botw-coop\sync-flags.bin', 'romfs\Actor\Pack\CoopPlayer.sbactorpack',
-                   'romfs\Actor\ActorInfo.product.sbyml', 'romfs\System\Resource\ResourceSizeTable.product.srsizetable')
+                   'romfs\Actor\ActorInfo.product.sbyml', 'romfs\System\Resource\ResourceSizeTable.product.srsizetable',
+                   'romfs\botw-coop-ruta.sbeventpack')
     foreach ($f in @((Join-Path $mod 'exefs\subsdk9')) + ($generated | ForEach-Object { Join-Path $mod $_ })) {
         if (Test-Path $f) { Remove-Item $f -Confirm:$false; Write-Output "retire : $f" }
     }

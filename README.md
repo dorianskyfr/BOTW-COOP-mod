@@ -61,7 +61,7 @@ Le relais arbitre la position des ennemis et des objets mobiles par carte. Les P
 - **Candidate 1.0.0-rc.2** — son lanceur a installé deux profils locaux Eden. Après relance, les profils gardent leur identité et reprennent leurs sauvegardes. Le paquet reconstruit intègre la correction de réception lors d’une reprise chargée. [Essais et périmètre](docs/evidence/2026-12-06_rc2-reception-archive_eden.log)
 - **Cryonis à Vah Ruta** — dans le code de développement après la RC2, un pilier placé sur la buse de la petite roue immobilise le mécanisme et le terminal s’aligne sur deux instances Eden. La roue repart chez les deux joueurs quand l’un brise le pilier. Le deuxième terminal a été activé avec les commandes du jeu et les deux profils ont sauvegardé trois terminaux restants. [Phase et casse](docs/evidence/2026-12-06_ruta-phase-hydraulique_eden.log) · [Deuxième terminal](docs/evidence/2026-12-06_ruta-second-terminal_eden.log)
 - **Grande roue de Vah Ruta** — J1 a gelé la boule avec Cinétis, franchi la grille et activé le troisième terminal. Les deux sauvegardes conservent l'activation. La grille peut se refermer trop tôt si le partenaire transmet une expiration pendant le gel. [Journal](docs/evidence/2026-12-12_ruta-troisieme-terminal_eden.log)
-- **Retour auprès de Dorefah** — les deux joueurs ont terminé la quête et rechargé avec le trident de Mipha. Chez J2, deux étapes antérieures manquaient. Cet essai a utilisé une variante locale de la scène pour retrouver Sidon et finir le dialogue. [Conditions de l'essai](docs/evidence/2026-12-12_ruta-retour-dorefah_eden.log)
+- **Retour auprès de Dorefah** — les deux joueurs ont terminé la quête et rechargé avec le trident de Mipha. Le module de développement a reconnu un ancien profil où deux étapes de Sidon manquaient et choisi la variante locale uniquement chez ce joueur. Le jeu a conservé la scène d'origine chez son partenaire et l'a reprise chez les deux après la quête. [Conditions de l'essai](docs/evidence/2026-12-12_ruta-sidon-automatique_eden.log)
 - **Dons entre joueurs** — L+R+gauche/droite sélectionne un objet, L+R+haut/bas règle la quantité de matériaux et L+R+Y propose le don. Le partenaire accepte avec L+R+A. Chaque joueur sauvegarde pour confirmer son côté du transfert. [Commandes et reprise des échanges](docs/TRANSACTIONS_OBJETS.md)
 - **Objets lâchés partagés** : une arme ou un bouclier lâché (menu « Lâcher »), ou un matériau posé (menu, « Tenir », fermer le menu, puis A), reste par terre et apparaît au même endroit chez l'autre joueur s'il est à moins de 120 m, avec la même usure. Le premier qui le ramasse le garde : la copie de l'autre disparaît (aussi si l'objet est détruit, une arme en bois qui brûle par exemple). Le bonus d'une arme (« Attaque + »…) suit la copie, y compris après une sauvegarde. Ramassé par les deux au même instant : celui qui l'a lâché le garde, l'autre le perd. Si vous rechargez une partie après avoir lâché un objet, vous le retrouvez dans votre inventaire et la copie de l'autre joueur reste au sol.
 - **Épée de légende** : chacun la retire du socle dans son propre monde (elle ne disparaît plus chez l'autre).
@@ -184,6 +184,13 @@ Le mod ne partage que les drapeaux d'une liste générée depuis **votre** copie
    build\venv\Scripts\python.exe -I tools\build_item_names.py build\romfs-1.9.0 EUfr build\deploy\romfs
    ```
    Sans ce fichier, le bandeau dit « une arme », « un bouclier », « un arc » ou « un objet ».
+
+6. Sur la branche de développement, le lanceur génère une variante de la rencontre avec Sidon à partir du jeu installé. Pour la produire manuellement dans un dossier de mod neuf, après extraction de `/Event/Demo344_4.sbeventpack` de la version 1.9.0, utilisez les commandes suivantes.
+   ```
+   build\venv\Scripts\python.exe -m pip install evfl==1.3.0
+   build\venv\Scripts\python.exe -I tools\build_ruta_return.py build\romfs-1.9.0 build\deploy\romfs
+   ```
+   Gardez `botw-coop-ruta.sbeventpack` à la racine du dossier RomFS du mod. Ne remplacez jamais l'événement d'origine dans `Event/`. Le script refuse tout écrasement. Le fichier produit reste sur votre machine.
 
 `install-mod.ps1` et `run-live.ps1` copient ensuite `build\deploy\romfs` dans le mod.
 

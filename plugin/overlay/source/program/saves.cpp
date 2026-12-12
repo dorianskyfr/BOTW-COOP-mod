@@ -2,6 +2,7 @@
 
 #include "clock.hpp"
 #include "dynsym.hpp"
+#include "ruta_return.hpp"
 #include "sha256.hpp"
 
 #include "lib.hpp"
@@ -227,6 +228,15 @@ namespace coop::saves {
 
         HOOK_DEFINE_TRAMPOLINE(OpenFileHook) {
             static std::uint32_t Callback(FileHandle* out, const char* path, int mode) {
+                if (mode == OpenMode_Read && path && path[0] == 'c' && coop::ruta_return::IsReturn(path)) {
+                    using namespace coop::ruta_return;
+                    if (SelectGuest(path, s_Loaded.load(), g_Route.load())
+                            && Orig(out, Guest, mode) == 0) {
+                        Logging.Log("[botw-coop] Ruta : scene du retour ouverte avec Prince01");
+                        return 0;
+                    }
+                    Logging.Log("[botw-coop] Ruta : scene du retour d'origine");
+                }
                 char buf[0x320];
                 const char* mapped = Map(path, buf, sizeof(buf));
                 if (!mapped)
@@ -242,6 +252,14 @@ namespace coop::saves {
                 } else if (slot >= 0) {
                     s_LoadedSlot.store(slot);
                     const auto n = s_Loaded.fetch_add(1) + 1;
+                    using namespace coop::ruta_return;
+                    const auto route = ReadRoute([&](std::uint32_t offset, Pair& pair) {
+                        std::size_t got = 0;
+                        return s_Read(&got, *out, offset, &pair, sizeof(pair)) == 0 && got == sizeof(pair);
+                    });
+                    g_Route.store(Stamp(n, route));
+                    if (route == Route::Guest)
+                        Logging.Log("[botw-coop] Ruta : retour avec Prince01, lecture n.%u", n);
                     Logging.Log("[botw-coop] sauvegardes : lecture du point %d (lecture n.%u)", slot, n);
                     ReadAnnex(slot);
                 }

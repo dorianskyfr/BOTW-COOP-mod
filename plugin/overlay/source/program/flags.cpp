@@ -3,6 +3,7 @@
 #include "config.hpp"
 #include "cutscene.hpp"
 #include "objects.hpp"
+#include "ruta_return.hpp"
 #include "saves.hpp"
 #ifdef COOP_TEST_SETLOCAL
 #include "session.hpp"
@@ -1133,6 +1134,20 @@ namespace coop::flags {
            rechargement qui suit un Game Over, ou le jeu remet des drapeaux a 0 puis a 1
            (mesure, essai a2) ; sans cela ils etaient classes « qui basculent ». */
         const bool inGame = coop::game::IsWorldReady();
+        if (exchange && inGame && coop::saves::Active()) {
+            // Liberation puis retour au domaine sans recharger un point.
+            using namespace coop::ruta_return;
+            const auto load = coop::saves::ReadEvents().m_Loaded;
+            auto waiting = Stamp(load, Route::Waiting);
+            if (load && g_Route.load() == waiting) {
+                const int clear = Query(Crc32("Clear_RemainsWater"));
+                const bool guest = clear > 0 && (clear & 1) && NeedsGuest(
+                    Query(Crc32("Water_Relic_Step2")), Query(Crc32("Water_Relic_Step4")),
+                    Query(Crc32("Water_Relic_Step5")), clear, Query(Crc32("Water_Relic_Finished")));
+                if (guest && g_Route.compare_exchange_strong(waiting, Stamp(load, Route::Guest)))
+                    Logging.Log("[botw-coop] Ruta : retour avec Prince01, lecture n.%u", load);
+            }
+        }
 #ifdef COOP_TEST_FLAGVALUES
         /* Essai : histogramme des octets de valeur (+0xb) de tous les drapeaux booleens, une fois en jeu. */
         static int s_ValueDumpFrames = 0;

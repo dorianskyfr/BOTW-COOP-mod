@@ -1,0 +1,45 @@
+12 décembre 2026. Deux Eden 0.2.1 sous BOTW 1.9.0. Relais v7, rrw16, profils jetables.
+Entrée ruta-liberee-mipha, révisions 22 et 17. Équipement préparé. Aucun drapeau forcé.
+Les deux joueurs ont le même module et les mêmes ressources dans le dossier du mod.
+  Développement COOP_REMOTE_PAD COOP_TEST_RUTA
+  506eff437a1b38e3df63ddfd22c3b1e2bc3afa8105a85323de033a30cd5abcf4
+  Production compilée, sans pilotage, pas essayée ici
+  4cf72e6495f51bf540d3603b8f88f760e692866ee6594a7958af01837bb31521
+  python -I tools/build_ruta_return.py build/romfs-1.9.0 <dossier romfs du mod neuf>
+  botw-coop-ruta.sbeventpack 61650c6dbc0d63fdb1b27d968a7e7b3ed72ff585b8aa506553527c8f02a076ae
+  Ressource fabriquée localement, jamais placée dans Event/ ni dans le dépôt.
+
+Témoins négatifs
+  rrw14 détecte le besoin du profil invité. La ressource demandée ne passe pas par rom:/.
+  rrw15 ouvre content:/Event/Demo344_4.sbeventpack en lecture AVANT la première image jouable.
+  J2 charge l'original puis détecte tardivement Prince01 et la scène reste noire.
+  Le contrôle du point dès sa lecture corrige cette inversion. Les cinq paires CRC32/valeur ont
+  le même emplacement dans les 78 game_data.sav de la bibliothèque contrôlés avant rrw16.
+
+rrw16. Les deux fichiers sont présents chez les deux joueurs. Le choix dépend de chaque point.
+  J1 Ruta : scene du retour d'origine
+  J2 Ruta : retour avec Prince01, lecture n.1
+  J2 Ruta : scene du retour ouverte avec Prince01
+Placement au début de l'escalier (3322.03,262.1,-514.44), attendre 4 s, ZL, stick avant
+pendant 2,2 s puis 2,2 s et 1,3 s. Chacun atteint (3333.61,270.16,-541.24).
+  J1 et J2 evenement demande : Demo344_4 / Demo344_4 -> accepte
+  J1 et J2 cinematique : Demo344_4 non annoncee (evenement du jeu, pas une cinematique de la liste)
+Appuis A dans les deux jeux. Les deux franchissent la réplique Npc_ZoraB001_F_004.
+  J1 essai : boite principale acceptee EventFlowMsg/Water_Relic:Npc_ZoraB001_F_001 (n.18, appelant main+0x6fafe4)
+  J2 essai : boite principale acceptee EventFlowMsg/Water_Relic:Npc_ZoraB001_F_001 (n.19, appelant main+0x6fafe4)
+  J1 et J2 drapeau change : n.10469 hachage=3ec5adce 0 -> 1
+Après les conversations, marche vers (3329.71,269.47,-546.37). Les deux voient A Open.
+Un A dans chaque jeu. Deux tridents affichés. Sauvegardes manuelles à 17:43:19 et chargement
+du point 0 par le menu Système. À la lecture n.2, la scène originale est retenue chez les deux.
+  J1 transferts : point charge, revision 24, 0 marqueur(s)
+  J2 transferts : point charge, revision 19, 3 marqueur(s)
+Point ruta-roi-automatique, SHA-256 des deux game_data.sav
+  J1 5ce1d98d0263acb6596d950c0304928d0297c13a0c94aec91672fca8f95bf8a0
+  J2 ae06904f41f9f7c5b7871555e32f57e12510a30fd0e198a1e7adc21735495138
+  python tools/save_flags.py <point> flag Water_Relic_Step2 Water_Relic_Step4 Water_Relic_Step5 Water_Relic_Finished Clear_RemainsWater IsGet_Weapon_Spear_050
+  J1 1 1 1 1 1 1
+  J2 0 0 1 1 1 1
+Chaque inventaire contient un Weapon_Spear_050 à 7000 et un Obj_HeroSoul_Zora.
+Captures 2026-12-12_ruta-sidon-automatique_eden.jpg.
+Limites. Point déjà libéré, ancien parcours asymétrique. Le retour direct depuis le don sans
+charger une sauvegarde intermédiaire reste à tester. Ce cas ne valide pas les autres scènes.
