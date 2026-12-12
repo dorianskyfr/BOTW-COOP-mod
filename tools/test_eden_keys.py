@@ -26,7 +26,8 @@ class LocalPad(unittest.TestCase):
         from pathlib import Path
         root = Path.cwd()
         named = root / "build" / "eden" / "t_ruta" / "eden.exe"
-        self.assertEqual(eden_keys.test_config(root, named), named.parent / "user/config/qt-config.ini")
+        # Le banc d'un worktree peut être une jonction vers le banc principal.
+        self.assertEqual(eden_keys.test_config(root, named), named.parent.resolve() / "user/config/qt-config.ini")
         for exe in (root / "eden.exe", named.with_name("chrome.exe"),
                     root / "build/eden/_modele/eden.exe", root / "build/eden/t_test/sub/eden.exe"):
             with self.subTest(exe=exe), self.assertRaises(ValueError):

@@ -1,5 +1,7 @@
 # PROGRESS
 
+**12 décembre, carte individuelle de Ruta.** Sur deux copies du point réparé, le A de J1 ouvre sa carte 3D. Le socle de J2 reste orange et les trois valeurs de sa sauvegarde restent à zéro. J2 télécharge à son tour. Chaque joueur retrouve sa carte 3D après rechargement. Rapprochement assisté, sans modifier la progression. Le point local `ruta-cartes-individuelles` conserve les deux sauvegardes. Le contrôle `tools/beast_progress.py` compare les cinq terminaux et le compteur de chacune des quatre Créatures. [Journal et empreintes](docs/evidence/2026-12-12_ruta-cartes-individuelles_eden.log) · [Captures](docs/evidence/2026-12-12_ruta-cartes-individuelles_eden.jpg)
+
 Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
 Dernière mise à jour le 2026-12-12. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 

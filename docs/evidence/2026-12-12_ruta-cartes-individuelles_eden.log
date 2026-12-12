@@ -1,0 +1,38 @@
+Ruta sous Eden 0.2.1, BOTW 1.9.0. Deux instances locales. Banc de développement main, protocole 7.
+Module SHA-256 e59da3c4f49439b20cebb9b5ae346a1a99ad7b719eccd53267c79c6acde4a5b0
+Liste SHA-256 6323bb761a2992ec95eadbdfa6b09e261176aec6ba90716c53a817c36e3973b6
+
+rrm1. Le point ruta-interieur-debut a déjà la carte chez J2.
+J1 charge un point où seul le socle est utilisé. Le module écrit
+[botw-coop] carte de Creature : socle e14b2e39 reactive (MainFieldDungeon/RemainsWater, application absente)
+Sauvegarde manuelle de J1, point 1, révision 12. Socle, application et carte intérieure à 0.
+
+rrm3. Reprise des deux profils de test sur deux copies de ce même point réparé, SHA-256
+9b429ff98f23c652f2fb634650a76ac400613da92acbd99ffd5ab55311c674a0
+Identités distinctes. J2 reçoit seulement game_data.sav et les deux fichiers de légende.
+Il signale bien une provenance inconnue avant sa première sauvegarde. Aucun échange ni journal
+transactionnel durant ce test. Les deux joueurs entrent en (47,72 / 6,00 / 6,30).
+
+Commandes de rapprochement sur chaque joueur, d'abord J1, puis J2 seulement une fois le témoin écrit
+python tools/drive.py rrm3 to 1 , tp 0 12 50 , wait 1 , zl , face 0 51.7 0.6 0.45 , pos
+Placement assisté. La commande A sur le socle orange déplace Link en (0 / 11,65 / 50,70).
+Chez chaque joueur une fois, après son propre A
+[botw-coop] evenement demande : Demo039_0 / DownloadApp -> accepte
+[botw-coop] cinematique : Demo039_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+
+Après le téléchargement de J1, J2 affiche la carte d'Hyrule et conserve le socle orange utilisable.
+Valeurs enregistrées, dans l'ordre e14b2e39 (socle), 75253bb4 (application), 676fbac5 (carte intérieure),
+ce303243 (nombre de terminaux restants). Lecture seule avec save_flags.py et beast_progress.py.
+J1 révision 14   1 1 1 5   074bbaa5028bc8b06ccb7190dee9a74961811cf45f313af4e43afcfa728f9767
+J2 révision  9   0 0 0 5   0da048b5806b9b0eb651876db895c2849a10c918c43ecde6d6e2b1d67564cbf4
+Après le A de J2 et sa sauvegarde manuelle
+J2 révision 11   1 1 1 5   d7b7c01f46354c901f2857ffc2b2f5c0e8b911b7729b06a90f747e40f41924c1
+
+Rechargement par Système, Charger sur les deux fenêtres. J1 recharge la révision 14, J2 la 11.
+13:56:51.992 et 13:56:53.851, le relais reçoit les deux poses de retour dans RemainsWater.
+MOINS ouvre la carte 3D de chaque joueur. Aucun des trois drapeaux de carte dans l'état du relais.
+Aucun Unmapped dans les journaux des deux instances. Point conservé sous ruta-cartes-individuelles.
+2026-12-12_ruta-cartes-individuelles_eden.jpg, J1 à gauche et J2 à droite.
+En haut, les cartes après le téléchargement de J1 seul. Au milieu, chaque socle avant son A,
+à deux moments différents. En bas, les deux cartes après rechargement.
+Cet essai ne valide ni le franchissement de la grille ni l'activation d'un terminal de contrôle.

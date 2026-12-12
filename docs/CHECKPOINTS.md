@@ -9,6 +9,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 
 | Id | Cible | Etape | Nature | Valide en jeu | Titre |
 |---|---|---|---|---|---|
+| `ruta-cartes-individuelles` | ruta | interieur | prepared | oui | Ruta, deux cartes téléchargées séparément |
 | `ruta-interieur-debut` | ruta | interieur | natural | oui | Ruta, entree de la creature, aucun terminal active |
 | `ruta-apres-gardien-j1` | ruta | avant-mecanisme | prepared | oui | Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 |
 | `ruta-plateforme-ouest-j1` | ruta | avant-mecanisme | prepared | non | Ruta : deux terminaux, J1 soigne 4/4 coeurs (reprise a l'entree) |
@@ -407,6 +408,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-09 : Charge sur deux profils Eden. Le profil de J1 a rejoint la salle au pied des roues depuis la rampe ouest. Grille et troisieme terminal a valider. ([preuve](evidence/2026-12-09_ruta-reprise-grille_eden.log))
+
+## ruta-cartes-individuelles
+
+- Ruta, deux cartes téléchargées séparément (prepared, ruta, interieur), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rrm3. Deux copies du point réparé de J1, identités distinctes. Placement assisté devant le socle, deux DownloadApp natifs. Cinq terminaux restants.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `074bbaa5028bc8b0...`), copie SHA-256 `074bbaa5028bc8b06ccb7190dee9a74961811cf45f313af4e43afcfa728f9767`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Bow_014 2500 (equipe), ElectricArrow 5 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `d7b7c01f46354c90...`), copie SHA-256 `d7b7c01f46354c901f2857ffc2b2f5c0e8b911b7729b06a90f747e40f41924c1`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Bow_014 2500 (equipe), ElectricArrow 5 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : Les deux points sources rechargés sous Eden affichent leur carte 3D. Déplacement assisté jusqu’au socle. ([preuve](evidence/2026-12-12_ruta-cartes-individuelles_eden.log))
 
 ## ruta-interieur-debut
 
