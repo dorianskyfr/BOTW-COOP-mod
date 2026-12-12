@@ -25,6 +25,7 @@ Vérifié en jeu : Eden en fenêtré ([captures dans Ruta](evidence/2026-12-07_h
   - Le relais n’a aucun type de message texte libre : ses lignes sont en ASCII, avec des champs typés.
   - Seuls messages affichés en jeu : les bandeaux du module (repas partagé, partenaire en danger, réanimation), qui ne sont pas saisis par le joueur.
   - Rien n’a été recréé. Si ce chat est dans un autre dépôt ou un outil externe (Discord, par exemple), il faut en indiquer l’emplacement.
+- 2026-12-12, nouvelle recherche demandée (section HUD/chat) : toujours aucun chat. Elle a porté sur main et `feature/multiplayer-4`, sur les worktrees `wt/aoc`, `wt/relay` (modifications non commitées comprises) et `wt/mp4-launcher`, et sur les fichiers `relay.py` et `ruta_aim.py` du dossier `Documents\ChatGPT\Zelda coop`. Comme demandé, aucun second système n'a été créé. L'adaptation à quatre joueurs attend que l'emplacement du chat soit indiqué.
 
 ## Pistes classées (rapport coût / risque / rendu)
 
