@@ -1,5 +1,7 @@
 # PROGRESS
 
+**12 décembre, premier passage partagé dans Medoh.** J2 a détruit l’œil de Malice. J1 a traversé sans tirer. Les deux sauvegardes rechargées gardent le couloir libre. Reprendre au point préparé `medoh-couloir-ouvert`. [Captures](docs/evidence/2026-12-12_medoh-malice_eden.jpg) · [Journal](docs/evidence/2026-12-12_medoh-malice_eden.log)
+
 **12 décembre, entrée dans Medoh.** Les deux joueurs ont détruit chacun quatre canons et rechargé leurs sauvegardes automatiques dans la Créature. Le point préparé `medoh-entree-apres-canons` conserve 32 flèches explosives par joueur. La carte et les cinq terminaux restent à obtenir. [Captures](docs/evidence/2026-12-12_medoh-canons_eden.jpg) · [Journaux et empreintes](docs/evidence/2026-12-12_medoh-canons_eden.log)
 
 **12 décembre, terrain de vol de Medoh.** Sur deux Eden de développement, chacun a détruit cinq cibles et reçu 20 flèches explosives. Après rechargement, les deux parties reprennent aux consignes des canons. Point préparé `medoh-epreuve-teba`. Le trajet jusqu’au terrain a été assisté. [Captures](docs/evidence/2026-12-12_medoh-epreuve-teba_eden.jpg) · [Points de reprise](docs/CHECKPOINTS.md#medoh-epreuve-teba)

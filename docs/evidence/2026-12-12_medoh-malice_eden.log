@@ -1,0 +1,21 @@
+mdh12c — entrée de Medoh après rechargement du point initial. Deux Eden, profils préparés.
+J2, essais de visée depuis le centre puis le côté.
+--- demarrage 2026-12-12 19:59:33 ---
+    0.4s cible ed9e3253, Link (-0.1, 3.0, -42.13), écarts +0.406 +0.164, champ 0.87
+    1.3s ordre de tir ed9e3253 à 15.4 m, écarts +0.001 -0.001
+--- demarrage 2026-12-12 20:00:00 ---
+    0.4s cible ed9e3253, Link (7.02, 3.0, -41.43), écarts +0.408 +0.129, champ 0.87
+    1.3s ordre de tir ed9e3253 à 20.5 m, écarts +0.001 -0.001
+game2.txt
+[botw-coop] fleches : BombArrow_A 32 -> 31
+[botw-coop] fleches : BombArrow_A 31 -> 30
+[botw-coop] drapeau change : n.20896 hachage=7e560512 0 -> 1 (envoye, lune de sang)
+relay.log
+20:00:05.629 joueur 2 : drapeau de lune de sang 7e560512 a 1 (5 en memoire)
+game.txt
+[botw-coop] drapeau recu : n.20896 hachage=7e560512 mis a 1 (octet 1 : categorie 0 gardee)
+[botw-coop] objet : TwnObj_GanonGrudgeSolid_Eyeball_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 7e560512) -> retire ici
+J1 medoh-entree-apres-canons coop/4 7e560512=0 SHA-256 287fad68c2767924f38e39c1a8528aa3f8f5c939e0da99adf05b23c62e0baf1d
+J1 medoh-couloir-ouvert coop/3 7e560512=1 SHA-256 4ce83dfc06f406e64fe5d03ea10a8338890c8d4d5467d15c323438d495933154
+J2 medoh-entree-apres-canons coop/4 7e560512=0 SHA-256 4c19cccd3152aa68d9856ebb4e37621989d57eb2cececc6ea660b6e55579608e
+J2 medoh-couloir-ouvert coop/3 7e560512=1 SHA-256 3355ecd0f7e2e561905922546c5e4582b5c315aa32eb7aa33e695f6feaf8d2e2

@@ -1,5 +1,9 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Medoh — premier œil de Malice, mdh12c
+
+Le tir axial depuis (−0,10 / 3 / −42,13) a laissé la barrière en place. Depuis (7,02 / 3 / −41,43), J2 atteint l’œil `ed9e3253` à 20,5 m. Le relais reçoit `7e560512` à 20 h 00 min 05 s. J1 retire l’acteur et avance sans tirer jusqu’à (0,01 / 3 / −27,22). Les deux fichiers coop/3 de 20 h 00 min 52 s portent la valeur 1, contre 0 dans les deux coop/4. Recharger replace les joueurs à l’entrée. Le couloir reste libre. Depuis `medoh-couloir-ouvert`, suivre le courant ascendant et rejoindre la console de carte (0 / −2 / 90,5). Le Gardien est placé vers (0 / −2,8 / 62,4). [Journal et SHA-256](docs/evidence/2026-12-12_medoh-malice_eden.log)
+
 ## 12 décembre 2026 — vol et entrée dans Medoh
 
 Deux Eden de développement, profils coop préparés. [Décollage décalé](docs/evidence/2026-12-12_medoh-decollage_eden.jpg) et [journal de mdh12b](docs/evidence/2026-12-12_medoh-decollage_eden.log). L’ancre de la carte ne suffit pas pour viser un canon mobile. Sur mdh12c, partir de `medoh-epreuve-teba`, sortir la paravoile et approcher du canon, puis ouvrir le menu +. Exemple pour le quatrième canon de J2, un tir par appel.

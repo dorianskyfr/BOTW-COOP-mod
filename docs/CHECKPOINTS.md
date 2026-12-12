@@ -32,6 +32,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `medoh-avant-teba` | medoh | avant-approche | prepared | oui | Village Piaf, avant Teba, équipement contre le froid |
 | `medoh-epreuve-teba` | medoh | avant-approche | prepared | oui | Terrain de vol, cinq cibles et récompense de Teba |
 | `medoh-rencontre-teba` | medoh | avant-approche | prepared | non | Terrain de vol, Teba avant son dialogue |
+| `medoh-couloir-ouvert` | medoh | interieur | prepared | oui | Medoh, premier œil de Malice détruit par J2 |
 | `medoh-entree-apres-canons` | medoh | interieur | prepared | oui | Vah Medoh après le vol et les quatre canons |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
@@ -352,6 +353,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : objets retires : BombArrow x1.
   Changement : objets ajoutes : BombArrow_A:20 NormalArrow:0:e Armor_009_Head:0:e Armor_009_Upper:0:e Armor_009_Lower:0:e.
 - Valide en jeu le 2026-12-12 : mdh12b, deux Eden au Village Piaf après rechargement. Froid protégé. Transfert de développement vers le terrain d’exercice, chutes et sauvetage réciproque, puis rencontre Demo174_0 acceptée chez chacun. ([preuve](evidence/2026-12-12_medoh-arrivee-teba_eden.jpg))
+
+## medoh-couloir-ouvert
+
+- Medoh, premier œil de Malice détruit par J2 (prepared, medoh, interieur), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : mdh12c, profils préparés avant le vol. Œil 7e560512 retiré chez J1 et J2, carte à obtenir.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `4ce83dfc06f406e6...`), copie SHA-256 `4ce83dfc06f406e64fe5d03ea10a8338890c8d4d5467d15c323438d495933154`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 600 (equipe), NormalArrow 54, ElectricArrow 1, BombArrow_A 32 (equipe), Weapon_Shield_003 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `3355ecd0f7e2e561...`), copie SHA-256 `3355ecd0f7e2e561905922546c5e4582b5c315aa32eb7aa33e695f6feaf8d2e2`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 8/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 200 (equipe), NormalArrow 52, ElectricArrow 20, BombArrow_A 30 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : mdh12c, rechargement des deux sauvegardes manuelles de 20 h 00. Les deux joueurs retrouvent le couloir sans Malice. ([preuve](evidence/2026-12-12_medoh-malice_eden.jpg))
 
 ## medoh-depart
 
