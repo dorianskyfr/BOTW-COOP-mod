@@ -2,6 +2,12 @@
 
 Cette procédure sert quand le pilote automatique ne réussit pas un passage. Un humain joue les deux instances, ou une instance chacun en LAN. Le mod reste observé par ses journaux. Elle ne force aucun drapeau, aucune vie et aucun terminal.
 
+## Contrôle de la grille après correction
+
+À −150°, placer les deux joueurs près du moyeu et viser la partie de la boule qui dépasse du treillis. Sur le banc, `python tools/puzzle_aim.py NOM 1 --seconds 65 --stasis --top` déclenche le gel quand la boule devient verte entre 145 et 140° sur la rotation décroissante. L'autre jeu enregistre simultanément les mesures avec `python tools/puzzle_aim.py NOM 2 --seconds 65`. Inverser les rôles puis recharger le point du gardien depuis les deux menus. Une cible verte sans immobilisation ne valide pas l'étape.
+
+Sur les deux Eden du dernier essai, le passage reste ouvert environ dix secondes dans les deux sens et se referme à la fin de Cinétis. La minuterie ne se réactive pas au rechargement. L'entrée du capteur est partagée. La boule poursuit son trajet chez le partenaire. Le franchissement validé reste celui à −125° décrit ci-dessous. [Mesures comparées](evidence/2026-12-12_ruta-grille-cinetis_eden.log) · [Captures](evidence/2026-12-12_ruta-grille-cinetis_eden.jpg)
+
 ## Parcours reproduit sur deux Eden le 12 décembre 2026
 
 La session `rrw2` part de deux profils jetables préparés avec `ruta-apres-gardien-j1`. Les téléportations de développement rapprochent Link des énigmes. Les gestes de jeu déclenchent eux-mêmes les activations. Le parcours à pied depuis l'entrée reste à vérifier.

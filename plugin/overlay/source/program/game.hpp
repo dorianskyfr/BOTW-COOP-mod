@@ -227,6 +227,9 @@ namespace coop::game {
     int GetOnOffSwitch(std::uintptr_t actor, std::uintptr_t* outAi, int* onIdx, int* offIdx);
     /* Passe cette IA a son enfant idx (action On ou Off verifiee), comme le jeu (Ai::changeChild). Fil du jeu. */
     bool SetOnOffSwitch(std::uintptr_t ai, int idx);
+    /* SwitchTimeLimited, fil du jeu. L'entree physique est distincte de l'action en cours. */
+    int ReadTimedSwitchInput(std::uintptr_t actor, std::uintptr_t ai);
+    bool HoldTimedSwitch(std::uintptr_t actor, std::uintptr_t ai, int onIdx);
     /* Allumage ou extinction de la forme chimique d'une torche d'enigme, sur le fil du jeu. */
     bool SetSwitchTorchFire(std::uintptr_t actor, bool lit);
     /* Labyrinthe gyroscopique (acteur DungeonRotateTagGyro, NOTES 6.31) : action DungeonRotateGyro de l'acteur, 0 si

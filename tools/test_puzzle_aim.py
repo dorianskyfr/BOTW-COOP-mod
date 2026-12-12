@@ -111,6 +111,30 @@ class PuzzleAim(unittest.TestCase):
                       replace(cur, player=(37, 45, 7))]:
             self.assertIsNone(stasis_target(prev, wrong))
 
+    def test_top_trunk_tracks_the_ball_on_the_other_side_of_the_hub(self):
+        from puzzle_aim import cast_window
+        def capture(us, deg):
+            c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg))
+            a = frame(us, 42.5 + 3*c, 6.5 + 3*s, cryonis=(1, 0, -1, 0))
+            return replace(a, actors=a.actors + (Actor("G", 0xf9ff8411, (2, 42.5 + 7*c, 6.5 + 7*s)),
+                                                  Actor("O", 0xf361a91b, (0, 43.1, 2.95))))
+
+        prev, cur = capture(100000, 141.1), capture(200000, 140.2)
+        self.assertIsNone(stasis_target(prev, cur))  # le parcours à −125° est conservé
+        aim = stasis_target(prev, cur, top=True)
+        self.assertAlmostEqual(aim[1], 43.79)
+        self.assertAlmostEqual(aim[2], 2.63)
+        self.assertTrue(cast_window(moment(cur).angle, top=True))
+        self.assertFalse(cast_window(moment(cur).angle))
+        self.assertFalse(cast_window(math.radians(155), top=True))
+        self.assertFalse(cast_window(math.radians(137.5), top=True))  # grille12d, visée verte trop tardive
+        self.assertTrue(cast_window(math.radians(-49)))
+        self.assertFalse(cast_window(math.radians(-49), top=True))
+        for bad in (capture(200000, 142), replace(cur, busy=True), replace(cur, visit=5),
+                    replace(cur, actors=cur.actors[:-1]), replace(cur, cryonis=(0, 0, 0, 0)),
+                    replace(cur, actors=cur.actors[:-1] + (Actor("O", 0xf361a91b, (0, 43.1, 10.05)),))):
+            self.assertIsNone(stasis_target(prev, bad, top=True))
+
     def test_highlight_distinguishes_yellow_from_selected_green(self):
         import numpy as np
         a = np.zeros((810, 1280, 3), dtype=np.uint8)

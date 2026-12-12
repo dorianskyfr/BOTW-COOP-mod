@@ -1,5 +1,6 @@
 #include "switch_ai.hpp"
 
+#include "clock.hpp"
 #include "config.hpp"
 #include "game.hpp"
 #include "session.hpp"
@@ -74,6 +75,7 @@ namespace coop::switch_ai {
             std::uintptr_t m_Actor = 0;         /* 0 : pas charge pres de nous en ce moment */
             bool           m_Autonomous = false;
             bool           m_Pulse = false;
+            PulseState     m_PulseState;
             coop::session::SpatialScope m_PulseScope;
             float          m_Pos[3] = {};
             int            m_On = -1;
@@ -442,6 +444,39 @@ namespace coop::switch_ai {
                 AnnounceRotation(t, target, true);
         }
 
+        void UpdatePulse(Tracked& t, std::uintptr_t ai, int on) {
+            if (!s_Scope.m_PeerTrack)
+                return;
+            const int contact = coop::game::ReadTimedSwitchInput(t.m_Actor, ai);
+            if (contact < 0)
+                return;
+            const auto now = coop::clock::NowUs();
+            auto& pulse = t.m_PulseState;
+            pulse.Observe(contact == 1);
+            const int id = coop::session::g_LocalId;
+            if (pulse.ShouldSend(now) && id > 0 && id <= 255) {
+                // Une file pleine retarde le front. Les rappels gardent le numero initial.
+                const auto version = pulse.m_Dirty
+                    ? (((t.m_Ver >> 8) + 1) << 8) | static_cast<std::uint32_t>(id)
+                    : t.m_Ver;
+                const Msg msg {t.m_Hash, pulse.m_Local ? 1u : 0u, version, s_Frames, s_Scope, now, id};
+                if (g_Outgoing.Push(msg)) {
+                    if (pulse.m_Dirty && Log(t))
+                        Logging.Log("[botw-coop] interrupteur IA : %08x impulsion locale %u, v%u", t.m_Hash, msg.m_On, version >> 8);
+                    t.m_Ver = version;
+                    pulse.Sent(now);
+                }
+            }
+            // Un arret, une expiration ou une deconnexion rend la main au
+            // decompte natif. Aucun ordre Off n'ecrase un autre capteur.
+            const bool applied = pulse.ApplyRemote(now) && coop::game::HoldTimedSwitch(t.m_Actor, ai, on);
+            if (applied != pulse.m_Applied) {
+                pulse.m_Applied = applied;
+                if (Log(t))
+                    Logging.Log("[botw-coop] interrupteur IA : %08x maintien du partenaire %d", t.m_Hash, applied ? 1 : 0);
+            }
+        }
+
         void Update(Tracked& t, const coop::game::ActorInfo& info) {
             std::memcpy(t.m_Pos, info.m_Pos, sizeof(t.m_Pos));
             t.m_Seen = true;
@@ -449,6 +484,8 @@ namespace coop::switch_ai {
             if (t.m_Pulse && (t.m_PulseScope.m_PeerTrack != s_Scope.m_PeerTrack
                     || t.m_PulseScope.m_StageRevision != s_Scope.m_StageRevision)) {
                 t.m_PulseScope = s_Scope;
+                t.m_PulseState = {};
+                t.m_RemoteUntil = 0;
                 t.m_Ver = 0;
             }
             std::uintptr_t ai = 0;
@@ -456,6 +493,12 @@ namespace coop::switch_ai {
             const int st = coop::game::GetOnOffSwitch(info.m_Actor, &ai, &on, &off);
             if (st < 0)
                 return;
+            if (t.m_Pulse) {
+                t.m_On = st;
+                if (s_Frames - t.m_Since >= SettleFrames)
+                    UpdatePulse(t, ai, on);
+                return;
+            }
             if (t.m_Hash == HalfTurnSwitchHash) {
                 t.m_On = st; /* la phase est resolue apres le releve du generateur */
                 return;
@@ -613,6 +656,7 @@ namespace coop::switch_ai {
             mine->m_Actor = info.m_Actor;
             mine->m_Since = s_Frames;
             mine->m_RemoteUntil = 0;
+            mine->m_PulseState = {};
             /* Une impulsion de la sphère, comme celle de la grille de Ruta, reste liée
                à la tentative chargée. Garder la version pour écarter les doublons. */
             mine->m_Restore = RestoreSwitchState(mine->m_Pulse, mine->m_Autonomous, mine->m_Ver, mine->m_On);
@@ -662,7 +706,8 @@ namespace coop::switch_ai {
                 Tracked* t = FindLoaded(p.m_Hash);
                 if (t == nullptr)
                     continue;
-                if (t->m_Pulse && p.m_Frame < t->m_Since) {
+                if (t->m_Pulse) {
+                    // SWAI d'un ancien module ne represente pas l'entree physique.
                     p = Msg {};
                     continue;
                 }
@@ -674,7 +719,7 @@ namespace coop::switch_ai {
                        version l'emporte, on la rappelle tout de suite pour que l'autre s'y range. */
                     /* Meme sans en etre l'auteur : un joueur qui a relance son jeu repart de zero et apprend ainsi la
                        version connue (relecture Codex 3). */
-                    if (!t->m_Pulse && Newer(t->m_Ver, p.m_Ver) && t->m_On >= 0 && s_Frames - t->m_LastSend > 30) {
+                    if (Newer(t->m_Ver, p.m_Ver) && t->m_On >= 0 && s_Frames - t->m_LastSend > 30) {
                         if (Log(*t))
                             Logging.Log("[botw-coop] interrupteur IA : %08x v%u du partenaire plus ancienne que la notre (v%u), rappel", p.m_Hash,
                                 p.m_Ver >> 8, t->m_Ver >> 8);
@@ -737,6 +782,15 @@ namespace coop::switch_ai {
         while (g_Incoming.Pop(in)) {
             if (!in.m_Scope.Matches(scope))
                 continue;
+            if (in.m_AtUs) {
+                // PULSE est reserve au capteur d'une minuterie chargee. Une
+                // commande recue avant le rattachement ne survit pas en file.
+                auto* t = FindLoaded(in.m_Hash);
+                if (t && t->m_Pulse && coop::config::g_SwitchAiSync && t->m_PulseScope.Matches(scope)
+                        && in.m_Frame >= t->m_Since && coop::clock::NowUs() - in.m_AtUs < PulseState::LeaseUs)
+                    t->m_PulseState.Receive(in.m_Sender, in.m_Ver, in.m_On != 0, in.m_AtUs);
+                continue;
+            }
             if (in.m_Hash == CubeRotationHash) {
                 if (coop::config::g_SwitchAiSync && s_Frames - in.m_Frame <= PendingFrames)
                     ReceiveCube(in);

@@ -1640,6 +1640,32 @@ def main():
         b.expect("MTX 1 ")
         b.send(MTX)
         a.expect("MTX 2 ")
+        # Le contact d'une minuterie est distinct du changement d'etat SWAI.
+        # Sans capacite commune les anciens modules gardent leur fonctionnement local.
+        a.send("CAP PULSE 1")
+        check("contact minute : capacite du relais", a.expect("CAP PULSE ") == "CAP PULSE 1")
+        a.send(f"{MTX}\nPULSE 7c8019ae 1 257\nSAVED 23")
+        b.expect("SAVED 1 23")
+        check("contact minute : aucun envoi vers un module ancien",
+              not b.take("PULSE ") and a.expect("PULSEMIX") == "PULSEMIX")
+        b.send("CAP PULSE 1")
+        b.expect("CAP PULSE 1")
+        b.send(MTX + "\nSAVED 24")
+        a.expect("SAVED 2 24")
+        a.send("PULSE 7c8019ae 1 257\nPULSE 7c8019ae 1 257\nPULSE 7c8019ae 0 513")
+        check("contact minute : maintien et relachement dans la meme visite",
+              [b.expect("PULSE ") for _ in range(3)] ==
+              ["PULSE 1 7c8019ae 1 257 MainField"] * 2 + ["PULSE 1 7c8019ae 0 513 MainField"])
+        a.send("PULSE 7c8019ae 1 258\nPULSE 7c8019ae 1 1\nPULSE 7c8019ae 2 257\nSAVED 25")
+        b.expect("SAVED 1 25")
+        check("contact minute : auteur, numero et valeur verifies", not b.take("PULSE "))
+        b.send(dungeon + "\nSAVED 26")
+        a.expect("SAVED 2 26")
+        a.send("PULSE 7c8019ae 1 769\nSAVED 27")
+        b.expect("SAVED 1 27")
+        b.send(MTX + "\nSTATE")
+        b.expect("STATEEND")
+        check("contact minute : pas de rejeu apres une autre visite", not b.take("PULSE "))
         a.send("KAGO 1")
         got = b.expect("KAGO")
         check("effet visuel de Revali retransmis avec l'identifiant", got == "KAGO 1 1", got)

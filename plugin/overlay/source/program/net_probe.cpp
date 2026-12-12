@@ -291,6 +291,7 @@ namespace coop::net_probe {
         /* Le relais tient un journal des transferts (CAP TXN apres PROF) : rapports de points envoyes. */
         bool s_LedgerCap = false;
         bool s_DialogueReadCap = false;
+        bool s_PulseCap = false;
 
         bool Live() { return s_Fd >= 0 && s_Joined; }
 
@@ -303,6 +304,7 @@ namespace coop::net_probe {
             s_ProfileSent = false;
             s_LedgerCap = false;
             s_DialogueReadCap = false;
+            s_PulseCap = false;
             coop::transfers::OnDisconnect();
             coop::encounters::OnDisconnect();
 #if defined(COOP_TEST_RUTA) && defined(COOP_REMOTE_PAD)
@@ -548,18 +550,23 @@ namespace coop::net_probe {
                     m.m_Frame = coop::torches::g_GameFrame.load(std::memory_order_relaxed); /* date de reception */
                     coop::torches::g_Incoming.Push(m);
                 }
-            } else if (std::strncmp(line, "SWAI ", 5) == 0) {
+            } else if (std::strncmp(line, "SWAI ", 5) == 0 || (s_PulseCap && std::strncmp(line, "PULSE ", 6) == 0)) {
                 /* Interrupteur a IA On/Off du partenaire (switch_ai.hpp, NOTES 6.35) : HashId, 1 actif / 0 inactif, version. */
                 coop::switch_ai::Msg m;
                 int stageAt = 0;
-                if (std::sscanf(line, "SWAI %d %x %u %u %n", &id, &m.m_Hash, &m.m_On, &m.m_Ver, &stageAt) == 4
+                const bool pulse = line[0] == 'P';
+                if (std::sscanf(line + (pulse ? 6 : 5), "%d %x %u %u %n", &id, &m.m_Hash, &m.m_On, &m.m_Ver, &stageAt) == 4
                     && m.m_Hash != 0 && m.m_On <= 1 && m.m_Ver != 0
                     && (m.m_Hash != coop::switch_ai::WaterTimerHash ||
                         (id > 0 && static_cast<unsigned>(id) == (m.m_Ver & 0xffu)))) {
-                    const char* receivedStage = line + stageAt;
+                    const char* receivedStage = line + (pulse ? 6 : 5) + stageAt;
+                    if (pulse && !*receivedStage)
+                        return;
                     m.m_Scope = ScopeFromPeer(id, *receivedStage == '\0' ? nullptr : receivedStage);
                     if (m.m_Scope.m_PeerTrack != 0) {
                         m.m_Frame = coop::switch_ai::g_GameFrame.load(std::memory_order_relaxed);
+                        m.m_AtUs = pulse ? coop::clock::NowUs() : 0;
+                        m.m_Sender = id;
                         coop::switch_ai::g_Incoming.Push(m);
                     }
                 }
@@ -797,6 +804,12 @@ namespace coop::net_probe {
                     coop::encounters::EnableIndexedBeast();
                     Logging.Log("[botw-coop] net: yeux indexes de la Bete disponibles au relais");
                 }
+            } else if (std::strcmp(line, "CAP PULSE 1") == 0) {
+                s_PulseCap = Live();
+                Logging.Log("[botw-coop] net: contacts des minuteries disponibles au relais");
+            } else if (std::strcmp(line, "PULSEMIX") == 0) {
+                if (s_PulseCap)
+                    coop::notify::Post("Minuteries : mettre à jour le module du partenaire");
             } else if (std::strcmp(line, "CAP TREAD 1") == 0) {
                 s_DialogueReadCap = Live();
             } else if (std::strcmp(line, "BEASTMIX") == 0) {
@@ -825,6 +838,13 @@ namespace coop::net_probe {
                 s_Joined = true;
                 s_RefusedShown = false;
                 s_DeniedShown = false;
+                if (coop::config::g_SwitchAiSync) {
+                    constexpr char request[] = "CAP PULSE 1\n";
+                    if (!SendAll(s_Fd, request, sizeof(request) - 1)) {
+                        Disconnect("echec de demande de capacite des minuteries");
+                        return;
+                    }
+                }
                 if (coop::config::g_BeastEyes) {
                     constexpr char request[] = "CAP BEAST 1\n";
                     if (!SendAll(s_Fd, request, sizeof(request) - 1)) {
@@ -1365,10 +1385,13 @@ namespace coop::net_probe {
                     while (Live() && coop::switch_ai::g_Outgoing.Pop(am)) {
                         const auto maxAge = am.m_Hash == coop::switch_ai::WaterTimerHash
                             ? coop::switch_ai::WaterLeaseFrames : coop::switch_ai::MaxAgeFrames;
+                        if (am.m_AtUs && (!s_PulseCap || coop::clock::NowUs() - am.m_AtUs >= coop::switch_ai::PulseState::LeaseUs))
+                            continue;
                         if (!am.m_Scope.Matches(scope) || coop::switch_ai::g_GameFrame.load(std::memory_order_relaxed) - am.m_Frame > maxAge)
                             continue;
                         char al[48];
-                        const int len = std::snprintf(al, sizeof(al), "SWAI %08x %u %u\n", am.m_Hash, am.m_On ? 1u : 0u, am.m_Ver);
+                        const int len = std::snprintf(al, sizeof(al), "%s %08x %u %u\n", am.m_AtUs ? "PULSE" : "SWAI",
+                            am.m_Hash, am.m_On ? 1u : 0u, am.m_Ver);
                         if (len > 0 && len < static_cast<int>(sizeof(al)) && !SendAll(s_Fd, al, static_cast<std::size_t>(len)))
                             Disconnect("echec d'envoi");
                     }

@@ -1,0 +1,201 @@
+12 décembre 2026 — Grande roue de Ruta, maintien de la grille sous Cinétis
+
+Deux instances locales Eden 0.2.1, jeu 1.9.0. Copies jetables de ruta-apres-gardien-j1.
+Déplacement de développement vers le moyeu. Carte du jeu et commande trunk top par J2.
+Sélection de la rune au pavé directionnel. Contact sur la sphère obtenu par la commande A.
+Aucun changement des PV ou de la progression par l'outil. Les deux positions sont assistées.
+
+Reproduction avec le module de développement COOP_REMOTE_PAD et COOP_TEST_RUTA
+  python tools/drive.py NOM to 1 / tp 4 47 7 / wait 1 / zl / to 2 / tp 6 46 7 / wait 1 / zl / trunk top
+  python tools/rune_wheel.py NOM 1 UP -1 --capture stasis
+  python tools/drive.py NOM to 1 / press L
+Lancer dans deux consoles depuis le dépôt, fenêtres Eden visibles à 1280 × 810.
+  python -u tools/puzzle_aim.py NOM 2 --seconds 65
+  python -u tools/puzzle_aim.py NOM 1 --seconds 65 --stasis --top
+Pour l'inverse, permuter les joueurs. J2 a pris appui en (3.21, 45.39, 5.87) après tp 3.65 46.2 6.6.
+Le cran −125° et la détection A Examiner du franchissement précédent sont conservés.
+Le test à −150° s'arrête au contrôle de la durée. L'activation est documentée séparément dans
+2026-12-12_ruta-troisieme-terminal_eden.log.
+
+Calcul à partir des coordonnées de la télémétrie du module, regroupées par horloge monotone du PC.
+T0 estimé = instant du A dans le journal pilote + médiane(échantillon.us / 1e6 − temps pilote).
+Le pas de relevé est voisin de 0,47 s. Les décimales identifient les relevés, pas la précision
+du déclenchement dans le jeu. Le rayon est la distance YZ de la boule f361a91b au moyeu (42.5, 6.5).
+L'ouverture est la distance YZ entre la grille f9ff8411 et le terminal e725babb. Ouverte au-delà
+de 3,50 m, ouverture maximale voisine de 4 m. La première fermeture est le premier relevé sous ce seuil.
+Pour accepter un gel, contrôler aussi le rayon de la boule du lanceur proche de 3,6 m jusqu'à 9,5 s.
+Le rayon distant augmente, la sphère distante ne se fige pas.
+
+A. Protection du signal local seulement. B. Réouverture après extinction native, battement encore visible.
+C. Entrée physique transmise avant la minuterie. D. Même mécanisme avec négociation CAP PULSE 1.
+
+grille12a haut2 J1 A à 143.5 deg. T0 estimé 95654.251 s
+J1 0..9.5 s, 20 relevés, ouverture min 4.00 m, rayon max boule 3.62 m, première fermeture 10.53 s
+J2 0..9.5 s, 20 relevés, ouverture min 0.00 m, rayon max boule 7.63 m, première fermeture 3.72 s
+
+grille12b maintien J1 A à 143.8 deg. T0 estimé 97083.537 s
+J1 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 3.62 m, première fermeture 10.63 s
+J2 0..9.5 s, 21 relevés, ouverture min 3.00 m, rayon max boule 7.66 m, première fermeture 3.32 s
+
+grille12b inverse J2 A à 143.9 deg. T0 estimé 97203.522 s
+J1 0..9.5 s, 20 relevés, ouverture min 3.00 m, rayon max boule 7.68 m, première fermeture 3.25 s
+J2 0..9.5 s, 20 relevés, ouverture min 4.00 m, rayon max boule 3.66 m, première fermeture 10.69 s
+
+grille12c maintien J1 A à 143.5 deg. T0 estimé 97582.421 s
+J1 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 3.61 m, première fermeture 10.60 s
+J2 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 7.59 m, première fermeture 10.65 s
+
+grille12c inverse J2 A à 143.8 deg. T0 estimé 97662.407 s
+J1 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 7.72 m, première fermeture 10.82 s
+J2 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 3.70 m, première fermeture 10.77 s
+
+grille12d inverse J2 A à 137.5 deg. T0 estimé 98111.484 s
+J1 0..9.5 s, 20 relevés, ouverture min 0.00 m, rayon max boule 10.60 m, première fermeture 1.79 s
+J2 0..9.5 s, 20 relevés, ouverture min 0.00 m, rayon max boule 10.63 m, première fermeture 2.04 s
+
+grille12d inverse2 aucune demande de gel
+D, inverse à 137,5°. Les deux boules ont quitté leur logement. Échec du gel malgré la visée verte.
+D, inverse2. Aucun appui validé. La fenêtre du pilote a été resserrée et J2 rapproché du treillis.
+D, deux gels effectifs. Les valeurs sont arrondies après calcul.
+
+grille12d maintien J1 A à 143.8 deg. T0 estimé 98030.805 s
+J1 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 3.62 m, première fermeture 10.63 s
+J1    t(s)    angle(deg)    rayon boule(m)    ouverture(m)
+     -0.30       144.7             3.60             4.00
+      0.20       140.2             3.60             4.00
+      0.70       135.7             3.60             4.00
+      1.17       131.5             3.61             4.00
+      1.63       127.3             3.60             4.00
+      2.10       123.1             3.61             4.01
+      2.57       118.9             3.60             4.00
+      3.03       114.7             3.60             4.00
+      3.50       110.5             3.61             4.00
+      4.00       106.0             3.60             4.00
+      4.47       101.8             3.61             4.00
+      4.94        97.6             3.61             4.01
+      5.43        93.1             3.60             4.00
+      5.90        88.9             3.61             4.00
+      6.37        84.7             3.61             4.00
+      6.83        80.5             3.61             3.99
+      7.30        76.3             3.61             4.00
+      7.77        72.1             3.61             4.01
+      8.27        67.6             3.62             4.00
+      8.77        63.1             3.62             4.00
+      9.23        58.9             3.62             4.00
+      9.70        54.7             3.62             4.00
+     10.17        50.5             3.95             4.01
+     10.63        46.3             8.50             1.00
+     11.13        41.8            10.60             0.00
+     11.57        37.9            10.60             0.00
+J2 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 7.60 m, première fermeture 10.74 s
+J2    t(s)    angle(deg)    rayon boule(m)    ouverture(m)
+     -0.16       144.3             3.61             4.00
+      0.34       139.9             3.62             4.00
+      0.81       135.2             3.60             4.00
+      1.27       130.7             3.67             4.00
+      1.74       127.2             3.76             4.00
+      2.24       123.1             3.94             4.01
+      2.74       117.9             4.16             4.01
+      3.21       113.8             4.41             4.00
+      3.67       109.9             4.67             4.00
+      4.14       106.0             4.95             4.00
+      4.61       101.2             5.24             4.01
+      5.07        97.0             5.52             4.00
+      5.54        92.6             5.80             3.99
+      6.01        89.2             6.07             4.00
+      6.51        83.9             6.36             4.00
+      7.00        79.9             6.62             4.00
+      7.47        76.0             6.86             4.00
+      7.94        71.2             7.08             4.00
+      8.41        66.8             7.27             4.00
+      8.87        63.0             7.45             4.01
+      9.34        58.6             7.60             4.00
+      9.81        54.4             7.75             4.00
+     10.27        50.8             7.87             4.00
+     10.74        45.5            10.09             1.00
+     11.21        41.2            10.59             0.00
+     11.67        37.7            10.60             0.01
+
+grille12d inverse3 J2 A à 144.7 deg. T0 estimé 98310.725 s
+J1 0..9.5 s, 20 relevés, ouverture min 3.99 m, rayon max boule 7.64 m, première fermeture 10.81 s
+J1    t(s)    angle(deg)    rayon boule(m)    ouverture(m)
+     -0.49       147.4             3.60             4.00
+     -0.02       143.2             3.60             4.00
+      0.48       138.7             3.60             4.00
+      0.95       134.5             3.61             4.00
+      1.41       130.3             3.66             3.99
+      1.91       125.8             3.80             4.00
+      2.41       121.3             4.00             4.00
+      2.88       117.1             4.23             4.00
+      3.35       112.9             4.49             4.00
+      3.81       108.7             4.75             4.00
+      4.28       104.5             5.04             4.01
+      4.74       100.3             5.33             4.01
+      5.21        96.1             5.60             4.00
+      5.68        91.9             5.89             4.00
+      6.15        87.7             6.15             3.99
+      6.61        83.5             6.41             4.00
+      7.08        79.3             6.66             4.00
+      7.54        75.1             6.89             4.00
+      8.01        70.9             7.10             4.00
+      8.48        66.7             7.30             4.00
+      8.95        62.5             7.48             4.00
+      9.41        58.3             7.64             4.00
+      9.88        54.1             7.78             4.00
+     10.35        49.9             7.94             4.00
+     10.81        45.7            10.58             0.00
+     11.28        41.5            10.60             0.00
+     11.75        37.3            10.60             0.00
+J2 0..9.5 s, 21 relevés, ouverture min 3.99 m, rayon max boule 3.65 m, première fermeture 10.93 s
+J2    t(s)    angle(deg)    rayon boule(m)    ouverture(m)
+     -0.50       148.2             3.59             4.00
+      0.14       142.2             3.62             4.00
+      0.60       138.4             3.63             4.00
+      1.07       133.9             3.62             4.00
+      1.53       130.0             3.62             4.00
+      2.00       125.4             3.63             4.00
+      2.47       121.3             3.62             4.00
+      2.93       117.1             3.62             4.00
+      3.43       112.5             3.63             4.00
+      3.93       108.1             3.64             4.01
+      4.37       104.2             3.63             4.00
+      4.83       100.0             3.63             4.00
+      5.30        95.7             3.64             4.00
+      5.77        91.3             3.64             4.00
+      6.23        88.0             3.64             4.00
+      6.70        83.5             3.64             4.00
+      7.17        79.6             3.64             4.00
+      7.63        75.7             3.64             3.99
+      8.10        71.0             3.65             4.00
+      8.57        66.3             3.65             4.00
+      9.03        61.9             3.65             4.00
+      9.50        58.6             3.65             4.00
+     10.00        53.7             3.65             4.00
+     10.47        49.0             5.62             4.00
+     10.93        45.1            10.62             0.00
+     11.40        41.2            10.59             0.00
+     11.90        36.1            10.60             0.00
+
+D, chargement depuis le menu Système par les deux joueurs. Relevés au moyeu pendant 12 s.
+J1 [botw-coop] net: contacts des minuteries disponibles au relais
+J1 [botw-coop] interrupteur IA : 7c8019ae impulsion locale 1, v17
+J1 [botw-coop] transferts : point charge, revision 13, 0 marqueur(s)
+Nouvelles impulsions après reprise 0
+25 mesures, grille fermée dans la visite 2
+0.1s 98421386373 visite=2 Link=(4.00, 45.32, 7.00) angle=0.0 grille=0 événement=0 O:f361a91b=(0.00, 35.00, 13.99) T:e725babb=(0.50, 45.50, 6.50) D:e890934c=(0.00, 41.83, 7.14) G:f9ff8411=(2.00, 45.50, 6.50)
+11.6s 98432853024 visite=2 Link=(4.00, 45.32, 7.00) angle=0.0 grille=0 événement=0 O:f361a91b=(0.00, 35.00, 13.99) T:e725babb=(0.50, 45.50, 6.50) D:e890934c=(0.00, 41.83, 7.14) G:f9ff8411=(2.00, 45.50, 6.50)
+J2 [botw-coop] net: contacts des minuteries disponibles au relais
+J2 [botw-coop] interrupteur IA : 7c8019ae impulsion locale 1, v17
+J2 [botw-coop] transferts : point charge, revision 9, 3 marqueur(s)
+Nouvelles impulsions après reprise 0
+26 mesures, grille fermée dans la visite 2
+0.1s 98421308443 visite=2 Link=(4.00, 45.32, 7.00) angle=0.0 grille=0 événement=0 T:e725babb=(0.50, 45.50, 6.50) O:f361a91b=(0.00, 35.00, 13.99) D:e890934c=(0.00, 41.83, 7.14) G:f9ff8411=(2.00, 45.50, 6.50)
+11.9s 98433176112 visite=2 Link=(4.00, 45.32, 7.00) angle=0.0 grille=0 événement=0 T:e725babb=(0.50, 45.50, 6.50) O:f361a91b=(0.00, 35.00, 13.99) D:e890934c=(0.00, 41.83, 7.14) G:f9ff8411=(2.00, 45.50, 6.50)
+
+SHA-256 du module de développement utilisé pour D
+522cf720c492d4ba9c2c2d1260c2f210e0b75c06c8e208046620d7242a8539fe
+SHA-256 du module de production compilé, non essayé dans cette série
+da4e3a8797c9fa6c22c8fdec990372fd4a6dd5e255bf90bc62ca9e0389c54e5f
+Régression main, 185 tests Python, 300 essais du relais, 10 contrôles C++ compilés.
+Limites. Deux Eden sur un PC, aucun test LAN. Ces observations ne démontrent ni la réplication de la
+physique de la sphère, ni le franchissement au cran supérieur, ni le comportement de toutes les minuteries.

@@ -1,5 +1,13 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — entrée physique des minuteries
+
+Dans l'image locale 1.9.0, la fabrique de `SwitchTimeLimited` renvoie une IA dont la table est à `main+0x1c94ff8`. Son calcul à `main+0xa88ab8` consulte l'entrée de l'acteur par `main+0x120f8f0`. L'entrée active remet le temps écoulé à zéro en `AI+0x40`. Après sa libération, l'IA compare ce temps au paramètre `WaitTime`. Sa valeur 5 ne suffit pas à déduire une durée de cinq secondes.
+
+Le premier essai a montré qu'ignorer la fermeture distante protège seulement le lanceur. Relancer l'action après l'expiration chez l'autre laisse encore la grille revenir d'un mètre. Le module lit désormais l'entrée physique des deux côtés et prolonge le compteur tant qu'un partenaire maintient le capteur. Il vérifie la table, l'acteur et ses deux actions. Le jeu reste maître de la fermeture. Aucune valeur de terminal ou de sauvegarde n'est écrite.
+
+Le relais v7 négocie `CAP PULSE 1`. Une trame `PULSE` indique l'entrée, sa version et son auteur. Le relais ajoute la carte et écarte une autre visite ou un module sans cette capacité. Le module ne confond jamais un ancien `SWAI` avec cette entrée. Rappel toutes les 250 ms, expiration après 900 ms sans réception, fin de la copie au changement de visite. Les autres interrupteurs conservent leur protocole. Les trois essais de transition et le test final `grille12d` sont dans le [journal de la grille](docs/evidence/2026-12-12_ruta-grille-cinetis_eden.log).
+
 ## 12 décembre 2026 — sélection automatique de Sidon
 
 Le chemin ouvert par le jeu est `content:/Event/Demo344_4.sbeventpack`. La scène est préchargée avant le premier relevé du monde prêt. Cinq lectures de huit octets sur le fichier coop déjà ouvert distinguent les placements. Toute lecture courte, clé inattendue, valeur non booléenne ou variante absente conserve l'original. Un numéro de lecture invalide le choix sur rechargement du même emplacement. Si le joueur libère Ruta sans recharger, le module observe les drapeaux actifs pour reconnaître la transition. Cette dernière branche reste à éprouver en jeu.

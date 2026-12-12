@@ -203,7 +203,7 @@ def auth_digest(challenge, password):
 #          l'emetteur, matrice 3x4 monde, 1 si la bombe explose, cle de la scene), retransmise dans la meme scene.
 STATE_FIELDS = {"MTX": 14, "POS": 3, "TIME": 3, "FLAG": 2, "FLAGR": 2, "LIFE": 2, "EMTX": 14, "HP": 2, "GEAR": 3,
                 "WPN": 14, "SAVED": 1, "GIFT": 2, "MEAL": 1, "EAS": 2, "DEMO": 2, "TALK": 2, "ACT": 1, "DROT": 2,
-                "EDST": 2, "GDRP": 6, "GPCK": 2, "BOMB": 17, "FIRE": 5, "ICE": 16, "ICEX": 4, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "KAGO": 1, "HROT": 4}
+                "EDST": 2, "GDRP": 6, "GPCK": 2, "BOMB": 17, "FIRE": 5, "ICE": 16, "ICEX": 4, "SWST": 2, "ODEL": 1, "TRCH": 1, "TROF": 1, "GYRO": 10, "SWAI": 3, "PULSE": 3, "KAGO": 1, "HROT": 4}
 #   KAGO : Revali (1), Urbosa (2), bouclier de Daruk (3 = éteint, 4..6 = 1..3 charges).
 #   SWAI : interrupteur a IA On/Off (cristal, cible, minuterie ; HashId hexadecimal, 1 actif / 0 inactif, version
 #          entiere > 0 = numero de changement x 256 + joueur auteur ; plugin switch_ai.hpp, NOTES 6.35), retransmis tel
@@ -224,7 +224,7 @@ ICE_SLOTS = 3
 FIRE_KINDS = 4
 # HROT : phase de roue hydraulique (HashId, angle, vitesse angulaire, scene).
 SCENE_EFFECTS = {"BOMB", "ICE", "ICEX", "FIRE", "HROT"}
-POSE_SCOPED = {"LIFE", "EMTX", "EDST", "EAS", "GDRP", "KAGO", "SWAI"}
+POSE_SCOPED = {"LIFE", "EMTX", "EDST", "EAS", "GDRP", "KAGO", "SWAI", "PULSE"}
 SCENE_POSE_LIFETIME = 3.0
 # TIME peut porter une 4e valeur : le minuteur de lune de sang du joueur, et une 5e : son climat
 #   (le relais rend aux autres le climat du joueur de reference de la meteo, avec sa meteo).
@@ -241,7 +241,7 @@ FIELD_KINDS = {"MTX": "f" * 12 + "ds", "POS": "fff", "TIME": "fiifi", "FLAG": "x
                "EMTX": "x" + "f" * 13, "HP": "ii", "GEAR": "xxx", "WPN": "ix" + "f" * 12, "SAVED": "i",
                "GIFT": "nixi", "MEAL": "i", "EAS": "xni", "DEMO": "nn", "TALK": "nn", "ACT": "i", "DROT": "xfx", "EDST": "xf",
                "GDRP": "xnfffixi", "GPCK": "xii", "BOMB": "iii" + "f" * 12 + "is", "FIRE": "ifffs",
-               "ICE": "iii" + "f" * 12 + "s", "ICEX": "iiis", "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "KAGO": "i", "HROT": "xffs"}
+               "ICE": "iii" + "f" * 12 + "s", "ICEX": "iiis", "SWST": "xi", "ODEL": "x", "TRCH": "x", "TROF": "x", "GYRO": "x" + "f" * 9, "SWAI": "xii", "PULSE": "xii", "KAGO": "i", "HROT": "xffs"}
 
 DECIMAL_INTEGER = re.compile(r"[+-]?[0-9]+")
 SCENE_KEY = re.compile(r"MainField|[A-Za-z0-9_-]+/[A-Za-z0-9_-]+")
@@ -311,6 +311,8 @@ class Client:
         self.scene_since = 0.0
         self.close_deadline = None
         self.nickname = None
+        self.pulse_cap = False
+        self.pulse_mixed = False
         self.beast_cap = False
         self.beast_mixed = False
 
@@ -1098,6 +1100,9 @@ def main():
                 elif parts == ["CAP", "BEAST", "1"] and not client.pilot:
                     client.beast_cap = True
                     send(client, "CAP BEAST 1\n")
+                elif parts == ["CAP", "PULSE", "1"] and not client.pilot:
+                    client.pulse_cap = True
+                    send(client, "CAP PULSE 1\n")
                 elif parts == ["CAP", "TREAD", "1"] and not client.pilot:
                     client.dialogue_read_cap = True
                     send(client, "CAP TREAD 1\n")
@@ -1356,11 +1361,15 @@ def main():
                     elif parts[0] == "KAGO":
                         if parts[1] not in ("1", "2", "3", "4", "5", "6"):
                             continue
-                    elif parts[0] == "SWAI":
+                    elif parts[0] in ("SWAI", "PULSE"):
                         # Version en chiffres seulement : int() accepterait « 1_0 », que le plugin lirait 1 (relecture Codex).
                         if (parts[2] not in ("0", "1") or int(parts[1], 16) <= 0 or not parts[3].isdigit()
                                 or not 0 < int(parts[3]) < 2**31):
                             continue
+                        if parts[0] == "PULSE":
+                            if (not client.pulse_cap or int(parts[3]) < 256
+                                    or int(parts[3]) & 255 != client.pid):
+                                continue
                         client.swai = getattr(client, "swai", 0) + 1
                         if client.swai <= 40 or client.swai % 200 == 0:
                             log(f"joueur {client.pid} : interrupteur IA n.{client.swai} = {payload}")
@@ -1445,9 +1454,15 @@ def main():
                             relayed = f"{payload}{bonus_padding} {scene}"
                         elif parts[0] == "EAS" and len(parts) == 3:
                             relayed = f"{payload} 0 {scene}"
-                        elif parts[0] in ("LIFE", "EMTX", "EDST", "EAS", "SWAI"):
+                        elif parts[0] in ("LIFE", "EMTX", "EDST", "EAS", "SWAI", "PULSE"):
                             relayed = f"{payload} {scene}"
                         for other in list(clients.values()):
+                            if (parts[0] == "PULSE" and not other.pilot and not other.pulse_cap
+                                    and in_scene(other, scene, now)):
+                                if not client.pulse_mixed:
+                                    client.pulse_mixed = True
+                                    send(client, "PULSEMIX\n", state_scene=scene)
+                                continue
                             if parts[0] == "ICEX" and not other.pilot and other.pid != owner:
                                 continue
                             if other is not client and (other.pilot or in_scene(other, scene, now)):

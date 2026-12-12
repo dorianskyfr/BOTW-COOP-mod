@@ -31,12 +31,71 @@ namespace coop::switch_ai {
         return !pulse && !autonomous && version != 0 ? state : -1;
     }
 
+    // Pour SwitchTimeLimited, PULSE transporte l'entree physique, jamais
+    // l'etat de sortie de la minuterie. Une copie ne peut pas faire echo.
+    struct PulseState {
+        static constexpr std::uint64_t RefreshUs = 250000;
+        static constexpr std::uint64_t LeaseUs = 900000;
+
+        struct Source {
+            std::uint32_t m_Version = 0;
+            std::uint64_t m_Last = 0;
+            bool m_On = false;
+        };
+        Source m_Sources[3] {};
+        bool m_Local = false;
+        bool m_Dirty = false;
+        bool m_Applied = false;
+        std::uint64_t m_Sent = 0;
+
+        constexpr bool Receive(int sender, std::uint32_t version, bool on, std::uint64_t at) {
+            if (sender <= 0 || sender > 255 || (version & 255u) != static_cast<unsigned>(sender)
+                || (version >> 8) == 0 || !at)
+                return false;
+            for (auto& peer : m_Sources) {
+                if (peer.m_Version && (peer.m_Version & 255u) != static_cast<unsigned>(sender))
+                    continue;
+                if (version < peer.m_Version || at < peer.m_Last || (version == peer.m_Version && on != peer.m_On))
+                    return false;
+                peer = {version, at, on};
+                return true;
+            }
+            return false;
+        }
+
+        constexpr bool ApplyRemote(std::uint64_t now) const {
+            if (m_Local)
+                return false;
+            for (const auto& peer : m_Sources)
+                if (peer.m_On && now >= peer.m_Last && now - peer.m_Last < LeaseUs)
+                    return true;
+            return false;
+        }
+
+        constexpr void Observe(bool contact) {
+            if (m_Local != contact) {
+                m_Local = contact;
+                m_Dirty = true;
+            }
+        }
+
+        constexpr bool ShouldSend(std::uint64_t now) const {
+            return m_Dirty || (m_Local && now - m_Sent >= RefreshUs);
+        }
+
+        constexpr void Sent(std::uint64_t now) {
+            m_Dirty = false;
+            m_Sent = now;
+        }
+    };
     struct Msg {
         std::uint32_t m_Hash = 0;
         std::uint32_t m_On = 0;
         std::uint32_t m_Ver = 0;   /* numero de changement x 256 + joueur auteur (1..255) */
         std::uint64_t m_Frame = 0; /* image du jeu a l'envoi ; a la reception, image de reception */
         coop::session::SpatialScope m_Scope;
+        std::uint64_t m_AtUs = 0;
+        int m_Sender = 0;
     };
 
     class Queue {

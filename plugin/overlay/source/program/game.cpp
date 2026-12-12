@@ -1138,6 +1138,38 @@ namespace coop::game {
         return true;
     }
 
+    namespace {
+        /* 1.9.0, SwitchTimeLimited::calc (main+0xa88ab8). L'IA lit le signal
+           entrant de son acteur en +0xa88ad8. Tant qu'il est actif, elle remet
+           son temps ecoule a zero (+0xa88b48) sans relancer l'action On. */
+        constexpr std::uintptr_t TimedSwitchVtable = 0x1c94ff8;
+        constexpr std::uintptr_t TimedSwitchInput = 0x120f8f0;
+        constexpr std::size_t TimedSwitchElapsed = 0x40;
+
+        bool IsTimedSwitch(std::uintptr_t actor, std::uintptr_t ai) {
+            return s_Offsets && LooksLikeHeapPtr(actor) && LooksLikeHeapPtr(ai)
+                && CanReadMemory(ai, 0x48) && Peek<std::uintptr_t>(ai) == MainBase() + TimedSwitchVtable
+                && Peek<std::uintptr_t>(ai + 8) == actor && Peek<std::uint32_t>(ai + 0x28) == 2;
+        }
+    }
+
+    int ReadTimedSwitchInput(std::uintptr_t actor, std::uintptr_t ai) {
+        if (!IsTimedSwitch(actor, ai) || !CanReadMemory(actor + 0x7c8, sizeof(std::uintptr_t)))
+            return -1;
+        return reinterpret_cast<bool (*)(std::uintptr_t)>(MainBase() + TimedSwitchInput)(actor) ? 1 : 0;
+    }
+
+    bool HoldTimedSwitch(std::uintptr_t actor, std::uintptr_t ai, int onIdx) {
+        if (!IsTimedSwitch(actor, ai) || onIdx < 0 || onIdx >= 2)
+            return false;
+        const auto child = Peek<std::uint16_t>(ai + 0x1c);
+        if (child >= 2)
+            return false;
+        const float elapsed = 0.0f;
+        std::memcpy(reinterpret_cast<void*>(ai + TimedSwitchElapsed), &elapsed, sizeof(elapsed));
+        return child == onIdx || SetOnOffSwitch(ai, onIdx);
+    }
+
     int GetSwitchTorchLit(std::uintptr_t actor, int* childIdx) {
         constexpr std::size_t Actor_RootAi = 0x558;
         constexpr int Slot_GetCurrentChild = 26;

@@ -2,6 +2,7 @@
 
 python tools/puzzle_aim.py rrw2 1 --seconds 50
 python tools/puzzle_aim.py rrw2 1 --seconds 60 --stasis --approach --reference build/runs/rrm3_j1_socle.png
+python tools/puzzle_aim.py grille12a 1 --seconds 60 --stasis --top
 python tools/puzzle_aim.py rrw2 1 --seconds 25 --crank
 
 La référence est une capture locale de « A Examiner » aux mêmes dimensions et dans la même langue.
@@ -195,17 +196,30 @@ def aligned_ball(image):
     return ((g > 220) & (g - r > 25) & (r > 95) & (b < 170)).sum() > 600
 
 
-def stasis_target(prev, sample):
-    """Boule à la butée, roue en sens croissant et rune en visée (sélection manuelle)."""
+def cast_window(angle, top=False):
+    """Fenêtre mesurée à la butée, en fonction du sens de rotation attendu."""
+    degrees = math.degrees(angle)
+    return 140 < degrees < 145 if top else -57 < degrees < -44
+
+
+def stasis_target(prev, sample, top=False):
+    """Boule à la butée, sens vérifié et rune en visée (sélection manuelle)."""
     target = predict_terminal(prev, sample, 0.1)
     ball, t = position(sample, BALL), moment(sample)
     if (not target or not ball or sample.cryonis[:2] != (1, 0) or not gate_open(sample)
             or not 2.8 < sample.player[0] < 4.5 or abs(sample.player[1] - 45.4) > 0.5
-            or abs(sample.player[2] - HUB_Z) > 2.2 or not -115 < math.degrees(t.angle) < -42
-            or math.remainder(t.angle - moment(prev).angle, math.tau) <= 0):
+            or abs(sample.player[2] - HUB_Z) > 2.2):
         return None
     x, y, z = ball
     if not 3.4 < math.hypot(y - HUB_Y, z - HUB_Z) < 3.8:
+        return None
+    change = math.remainder(t.angle - moment(prev).angle, math.tau)
+    if top:
+        if change >= 0 or not 130 < math.degrees(t.angle) < 177 or z >= HUB_Z:
+            return None
+        # Le bord du treillis cache la moitié inférieure de la boule.
+        return x, y + 0.69, z - 0.32
+    if change <= 0 or not -115 < math.degrees(t.angle) < -42 or z <= HUB_Z:
         return None
     return x, y + 0.30, z + 0.16
 
@@ -220,7 +234,7 @@ def approach(sample, previous):
     return stick(sample, (target[0] - x, 0, target[2] - z))
 
 
-def run(pilot, seconds, walk=False, reference=None, stasis=False):
+def run(pilot, seconds, walk=False, reference=None, stasis=False, top=False):
     if reference or stasis:
         from PIL import Image, ImageGrab
         from capture_dd import find_main_window
@@ -267,12 +281,12 @@ def run(pilot, seconds, walk=False, reference=None, stasis=False):
                       f"grille={int(gate_open(sample))} événement={int(sample.busy)} {actors}")
             next_log = arrived + 0.45
         if stasis and cast is None:
-            target = stasis_target(previous, sample)
+            target = stasis_target(previous, sample, top)
             projection = sample.project(target) if target else None
             if projection:
                 yaw, pitch, screen = projection
                 pilot.pad(CAMERA_STICK, lx=STICK * rate_stick(yaw, 6), ly=STICK * rate_stick(pitch, 6), ms=85)
-                if (-57 < math.degrees(t.angle) < -44 and screen and max(map(abs, screen)) < 0.08):
+                if cast_window(t.angle, top) and screen and max(map(abs, screen)) < 0.08:
                     frame = capture()
                     if aligned_ball(frame) and time.monotonic() - arrived < 0.25:
                         pilot.pad(buttons=1, ms=200)
@@ -311,10 +325,13 @@ def main():
     parser.add_argument("player", type=int, choices=(1, 2))
     parser.add_argument("--seconds", type=float, default=10)
     parser.add_argument("--approach", action="store_true")
-    parser.add_argument("--stasis", action="store_true", help="viser la sphère, Cinétis déjà en visée, cran −125°")
+    parser.add_argument("--stasis", action="store_true", help="viser la sphère, Cinétis déjà en visée, cran −125° par défaut")
+    parser.add_argument("--top", action="store_true", help="essai de maintien de la grille à −150° avec --stasis")
     parser.add_argument("--crank", action="store_true", help="suivre la poignée déjà saisie avec Polaris")
     parser.add_argument("--reference", type=Path)
     args = parser.parse_args()
+    if args.top and (not args.stasis or args.approach or args.reference):
+        parser.error("--top observe le gel à −150° avec --stasis, sans franchir la grille")
     if args.crank and (args.approach or args.reference or args.stasis):
         parser.error("--crank est indépendant du passage de la grille")
     if not 0 < args.seconds < math.inf:
@@ -328,7 +345,7 @@ def main():
         if args.crank:
             turn_crank(p, args.seconds)
         else:
-            run(p, args.seconds, args.approach, args.reference, args.stasis)
+            run(p, args.seconds, args.approach, args.reference, args.stasis, args.top)
     finally:
         p.alive = False
         p.sock.close()
