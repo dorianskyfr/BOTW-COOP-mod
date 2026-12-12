@@ -29,7 +29,9 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
 | `medoh-depart-equipe` | medoh | avant-quete | prepared | oui | Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare |
 | `medoh-apres-saki` | medoh | avant-approche | prepared | non | Village Piaf, après Kaneli et le souvenir de Revali chez Saki |
-| `medoh-avant-teba` | medoh | avant-approche | prepared | non | Village Piaf, avant Teba, équipement contre le froid |
+| `medoh-avant-teba` | medoh | avant-approche | prepared | oui | Village Piaf, avant Teba, équipement contre le froid |
+| `medoh-epreuve-teba` | medoh | avant-approche | prepared | oui | Terrain de vol, cinq cibles et récompense de Teba |
+| `medoh-rencontre-teba` | medoh | avant-approche | prepared | non | Terrain de vol, Teba avant son dialogue |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
@@ -348,6 +350,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
   Changement : objets retires : BombArrow x1.
   Changement : objets ajoutes : BombArrow_A:20 NormalArrow:0:e Armor_009_Head:0:e Armor_009_Upper:0:e Armor_009_Lower:0:e.
+- Valide en jeu le 2026-12-12 : mdh12b, deux Eden au Village Piaf après rechargement. Froid protégé. Transfert de développement vers le terrain d’exercice, chutes et sauvetage réciproque, puis rencontre Demo174_0 acceptée chez chacun. ([preuve](evidence/2026-12-12_medoh-arrivee-teba_eden.jpg))
 
 ## medoh-depart
 
@@ -377,6 +380,29 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/B-3 [-3260.0, 225.5, -1768.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo (tools/checkpoint-smoke.ps1) : J1 et J2 chargent a l'ecurie Rito (-3260; 225; -1768), equipement visible. Quete Medoh non commencee. ([preuve](evidence/2026-12-07_checkpoint-medoh-depart-equipe_j2_eden.png))
+
+## medoh-epreuve-teba
+
+- Terrain de vol, cinq cibles et récompense de Teba (prepared, medoh, avant-approche), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : mdh12b, équipement préparé et trajet assisté avant la rencontre. Cinq cibles en vol chez chacun puis 20 flèches explosives reçues par joueur. Sauvegardes manuelles à la cabane avant le départ.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `0f8a44f0b8a7119e...`), copie SHA-256 `0f8a44f0b8a7119e3f14cb388da205c994a27f989e6b62866f851b768f149554`.
+  Carte MainField/B-2 [-3800.25, 267.35, -2314.58], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1400 (equipe), NormalArrow 54 (equipe), ElectricArrow 1, BombArrow_A 40, Weapon_Shield_003 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `7e23db39b7eac349...`), copie SHA-256 `7e23db39b7eac34988554fa7c9691b032c7d69e9968b13ae368cd05406fc1c21`.
+  Carte MainField/B-2 [-3800.25, 267.35, -2314.58], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1200 (equipe), NormalArrow 52 (equipe), ElectricArrow 20, BombArrow_A 40, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : mdh12b, rechargement des deux sauvegardes manuelles d’origine de 19 h 24. Les deux dialogues de Teba reprennent aux consignes du combat. ([preuve](evidence/2026-12-12_medoh-epreuve-teba_eden.jpg))
+
+## medoh-rencontre-teba
+
+- Terrain de vol, Teba avant son dialogue (prepared, medoh, avant-approche), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Deux sauvegardes automatiques mdh12b après la présentation de Teba. IsPlayed_Demo174_0 actif chez chacun. Approche assistée depuis le village et sauvetage réciproque après deux chutes. Aucune intervention sur la quête.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `c26d2cb3862d9b7a...`), copie SHA-256 `c26d2cb3862d9b7addc907501eb6a6d77f0a5ee80653f3ff99d37ec0a7940b10`.
+  Carte MainField/B-2 [-3789.0, 267.41, -2319.6], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60 (equipe), ElectricArrow 1, BombArrow_A 20, Weapon_Shield_003 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `42cbddc39db966c6...`), copie SHA-256 `42cbddc39db966c63732db7a115ad52a05911015c2659e6a40a2eb17e2d794fd`.
+  Carte MainField/B-2 [-3788.98, 267.41, -2319.58], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
 
 ## naboris-depart
 

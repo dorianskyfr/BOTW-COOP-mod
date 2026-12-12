@@ -1,6 +1,6 @@
 # BOTW Coop
 
-Mod coopératif à deux joueurs pour *The Legend of Zelda: Breath of the Wild* 1.9.0 (Switch), sur émulateur (Eden ou Ryujinx). Les deux joueurs partagent le même monde : chacun voit l'autre, les ennemis, la progression, l'heure et la météo sont communs, et les récompenses sont données aux deux. Le mod est un plugin (`subsdk9`) qui ne modifie pas le jeu. **Aucun fichier du jeu n'est dans ce dépôt** : tout ce dont le mod a besoin est fabriqué sur votre PC à partir de votre propre copie.
+Mod coopératif à deux joueurs pour *The Legend of Zelda: Breath of the Wild* 1.9.0 (Switch), sur émulateur (Eden ou Ryujinx). Les deux joueurs partagent le même monde : chacun voit l'autre, les ennemis, la progression, l'heure et la météo sont communs, et certaines récompenses restent individuelles. Au [terrain de vol](docs/evidence/2026-12-12_medoh-epreuve-teba_eden.jpg), chacun doit réussir l’épreuve de Teba pour obtenir ses flèches. Le mod est un plugin (`subsdk9`) qui ne modifie pas le jeu. **Aucun fichier du jeu n'est dans ce dépôt** : tout ce dont le mod a besoin est fabriqué sur votre PC à partir de votre propre copie.
 
 ![Deux joueurs dans le même monde : le joueur 2 voit le Link du joueur 1 à gauche](docs/evidence/2026-11-13_pantin-link_deux-instances_J2-voit-J1.png)
 

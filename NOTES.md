@@ -1,5 +1,15 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — terrain de vol de Medoh
+
+Deux Eden, session `mdh12b`, inventaire de départ préparé. J2 a épuisé le chronomètre à zéro cible après la réussite de J1. Reprise avec Teba, envol et paravoile vers (−3818,79 / 271,45 / −2304,35). Avec l’arc 033, les cinq tirs de J2 sur les cibles 2, 1, 10, 6, 4 ont réussi à 41,6 / 59,7 / 62,7 / 40,9 / 50,4 m avec `--drop 0 --lift -2`. Exemple depuis le menu + en vol, une cible par appel avec vérification visuelle du compteur entre les tirs.
+
+```
+build/venv/Scripts/python.exe tools/flight_aim.py mdh12b 2 --targets 2 --resume --glide --pause
+```
+
+Le réglage est devenu la valeur par défaut après les tirs. Le pilote lit les positions de la carte locale et envoie des commandes. Il ne valide aucun impact. Les sauvegardes manuelles de 19 h 24 conservent 54 et 52 flèches ordinaires, 40 explosives chacun contre 20 avant l’exercice. Après rechargement, les deux journaux donnent `Wind_Relic:talk32` et le TLINE de l’autre joueur. Les deux joueurs ont engagé le dialogue. Cela ne vérifie pas l’affichage spectateur des choix. [Captures](docs/evidence/2026-12-12_medoh-epreuve-teba_eden.jpg)
+
 ## 12 décembre 2026 — entrée physique des minuteries
 
 Dans l'image locale 1.9.0, la fabrique de `SwitchTimeLimited` renvoie une IA dont la table est à `main+0x1c94ff8`. Son calcul à `main+0xa88ab8` consulte l'entrée de l'acteur par `main+0x120f8f0`. L'entrée active remet le temps écoulé à zéro en `AI+0x40`. Après sa libération, l'IA compare ce temps au paramètre `WaitTime`. Sa valeur 5 ne suffit pas à déduire une durée de cinq secondes.
