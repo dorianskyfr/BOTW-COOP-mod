@@ -19,11 +19,19 @@ Les extraits de recherche des guides s’accordent sur trois points. Ils contred
 
 Le texte complet des guides n’a pas pu être lu automatiquement. Il reste donc à identifier sur place la position de Link au pied du moyeu : passerelle, rebord ou plateforme proches de y ≈ 39 à 40.
 
+Relevés du 2026-12-12 (essai `tr1`, placements de J1 **assistés** par la commande d’essai `tp`) :
+- Le treillis de la grande roue s’escalade. Lâché au-dessus du moyeu, Link s’y accroche vers (3,2 ; 32,8 ; 13,4) et la roue l’entraîne vers le haut. [Capture](evidence/2026-12-12_ruta-treillis-roue_eden.png)
+- Il n’y a pas de palier à l’est en (9,2 ; 38,5 ; 13) : Link tombe à l’étage y ≈ 12. Au sud, un sol existe vers (0 ; 36,8 ; −9,6), près d’une zone de Malice en (1,4 ; 41,5 ; −9). J1 y a perdu la vie.
+- Posé sur le boîtier du terminal pendant l’ouverture de la grille, à 2,5 m de `e725babb`, Link est entraîné par la roue. A n’active rien. Le terminal doit être pris de face, par le côté de la grille (x ≈ 2), pendant les 5 s de `SwitchTimeLimited` ou le gel de Cinétis.
+- Ce passage relève du pilotage. Rien dans les journaux n’indique un défaut du module. La validation à la main suit la procédure ci-dessous.
+
+Commande pilotée de la trompe (2026-12-12, vérifiée en jeu) : `python tools/drive.py <session> to 2 , trunk top`. Elle fait MOINS, HAUT ×9, A, puis B, et attend que l’angle soit stable dans le journal du jeu. Mesures : cran du haut à −150°, J1 reçoit « angle rejoint … −150,00 ». `trunk down 2` donne le troisième cran (−125°, relevé ruta20).
+
 ## Procédure (deux joueurs, branche `main`, RC5 ou module de développement)
 
 1. Lancer la session par le launcher, avec le même relais. Charger le point `ruta-apres-gardien-j1` (ou une sauvegarde personnelle dans Ruta).
-2. J2 met la trompe au cran du haut depuis sa carte. J1 doit voir la grande roue tourner. Journal : « angle rejoint ».
-3. J1 monte à l’étage 30 par l’ouest (trajet de `NOTES.md`, « Reprise précise »), puis cherche l’accès au moyeu de la grande roue.
+2. J2 met la trompe au cran du haut depuis sa carte (MOINS, HAUT jusqu’en butée, A, B). J1 doit voir la grande roue tourner. Journal : « angle rejoint ».
+3. J1 monte à l’étage 30 par l’ouest (trajet de `NOTES.md`, « Reprise précise »), puis cherche l’accès au moyeu de la grande roue. Piste : escalader le treillis de la roue.
 4. Observer le cycle de la boule. Lancer Cinétis dessus quand elle touche le logement central ; la grille s’ouvre (`SWAI 7c8019ae 1` dans le relais).
 5. Entrer et activer le terminal. Contrôles :
    - le relais journalise le drapeau du terminal une seule fois ;

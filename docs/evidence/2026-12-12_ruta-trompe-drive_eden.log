@@ -1,0 +1,98 @@
+# 2026-12-12 Ruta : commande de trompe drive.py, fenetre de grille, placement assiste pres du terminal 3 (essai tr1, main, Eden duo)
+# Point de reprise ruta-plateforme-ouest-j1 installe dans des profils jetables t_tr_1 / t_tr_2 (SHA-256 verifiee).
+# Placements de J1 par la commande d'essai tp : ASSISTES, pas un parcours naturel.
+
+## Pilote (tr1_pilot.log, extraits)
+    6.7s appui A x1 -> (?)
+   10.9s appui A x1 -> (?)
+   15.1s appui A x1 -> (?)
+    6.7s appui A x1 -> (?)
+   10.9s appui A x1 -> (?)
+   15.1s appui A x1 -> (?)
+    3.8s appui MINUS x1 -> (48.00, 6.28, 3.00)
+    9.2s appui UP x9 -> (48.00, 6.28, 3.00)
+   15.4s appui A x1 -> (48.00, 6.28, 3.00)
+   17.1s appui B x1 -> (48.00, 6.28, 3.00)
+   19.1s trunk top : aucun angle de rotation dans le journal du jeu
+   22.5s capture trunk_top : dxcam sans image : copie d'ecran GDI
+C:\Users\gcdor\Documents\Co ops zelda\build\runs\tr1_trunk_top.png (1280x742), pixels non noirs au centre : 100.0 % | position (48.00, 6.28, 3.00)
+    4.2s tp : Link pose en (9, 40, 11)
+    3.2s tp : Link pose en (0, 48, 22)
+    1.2s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (0, 48, -9)
+    1.2s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (4, 48, 6)
+    1.2s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (-4, 48, 6)
+    1.2s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (9, 45, 6)
+    1.2s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (-9, 45, 6)
+    1.2s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (5, 45, 13)
+    1.2s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (5, 45, 0)
+    1.2s tp : Link pose en (48, 7, 6)
+    1.8s appui A x1 -> (?)
+    1.2s tp : Link pose en (-2, 38, -12)
+    1.2s tp : Link pose en (3, 40, 6)
+    4.2s tp : Link pose en (3, 40, 6)
+    7.5s tp : Link pose en (48, 7, 6)
+    3.2s tp : Link pose en (-17, 31, -13)
+    3.2s tp : Link pose en (3, 41, 6)
+    3.2s tp : Link pose en (1, 42, 7)
+    5.2s position (1.00, 41.86, 6.17) avant acteur (0.0004, 1.0)
+C:\Users\gcdor\Documents\Co ops zelda\build\runs\tr1_hub4.png (1280x742), pixels non noirs au centre : 100.0 % | position (1.00, 41.50, 5.88)
+    8.6s position (1.00, 41.50, 5.88) avant acteur (0.0004, 1.0)
+    0.6s position (1.02, 41.18, 7.09) avant acteur (-0.0004, 1.0)
+C:\Users\gcdor\Documents\Co ops zelda\build\runs\tr1_hub5.png (1280x742), pixels non noirs au centre : 100.0 % | position (1.02, 41.71, 7.29)
+    7.3s appui A x1 -> (1.02, 40.20, 7.39)
+C:\Users\gcdor\Documents\Co ops zelda\build\runs\tr1_hub6.png (1280x742), pixels non noirs au centre : 100.0 % | position (1.08, 42.78, 8.54)
+   16.7s position (1.08, 42.78, 8.54) avant acteur (0.0003, 1.0)
+
+## J2 (tr1_game2.txt) : angle de la trompe
+[botw-coop] rotation : action 21b1913e90 de DungeonRotateTagWaterChemical (HashId ed9dd95f) hydraulique
+[botw-coop] rotation : action 21b1b3fcb8 de DungeonRotateTagWaterChemicalB (HashId 3993a07b) hydraulique
+[botw-coop] rotation : angle envoye 79030d33 -149.55 -> -149.55 degres
+[botw-coop] rotation : angle envoye 79030d33 -150.00 -> -150.00 degres
+[botw-coop] rotation : angle final envoye 79030d33 -150.00 -> -150.00 degres
+
+## J1 (tr1_game.txt) : angle recu, sauvetage, Game Over
+[botw-coop] sauvetage : crochet pose sur main+0xcead24
+[botw-coop] config: liste blanche lue : 32563 drapeaux (progression 430, objets de carte 29089, portes logiques 485, coffres 1608, Koroks 900, receptacles 22, enigmes des Creatures divines 29), groupes actifs 0x146
+[botw-coop] rotation : angle rejoint 79030d33 -0.10 -> -0.10 degres
+[botw-coop] rotation : angle rejoint 79030d33 -0.33 -> -0.33 degres
+[botw-coop] rotation : angle rejoint 79030d33 -0.68 -> -0.68 degres
+[botw-coop] rotation : angle rejoint 79030d33 -1.16 -> -1.16 degres
+[botw-coop] rotation : angle rejoint 79030d33 -1.75 -> -1.75 degres
+[botw-coop] rotation : angle rejoint 79030d33 -2.48 -> -2.48 degres
+[botw-coop] rotation : angle rejoint 79030d33 -150.00 -> -150.00 degres
+[botw-coop] sauvetage : Link releve par le partenaire (J2 a 61 m), vie 0 -> 12 quarts (n.1)
+[botw-coop] sauvetage : refuse (sauvetage trop recent, distance 57 m, vie du partenaire 14 quarts, -1 inconnue) -> Game Over
+[botw-coop] rotation : angle rejoint 79030d33 -150.00 -> -150.00 degres
+[botw-coop] acteur : FldObj_Terminal_A_01                     hash=e725babb etat=1 pos=(0.50, 39.51, 6.78) dist=9.9
+
+## Relais (tr1_relay.log) : grille du terminal 3 (SwitchTimeLimited 7c8019ae) et inclinaison
+11:06:50.938 joueur 2 : inclinaison de Creature divine n.1 = 79030d33 -0.00009
+11:06:54.079 joueur 2 : inclinaison de Creature divine n.20 = 79030d33 -0.39444
+11:08:35.447 joueur 1 : interrupteur IA n.1 = 7c8019ae 0 257
+11:08:56.613 joueur 1 : interrupteur IA n.2 = 7c8019ae 1 513
+11:11:54.380 joueur 1 : interrupteur IA n.3 = 7c8019ae 1 257
+11:12:13.165 joueur 1 : interrupteur IA n.4 = 7c8019ae 0 513
+11:12:34.400 joueur 1 : interrupteur IA n.5 = 7c8019ae 1 769
+11:12:53.209 joueur 1 : interrupteur IA n.6 = 7c8019ae 0 1025
+11:13:14.387 joueur 1 : interrupteur IA n.7 = 7c8019ae 1 1281
+11:13:33.198 joueur 1 : interrupteur IA n.8 = 7c8019ae 0 1537
+11:13:54.347 joueur 1 : interrupteur IA n.9 = 7c8019ae 1 1793
+11:14:13.153 joueur 1 : interrupteur IA n.10 = 7c8019ae 0 2049
+11:14:34.368 joueur 1 : interrupteur IA n.11 = 7c8019ae 1 2305
+11:14:53.143 joueur 1 : interrupteur IA n.12 = 7c8019ae 0 2561
+11:19:14.355 joueur 1 : interrupteur IA n.13 = 7c8019ae 1 2817
+11:19:33.145 joueur 1 : interrupteur IA n.14 = 7c8019ae 0 3073
+11:19:54.371 joueur 1 : interrupteur IA n.15 = 7c8019ae 1 3329
+11:20:13.211 joueur 1 : interrupteur IA n.16 = 7c8019ae 0 3585
+11:20:34.366 joueur 1 : interrupteur IA n.17 = 7c8019ae 1 3841
+11:20:53.169 joueur 1 : interrupteur IA n.18 = 7c8019ae 0 4097
+11:21:14.336 joueur 1 : interrupteur IA n.19 = 7c8019ae 1 4353
+11:21:33.146 joueur 1 : interrupteur IA n.20 = 7c8019ae 0 4609
+11:21:54.398 joueur 1 : interrupteur IA n.21 = 7c8019ae 1 4865
