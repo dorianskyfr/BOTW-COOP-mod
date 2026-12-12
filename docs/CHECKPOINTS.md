@@ -27,6 +27,8 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ruta-roi-j1` | ruta | apres-liberation | prepared | non | Retour de J1 auprès de Dorefah, quête et lance acquises |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
 | `medoh-depart-equipe` | medoh | avant-quete | prepared | oui | Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare |
+| `medoh-apres-saki` | medoh | avant-approche | prepared | non | Village Piaf, après Kaneli et le souvenir de Revali chez Saki |
+| `medoh-avant-teba` | medoh | avant-approche | prepared | non | Village Piaf, avant Teba, équipement contre le froid |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
@@ -319,6 +321,32 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/E-3 [-254.0, 193.0, -1030.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : les deux profils chargent l'emplacement coop 0 dans le Sanctuaire (-254; 191; -1030), equipement visible (bouclier, epee, arc), J2 voit J1. Ganon pas encore declenche (combat non teste). J1 3 coeurs, J2 4 coeurs : trop peu pour Ganon. ([preuve](evidence/2026-12-07_checkpoint-ganon-sanctum_j2-voit-j1_eden.png))
+
+## medoh-apres-saki
+
+- Village Piaf, après Kaneli et le souvenir de Revali chez Saki (prepared, medoh, avant-approche), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : mdh12a. Profils équipés medoh-depart-equipe, placements assistés, conversations et souvenir par les commandes du jeu. Points automatiques J1 et J2 après le retour de Saki. Wind_Relic_Activated et Wind_Relic_Saki à 1. Ancienne préparation avec BombArrow incorrect, à remplacer sur une copie de combat.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `6feed3de8ddbf961...`), copie SHA-256 `6feed3de8ddbf961f7f9959bd452b25a3e670374cd0b5e9835b6d9c86088125e`.
+  Carte MainField/B-3 [-3608.4, 323.63, -1822.31], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), BombArrow 20, Weapon_Shield_003 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `cf483f02b91acbf8...`), copie SHA-256 `cf483f02b91acbf84227967b5f1483ad47afde5f2ed643cf8c673536b45bce43`.
+  Carte MainField/B-3 [-3608.4, 323.63, -1822.31], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+
+## medoh-avant-teba
+
+- Village Piaf, avant Teba, équipement contre le froid (prepared, medoh, avant-approche), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Copie de medoh-apres-saki. Armure Piaf contre le froid, remplacement de la référence de flèches invalide et sélection des flèches normales. Ni déplacement, ni modification de la vie ou des quêtes.
+- **J1** : source `build/checkpoints/medoh-apres-saki/j1/01007EF00011E000/coop/0` (SHA-256 `6feed3de8ddbf961...`), copie SHA-256 `2d0bd008f50e66dcf06864352f5d2cb11cb71704b4346c116b2c8f31f9ea5c78`.
+  Carte MainField/B-3 [-3608.4, 323.63, -1822.31], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60 (equipe), ElectricArrow 1, BombArrow_A 20, Weapon_Shield_003 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : objets retires : BombArrow x1.
+  Changement : objets ajoutes : BombArrow_A:20 NormalArrow:0:e Armor_009_Head:0:e Armor_009_Upper:0:e Armor_009_Lower:0:e.
+- **J2** : source `build/checkpoints/medoh-apres-saki/j2/01007EF00011E000/coop/0` (SHA-256 `cf483f02b91acbf8...`), copie SHA-256 `13690238f5bef3f6dfc59bf3e6deb95e8ebc33d09f4f72a5a37237e91610f7ff`.
+  Carte MainField/B-3 [-3608.4, 323.63, -1822.31], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : objets retires : BombArrow x1.
+  Changement : objets ajoutes : BombArrow_A:20 NormalArrow:0:e Armor_009_Head:0:e Armor_009_Upper:0:e Armor_009_Lower:0:e.
 
 ## medoh-depart
 

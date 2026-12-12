@@ -1,5 +1,9 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — quête de Medoh
+
+Kaneli et Saki sont les acteurs `Npc_HighMountain004` et `Npc_HighMountain005`. Les dialogues des deux joueurs se déroulent séparément. Après le souvenir, la réplique de Saki change de `Saki_…` à `Step1_…`. Le jeu laisse `Wind_Relic_Step1` et `IsPlayed_Demo174_0` à zéro dans les deux points. Pour trouver Teba, viser la variante `Teba_FlightTraining` en B-2. Les points d'essai, les acteurs, les commandes et les limites sont dans le [journal de mdh12a](docs/evidence/2026-12-12_medoh-kaneli-saki_eden.log).
+
 ## 12 décembre 2026 — le retour auprès de Dorefah
 
 Dans `ruta-roi-j1`, J2 a libéré Ruta sans avoir les étapes 2 et 4 de la quête. Au palais, `Prince01` est actif. Seul `Prince03` a le lien vers `PrinceHandshake`. Changer le rôle seul bloquait la scène à la réplique `_F_004`. Les variantes à deux graphes ont planté avant le dialogue. Dans `rrw11`, le graphe unique utilise Sidon présent et les coordonnées de la poignée de main. Le jeu a atteint `_F_001`, écrit `Water_Relic_Finished` et rendu la main. Les étapes absentes sont restées à zéro. Le scénario d'origine reste nécessaire pour J1.

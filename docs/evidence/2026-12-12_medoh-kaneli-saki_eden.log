@@ -1,0 +1,36 @@
+12 décembre 2026. Deux Eden 0.2.1 locaux, BOTW 1.9.0, relais v7, essai mdh12a.
+Module de développement b596890b9dcd068f7a8307b7f82b88fcbe8f5c65297ae96c811a793b29c1a5bb.
+Point medoh-depart-equipe. Inventaires préparés. Le pilote rapproche les joueurs dans le
+monde. Aucun réglage de quête, de terminal ou de vie. Conversations à la manette émulée.
+Planche 2026-12-12_medoh-kaneli-saki_eden.jpg, colonne J1 puis J2.
+
+Approche par le pont (-3474,259,-1851), puis le village (-3625,325,-1830).
+Dans les cartes du jeu, Kaneli Npc_HighMountain004 4e021fee à (-3627.20,323.58,-1830.81).
+Parler avec A, accepter la mission, sortir du menu de questions avec B.
+Saki Npc_HighMountain005 93395b00 à (-3607.01,323.63,-1822.37).
+Depuis (-3609,324.1,-1822), marcher vers elle à moins de 1.4 m, parler avec A.
+Les deux journaux locaux contiennent les annonces suivantes dans cet ordre
+  dialogue : Wind_Relic / Ready_Npc_HighMountain004_Talk annonce au partenaire
+  dialogue : Wind_Relic / Saki_Npc_HighMountain004_Talk annonce au partenaire
+  dialogue : Wind_Relic / Saki_Npc_HighMountain005_Talk annonce au partenaire
+  dialogue : Wind_Relic / Step1_Npc_HighMountain005_Talk annonce au partenaire
+Chacun a vu le souvenir de Revali, puis l'objectif mis à jour. J2 est revenu au dialogue
+avant J1. Preuve de deux conversations personnelles, sans synchronisation temporelle déduite.
+
+Point medoh-apres-saki. Sauvegardes automatiques obtenues à la fin de la conversation.
+  J1 coop/1 6feed3de8ddbf961f7f9959bd452b25a3e670374cd0b5e9835b6d9c86088125e
+  J2 coop/2 cf483f02b91acbf84227967b5f1483ad47afde5f2ed643cf8c673536b45bce43
+  python tools/save_flags.py <game_data.sav> flag Wind_Relic_Activated Wind_Relic_Saki Wind_Relic_Step1 IsPlayed_Demo174_0
+  Les deux passent de 0 0 0 0 à 1 1 0 0. Step1 est le dialogue proposé chez Saki après le souvenir.
+  Les champs IsPlayed_Demo049_0, IsPlayed_Demo111_0, IsPlayed_Demo151_0 et IsPlayed_Demo348_1
+  passent de 0 à 1 chez les deux. Aucun de ces changements isolés ne prouve la rencontre de Teba.
+
+Copie medoh-avant-teba. L'ancien équipement faisait apparaître BombArrow (nom invalide)
+avec une quantité de 20 et 2000. Les deux copies utilisent BombArrow_A à 20, les 60 flèches
+normales sélectionnées et les trois Armor_009 avec ResistCold. Comparaison de toutes les
+paires CRC32/valeur avec medoh-apres-saki. Les modifications portent uniquement sur
+PorchItem, PorchItem_Value1 et PorchItem_EquipFlag (37/10/6 mots pour J1, 34/10/6 pour J2).
+  J1 2d0bd008f50e66dcf06864352f5d2cb11cb71704b4346c116b2c8f31f9ea5c78
+  J2 13690238f5bef3f6dfc59bf3e6deb95e8ebc33d09f4f72a5a37237e91610f7ff
+Prochaine rencontre sur la carte B-2, Npc_ValleyVillage010[Teba_FlightTraining] 76267221
+à (-3798.52,267.35,-2314.14). L'exercice de vol et le combat aérien restent à tester.

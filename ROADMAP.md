@@ -8,6 +8,8 @@ Suivez les jalons et les validations en jeu sur le [tableau Trello public](https
 
 ## Déjà vérifié
 
+- **Village Piaf** · chacun a lancé la quête de Medoh auprès de Kaneli, parlé à Saki et revu le souvenir de Revali. Les deux sauvegardes permettent de repartir vers Teba. Le trajet au village a été raccourci sur les profils de test. [Journal et coordonnées](docs/evidence/2026-12-12_medoh-kaneli-saki_eden.log)
+
 - **Retour au domaine Zora** · les deux inventaires conservent le trident de Mipha après rechargement. L'un des deux profils a eu besoin d'une variante locale de la scène de Sidon. La sélection automatique et le parcours sans assistance restent à vérifier. [Relevé et limites](docs/evidence/2026-12-12_ruta-retour-dorefah_eden.log)
 
 - **Jouer ensemble à deux** · Link du partenaire visible et animé, équipement affiché, ennemis et progression partagés dans les scénarios testés.
