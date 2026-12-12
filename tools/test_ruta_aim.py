@@ -22,6 +22,10 @@ class Pad:
 
 
 class RutaAimTest(unittest.TestCase):
+    def test_medoh_battery_preserves_world_position(self):
+        s = Sample.parse(LINE + b" H,31b02413,-371749000,66705000,-189976000")
+        self.assertEqual(s.actors[-1], Actor("H", 0x31b02413, (-3717.49, 667.05, -1899.76)))
+
     def test_mobile_puzzle_preserves_map_ids_and_signed_coordinates(self):
         sample = Sample.parse(LINE + b" T,e725babb,50000,3951000,678000 G,f9ff8411,200000,3553000,715000"
                               b" O,f361a91b,0,4480000,373000 D,e890934c,0,4311000,-580000")

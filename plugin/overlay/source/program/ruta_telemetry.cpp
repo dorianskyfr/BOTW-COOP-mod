@@ -233,7 +233,8 @@ namespace coop::ruta_telemetry {
             if (!name || !info.m_HashId)
                 return false;
             const std::string_view type(name);
-            const char kind = type == "FldObj_Terminal_A_01" ? 'T'
+            const char kind = type == "RemainsWind_Battery_A_01" ? 'H'
+                : type == "FldObj_Terminal_A_01" ? 'T'
                 : type.starts_with("DgnObj_ShutterFence_") ? 'G'
                 : type.starts_with("DgnObj_AncientBall_") ? 'O'
                 : type.starts_with("DgnObj_AncientBallSwitch_") ? 'D' : 0;
@@ -245,7 +246,8 @@ namespace coop::ruta_telemetry {
                 const float delta = info.m_Pos[i] - scan.m_Player[i];
                 distance2 += delta * delta;
             }
-            if (!(distance2 < 28.0f * 28.0f))
+            const float radius = kind == 'H' ? 140.0f : 28.0f;
+            if (!(distance2 < radius * radius))
                 return false;
             auto& line = *scan.m_Line;
             if (sizeof(line.m_Text) - line.m_Size < 64 + 240)
@@ -648,7 +650,12 @@ namespace coop::ruta_telemetry {
         if (approach)
             coop::game::ForEachListedActor(Collect, &line);
         else {
-            if (std::string_view(stage.m_Key).starts_with("MainFieldDungeon/Remains")) {
+            // Les canons de Medoh se déplacent avec la Créature. Leur ancre de carte ne suffit pas.
+            const bool medoh = std::strcmp(stage.m_Key, "MainField") == 0
+                && player.m_Pos[1] > 530.0f && player.m_Pos[1] < 900.0f
+                && std::fabs(player.m_Pos[0] + 3620.0f) < 350.0f
+                && std::fabs(player.m_Pos[2] + 2110.0f) < 350.0f;
+            if (medoh || std::string_view(stage.m_Key).starts_with("MainFieldDungeon/Remains")) {
                 PuzzleScan puzzle { &line, player.m_Pos };
                 coop::game::ForEachListedActor(CollectPuzzle, &puzzle);
             }

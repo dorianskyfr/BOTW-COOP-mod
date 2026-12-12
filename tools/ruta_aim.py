@@ -186,7 +186,7 @@ class Sample:
                     continue
                 kind, key, x, y, z = record.decode("ascii").split(",")
                 # T terminal, G grille, O sphère, D réceptacle. Identifiant de carte, pas une adresse.
-                if kind in ("B", "W", "V", "T", "G", "O", "D"):
+                if kind in ("B", "W", "V", "T", "G", "O", "D", "H"):
                     actors.append(Actor(kind, int(key, 16), fixed((x, y, z))))
             fovy, aspect = fixed(fields[10:12])
             return cls(*map(int, fields[:5]), fields[5] == b"1", fixed(fields[6:9]), fovy, aspect, view, tuple(actors), press,
