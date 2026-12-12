@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — le retour auprès de Dorefah
+
+Dans `ruta-roi-j1`, J2 a libéré Ruta sans avoir les étapes 2 et 4 de la quête. Au palais, `Prince01` est actif. Seul `Prince03` a le lien vers `PrinceHandshake`. Changer le rôle seul bloquait la scène à la réplique `_F_004`. Les variantes à deux graphes ont planté avant le dialogue. Dans `rrw11`, le graphe unique utilise Sidon présent et les coordonnées de la poignée de main. Le jeu a atteint `_F_001`, écrit `Water_Relic_Finished` et rendu la main. Les étapes absentes sont restées à zéro. Le scénario d'origine reste nécessaire pour J1.
+
+Après rechargement sans variante dans `rrw12`, révisions 26 et 19, un trident à 7000 et un don chacun. Conserver les deux cas comme témoins pour tester la sélection automatique. [Journal des essais](docs/evidence/2026-12-12_ruta-retour-dorefah_eden.log)
+
 ## 12 décembre 2026 — fin de Ruta et reprise au domaine Zora
 
 Dans `rrw4`, le socle lance `Demo044_0 / ClearRemainsWater` chez chaque joueur après la défaite de l'Ombre. Chaque jeu enchaîne avec `ClearRemains / Zora`. Un seul `Obj_HeroSoul_Zora` équipé reste dans chaque sacoche après rechargement. Le bit de l'acteur `MainFieldDungeon_Enemy_SiteBoss_Spear_781518966` reste à zéro. Pour vérifier ce scénario, utiliser `python tools/beast_progress.py ruta --after-clear J1/game_data.sav J2/game_data.sav`. Le contrôle impose les deux cartes, les cinq socles, la libération, le réceptacle et le don. Il échoue sur `ruta-ombre-vaincue`, sauvegardé entre le réceptacle et la libération. Le réceptacle est un critère de cet essai, le jeu permet de partir sans le prendre. [Relevé des deux profils](docs/evidence/2026-12-12_ruta-liberee-mipha_eden.log)

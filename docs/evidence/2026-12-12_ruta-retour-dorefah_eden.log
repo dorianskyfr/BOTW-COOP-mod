@@ -1,0 +1,51 @@
+12 décembre 2026, BOTW 1.9.0, deux Eden 0.2.1 locaux, relais v7, campagne de test équipée.
+Module de développement f02a52f23ad0e3d1e693c32f38d8e88a4ff7c37b3793d948fd83908258f7c860.
+Les rapprochements du pilote ont servi à atteindre le pied de l'escalier.
+Les activations, les dialogues, le coffre et les sauvegardes passent par les commandes du jeu.
+
+rrw5. J1 a terminé la scène d'origine et ouvert son coffre, J2 reste bloqué.
+Point ruta-roi-j1 après rechargement. Valeurs par ordre de joueur
+  Water_Relic_Step2     33291296   1 0
+  Water_Relic_Step4     da4ab7a3   1 0
+  Water_Relic_Step5     ad4d8735   1 1
+  Clear_RemainsWater    b742dd6c   1 1
+  Water_Relic_Finished  3ec5adce   1 0
+  IsGet_Weapon_Spear_050 e22217bf  1 0
+Chez J2, Npc_ZoraB001 abb19314 (Prince01) actif au palais, 219b3ed7 (Prince03) inactif.
+Dans la carte I-4, seul le second possède la référence 78c5fcd8 PrinceHandshake.
+rrw7 et rrw8 avec le seul changement de rôle dans le scénario. Dernière réplique observée
+  EventFlowMsg/Water_Relic:Npc_ZoraB001_F_004
+rrw9 et rrw13. Échec des variantes à deux graphes avant le début de la scène.
+Backtrace @ PC=0000000000000004 chez les deux. Alignement à 256 insuffisant à lui seul.
+rrw10. Graphe unique réencodé plus grand et archive désalignée, demandes répétées sans dialogue.
+
+rrw11 à partir de ruta-roi-j1. J1 utilise les fichiers d'origine.
+J2 utilise une variante locale mono-graphe de Demo344_4, rôle Prince01 et déplacement
+de Sidon vers les coordonnées de PrinceHandshake. Le scénario conserve ses actions de quête.
+Archive locale SHA-256 61650c6dbc0d63fdb1b27d968a7e7b3ed72ff585b8aa506553527c8f02a076ae.
+  python tools/drive.py rrw11 to 2 / tp 3322.03 262.1 -514.44 / wait 4 / zl / push 0 1 5.7
+La marche déclenche Demo344_4. Appuis sur A pour le dialogue. Extraits du journal J2
+  evenement demande : Demo344_4 / Demo344_4 -> accepte
+  essai : boite principale acceptee EventFlowMsg/Water_Relic:Npc_ZoraB001_F_004 (n.18, appelant main+0x6fafe4)
+  essai : boite principale acceptee EventFlowMsg/Water_Relic:Npc_ZoraB001_F_001 (n.19, appelant main+0x6fafe4)
+  drapeau change : n.10469 hachage=3ec5adce 0 -> 1
+  acteur distant : de nouveau affiche apres 2800 images (dernier evenement Demo344_4)
+Sidon retrouvé en (3335.94, 270.16, -541.96). Commandes rendues. Marche jusqu'à
+(3329.71, 269.47, -546.37) devant le coffre b913f98b. A sur Open, Lightscale Trident.
+J2 enregistre la révision 19 au moyen du menu Système. Point local ruta-roi-deux.
+
+rrw12. Les deux profils rechargent le point sans la variante. Aucun nouveau Demo344_4.
+  J1 point charge, revision 26, 0 marqueur(s) en (3333.16, 270.16, -541.84)
+  J2 point charge, revision 19, 3 marqueur(s) en (3333.17, 270.16, -541.83)
+SHA-256 du point coop/0/game_data.sav chez chacun
+  J1 e8e482957b7126da22c1982ed21bfb3ccec6f0f6ff6835b971079e9943196275
+  J2 cbe2094f7e684bb01897d4e39b40e343a645ec0a8decd96b41c49cc8e9c3f34a
+  python tools/beast_progress.py ruta --after-clear J1/game_data.sav J2/game_data.sav
+Les deux contrôles confirment cinq socles, la carte, le réceptacle et la Prière de Mipha.
+  python tools/save_flags.py <point> flag Water_Relic_Step2 Water_Relic_Step4 Water_Relic_Step5 Water_Relic_Finished Clear_RemainsWater IsGet_Weapon_Spear_050
+  J1 1 1 1 1 1 1
+  J2 0 0 1 1 1 1
+Les deux sacoches contiennent Weapon_Spear_050 (7000) et Obj_HeroSoul_Zora (1), une entrée de chaque.
+Planche associée 2026-12-12_ruta-retour-dorefah_eden.jpg.
+Limites : contrôle sur copies locales avec placement assisté. La sélection automatique de
+la variante sur un profil affecté et le parcours intégral sans assistance demandent un essai distinct.

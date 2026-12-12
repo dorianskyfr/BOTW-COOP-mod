@@ -1,5 +1,7 @@
 # PROGRESS
 
+**12 décembre, retour auprès de Dorefah et deux tridents.** J1 a terminé la scène d'origine. Chez J2, deux étapes antérieures manquent. La variante locale de la scène a replacé le Sidon présent au palais et laissé le jeu conclure la quête. Chaque joueur a ouvert son coffre. Les deux profils ont rechargé le point `ruta-roi-deux` sans variante avec un trident et un pouvoir chacun. La sélection du bon scénario a été faite manuellement pour cet essai. [Journal et limites](docs/evidence/2026-12-12_ruta-retour-dorefah_eden.log) · [Captures](docs/evidence/2026-12-12_ruta-retour-dorefah_eden.jpg)
+
 **12 décembre, Ruta libérée sur deux Eden.** Chacun a confirmé son unité centrale, vu la sortie de Mipha et sauvegardé au domaine Zora. Les deux rechargements retrouvent les cinq terminaux, le réceptacle et un seul exemplaire de la Prière de Mipha par joueur. Le point local `ruta-liberee-mipha` conserve les révisions 22 et 17 sur des profils équipés. Les placements de début de combat ont été assistés. Sur le trajet suivant, la scène de Dorefah aboutit chez J1 et reste noire chez J2 lors de la première tentative simultanée. [Journal et empreintes](docs/evidence/2026-12-12_ruta-liberee-mipha_eden.log) · [Captures](docs/evidence/2026-12-12_ruta-liberee-mipha_eden.jpg)
 
 Les contrôles de cette étape passent sur `main` avec 180 tests Python, 295 essais du relais et 9 compilations de contrôles C++. Les 70 fichiers de la bibliothèque de points au moment de la libération correspondent à leurs empreintes.

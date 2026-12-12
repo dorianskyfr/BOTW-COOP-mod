@@ -8,6 +8,8 @@ Suivez les jalons et les validations en jeu sur le [tableau Trello public](https
 
 ## Déjà vérifié
 
+- **Retour au domaine Zora** · les deux inventaires conservent le trident de Mipha après rechargement. L'un des deux profils a eu besoin d'une variante locale de la scène de Sidon. La sélection automatique et le parcours sans assistance restent à vérifier. [Relevé et limites](docs/evidence/2026-12-12_ruta-retour-dorefah_eden.log)
+
 - **Jouer ensemble à deux** · Link du partenaire visible et animé, équipement affiché, ennemis et progression partagés dans les scénarios testés.
 - **Exploration et sanctuaires** · voyages, récompenses, interrupteurs au sol, cristaux, torches et plusieurs mécanismes vérifiés à deux. L’état de certains mécanismes est restauré quand le partenaire rejoint ou recharge le sanctuaire.
 - **Pouvoirs** · bombes, piliers de Cryonis et effets visuels de Revali, Urbosa et Daruk vérifiés en jeu dans les scénarios décrits dans le [journal d’avancement](PROGRESS.md).
