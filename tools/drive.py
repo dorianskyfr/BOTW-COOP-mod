@@ -32,6 +32,7 @@ Commandes :
   hour h [lune]            essai : fait avancer l'heure de la session a h (0..360), meme jour ;
                            lune = minuteur de lune de sang annonce (2520 = 7 jours)
   clear [n]                ferme tutoriels et messages (B) jusqu'a ce que Link bouge (n essais, 15)
+  at T                     attend l'heure murale T (epoque, s) : appuis synchronises entre pilotes
   trunk top|up N|down N    commande de Creature divine depuis la carte native (trompe de Ruta) ;
                            affiche le dernier angle de rotation du journal du jeu
   wait s
@@ -230,6 +231,7 @@ def main():
         elif op == "bring":
             # Essai combat : le plugin amene le Bokoblin le plus proche a 8 m devant le joueur (en z), au sol.
             p.pad(buttons=1 << 54, ms=300)
+            time.sleep(0.4)  # comme weaken : laisser une image lire la commande avant la suivante
             p.log("bring : Bokoblin le plus proche amene a 8 m")
         elif op == "goto_tp":
             # Essai : voyage du jeu vers le point de voyage le plus proche de (x, z) (metres, champs du stick).
@@ -253,6 +255,9 @@ def main():
             radius = int(float(args[0])) if args else 30
             zero = len(args) > 1 and args[1] == "0"
             p.pad(buttons=1 << 60, lx=radius, ly=-1 if zero else 0, ms=300)
+            # Le module ne garde que la derniere commande : sans attente, la suivante (actors...) l'ecrasait avant
+            # qu'une image la lise (essai r7, aucun ennemi affaibli).
+            time.sleep(0.4)
             p.log(f"weaken : ennemis a moins de {radius} m mis a {0 if zero else 1} point de vie")
         elif op == "chestnear":
             # Essai sans ecran : le plugin pose Link a 1,6 m du coffre (TBox_*) le plus proche, cote +Z (1) ou -Z (-1).
@@ -370,6 +375,15 @@ def main():
                     break
                 angle = now
             p.log(f"trunk {' '.join(args)} : {angle or 'aucun angle de rotation dans le journal du jeu'}")
+        elif op == "at":
+            # at T : attend l'heure murale T (secondes depuis l'epoque) ; deux pilotes lances avec le meme T
+            # appuient dans la meme fenetre reseau (ramassage simultane, NOTES).
+            delay = float(args[0]) - time.time()
+            if delay > 120:
+                raise SystemExit("at : heure a plus de 120 s")
+            if delay > 0:
+                time.sleep(delay)
+            p.log(f"at : heure atteinte (ecart {-min(delay, 0.0):.3f} s)")
         elif op == "wait":
             time.sleep(float(args[0]))
         else:
