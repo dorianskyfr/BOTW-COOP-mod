@@ -2845,7 +2845,7 @@ Synchro des ennemis reprise a la demande de l'utilisateur (en pause depuis le 20
 
 ## Bandeau des messages tronqué (2026-12-12)
 
-- [V] Le bandeau natif n'affiche que 46 caractères (`notify.cpp`, `MaxChars`), pendant 2 s. La capture RC5 `2026-12-10_rc5-ruta-offre-j1.jpg` le montre : « Offre : 1 x Champi silencio · L+R+A accepter, ». La commande de refus n'apparaît jamais, et « … · pour <joueur> à la prochaine sauvegarde » est coupé aussi. Corrigé : un message trop long est découpé aux « · » en bandeaux successifs (`banner_split.hpp`, test constexpr `tools/test_banner_split.cpp`). Vérifié en jeu sur `feature/multiplayer-4` (`x2`) : deux bandeaux, de 36 puis 29 caractères. Sur `main`, la correction est compilée (même code) mais n'a pas encore été vue en jeu.
+- [V] Le bandeau natif n'affiche que 46 caractères (`notify.cpp`, `MaxChars`), pendant 2 s. La capture RC5 `2026-12-10_rc5-ruta-offre-j1.jpg` le montre : « Offre : 1 x Champi silencio · L+R+A accepter, ». La commande de refus n'apparaît jamais, et « … · pour <joueur> à la prochaine sauvegarde » est coupé aussi. Corrigé : un message trop long est découpé aux « · » en bandeaux successifs (`banner_split.hpp`, test constexpr `tools/test_banner_split.cpp`). Vérifié en jeu sur `feature/multiplayer-4` (`x2`) : deux bandeaux, de 36 puis 29 caractères. Vu à l'écran sur `feature/multiplayer-4` ([capture](docs/evidence/2026-12-12_bandeau-offre-decoupe_eden.png)). Sur `main`, la correction est compilée (même code) mais n'a pas encore été vue en jeu.
 
 ### Audit des 811 drapeaux (2026-12-12)
 
