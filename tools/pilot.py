@@ -35,6 +35,7 @@ class Pilot:
         self.target = 0          # identifiant du joueur pilote (0 = tous)
         self.hp = {}             # joueur -> quarts de coeur (messages HP du relais)
         self.enemy_anims = {}    # cle hexa d'ennemi -> (animation, instant)
+        self.tracked_matrices = {}  # EMTX, uniquement les cles demandees par le pilote
         self.carried = {}        # joueur -> {emplacement: (CRC32 hexa du Weapon_*, instant)} (messages WPN)
         # Ajout : relancer un pilote sur la meme session ne doit pas effacer le journal du combat precedent.
         self.log_file = open(log_path, "a", encoding="utf-8")
@@ -209,7 +210,24 @@ class Pilot:
                     # EAS <joueur> <ennemi> <sequence> <creneau> : derniere animation annoncee
                     with self.lock:
                         self.enemy_anims[parts[2]] = (parts[3], time.monotonic())
+                elif len(parts) >= 16 and parts[0] == "EMTX" and self.tracked_matrices:
+                    try:
+                        key = int(parts[2], 16)
+                        if key in self.tracked_matrices:
+                            matrix = tuple(float(v) for v in parts[4:16])
+                            with self.lock:
+                                self.tracked_matrices[key] = (time.monotonic(), int(parts[1]), matrix)
+                    except ValueError:
+                        continue
         self.alive = False
+
+    def track_matrices(self, keys):
+        with self.lock:
+            self.tracked_matrices = dict.fromkeys(keys)
+
+    def matrices(self):
+        with self.lock:
+            return {key: value for key, value in self.tracked_matrices.items() if value is not None}
 
     def subscribe_ruta(self):
         if self._ruta_target != self.target:

@@ -14,6 +14,46 @@ def frame(us, y, z, **updates):
 
 
 class PuzzleAim(unittest.TestCase):
+    def test_crank_camera_rotates_about_the_observed_pivot(self):
+        from puzzle_aim import crank_target
+        pivot = (1, 0, 0, 0, 0, 1, 0, 84, 0, 0, 1, 86.5)
+        position = crank_target(pivot, 5.1, 90)
+        self.assertAlmostEqual(position[0], 0)
+        self.assertAlmostEqual(position[1], 78.9)
+        self.assertEqual(position[2], 86.5)
+        vertical = (0, -1, 0, 2, 1, 0, 0, 84, 0, 0, 1, 86.5)
+        self.assertAlmostEqual(crank_target(vertical, 5.1, 90)[0], 7.1)
+        for bad in ((), (0,) * 12, (math.nan,) + pivot[1:], pivot[:-1] + (math.inf,)):
+            self.assertIsNone(crank_target(bad, 5.1, 62))
+
+    def test_crank_stops_on_stale_authority_and_requires_both_shutters(self):
+        from puzzle_aim import crank_step, GEAR, RIGHT_DOOR, LEFT_DOOR
+        def matrix(angle, age=0, owner=1):
+            c, s = math.cos(math.radians(angle)), math.sin(math.radians(angle))
+            return (10.0 - age, owner, (c, -s, 0, 0, s, c, 0, 84, 0, 0, 1, 86.5))
+        observed = {GEAR: matrix(148), RIGHT_DOOR: matrix(14.7), LEFT_DOOR: matrix(-15.1)}
+        self.assertEqual(crank_step(observed, 1, 10.0), (None, True))
+        for left in (matrix(-9), matrix(-15.1, 2), matrix(-15.1, owner=2)):
+            pos, done = crank_step({**observed, LEFT_DOOR: left}, 1, 10.0)
+            self.assertFalse(done)
+            self.assertIsNotNone(pos)
+        for bad in ({}, {GEAR: matrix(9, 1)}, {GEAR: matrix(9, owner=2)}):
+            self.assertEqual(crank_step(bad, 1, 10.0), (None, False))
+
+    def test_crank_rejects_stationary_pivot_and_invalid_shutters(self):
+        from puzzle_aim import crank_step, CrankMotion, GEAR, RIGHT_DOOR, LEFT_DOOR
+        hold = CrankMotion()
+        self.assertTrue(hold.moving((1., 2., 3.), 1.))
+        self.assertTrue(hold.moving((1., 2., 3.), 1.8))
+        self.assertFalse(hold.moving((1.01, 2., 3.), 2.6))
+        self.assertTrue(hold.moving((2., 2., 3.), 2.7))
+        def closed(angle):
+            return (0., 1, (math.cos(angle), 0., 0., 0., math.sin(angle), 1., 0., 0., 0., 0., 1., 0.))
+        observed = {GEAR: closed(0), RIGHT_DOOR: closed(math.radians(15)), LEFT_DOOR: closed(math.radians(-15))}
+        for bad in ((1e-12, 0, 0, 0, 2.68e-13, 0, 0, 0, 0, 0, 0, 0),
+                    observed[RIGHT_DOOR][2][:-1] + (math.nan,)):
+            self.assertFalse(crank_step({**observed, RIGHT_DOOR: (0, 1, bad)}, 1, 0.)[1])
+
     def test_terminal_up_is_at_the_top(self):
         self.assertAlmostEqual(moment(frame(2, 45.5, 6.5)).angle, 0.0)
         self.assertAlmostEqual(abs(moment(frame(2, 39.5, 6.5)).angle), math.pi)

@@ -2,6 +2,7 @@
 
 python tools/puzzle_aim.py rrw2 1 --seconds 50
 python tools/puzzle_aim.py rrw2 1 --seconds 60 --stasis --approach --reference build/runs/rrm3_j1_socle.png
+python tools/puzzle_aim.py rrw2 1 --seconds 25 --crank
 
 La référence est une capture locale de « A Examiner » aux mêmes dimensions et dans la même langue.
 Un appui ne prouve pas l'activation. Vérifier l'événement et les deux sauvegardes.
@@ -19,6 +20,88 @@ from ruta_aim import CAMERA_STICK, Sample
 
 TERMINAL, GATE, BALL, SOCKET = 0xe725babb, 0xf9ff8411, 0xf361a91b, 0xe890934c
 HUB_Y, HUB_Z = 42.5, 6.5
+GEAR, RIGHT_DOOR, LEFT_DOOR = 0xae6749a0, 0x67ff7d77, 0xb5bc8dca
+
+
+def crank_angle(matrix):
+    if len(matrix) == 12 and all(map(math.isfinite, matrix)) and 0.9 < math.hypot(matrix[4], matrix[0]) < 1.1:
+        return math.atan2(matrix[4], matrix[0])
+
+
+@dataclass
+class CrankMotion:
+    """Un flux de matrices peut rester vivant après le lâcher de Polaris."""
+    origin: tuple = ()
+    since: float = 0.
+
+    def moving(self, target, now):
+        if not self.origin or math.dist(target, self.origin) >= 0.08:
+            self.origin, self.since = target, now
+        return now - self.since < 1.5
+
+
+def crank_target(matrix, radius, lead):
+    """Viser en avance sur la poignée d'une manivelle dans le plan XY."""
+    angle = crank_angle(matrix)
+    if angle is None:
+        return None
+    phase = angle + math.radians(lead)
+    return matrix[3] - radius * math.cos(phase), matrix[7] - radius * math.sin(phase), matrix[11]
+
+
+def crank_step(matrices, owner, now):
+    """Polarisation déjà engagée. Les volets doivent être observés ouverts ensemble."""
+    def recent(key, lifetime):
+        data = matrices.get(key)
+        if data and data[1] == owner and 0 <= now - data[0] <= lifetime:
+            return data[2]
+        return ()
+
+    pivot = recent(GEAR, 0.35)
+    target = crank_target(pivot, 5.1, 62)
+    if target is None:
+        return None, False
+    for key, sign in ((RIGHT_DOOR, 1), (LEFT_DOOR, -1)):
+        angle = crank_angle(recent(key, 1.0))
+        if angle is None or not 14.5 <= sign * math.degrees(angle) <= 16.0:
+            return target, False
+    return None, True
+
+
+def turn_crank(pilot, seconds):
+    from combat_aim import rate_stick
+    pilot.log("Poignée de Ruta à saisir d'abord avec Polaris. Seul le stick droit est piloté.")
+    pilot.track_matrices((GEAR, RIGHT_DOOR, LEFT_DOOR))
+    pilot.subscribe_ruta()
+    start = time.monotonic()
+    visit, last = None, None
+    motion = CrankMotion()
+    while pilot.alive and time.monotonic() - start < seconds:
+        batch = pilot.read_ruta(0.15)
+        now = time.monotonic()
+        if last is not None and now - last > 1:
+            raise SystemExit("suivi de la poignée interrompu")
+        if not batch or now - batch[-1][0] > 0.15:
+            continue
+        sample = Sample.parse(batch[-1][1])
+        if not sample or sample.busy or (visit is not None and sample.visit != visit):
+            raise SystemExit("caméra indisponible, événement ou changement de visite")
+        visit = sample.visit
+        matrices = pilot.matrices()
+        target, done = crank_step(matrices, pilot.target, now)
+        if done:
+            pilot.log("ouverture des deux volets observée, relâcher avec B")
+            return
+        if GEAR in matrices and matrices[GEAR][1] != pilot.target:
+            raise SystemExit("la poignée est sous le contrôle du partenaire")
+        if target and not motion.moving(target, now):
+            raise SystemExit("poignée immobile, vérifier la prise de Polaris")
+        projection = sample.project(target) if target else None
+        if projection:
+            yaw, pitch, _ = projection
+            pilot.pad(CAMERA_STICK, lx=STICK * rate_stick(yaw, 11), ly=STICK * rate_stick(pitch, 11), ms=140)
+            last = now
+    raise SystemExit("ouverture non confirmée, vérifier la poignée et les deux volets")
 
 
 def trunk_tip(degrees):
@@ -229,15 +312,23 @@ def main():
     parser.add_argument("--seconds", type=float, default=10)
     parser.add_argument("--approach", action="store_true")
     parser.add_argument("--stasis", action="store_true", help="viser la sphère, Cinétis déjà en visée, cran −125°")
+    parser.add_argument("--crank", action="store_true", help="suivre la poignée déjà saisie avec Polaris")
     parser.add_argument("--reference", type=Path)
     args = parser.parse_args()
+    if args.crank and (args.approach or args.reference or args.stasis):
+        parser.error("--crank est indépendant du passage de la grille")
+    if not 0 < args.seconds < math.inf:
+        parser.error("durée strictement positive et finie attendue")
     runs = Path(__file__).resolve().parents[1] / "build/runs"
     state = json.loads((runs / f"{args.session}_drive.json").read_text(encoding="utf-8-sig"))
     log = runs / f"{args.session}_puzzle{args.player}.log"
     p = Pilot("127.0.0.1", 47800, str(log), state["pids"][args.player - 1])
     p.target = int(state.get("ids", {}).get(str(args.player), args.player))
     try:
-        run(p, args.seconds, args.approach, args.reference, args.stasis)
+        if args.crank:
+            turn_crank(p, args.seconds)
+        else:
+            run(p, args.seconds, args.approach, args.reference, args.stasis)
     finally:
         p.alive = False
         p.sock.close()

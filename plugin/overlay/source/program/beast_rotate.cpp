@@ -319,9 +319,15 @@ namespace coop::beast_rotate {
         }
 
         void Log(const char* what, std::uint32_t hash, float a, float b) {
-            if (s_Logs++ < 200)
-                Logging.Log("[botw-coop] rotation : %s %08x %.2f -> %.2f degres", what, hash, static_cast<double>(a * 57.29578f),
-                    static_cast<double>(b * 57.29578f));
+            if (s_Logs++ >= 200) {
+#ifdef COOP_REMOTE_PAD
+                /* drive.py attend la confirmation de fin même après plusieurs mouvements longs. */
+                if (std::strcmp(what, "angle final envoye") != 0 && std::strcmp(what, "angle rejoint") != 0)
+#endif
+                    return;
+            }
+            Logging.Log("[botw-coop] rotation : %s %08x %.2f -> %.2f degres", what, hash, static_cast<double>(a * 57.29578f),
+                static_cast<double>(b * 57.29578f));
         }
 
         void Push(Local& e, float angle, const char* why) {

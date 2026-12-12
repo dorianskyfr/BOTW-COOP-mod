@@ -22,6 +22,10 @@ La session `rrw2` part de deux profils jetables préparés avec `ruta-apres-gard
 
 12. Après avoir pris le réceptacle, rejoindre le socle en marchant vers −Z. À z = −58,4, chaque joueur confirme la libération dans sa fenêtre en choisissant la réponse du haut. Laisser jouer les cinématiques. Au domaine Zora, sauvegarder puis recharger chaque partie et contrôler la sacoche. Le point `ruta-liberee-mipha` contient les deux sauvegardes. Contrôle en lecture seule avec `python tools/beast_progress.py ruta --after-clear J1/game_data.sav J2/game_data.sav`. [Journal](evidence/2026-12-12_ruta-liberee-mipha_eden.log) · [Captures](evidence/2026-12-12_ruta-liberee-mipha_eden.jpg)
 
+### Suivi de la manivelle par le pilote
+
+Avec le module de développement et la télémétrie locale, saisir la poignée avec Polaris à l'étape 7. Puis lancer `python tools/puzzle_aim.py rrw2 1 --crank --seconds 25` en remplaçant le nom de session et le numéro du joueur. Le stick droit suit la rotation observée du pivot. Le pilote s'arrête si le partenaire prend la main, si la poignée n'avance plus, si la visite change ou si le suivi s'interrompt. Après confirmation des deux volets, relâcher avec B. Vérifier visuellement l'extinction des flammes avant la descente. La commande ne valide aucun terminal.
+
 Les étapes précédentes sont archivées ci-dessous pour les repères et les essais à la main. Le pilote attend désormais la ligne finale de l'angle envoyée par le jeu.
 
 ## Premiers essais du pilote (branche `main`)

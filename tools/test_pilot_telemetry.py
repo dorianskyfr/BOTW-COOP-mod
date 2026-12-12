@@ -38,3 +38,15 @@ class PilotTelemetryTest(unittest.TestCase):
             clock.return_value = 4.0
             self.pilot.read_ruta(0)
         self.assertEqual(self.sock.sendall.call_args_list, [mock.call(b"PILOT\n"), mock.call(b"RUTASUB 1\n")])
+
+    def test_watched_matrix_uses_last_authority_even_if_it_is_not_the_pilot(self):
+        self.pilot.track_matrices((0x1234,))
+        self.sock.recv.side_effect = [
+            b"EMTX 1 5678 9 1 0 0 0 0 1 0 84 0 0 1 86.5\nEMTX 1 1234 9 1 0 ",
+            b"0 0 0 1 0 84 0 0 1 86.5\nEMTX 2 1234 5 0 -1 0 0 1 0 0 84 0 0 1 86.5\n",
+            b"EMTX 2 1234 5 1 0 0 0 0 1 0 x 0 0 1 86.5\n", b""]
+        with mock.patch("pilot.time.monotonic", return_value=2.0):
+            self.pilot._reader()
+        self.assertEqual(self.pilot.matrices(), {0x1234: (2.0, 2, (0, -1, 0, 0, 1, 0, 0, 84, 0, 0, 1, 86.5))})
+        self.pilot.track_matrices(())
+        self.assertEqual(self.pilot.matrices(), {})
