@@ -1,7 +1,9 @@
 # PROGRESS
 
 Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
-Dernière mise à jour le 2026-12-10. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+Dernière mise à jour le 2026-12-12. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
+
+**12 décembre, commandes hors relais.** L'outil vérifié sur `main` pendant la coupure de la session `rrm1` est disponible sur cette branche. `tools/eden_keys.py` cible le processus de chaque profil de test et accepte `--at` pour coordonner deux fenêtres. Le ramassage de minerais pendant une coupure reste à vérifier. [Journal](docs/evidence/2026-12-12_eden-commandes-locales-hors-relais.log) · [Captures](docs/evidence/2026-12-12_eden-commandes-locales-hors-relais.jpg)
 
 Les essais utilisent Eden 0.2.1 ou Ryujinx 1.3.3 avec BOTW 1.9.0 (build ID `cd57b23fa4bbad65803d9788c01821ee`) sur Windows 11. La machine est équipée d’un Ryzen 5 5600X, d’une RTX 3070 et de 32 Go de mémoire.
 
