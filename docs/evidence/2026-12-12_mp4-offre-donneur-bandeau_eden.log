@@ -1,0 +1,75 @@
+# 2026-12-12 Echanges a trois Eden avec pseudonymes (Aube, Brise, Cedre) : nom du donneur dans l'offre, decoupage du bandeau
+# x1 : module avant decoupage. x2 : module avec banner_split.hpp (bandeau de 46 caracteres, 2 s).
+# Note : les copies build/runs/x1_game*.txt remplacent deja les caracteres non ASCII par U+FFFD ; les extraits x2 viennent des eden_log.txt d'origine.
+
+## x1 J2 Brise
+[botw-coop] messages : "1 × Corne de Bokoblin · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (38 caracteres)
+[botw-coop] messages : "Destinataire : Aube (J1) · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (41 caracteres)
+[botw-coop] messages : "Destinataire : Cèdre (J3) · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (42 caracteres)
+[botw-coop] messages : "1 × Corne de Bokoblin · pour Cèdre à la prochaine sauvegarde"
+[botw-coop] messages : bandeau demande (46 caracteres)
+[botw-coop] transferts : intention 2310c741 enregistree (INTENT)
+[botw-coop] transferts : reconciliation 2310c741 -> debit_confirme
+[botw-coop] transferts : Item_Enemy_00 en depot (joueur 2), offre 2310c741
+
+## x1 J3 Cedre
+[botw-coop] transferts : Item_Enemy_00 en depot (joueur 2), offre 2310c741
+[botw-coop] messages : "Offre de Brise : 1 × Corne de Bokoblin · L+R+A accepter, L+R+B refuser"
+[botw-coop] messages : bandeau demande (46 caracteres)
+[botw-coop] transferts : Item_Enemy_00 recu (transfert 2310c741), livre a la prochaine sauvegarde
+[botw-coop] messages : "Reçu : 1 × Corne de Bokoblin"
+[botw-coop] transferts : reconciliation 2310c741 -> credit_confirme
+
+## x2 J1 Aube (eden_log.txt, UTF-8)
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 3), offre 0f04d158
+[botw-coop] messages : "Offre de Cèdre : 1 × Champi d'Hyrule · L+R+A accepter, L+R+B refuser"
+[botw-coop] messages : bandeau demande (36 caracteres)
+[botw-coop] messages : bandeau demande (29 caracteres)
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 2), offre 0643b41c
+[botw-coop] messages : "Offre de Brise : 1 × Champi d'Hyrule · L+R+A accepter, L+R+B refuser"
+[botw-coop] messages : bandeau demande (36 caracteres)
+[botw-coop] messages : bandeau demande (29 caracteres)
+
+## x2 J2 Brise (eden_log.txt, UTF-8)
+[botw-coop] transferts : reconciliation 0f04d158 -> credit_confirme
+[botw-coop] messages : "1 × Champi d'Hyrule · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (36 caracteres)
+[botw-coop] messages : "Destinataire : Aube (J1) · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (41 caracteres)
+[botw-coop] messages : "Destinataire : Cèdre (J3) · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (42 caracteres)
+[botw-coop] messages : "Destinataire : premier partenaire qui accepte · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (45 caracteres)
+[botw-coop] messages : bandeau demande (14 caracteres)
+[botw-coop] messages : "1 × Champi d'Hyrule · proposé à la prochaine sauvegarde"
+[botw-coop] messages : bandeau demande (19 caracteres)
+[botw-coop] transferts : intention 0643b41c enregistree (INTENT)
+[botw-coop] messages : bandeau demande (33 caracteres)
+[botw-coop] transferts : reconciliation 0643b41c -> debit_confirme
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 2), offre 0643b41c
+
+## x2 J3 Cedre (eden_log.txt, UTF-8)
+[botw-coop] messages : bandeau demande (41 caracteres)
+[botw-coop] messages : "Destinataire : Brise (J2) · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (42 caracteres)
+[botw-coop] messages : "Destinataire : premier partenaire qui accepte · L+R+Y proposer"
+[botw-coop] messages : bandeau demande (45 caracteres)
+[botw-coop] messages : bandeau demande (14 caracteres)
+[botw-coop] messages : "1 × Champi d'Hyrule · proposé à la prochaine sauvegarde"
+[botw-coop] messages : bandeau demande (19 caracteres)
+[botw-coop] transferts : intention 0f04d158 enregistree (INTENT)
+[botw-coop] messages : bandeau demande (33 caracteres)
+[botw-coop] transferts : reconciliation 0f04d158 -> debit_confirme
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 3), offre 0f04d158
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 2), offre 0643b41c
+[botw-coop] messages : "Offre de Brise : 1 × Champi d'Hyrule · L+R+A accepter, L+R+B refuser"
+[botw-coop] messages : bandeau demande (36 caracteres)
+[botw-coop] messages : bandeau demande (29 caracteres)
+
+## Bilan
+- x1 : J3 recoit « Offre de Brise : 1 × Corne de Bokoblin · L+R+A accepter, L+R+B refuser » ; un seul bandeau de 46 caracteres : commandes coupees a l'ecran. Debit confirme chez J2, credit chez J3.
+- x2 : J2 recoit « Offre de Cèdre : 1 × Champi d'Hyrule · ... » puis deux bandeaux (36 et 29 caracteres) ; credit chez J2, debit chez J3. Offre de Brise a « premier partenaire » : J3 demande deux bandeaux (36 et 29).
+- Capture d'ecran du bandeau : non obtenue (bandeau de 2 s ; la rafale de J3 etait masquee par la fenetre d'une autre application).
