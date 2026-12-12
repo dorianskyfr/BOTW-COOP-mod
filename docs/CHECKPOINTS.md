@@ -13,8 +13,10 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ruta-interieur-debut` | ruta | interieur | natural | oui | Ruta, entree de la creature, aucun terminal active |
 | `ruta-apres-gardien-j1` | ruta | avant-mecanisme | prepared | oui | Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 |
 | `ruta-plateforme-ouest-j1` | ruta | avant-mecanisme | prepared | non | Ruta : deux terminaux, J1 soigne 4/4 coeurs (reprise a l'entree) |
+| `ruta-roue-terminal3` | ruta | avant-mecanisme | prepared | oui | Ruta, troisième terminal de la grande roue activé |
 | `ruta-t2-equipe` | ruta | avant-mecanisme | prepared | non | Ruta, deux terminaux, inventaire de combat prepare |
 | `ruta-t2-naturel` | ruta | avant-mecanisme | natural | non | Ruta, deux terminaux actives, avant la grande roue |
+| `ruta-trompe-terminal4` | ruta | avant-mecanisme | prepared | oui | Ruta, quatre terminaux dont le bout de la trompe |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
 | `medoh-depart-equipe` | medoh | avant-quete | prepared | oui | Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
@@ -444,6 +446,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
 
+## ruta-roue-terminal3
+
+- Ruta, troisième terminal de la grande roue activé (prepared, ruta, avant-mecanisme), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rrw2. Suite de ruta-apres-gardien-j1. Placement assisté au moyeu, trompe à −125°, Cinétis de J1 sur la boule, entrée et A Examiner sur le terminal. J2 reçoit le troisième terminal. Deux restants dans les deux points manuels.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `373fa4081dbf3cce...`), copie SHA-256 `373fa4081dbf3cce406c6cc3a885e7bd4f940be7acda40ca05405dff72de1cfd`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 10/16 quarts, terminaux restants {'Water': 2, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100 (equipe), Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Bow_014 2000 (equipe), NormalArrow 30, ElectricArrow 1 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `3e7f1af5f1ccdc54...`), copie SHA-256 `3e7f1af5f1ccdc54743909b2790410e66f6d8aa42ef7b180cdffc4cee8aff037`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 2, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : Révisions 15 et 10 rechargées depuis le menu Système sur deux Eden. Les deux cartes montrent les deux terminaux restants. ([preuve](evidence/2026-12-12_ruta-troisieme-terminal_eden.log))
+
 ## ruta-t2-equipe
 
 - Ruta, deux terminaux, inventaire de combat prepare (prepared, ruta, avant-mecanisme), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -467,6 +481,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 - **J2** : source `build/eden/t_ruta_roue_reprise_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `6a4e7c76d22ab822...`), copie SHA-256 `6a4e7c76d22ab822cb96e55d3947e5df1ca28ebb31abc4fe6f496bf3419265e0`.
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Mushroom_J x1, Item_Cook_C_17 x1.
+
+## ruta-trompe-terminal4
+
+- Ruta, quatre terminaux dont le bout de la trompe (prepared, ruta, avant-mecanisme), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rrw2. Suite préparée de ruta-roue-terminal3. J2 choisit le cran −125°. J1 rejoint le bout de la trompe par placement assisté, puis active le terminal par A. Seul le terminal des flammes reste à faire.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `449744f246e7f3e9...`), copie SHA-256 `449744f246e7f3e919b00cdcf45fdca3349084f481c72aacf7e156cb0d41319b`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 12/16 quarts, terminaux restants {'Water': 1, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100 (equipe), Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Bow_014 2000 (equipe), NormalArrow 30, ElectricArrow 1 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `b84a7b7feab2d292...`), copie SHA-256 `b84a7b7feab2d292928a14b2bbd555a2395de816601b987726ae67b767f20d3d`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 1, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : Révisions 17 et 11 rechargées depuis le menu Système sur deux Eden. ([preuve](evidence/2026-12-12_ruta-quatrieme-terminal_eden.log))
 
 ## sanctuaire-shoda-sah
 

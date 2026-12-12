@@ -22,6 +22,15 @@ class Pad:
 
 
 class RutaAimTest(unittest.TestCase):
+    def test_mobile_puzzle_preserves_map_ids_and_signed_coordinates(self):
+        sample = Sample.parse(LINE + b" T,e725babb,50000,3951000,678000 G,f9ff8411,200000,3553000,715000"
+                              b" O,f361a91b,0,4480000,373000 D,e890934c,0,4311000,-580000")
+        self.assertEqual(sample.actors[1:], (
+            Actor("T", 0xe725babb, (0.5, 39.51, 6.78)),
+            Actor("G", 0xf9ff8411, (2.0, 35.53, 7.15)),
+            Actor("O", 0xf361a91b, (0.0, 44.80, 3.73)),
+            Actor("D", 0xe890934c, (0.0, 43.11, -5.8))))
+
     def setUp(self):
         self.sample = Sample.parse(LINE)
         self.pad = Pad()

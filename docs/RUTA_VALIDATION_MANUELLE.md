@@ -2,7 +2,20 @@
 
 Cette procédure sert quand le pilote automatique ne réussit pas un passage. Un humain joue les deux instances, ou une instance chacun en LAN. Le mod reste observé par ses journaux. Elle ne force aucun drapeau, aucune vie et aucun terminal.
 
-## Ce qui est déjà vérifié par le pilote (branche `main`)
+## Parcours reproduit sur deux Eden le 12 décembre 2026
+
+La session `rrw2` part de deux profils jetables préparés avec `ruta-apres-gardien-j1`. Les téléportations de développement rapprochent Link des énigmes. Les gestes de jeu déclenchent eux-mêmes les activations. Le parcours à pied depuis l'entrée reste à vérifier.
+
+1. Rejoindre la passerelle côté est du moyeu. Après `tp 4 47 7`, le sol fixe est à y = 45,33. Le terminal est droit au sommet de sa trajectoire. Le point bas le présente à l'envers.
+2. Depuis le cran supérieur, J2 exécute `python tools/drive.py rrw2 to 2 , trunk down 2` et vérifie −125°. La rotation s'inverse. Les deux jeux ont retrouvé la même phase. À 30 images/s un tour prend environ 40 s.
+3. J1 sélectionne Cinétis avec la croix, puis vise avec L. Lorsque la boule verte atteint la butée en (0 / 43,3 / 10), bloquer la boule. Sur le banc, Link se trouvait en (3,20 / 45,46 / 8,16). Revenir vers z = 6, puis avancer vers −X à travers la grille. Le sol de la cabine entraîne Link. Attendre « A Examiner ». Valider le message de la tablette puis celui de Mipha.
+4. Pour reproduire la manœuvre sur le banc de développement, laisser la fenêtre de J1 visible en 1280 × 810. Utiliser une capture du libellé « A Examiner » du même jeu, même langue et cadrage. La commande `python tools/puzzle_aim.py rrw2 1 --seconds 60 --stasis --approach --reference build/runs/rrm3_j1_socle.png` reprend la visée, le déplacement et la reconnaissance d'image de l'essai. Elle ne sélectionne pas la rune et ne modifie aucun drapeau.
+5. Le troisième terminal est confirmé par `Demo044_0 / Access03`, le drapeau `ba2edb7f` et le compteur à deux restants chez chacun. Au cran supérieur −150°, une fermeture de J2 a écourté la fenêtre de J1 malgré Cinétis. Ce défaut a aussi été observé derrière Link après son entrée réussie à −125°. [Relevé et limites](evidence/2026-12-12_ruta-troisieme-terminal_eden.log) · [Captures](evidence/2026-12-12_ruta-troisieme-terminal_eden.jpg)
+6. Après rechargement au cran bas, J2 fait `trunk up 7`. Le socle de la trompe monte de (0 / 9,70 / 209,26) à (0 / 150,33 / 93,94). J1 perd son appui en chemin. Au cran −125° stabilisé, le placement de test `tp 0 154 92` donne accès à la plateforme. Avancer de 0,7 m vers +Z puis ZL et A. L'événement `Access01` active `41ac752f`. Il reste un terminal sur les deux cartes après rechargement. [Relevé](evidence/2026-12-12_ruta-quatrieme-terminal_eden.log) · [Captures](evidence/2026-12-12_ruta-quatrieme-terminal_eden.jpg)
+
+Les étapes précédentes sont archivées ci-dessous pour les repères et les essais à la main. Le pilote attend désormais la ligne finale de l'angle envoyée par le jeu.
+
+## Premiers essais du pilote (branche `main`)
 
 - Terminaux 1 et 2 activés en jeu, à deux (voir `NOTES.md`, section Ruta).
 - La trompe se règle depuis la carte d’un joueur. L’angle est appliqué chez l’autre, y compris après un rechargement.
@@ -27,7 +40,7 @@ Relevés du 2026-12-12 (essai `tr1`, placements de J1 **assistés** par la comma
 
 Commande pilotée de la trompe (2026-12-12, vérifiée en jeu) : `python tools/drive.py <session> to 2 , trunk top`. Elle fait MOINS, HAUT ×9, A, puis B, et attend que l’angle soit stable dans le journal du jeu. Mesures : cran du haut à −150°, J1 reçoit « angle rejoint … −150,00 ». `trunk down 2` donne le troisième cran (−125°, relevé ruta20).
 
-## Procédure (deux joueurs, branche `main`, RC5 ou module de développement)
+## Procédure manuelle à comparer avec le parcours assisté
 
 1. Lancer la session par le launcher, avec le même relais. Charger le point `ruta-apres-gardien-j1` (ou une sauvegarde personnelle dans Ruta).
 2. J2 met la trompe au cran du haut depuis sa carte (MOINS, HAUT jusqu’en butée, A, B). J1 doit voir la grande roue tourner. Journal : « angle rejoint ».

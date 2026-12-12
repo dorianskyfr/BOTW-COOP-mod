@@ -1,0 +1,58 @@
+rrw2, 12 décembre 2026, heure de Paris. Deux Eden 0.2.1 locaux, BOTW 1.9.0, relais v7.
+Point de départ ruta-apres-gardien-j1 (préparé). Module COOP_REMOTE_PAD et COOP_TEST_RUTA
+SHA-256 9c3a8dc1d1c0b18742e6b873f217adcbd335c7991cfe3297e4a2ec5c53a9678e
+Placement assisté de J1 sur la passerelle du moyeu par tp 4 47 7, de J2 par tp 6 46 7.
+Pas de commande de vie, d'écriture du terminal ni de déclenchement de cinématique par le pilote.
+
+Premier essai à −150° (cran supérieur). J1 immobile en (4,00 / 45,33 / 7,00).
+Le terminal suit un cercle de rayon 3 centré en (0,5 / 42,5 / 6,5).
+Angle mesuré par atan2(z − 6,5 ; y − 42,5), positif vers +Z. Un tour en 40 s à 30 i/s.
+J1 bloque la boule à +138,7°. Elle reste contre la butée à 3,60 m de l'axe pendant 10 s.
+Au bout de 3,1 s la grille est déjà revenue. Journal du relais et du premier jeu
+14:14:39.045 joueur 1 : interrupteur IA n.17 = 7c8019ae 1 4353
+14:14:59.201 joueur 2 : interrupteur IA n.3 = 7c8019ae 0 4610
+[botw-coop] interrupteur IA : 7c8019ae desactive chez le partenaire (v18), desactive ici
+Témoin avec J2 dans le menu. Cinétis de J1 à +140,5°, grille encore ouverte à 10,2 s (+46,9°).
+14:15:59.225 joueur 1 : interrupteur IA n.20 = 7c8019ae 1 5377
+14:16:26.846 joueur 1 : interrupteur IA n.21 = 7c8019ae 0 5633
+
+Essai réussi après remise en jeu de J2. Deux crans sous le haut depuis la carte de J2.
+python tools/drive.py rrw2 to 2 , trunk down 2
+[botw-coop] rotation : angle final envoye 79030d33 -125.00 -> -125.00 degres
+[botw-coop] rotation : angle rejoint 79030d33 -125.00 -> -125.00 degres
+Rotation maintenant croissante. J1 sélectionne Cinétis. J2 est resté sur Cryonis, dans la visée.
+Appui A envoyé aux deux au même moment. Seul le gel de J1 est observé.
+Angle initial −56,9°, boule en (0 / 43,3 / 10). Corrections du stick droit par projection.
+Les temps ci-dessous viennent de l'horloge du pilote autour du A de Cinétis.
+Secondes  Angle J1    Position J1                 Grille J1  Angle J2  Grille J2
+  0,8       -48,5     3,20  45,46   8,16            1        -49,4       1
+  2,6       -32,0     3,20  45,43   5,93            1        -32,5       1
+  3,0       -29,0     2,57  45,49   5,54            1        -29,0       1
+  3,5       -24,5     1,63  45,42   5,54            1        -24,8       1
+  3,9       -20,0     1,27  45,42   5,72            0        -20,9       0
+  6,3         1,0     1,19  45,50   7,00            0         -0,2       0
+  9,1        25,9     1,25  44,86   8,53            0         24,7       0
+Grille = 1 si le panneau est décalé de plus de 3,50 m, 0 sinon. La grille se referme
+derrière Link (14:21:44.244 joueur 2 : interrupteur IA n.13 = 7c8019ae 0 11778).
+A sur le libellé Examine reconnu visuellement à l'intérieur. J1
+[botw-coop] evenement demande : Demo044_0 / Access03 -> accepte
+[botw-coop] drapeau change : n.30607 hachage=ba2edb7f 0 -> 1 (envoye)
+J2
+[botw-coop] drapeau recu : n.30607 hachage=ba2edb7f mis a 1 (octet 1 : categorie 0 gardee)
+[botw-coop] objet : FldObj_Terminal_A_01 active par l'autre joueur (drapeau ba2edb7f) -> laisse en place
+[botw-coop] terminaux restants ce303243 : 3 -> 2 (3 terminaux actives), sauvegardable
+L'état JSON du relais contient une entrée ba2edb7f. Le jeu annonce deux terminaux restants.
+
+14:23:20 sauvegardes manuelles sur les deux profils, emplacement coop/0. SHA-256
+J1 373fa4081dbf3cce406c6cc3a885e7bd4f940be7acda40ca05405dff72de1cfd
+J2 3e7f1af5f1ccdc54743909b2790410e66f6d8aa42ef7b180cdffc4cee8aff037
+Lecture de chaque game_data.sav par tools/beast_progress.py ruta
+Socle=1 carte=1 actifs=(2418182701,1474232055,3878009531) restants=2 accès=0 libération=0 pouvoir=0
+Rechargement par Système / Charger. Journal J1 puis J2
+[botw-coop] transferts : point charge, revision 15, 0 marqueur(s)
+[botw-coop] transferts : point charge, revision 10, 3 marqueur(s)
+14:24:24.072 et 14:24:27.214, les deux poses de retour dans RemainsWater sont reçues.
+Point conservé sous ruta-roue-terminal3. Aucun Unmapped relevé pendant ce parcours.
+Planche 2026-12-12_ruta-troisieme-terminal_eden.jpg, de gauche à droite puis de haut en bas
+visée, chaînes de Cinétis, entrée, A Examiner, authentification, compteur, cartes J1 et J2 après recharge.
+Ce passage prouve le terminal et sa persistance. Le retour prématuré de la grille reste reproductible.

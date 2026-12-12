@@ -34,7 +34,7 @@ Commandes :
   clear [n]                ferme tutoriels et messages (B) jusqu'a ce que Link bouge (n essais, 15)
   at T                     attend l'heure murale T (epoque, s) : appuis synchronises entre pilotes
   trunk top|up N|down N    commande de Creature divine depuis la carte native (trompe de Ruta) ;
-                           affiche le dernier angle de rotation du journal du jeu
+                           attend la confirmation finale du jeu pour cette commande
   wait s
 """
 import json
@@ -60,16 +60,19 @@ def combo(name):
     return value
 
 
-def last_rotation(game_log, tail=400_000):
-    """Derniere ligne « rotation : ... -> X degres » du journal du jeu (angle de la Creature divine)."""
+def final_rotation(game_log, offset, tail=400_000):
+    """Seule une nouvelle ligne finale complète confirme le mouvement de la trompe."""
     if not game_log or not os.path.exists(game_log):
         return None
     with open(game_log, "rb") as f:
-        f.seek(max(0, os.path.getsize(game_log) - tail))
-        lines = f.read().decode("utf-8", "replace").splitlines()
+        f.seek(max(offset, os.path.getsize(game_log) - tail))
+        lines = f.read().decode("utf-8", "replace").split("\n")[:-1]
     for line in reversed(lines):
-        if "rotation :" in line and "degres" in line:
-            return line.split("rotation :", 1)[1].strip()
+        _, sep, move = line.partition("rotation : ")
+        if sep and move.startswith("angle envoye 79030d33 "):
+            return None
+        if sep and move.startswith("angle final envoye 79030d33 ") and move.rstrip().endswith(" degres"):
+            return move.strip()
     return None
 
 
@@ -362,19 +365,18 @@ def main():
                 raise SystemExit("trunk : 1 a 9 crans")
             p.press(BUTTONS["MINUS"], times=1, gap=3.0, name="MINUS")
             p.press(BUTTONS[key], times=n, gap=0.4 if args[0] == "top" else 0.8, name=key)
+            game_log = getattr(p, "game_log", None) or os.path.join(runs, f"{name}_game.txt")
+            offset = os.path.getsize(game_log) if os.path.exists(game_log) else 0
             p.press(BUTTONS["A"], times=1, gap=6.0, name="A")
             p.press(BUTTONS["B"], times=1, gap=1.5, name="B")
-            # Le journal d'Eden arrive avec plusieurs secondes de retard (essai tr1 : rien apres 2 s,
-            # -146,5 degres apres 12 s) : attendre deux lectures identiques, 30 s au plus.
-            game_log = getattr(p, "game_log", None) or os.path.join(runs, f"{name}_game.txt")
-            angle, end = None, time.time() + 30
-            while time.time() < end:
-                time.sleep(3.0)
-                now = last_rotation(game_log)
-                if now is not None and now == angle:
+            # Eden écrit par lots. Deux lectures identiques peuvent encore décrire un angle intermédiaire.
+            angle, end = None, time.monotonic() + 30
+            while time.monotonic() < end:
+                angle = final_rotation(game_log, offset)
+                if angle:
                     break
-                angle = now
-            p.log(f"trunk {' '.join(args)} : {angle or 'aucun angle de rotation dans le journal du jeu'}")
+                time.sleep(0.5)
+            p.log(f"trunk {' '.join(args)} : {angle or 'mouvement non confirme dans le journal du jeu'}")
         elif op == "at":
             # at T : attend l'heure murale T (secondes depuis l'epoque) ; deux pilotes lances avec le meme T
             # appuient dans la meme fenetre reseau (ramassage simultane, NOTES).

@@ -221,6 +221,43 @@ namespace coop::ruta_telemetry {
             return false;
         }
 
+        /* Énigmes des Créatures. Le repère de l'acteur sert aussi au point d'interaction.
+           Réserver une marge pour le combat, même si plusieurs terminaux sont chargés. */
+        struct PuzzleScan {
+            Line* m_Line;
+            const float* m_Player;
+        };
+
+        bool CollectPuzzle(const coop::game::ActorInfo& info, void* context) {
+            const char* name = info.m_Name;
+            if (!name || !info.m_HashId)
+                return false;
+            const std::string_view type(name);
+            const char kind = type == "FldObj_Terminal_A_01" ? 'T'
+                : type.starts_with("DgnObj_ShutterFence_") ? 'G'
+                : type.starts_with("DgnObj_AncientBall_") ? 'O'
+                : type.starts_with("DgnObj_AncientBallSwitch_") ? 'D' : 0;
+            if (!kind || coop::game::GetActorState(info.m_Actor) != 1)
+                return false;
+            auto& scan = *static_cast<PuzzleScan*>(context);
+            float distance2 = 0.0f;
+            for (int i = 0; i < 3; ++i) {
+                const float delta = info.m_Pos[i] - scan.m_Player[i];
+                distance2 += delta * delta;
+            }
+            if (!(distance2 < 28.0f * 28.0f))
+                return false;
+            auto& line = *scan.m_Line;
+            if (sizeof(line.m_Text) - line.m_Size < 64 + 240)
+                return true;
+            line.Put(' ');
+            line.Put(kind);
+            line.Write(info.m_HashId, ',', 16);
+            for (float value : info.m_Pos)
+                line.Float(value, ',');
+            return false;
+        }
+
         /* Polaris : seules les pièces métalliques reconnues, près du joueur.
            L'identité de l'acteur reste stable pendant la prise et la montée du corps. */
         struct MetalScan {
@@ -611,6 +648,10 @@ namespace coop::ruta_telemetry {
         if (approach)
             coop::game::ForEachListedActor(Collect, &line);
         else {
+            if (std::string_view(stage.m_Key).starts_with("MainFieldDungeon/Remains")) {
+                PuzzleScan puzzle { &line, player.m_Pos };
+                coop::game::ForEachListedActor(CollectPuzzle, &puzzle);
+            }
             MetalScan scan { &line, player.m_Pos };
             coop::game::ForEachListedActor(CollectMetal, &scan);
             AppendEnemies(line, player.m_Pos);

@@ -1,0 +1,36 @@
+rrw2, 12 décembre 2026. Deux Eden, mêmes profils et module que le troisième terminal.
+Reprise dans RemainsWater après chargement des révisions 15 et 10.
+J1 rejoint le dessus de la trompe par placement de développement en (0 / 27 / 203).
+Position mesurée du socle au repos (0 / 9,70 / 209,26). J2 lève la trompe depuis sa carte.
+python tools/drive.py rrw2 to 2 , trunk up 7
+[botw-coop] rotation : angle final envoye 79030d33 -125.00 -> -125.00 degres
+[botw-coop] rotation : angle rejoint 79030d33 -125.00 -> -125.00 degres
+Positions relevées en cours de mouvement chez J1, temps du pilote
+  22,47 s   Link (-0,17 / 20,97 / 203,56)   socle (0 / 9,70 / 209,26)
+  26,91 s   Link (-0,17 / 47,27 / 208,95)   socle (0 / 38,45 / 216,86)
+  33,50 s   Link (-0,17 / 94,16 / 197,99)   socle (0 / 90,44 / 209,20)
+J1 perd ensuite son appui. Estimation du socle par rotation de −125° autour de (10 / 50 / 115).
+Deuxième placement assisté de J1 au-dessus de la plateforme en (0 / 154 / 92).
+Le socle a95bd2e2 est mesuré en (0 / 150,33 / 93,94), Link en (-0,01 / 150,49 / 92,06).
+Marche à mi-course pendant 305 ms vers le socle, puis ZL. En (-0,02 / 150,43 / 92,76)
+le jeu propose A Examine. A déclenche l'authentification puis Just one terminal remaining.
+J1
+[botw-coop] evenement demande : Demo044_0 / Access01 -> accepte
+[botw-coop] drapeau change : n.10952 hachage=41ac752f 0 -> 1 (envoye)
+J2
+[botw-coop] drapeau recu : n.10952 hachage=41ac752f mis a 1 (octet 1 : categorie 0 gardee)
+[botw-coop] terminaux restants ce303243 : 2 -> 1 (4 terminaux actives), sauvegardable
+
+14:31:01 heure de Paris. Points manuels coop/0. SHA-256
+J1 449744f246e7f3e919b00cdcf45fdca3349084f481c72aacf7e156cb0d41319b
+J2 b84a7b7feab2d292928a14b2bbd555a2395de816601b987726ae67b767f20d3d
+Lecture identique sur les deux points, par tools/beast_progress.py ruta
+Socle=1 carte=1 actifs=(2418182701,1474232055,3878009531,2841367266) restants=1 accès=0 libération=0 pouvoir=0
+Rechargement par Système / Charger. Journal J1 puis J2
+[botw-coop] transferts : point charge, revision 17, 0 marqueur(s)
+[botw-coop] transferts : point charge, revision 11, 3 marqueur(s)
+Les deux cartes affichent le seul terminal des flammes en orange. Aucun Unmapped relevé pendant ce parcours.
+Point local ruta-trompe-terminal4. Aucun changement de PV, de terminal ou de progression par le pilote.
+Planche 2026-12-12_ruta-quatrieme-terminal_eden.jpg de gauche à droite puis de haut en bas
+commande A, authentification, compteur, retour en jeu de J1, cartes de J1 et J2 après rechargement.
+Cet essai ne valide pas la traversée de la trompe à pied ni en paravoile.
