@@ -1,5 +1,7 @@
 # PROGRESS
 
+**12 décembre, entrée dans Medoh.** Les deux joueurs ont détruit chacun quatre canons et rechargé leurs sauvegardes automatiques dans la Créature. Le point préparé `medoh-entree-apres-canons` conserve 32 flèches explosives par joueur. La carte et les cinq terminaux restent à obtenir. [Captures](docs/evidence/2026-12-12_medoh-canons_eden.jpg) · [Journaux et empreintes](docs/evidence/2026-12-12_medoh-canons_eden.log)
+
 **12 décembre, terrain de vol de Medoh.** Sur deux Eden de développement, chacun a détruit cinq cibles et reçu 20 flèches explosives. Après rechargement, les deux parties reprennent aux consignes des canons. Point préparé `medoh-epreuve-teba`. Le trajet jusqu’au terrain a été assisté. [Captures](docs/evidence/2026-12-12_medoh-epreuve-teba_eden.jpg) · [Points de reprise](docs/CHECKPOINTS.md#medoh-epreuve-teba)
 
 **12 décembre, maintien de la grille de la grande roue.** Après un gel réel de la boule par J1 puis par J2, les deux instances Eden ont conservé au moins 3,99 m d'ouverture sur chaque relevé des 9,5 premières secondes. Les deux grilles se referment ensuite. Aucun des 51 relevés après rechargement ne montre une réouverture. Le contact est partagé, le déplacement de la boule reste local. La production compile. L'essai à −150° utilise le module de développement sur deux copies équipées avec placement assisté. La suite du parcours reprend chez les Piafs. [Mesures](docs/evidence/2026-12-12_ruta-grille-cinetis_eden.log) · [Captures](docs/evidence/2026-12-12_ruta-grille-cinetis_eden.jpg)

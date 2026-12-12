@@ -1,0 +1,52 @@
+12 décembre 2026 — mdh12c, deux Eden locaux, module de développement avant 035adc3.
+Départ préparé medoh-epreuve-teba. Commandes du jeu pendant le vol. Extraits par joueur.
+Les délais du pilote repartent de zéro à chaque invocation. Les colonnes de la planche correspondent aux mêmes étapes à des heures différentes.
+
+J1 — coop/4 SHA-256 287fad68c2767924f38e39c1a8528aa3f8f5c939e0da99adf05b23c62e0baf1d
+    2.1s ordre de tir 31b02413 à 68.3 m, écarts -0.004 -0.003
+    2.0s ordre de tir 31b02413 à 82.7 m, écarts +0.001 -0.005
+    3.3s ordre de tir caf09b9f à 38.0 m, écarts +0.002 -0.009
+    2.0s ordre de tir caf09b9f à 49.9 m, écarts +0.004 -0.003
+    3.2s ordre de tir a10f3982 à 41.8 m, écarts +0.008 +0.004
+    2.1s ordre de tir a10f3982 à 54.4 m, écarts +0.004 -0.001
+    2.4s ordre de tir bdf7ab09 à 60.5 m, écarts +0.003 +0.009
+    1.6s ordre de tir bdf7ab09 à 68.4 m, écarts -0.001 +0.000
+[botw-coop] fleches : BombArrow_A 0 -> 40 (releve initial)
+[botw-coop] fleches : BombArrow_A 40 -> 39
+[botw-coop] fleches : BombArrow_A 39 -> 38
+[botw-coop] fleches : BombArrow_A 38 -> 37
+[botw-coop] fleches : BombArrow_A 37 -> 36
+[botw-coop] fleches : BombArrow_A 36 -> 35
+[botw-coop] fleches : BombArrow_A 35 -> 34
+[botw-coop] fleches : BombArrow_A 34 -> 33
+[botw-coop] fleches : BombArrow_A 33 -> 32
+Entrée
+19:48:06.761 joueur 1 : etat n.7000 = MTX 0.9397 0.0000 0.3420 3.844 0.0000 1.0000 0.0000 3.075 -0.3420 0.0000 0.9397 -76.948 0 MainFieldDungeon/RemainsWind
+Reprise par le menu Charger
+19:57:07.207 joueur 1 : etat n.12800 = MTX 0.9397 0.0000 0.3420 3.844 0.0000 1.0000 0.0000 3.000 -0.3420 0.0000 0.9397 -76.948 0 MainFieldDungeon/RemainsWind
+
+J2 — coop/4 SHA-256 4c19cccd3152aa68d9856ebb4e37621989d57eb2cececc6ea660b6e55579608e
+    2.1s ordre de tir 31b02413 à 67.5 m, écarts +0.002 -0.007
+    2.0s ordre de tir 31b02413 à 82.4 m, écarts -0.002 -0.002
+    3.8s ordre de tir caf09b9f à 44.2 m, écarts +0.001 -0.007
+    2.0s ordre de tir caf09b9f à 56.2 m, écarts +0.000 +0.005
+    4.3s ordre de tir a10f3982 à 53.7 m, écarts +0.004 +0.000
+    1.9s ordre de tir a10f3982 à 64.4 m, écarts +0.003 +0.016
+    2.7s ordre de tir bdf7ab09 à 63.8 m, écarts -0.008 +0.014
+    1.7s ordre de tir bdf7ab09 à 74.5 m, écarts +0.003 +0.007
+[botw-coop] fleches : BombArrow_A 0 -> 40 (releve initial)
+[botw-coop] fleches : BombArrow_A 40 -> 39
+[botw-coop] fleches : BombArrow_A 39 -> 38
+[botw-coop] fleches : BombArrow_A 38 -> 37
+[botw-coop] fleches : BombArrow_A 37 -> 36
+[botw-coop] fleches : BombArrow_A 36 -> 35
+[botw-coop] fleches : BombArrow_A 35 -> 34
+[botw-coop] fleches : BombArrow_A 34 -> 33
+[botw-coop] fleches : BombArrow_A 33 -> 32
+Entrée
+19:55:07.607 joueur 2 : etat n.11500 = MTX 0.9397 0.0000 0.3420 3.844 0.0000 1.0000 0.0000 3.000 -0.3420 0.0000 0.9397 -76.948 0 MainFieldDungeon/RemainsWind
+Reprise par le menu Charger
+19:57:03.884 joueur 2 : etat n.12700 = MTX 0.9397 0.0000 0.3420 3.844 0.0000 1.0000 0.0000 3.075 -0.3420 0.0000 0.9397 -76.948 0 MainFieldDungeon/RemainsWind
+
+Avant correction du bandeau de danger
+[botw-coop] messages : "Joueur 2 en danger : 2,00 cœurs, -1 m"

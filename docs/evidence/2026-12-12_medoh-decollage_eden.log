@@ -1,0 +1,12 @@
+mdh12b - Eden duo, module de developpement. Extraits du relais et de J1.
+18:56:49.370 joueur 1 : replique 99447142/1 Wind_Relic:talk32 (MainField)
+19:22:12.291 joueur 2 : replique 100789466/1 Wind_Relic:talk32 (MainField)
+19:23:07.005 joueur 1 : replique 99447143/1 Wind_Relic:talk32 (MainField)
+19:23:10.290 joueur 2 : replique 100789467/1 Wind_Relic:talk32 (MainField)
+19:25:13.439 joueur 2 : replique 100789468/1 Wind_Relic:talk32 (MainField)
+19:25:13.530 joueur 1 : replique 99447144/1 Wind_Relic:talk32 (MainField)
+19:27:10.981 joueur 1 : replique 99447144/6 Wind_Relic:talk81 (MainField)
+19:27:10.982 joueur 2 : replique 100789468/6 Wind_Relic:talk81 (MainField)
+19:30:57.748 joueur 1 : releve par son partenaire (21 m)
+[botw-coop] acteur : DgnObj_Battery_A_02                      hash=7ca3ef48 etat=0 pos=(-3639.50, 676.50, -1940.13) dist=62.5
+[botw-coop] acteur : RemainsWind_Battery_A_01                 hash=31b02413 etat=1 pos=(-3717.49, 667.05, -1899.76) dist=57.7

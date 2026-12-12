@@ -32,6 +32,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `medoh-avant-teba` | medoh | avant-approche | prepared | oui | Village Piaf, avant Teba, équipement contre le froid |
 | `medoh-epreuve-teba` | medoh | avant-approche | prepared | oui | Terrain de vol, cinq cibles et récompense de Teba |
 | `medoh-rencontre-teba` | medoh | avant-approche | prepared | non | Terrain de vol, Teba avant son dialogue |
+| `medoh-entree-apres-canons` | medoh | interieur | prepared | oui | Vah Medoh après le vol et les quatre canons |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
@@ -380,6 +381,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/B-3 [-3260.0, 225.5, -1768.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_002:2000:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo (tools/checkpoint-smoke.ps1) : J1 et J2 chargent a l'ecurie Rito (-3260; 225; -1768), equipement visible. Quete Medoh non commencee. ([preuve](evidence/2026-12-07_checkpoint-medoh-depart-equipe_j2_eden.png))
+
+## medoh-entree-apres-canons
+
+- Vah Medoh après le vol et les quatre canons (prepared, medoh, interieur), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : mdh12c, profils préparés avant le vol. Huit flèches explosives par joueur, point de téléportation enregistré, carte à obtenir.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/4` (SHA-256 `287fad68c2767924...`), copie SHA-256 `287fad68c2767924f38e39c1a8528aa3f8f5c939e0da99adf05b23c62e0baf1d`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 600 (equipe), NormalArrow 54, ElectricArrow 1, BombArrow_A 32 (equipe), Weapon_Shield_003 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/4` (SHA-256 `4c19cccd3152aa68...`), copie SHA-256 `4c19cccd3152aa68d9856ebb4e37621989d57eb2cececc6ea660b6e55579608e`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 8/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 400 (equipe), NormalArrow 52, ElectricArrow 20, BombArrow_A 32 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : mdh12c, retour des deux joueurs dans RemainsWind via Charger sur les sauvegardes automatiques de 19 h 50 et 19 h 56, identiques aux copies du point. ([preuve](evidence/2026-12-12_medoh-canons_eden.jpg))
 
 ## medoh-epreuve-teba
 

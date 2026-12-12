@@ -1,5 +1,17 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — vol et entrée dans Medoh
+
+Deux Eden de développement, profils coop préparés. [Décollage décalé](docs/evidence/2026-12-12_medoh-decollage_eden.jpg) et [journal de mdh12b](docs/evidence/2026-12-12_medoh-decollage_eden.log). L’ancre de la carte ne suffit pas pour viser un canon mobile. Sur mdh12c, partir de `medoh-epreuve-teba`, sortir la paravoile et approcher du canon, puis ouvrir le menu +. Exemple pour le quatrième canon de J2, un tir par appel.
+
+```
+build/venv/Scripts/python.exe tools/flight_aim.py mdh12c 2 --medoh --targets 4 --resume --glide --pause --lift -2 --lead 0.25
+```
+
+J1 est entré pendant que J2 pouvait encore choisir de partir. J2 a repris le vol après une chute et terminé les trois autres canons. Chaque partie a consommé huit flèches explosives. L’ordre de tir indique la visée, seule la progression du jeu confirme la fin de l’approche. [Captures](docs/evidence/2026-12-12_medoh-canons_eden.jpg) · [Extraits des journaux](docs/evidence/2026-12-12_medoh-canons_eden.log)
+
+Pendant la séparation, le bandeau de danger a affiché une distance de −1 m. Le correctif 035adc3 omet la distance inconnue et conserve zéro. Test hôte et compilations réussis, contrôle visuel encore à faire sur un module actualisé.
+
 ## 12 décembre 2026 — terrain de vol de Medoh
 
 Deux Eden, session `mdh12b`, inventaire de départ préparé. J2 a épuisé le chronomètre à zéro cible après la réussite de J1. Reprise avec Teba, envol et paravoile vers (−3818,79 / 271,45 / −2304,35). Avec l’arc 033, les cinq tirs de J2 sur les cibles 2, 1, 10, 6, 4 ont réussi à 41,6 / 59,7 / 62,7 / 40,9 / 50,4 m avec `--drop 0 --lift -2`. Exemple depuis le menu + en vol, une cible par appel avec vérification visuelle du compteur entre les tirs.
