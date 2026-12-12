@@ -2866,3 +2866,37 @@ Synchro des ennemis reprise a la demande de l'utilisateur (en pause depuis le 20
 ## Liste blanche du banc périmée (2026-12-12)
 
 - [V] `build\deploy\romfs\botw-coop\sync-flags.bin`, installé par `run-live.ps1` dans chaque dossier d'essai, datait du 2026-11-20 sur `main` comme sur `feature/multiplayer-4`. Régénérée avec les règles actuelles, la liste perd 811 drapeaux et n'en gagne aucun : terminaux d'entrée des sanctuaires, terminaux de téléchargement de carte des Créatures, objets de quête individuels, épée de légende, Fléaux. Les essais locaux faits depuis le 20 novembre partageaient donc ces drapeaux en trop. Les objets de quête restaient protégés par la liste compilée du module (`inc_hashes`), mais les autres exclusions ne l'étaient pas. Les paquets de sortie ne sont pas touchés : l'installation régénère la liste sur le jeu de l'utilisateur. Correction : `run-live.ps1` régénère la liste quand elle est plus ancienne que `build_sync_flags.py`, `flags.tsv` ou `quest-local.tsv`. Le catalogue est pris dans le dépôt principal quand le worktree n'en a pas. Les drapeaux d'activation des terminaux des quatre Créatures (`MainFieldDungeon_FldObj_Terminal_A_01_<HashId>`, six par Créature) sont bien dans le groupe 2. Les terminaux de téléchargement de carte en sont exclus, chacun télécharge sa carte.
+- [V] Correction de la ligne précédente, après l'audit ci-dessous : les autres exclusions étaient elles aussi protégées par des gardes compilées, mais à partir de dates différentes. L'épée de légende ne fait pas partie des 811 drapeaux (déjà exclue de l'ancienne liste).
+
+### Audit des 811 drapeaux (2026-12-12)
+
+Familles des 811 drapeaux de trop : 660 objets de quête individuels, 136 terminaux d'entrée de sanctuaire, 11 terminaux de téléchargement (6 des Créatures, 5 de sanctuaires), 4 Fléaux. Toutes sont aujourd'hui refusées par le module, à l'envoi comme à la réception, quelle que soit la liste CSF1 :
+
+| Famille | Garde compilée (flags.cpp) | Depuis |
+| --- | --- | --- |
+| Terminaux d'entrée et 4 téléchargements de sanctuaire (CDungeon) | `ShrineTerminalFlags` | 6d3817a, 2026-11-30 13:44 |
+| Objets de quête, dont le terminal 0x43716d20 de la flamme bleue | `QuestLocalFlags` (`quest_local_flags.inc`) | c40c342, 2026-12-04 13:07 (flèches électriques de Ruta : f6ce5cd, 20:39) |
+| Téléchargement de carte des 4 Créatures (+2 du catalogue) | `BeastMaps[].m_DownloadTerminal`, `s_Private` | 75b78c1, 2026-12-06 14:27 |
+| Fléaux | `BeastBosses[].m_Removal` | b22dc25, 2026-12-06 14:55 |
+
+Seule une session antérieure à la garde de sa famille a pu partager un de ces drapeaux. Les 102 états de relais (`build/runs/*_state.json`, propres à chaque nom de session) et les journaux le confirment. Aucun état postérieur au 2026-12-06 14:54 ne contient l'un des 811 drapeaux.
+
+- Carte de Ruta (`e14b2e39`) : envoyée par J2 et appliquée chez J1 dans ruta-stream, ruta7 et ruta8 (12-05). Elle a été reportée dans ruta10, save1 à save5, soak2, ruta11, tx1 à tx6 et ruta_interieur_resume (12-06 matin). **À refaire** : tout constat « chacun télécharge sa carte » tiré de ces sessions. Ce sera le téléchargement individuel prévu dans la reprise de Ruta. Les conclusions de ces sessions sur les sauvegardes, les échanges et la reconnexion ne dépendent pas de ce drapeau et restent valables.
+- Terminal de la flamme bleue d'Elimith (`MainField_FldObj_Terminal_A_01_2355675146`) : partagé dans paravoile, cocorico et elimith (12-04 matin, avant c40c342). L'essai flamme (12-04 16:20, après la garde) remplace ces trois essais. Il n'y a rien à refaire.
+- Flèche électrique `1dd1fbfe` : partagée dans life-stage (12-04 20:34). C'est cet essai qui a fait ajouter la garde f6ce5cd. Il n'y a rien à refaire.
+- Fléaux : présents dans beast_guard_resume (12-06 14:54), l'essai qui a introduit la garde. Il n'y a rien à refaire.
+- Terminaux d'entrée de sanctuaire : partagés seulement dans l'essai Oman Au du 2026-11-30, qui a introduit la garde. Il n'y a rien à refaire.
+
+Points de reprise (`build/checkpoints`, 26 points, lus sans modification) :
+- Douze drapeaux exclus sont identiques dans toutes les sauvegardes, de J1 comme de J2 : quatre sanctuaires faits dans la progression de base (entrée et téléchargement : Dungeon009, Dungeon038 Oman Au, Dungeon041, Dungeon065), le terminal 0x43716d20, le terminal et le réacteur de la flamme bleue, et une flèche électrique. Ils viennent de la progression de base, commune aux deux profils.
+- 17 flèches électriques de la région de Ruta sont identiques chez J1 et J2 dans tous les points sauf sanctuaire-shoda-sah/j2. Ce sont des consommables, sans effet sur la progression.
+- Le téléchargement de Ruta est cohérent avec l'application de carte (`IsGet_App_WaterRelic`) partout, sauf dans **ruta-interieur-debut/j1** (sauvegarde du 06/12 12:00). Elle porte le socle « utilisé » sans la carte : c'est le reste du partage de ruta-stream, ruta7 et ruta8. Le module le répare déjà à l'entrée de Ruta (« socle e14b2e39 reactive », vu dans eq1, eq2 et ruta_map_recovery). Le point de reprise reste utilisable. Un essai qui part de ce point ne doit pas conclure sur le téléchargement avant cette réparation.
+- Aucun point de reprise ne porte un drapeau de Fléau. Aucun ne porte non plus un autre terminal d'entrée que ces quatre-là.
+
+Tests de régression ajoutés (`tools/test_sync_rules.py`, classe `StaleWhitelist`) :
+- Chaque drapeau exclu par la liste blanche ou par l'audit des quêtes doit avoir une garde compilée.
+- Les terminaux de progression des Créatures (28 dans le catalogue) doivent être partagés et non gardés. Les six téléchargements doivent rester locaux.
+- La liste du banc (`build/deploy`) doit être identique à une régénération.
+- `ShrineTerminalFlags` doit être triée.
+
+Dans un worktree, le test prend le catalogue du dépôt principal.
