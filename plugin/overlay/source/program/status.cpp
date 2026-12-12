@@ -5,6 +5,7 @@
 #include "cutscene.hpp"
 #include "game.hpp"
 #include "meal_heal.hpp"
+#include "danger_notice.hpp"
 #include "notify.hpp"
 #include "revive.hpp"
 #include "session.hpp"
@@ -220,11 +221,12 @@ namespace coop::status {
             int dist = -1;
             if (coop::game::ReadPlayer(st) && coop::session::g_Remote.Snapshot(prev, last, updates)) {
                 const float dx = last.m_Mtx[3] - st.m_Pos[0], dy = last.m_Mtx[7] - st.m_Pos[1], dz = last.m_Mtx[11] - st.m_Pos[2];
-                dist = static_cast<int>(std::sqrt(dx * dx + dy * dy + dz * dz));
+                const float distance = std::sqrt(dx * dx + dy * dy + dz * dz);
+                if (std::isfinite(distance) && distance < 200000.0f)
+                    dist = static_cast<int>(distance);
             }
             char msg[64];
-            std::snprintf(msg, sizeof(msg), "Joueur %d en danger : %d,%02d cœurs, %d m", coop::session::g_Remote.Id(),
-                rl / 4, (rl % 4) * 25, dist);
+            FormatDanger(msg, coop::session::g_Remote.Id(), rl, dist);
             coop::notify::Post(msg);
         }
     }
