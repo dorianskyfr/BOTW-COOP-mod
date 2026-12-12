@@ -21,6 +21,8 @@ import audit_quest_objects as aq  # noqa: E402
 import build_sync_flags as bsf  # noqa: E402
 
 GAMEDATA = os.path.join(ROOT, "build", "gamedata")
+if not os.path.isfile(os.path.join(GAMEDATA, "flags.tsv")):  # worktree wt/<nom> : catalogue du depot principal
+    GAMEDATA = os.path.join(ROOT, "..", "..", "build", "gamedata")
 INC = os.path.join(ROOT, "plugin", "overlay", "source", "program", "quest_local_flags.inc")
 
 
@@ -331,6 +333,81 @@ class RealData(unittest.TestCase):
         if os.path.isfile(old_path):
             old = WhitelistGeneration._read(None, old_path)
             self.assertTrue(old & quest <= set(inc_hashes()))
+
+
+def compiled_guards():
+    """Hachages refuses par Shareable() quelle que soit la liste CSF1 : noms Crc32("...") de flags.cpp
+    (liste privee, telechargements des Creatures, Fleaux), ShrineTerminalFlags et QuestLocalFlags."""
+    with open(os.path.join(os.path.dirname(INC), "flags.cpp"), encoding="utf-8") as source:
+        contents = source.read()
+    guarded = {zlib.crc32(n.encode()) for n in re.findall(r'Crc32\("([^"]+)"\)', contents)}
+    shrine = re.search(r"\bShrineTerminalFlags\[\]\s*=\s*\{([^}]*)\};", contents)
+    if shrine is None:
+        raise AssertionError("ShrineTerminalFlags absent de flags.cpp")
+    guarded |= {int(h, 16) for h in re.findall(r"0x([0-9a-f]{8})", shrine[1])}
+    return guarded | set(inc_hashes())
+
+
+@unittest.skipUnless(os.path.isfile(os.path.join(GAMEDATA, "flags.tsv")), "catalogue non genere dans build/")
+class StaleWhitelist(unittest.TestCase):
+    """Audit du 2026-12-12 : une liste CSF1 du 2026-11-20 restait installee sur le banc et partageait
+    811 drapeaux exclus depuis. Ces tests empechent qu'une liste perimee puisse encore nuire."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(GAMEDATA, "flags.tsv"), encoding="utf-8") as source:
+            cls.rows = [r for r in csv.DictReader(source, delimiter="\t")
+                        if r["type"] == "bool_data" and r["IsSave"] == "True"]
+        local = os.path.join(GAMEDATA, "quest-local.tsv")
+        with open(local, encoding="utf-8") as source:
+            cls.local = {r["flag"] for r in csv.DictReader(source, delimiter="\t")}
+
+    def test_every_excluded_flag_has_a_compiled_guard(self):
+        """Tout drapeau exclu par la liste blanche (terminaux d'entree et de telechargement, Fleaux, epee
+        de legende, objets de quete) est aussi refuse par le plugin, a l'envoi comme a la reception."""
+        guarded = compiled_guards()
+        excluded = {r["name"] for r in self.rows if bsf.EXCLUDE.match(r["name"])} | self.local
+        self.assertGreater(len(excluded), 800)
+        missing = sorted(n for n in excluded if zlib.crc32(n.encode()) not in guarded)
+        self.assertEqual(missing, [], "drapeaux exclus sans garde compilee")
+
+    def test_beast_progress_terminals_shared_and_downloads_local(self):
+        """Terminaux de progression des Creatures (six par Creature) : partages. Terminaux de telechargement
+        de carte : locaux, chacun telecharge sa carte."""
+        terminals = {r["name"] for r in self.rows if r["name"].startswith("MainFieldDungeon_FldObj_Terminal_A_01_")}
+        downloads = {r["name"] for r in self.rows
+                     if r["name"].startswith("MainFieldDungeon_FldObj_DownloadTerminal_A_01_")}
+        self.assertGreaterEqual(len(terminals), 24)  # 28 dans le catalogue 1.9.0
+        self.assertEqual(len(downloads), 6)
+        guarded = compiled_guards()
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "fresh.bin")
+            bsf.main(os.path.join(GAMEDATA, "flags.tsv"), out)
+            shared = WhitelistGeneration._read(None, out)
+        for n in terminals:
+            h = zlib.crc32(n.encode())
+            self.assertIn(h, shared, n)
+            self.assertNotIn(h, guarded, n)
+        for n in downloads:
+            self.assertNotIn(zlib.crc32(n.encode()), shared, n)
+
+    def test_shrine_terminal_table_sorted(self):
+        with open(os.path.join(os.path.dirname(INC), "flags.cpp"), encoding="utf-8") as source:
+            table = re.search(r"\bShrineTerminalFlags\[\]\s*=\s*\{([^}]*)\};", source.read())[1]
+        hashes = [int(h, 16) for h in re.findall(r"0x([0-9a-f]{8})", table)]
+        self.assertEqual(hashes, sorted(set(hashes)), "binary_search exige une liste triee sans doublon")
+
+    def test_deployed_whitelist_is_current(self):
+        """La liste du banc (build/deploy) doit etre identique a une regeneration ; sinon lancer
+        tools/run-live.ps1, qui la regenere, ou build_sync_flags.py."""
+        deployed = os.path.join(ROOT, "build", "deploy", "romfs", "botw-coop", "sync-flags.bin")
+        if not os.path.isfile(deployed):
+            self.skipTest("aucune liste deployee")
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "fresh.bin")
+            bsf.main(os.path.join(GAMEDATA, "flags.tsv"), out)
+            with open(out, "rb") as a, open(deployed, "rb") as b:
+                self.assertEqual(a.read(), b.read(), f"liste blanche perimee : {deployed}")
 
 
 if __name__ == "__main__":
