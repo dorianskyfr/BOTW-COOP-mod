@@ -1,5 +1,6 @@
 #include "notify.hpp"
 
+#include "banner_split.hpp"
 #include "clock.hpp"
 #include "dialogue.hpp"
 #include "game.hpp"
@@ -324,13 +325,21 @@ namespace coop::notify {
     }
 
     void Post(const char* text) {
+        /* Trop long pour un bandeau : un bandeau par groupe de segments « · » (banner_split.hpp). */
+        const int len = static_cast<int>(std::strlen(text));
         while (s_Lock.test_and_set(std::memory_order_acquire)) { }
-        const int head = s_Head.load(std::memory_order_relaxed);
-        const int next = (head + 1) % QueueSize;
-        if (next != s_Tail.load(std::memory_order_acquire)) {
-            std::strncpy(s_Queue[head], text, sizeof(s_Queue[head]) - 1);
-            s_Queue[head][sizeof(s_Queue[head]) - 1] = '\0';
+        for (int start = 0; start < len;) {
+            const BannerChunk chunk = NextBannerChunk(text, len, start, MaxChars);
+            const int head = s_Head.load(std::memory_order_relaxed);
+            const int next = (head + 1) % QueueSize;
+            if (next == s_Tail.load(std::memory_order_acquire))
+                break;
+            const std::size_t bytes = static_cast<std::size_t>(chunk.m_End - start);
+            const std::size_t room = sizeof(s_Queue[head]) - 1;
+            std::memcpy(s_Queue[head], text + start, bytes < room ? bytes : room);
+            s_Queue[head][bytes < room ? bytes : room] = '\0';
             s_Head.store(next, std::memory_order_release);
+            start = chunk.m_Next;
         }
         s_Lock.clear(std::memory_order_release);
         Logging.Log("[botw-coop] messages : \"%s\"", text);

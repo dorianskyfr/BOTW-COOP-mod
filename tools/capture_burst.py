@@ -5,7 +5,7 @@ import ctypes, ctypes.wintypes as W, json, sys, time
 from pathlib import Path
 from PIL import ImageGrab
 
-repo = Path(r"C:\Users\gcdor\Documents\Co ops zelda")
+repo = Path(__file__).resolve().parent.parent  # depot ou worktree de ce script
 runs = repo / "build" / "runs"
 session, player, dur, prefix = sys.argv[1], int(sys.argv[2]), float(sys.argv[3]), sys.argv[4]
 period = float(sys.argv[5]) if len(sys.argv) > 5 else 0.4
