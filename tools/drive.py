@@ -32,6 +32,7 @@ Commandes :
   hour h [lune]            essai : fait avancer l'heure de la session a h (0..360), meme jour ;
                            lune = minuteur de lune de sang annonce (2520 = 7 jours)
   clear [n]                ferme tutoriels et messages (B) jusqu'a ce que Link bouge (n essais, 15)
+  at T                     attend l'heure murale T (epoque, s) : appuis synchronises entre pilotes
   trunk top|up N|down N    commande de Creature divine depuis la carte native (trompe de Ruta) ;
                            affiche le dernier angle de rotation du journal du jeu
   wait s
@@ -374,6 +375,15 @@ def main():
                     break
                 angle = now
             p.log(f"trunk {' '.join(args)} : {angle or 'aucun angle de rotation dans le journal du jeu'}")
+        elif op == "at":
+            # at T : attend l'heure murale T (secondes depuis l'epoque) ; deux pilotes lances avec le meme T
+            # appuient dans la meme fenetre reseau (ramassage simultane, NOTES).
+            delay = float(args[0]) - time.time()
+            if delay > 120:
+                raise SystemExit("at : heure a plus de 120 s")
+            if delay > 0:
+                time.sleep(delay)
+            p.log(f"at : heure atteinte (ecart {-min(delay, 0.0):.3f} s)")
         elif op == "wait":
             time.sleep(float(args[0]))
         else:

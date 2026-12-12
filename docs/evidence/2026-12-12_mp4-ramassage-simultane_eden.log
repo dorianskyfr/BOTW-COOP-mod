@@ -1,0 +1,19 @@
+# 2026-12-12 Ramassage simultane de la meme copie par J2 et J3 (essai c1, trois Eden, loot_share=1, drive.py 'at' synchronise)
+# J1 tue le camp (weaken 80 0) ; copie de corne (n.6 de J1) en (-1202.2, 187.6, 1641.9) dans les trois mondes.
+# J2 et J3 places devant, puis 'at T , press A' lances ensemble : les deux pilotes atteignent T a 0,000 s pres.
+
+## J1 (a lache)
+[botw-coop] objet au sol : Item_Enemy_00 ramasse par le joueur 3 -> notre copie retiree
+
+## J2
+[botw-coop] objet au sol : Item_Enemy_00 (n.6 du joueur 1) ramasse ici, a 1.4 m, inventaire 0 -> 1 -> annonce
+[botw-coop] objet au sol : Item_Enemy_00 (lache par le joueur 1) ramasse aussi par le joueur 3 au meme moment : DOUBLON, on le garde (plus petit numero), l'autre retire le sien
+
+## J3
+[botw-coop] objet au sol : Item_Enemy_00 (n.6 du joueur 1) ramasse ici, a 1.2 m, inventaire 1 -> 2 -> annonce
+[botw-coop] objet au sol : Item_Enemy_00 ramasse aussi par le joueur 2 (qui le garde) au meme moment : DOUBLON, notre exemplaire retire de l'inventaire (objets 4 -> 4)
+
+## Sauvegardes relues apres l'essai (prepare_test_inventory)
+t_mp4_en2 : Item_Enemy_00 x1 (0 avant le ramassage)
+t_mp4_en3 : Item_Enemy_00 x1 (1 avant, 2 au ramassage, doublon retire)
+Bilan : un seul exemplaire garde (J2, plus petit numero), copie de J3 retiree de l'inventaire, original de J1 retire du sol.
