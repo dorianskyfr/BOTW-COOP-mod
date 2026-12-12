@@ -48,6 +48,20 @@ class PreparedSourceTests(unittest.TestCase):
 
 
 class InventoryReplacementTests(unittest.TestCase):
+    def test_bomb_arrows_use_native_key_and_unequip_the_old_stack(self):
+        import prepare_test_inventory as pti
+        items = [["ElectricArrow", 20, 1], ["AncientArrow", 5, 0], ["Weapon_Shield_003", 2300, 1]]
+        pti.insert(items, "BombArrow_A", 40, True)
+        self.assertEqual(items, [["ElectricArrow", 20, 0], ["BombArrow_A", 40, 1],
+                                 ["AncientArrow", 5, 0], ["Weapon_Shield_003", 2300, 1]])
+
+    def test_legacy_bomb_arrow_request_cannot_write_an_empty_quiver(self):
+        import prepare_test_inventory as pti
+        items = [["NormalArrow", 30, 1]]
+        pti.insert(items, "BombArrow", 1, True)
+        pti.insert(items, "BombArrow_A", 9, False)
+        self.assertEqual(items, [["NormalArrow", 30, 0], ["BombArrow_A", 10, 1]])
+
     def test_remove_then_insert_keeps_bow_pouch_within_capacity(self):
         # Point Ganon a l'arc ancien : sacoche de 5 arcs pleine chez J1 (arc 014 + quatre arcs 033).
         import prepare_test_inventory as pti

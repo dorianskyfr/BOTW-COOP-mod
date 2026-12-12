@@ -22,7 +22,12 @@ import sys
 import zlib
 
 SLOTS = 420
-ARROW_ORDER = ["NormalArrow", "FireArrow", "IceArrow", "ElectricArrow", "BombArrow", "AncientArrow"]
+ARROW_ORDER = ["NormalArrow", "FireArrow", "IceArrow", "ElectricArrow", "BombArrow_A", "AncientArrow"]
+
+
+def arrow_name(name):
+    # Anciennes commandes du banc. Le jeu ignore "BombArrow" et affiche un carquois vide.
+    return "BombArrow_A" if name == "BombArrow" else name
 
 
 def crc(name):
@@ -34,7 +39,7 @@ def category(name):
         return 0
     if name.startswith("Weapon_Bow"):
         return 1
-    if name in ARROW_ORDER:
+    if arrow_name(name) in ARROW_ORDER:
         return 2
     if name.startswith("Weapon_Shield"):
         return 3
@@ -90,6 +95,7 @@ def remove(items, name):
 
 
 def insert(items, name, value, equip):
+    name = arrow_name(name)
     cat = category(name)
     if cat == 6:
         raise SystemExit(f"{name} : les plats ont des effets indexes, utiliser des materiaux")
@@ -108,7 +114,8 @@ def insert(items, name, value, equip):
                 item[2] = 0
     if cat == 2 or cat == 5:
         for item in items:
-            if item[0] == name:
+            if arrow_name(item[0]) == name:
+                item[0] = name
                 item[1] = min(999, item[1] + value)
                 if equip:
                     item[2] = 1
@@ -117,7 +124,7 @@ def insert(items, name, value, equip):
     pos = 0
     for i, item in enumerate(items):
         c = category(item[0])
-        if c < cat or (c == cat and (cat != 2 or ARROW_ORDER.index(item[0]) < ARROW_ORDER.index(name))):
+        if c < cat or (c == cat and (cat != 2 or ARROW_ORDER.index(arrow_name(item[0])) < ARROW_ORDER.index(name))):
             pos = i + 1
     items.insert(pos, [name, value, 1 if equip else 0])
 
