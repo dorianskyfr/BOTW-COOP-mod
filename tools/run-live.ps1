@@ -36,6 +36,8 @@ param(
     [int]$HudPort = 0,
     # Pseudonymes des joueurs dans l'ordre (J1, J2...), ecrits en nickname_hex= (UTF-8) ; absent = ligne inchangee.
     [string[]]$Nicknames = @(),
+    # Lignes cle=valeur de botw-coop.txt pour tous les joueurs (ex. loot_share=0) ; remplacent la meme cle.
+    [string[]]$Config = @(),
     [switch]$Stop
 )
 
@@ -142,6 +144,10 @@ foreach ($d in $dirs) {
     if ($Nicknames.Count -ge $n -and $Nicknames[$n - 1] -ne '') {
         $hex = -join ([Text.Encoding]::UTF8.GetBytes($Nicknames[$n - 1]) | ForEach-Object { $_.ToString('x2') })
         $lines = @($lines | Where-Object { $_ -notmatch '^nickname_hex=' }) + "nickname_hex=$hex"
+    }
+    foreach ($kv in @($Config | ForEach-Object { $_ -split ',' } | Where-Object { $_ -match '^[a-z_]+=' })) {
+        $key = $kv.Split('=')[0]
+        $lines = @($lines | Where-Object { $_ -notmatch "^$key=" }) + $kv
     }
     if ($lines.Count -gt 0) {
         New-Item -ItemType Directory -Force $cfgDir | Out-Null

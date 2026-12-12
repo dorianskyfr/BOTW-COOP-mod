@@ -1,0 +1,31 @@
+# 2026-12-12 Butin : essais comparatifs d'arret d'Eden a trois instances (feature/multiplayer-4, Eden x3, profils t_mp4_en1..3)
+# lc1 : loot_share=0 (temoin, objets natifs). lc2 : loot_share=1 (copies du module). Observation 150 a 180 s apres chaque ramassage.
+# Memoire : 6,6 a 6,7 Go par Eden, 3,7 Go libres. Aucune ligne 'Unimplemented engine', 'memory_manager' ou 'Unmapped' dans les trois eden_log.txt.
+
+## lc1_game.txt
+[botw-coop] vie ennemi : OUTIL DE TEST, 4 ennemi(s) a moins de 80 m mis a 0 point(s) de vie
+[botw-coop] acteur distant : de nouveau affiche apres 117 images (dernier evenement Demo002_0)
+
+## lc2_game.txt
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : Item_Enemy_00 (n.3 du joueur 2) ramasse ici, a 0.4 m, inventaire 0 -> 1 -> annonce
+[botw-coop] acteur distant : de nouveau affiche apres 119 images (dernier evenement Demo002_0)
+
+## lc2_game2.txt
+[botw-coop] vie ennemi : OUTIL DE TEST, 4 ennemi(s) a moins de 80 m mis a 0 point(s) de vie
+
+## lc2_game3.txt
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (1 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : copie de Item_Enemy_00 creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] objet au sol : Item_Enemy_00 disparu a 62 m de nous (pas ramasse ici), non annonce
+[botw-coop] objet au sol : Item_Enemy_00 (n.4 du joueur 2) ramasse ici, a 1.2 m, inventaire 0 -> 1 -> annonce
+[botw-coop] acteur distant : de nouveau affiche apres 120 images (dernier evenement Demo002_0)
+
+## Bilan
+- lc1 J1 : corne native, fiche Demo002_0 (11:31:10) -> aucun arret en 160 s.
+- lc1 J3 : corne native sans fiche visible (11:34:56) -> aucun arret en 150 s.
+- lc2 J1 : copie de corne, fiche Demo002_0, inventaire 0 -> 1 (11:42:30) -> aucun arret en 180 s.
+- lc2 J3 : copie de corne, fiche Demo002_0, inventaire 0 -> 1 (11:47:20) -> aucun arret en 180 s.
