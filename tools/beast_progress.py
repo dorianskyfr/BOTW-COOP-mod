@@ -1,6 +1,7 @@
 """Compare deux points de sauvegarde sans écriture. Une concordance ne prouve pas le parcours.
 
 python tools/beast_progress.py ruta J1/game_data.sav J2/game_data.sav
+Ajouter --after-clear pour contrôler la libération, le don, le réceptacle et la sacoche.
 Les HashId viennent des cinq FldObj_Terminal_A_01 reliés à un LinkTagAnd
 dans docs/BETES_TERMINAUX.md. Le socle d'entrée est exclu.
 """
@@ -8,7 +9,7 @@ import argparse
 from dataclasses import dataclass
 from pathlib import Path
 
-from save_flags import crc, read_pairs
+from save_flags import crc, porch, read_pairs, values
 
 
 BEASTS = {
@@ -17,6 +18,10 @@ BEASTS = {
     "rudania": ("Fire", "Goron", 3698093779, (114051416, 830334165, 2019624366, 2028699826, 2189178038)),
     "naboris": ("Electric", "Gerudo", 951123958, (1283068278, 1285400923, 1770834567, 2032252909, 2536494785)),
 }
+
+# Obj_HeartUtuwa_A_01 de chaque carte Remains*, puis événement de don (flags.cpp).
+REWARDS = {"ruta": (3046120871, 122), "medoh": (2805247992, 119),
+           "rudania": (2224435968, 116), "naboris": (3159171529, 125)}
 
 
 @dataclass(frozen=True)
@@ -71,20 +76,43 @@ def compare(first, second):
     return differences
 
 
+def completion_issues(beast, state, pairs, items):
+    """Critères de l'essai avec réceptacle. Aucun jugement sur une partie encore en cours."""
+    heart, demo = REWARDS[beast]
+    key = f"Obj_HeroSoul_{BEASTS[beast][1]}"
+    issues = []
+    if not (state.stand and state.app and state.clear and state.power and state.access
+            and state.remaining == 0 and state.active == BEASTS[beast][3]):
+        issues.append("carte, terminaux, libération ou don incomplets")
+    for flag in (f"MainFieldDungeon_Obj_HeartUtuwa_A_01_{heart}", f"IsPlayed_Demo{demo}_0"):
+        if values(pairs, crc(flag)) != [1]:
+            issues.append(f"{flag} absent, inactif ou répété")
+    if [quantity for name, quantity in items if name == key] != [1]:
+        issues.append(f"{key} absent ou quantité différente d'un exemplaire")
+    return issues
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("beast", choices=BEASTS)
     parser.add_argument("saves", type=Path, nargs=2, metavar="game_data.sav")
+    parser.add_argument("--after-clear", action="store_true", help="exiger les récompenses individuelles")
     args = parser.parse_args()
     reports = []
     issues = []
     for player, path in enumerate(args.saves, 1):
         try:
-            state = inspect(args.beast, read_pairs(path))
+            pairs = read_pairs(path)
+            state = inspect(args.beast, pairs)
         except (OSError, ValueError) as exc:
             parser.error(f"J{player} {exc}")
         reports.append(state)
         issues.extend(f"J{player} {issue}" for issue in state.issues())
+        if args.after_clear:
+            missing = completion_issues(args.beast, state, pairs, porch(pairs))
+            issues.extend(f"J{player} {issue}" for issue in missing)
+            if not missing:
+                print(f"J{player} réceptacle et don confirmés, un exemplaire de Obj_HeroSoul_{BEASTS[args.beast][1]}")
         print(f"J{player} socle={state.stand} carte={state.app} restants={state.remaining} "
               f"actifs={state.active} accès={state.access} libération={state.clear} pouvoir={state.power}")
     issues.extend(compare(*reports))

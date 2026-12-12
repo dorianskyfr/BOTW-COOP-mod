@@ -20,6 +20,8 @@ La candidate interne `1.0.0-rc.5` ajoute la relance immédiate du duo Eden, la p
 
 ## Captures
 
+**Vah Ruta à deux le 12 décembre 2026.** Les cinq terminaux, le combat contre l'Ombre d'eau avec un dernier coup par joueur, les deux réceptacles et la Prière de Mipha ont été vérifiés sur deux Eden. Les deux sauvegardes rechargent au domaine Zora avec le pouvoir. Ces essais de développement utilisent des profils équipés et des déplacements assistés. Le parcours intégral depuis une nouvelle partie et le jeu sur deux PC restent à vérifier. [Étapes et limites](docs/RUTA_VALIDATION_MANUELLE.md) · [Retour au domaine en images](docs/evidence/2026-12-12_ruta-liberee-mipha_eden.jpg)
+
 Images prises pendant les essais à deux instances (toutes les preuves : [`docs/evidence/`](docs/evidence/)).
 
 | | |

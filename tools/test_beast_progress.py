@@ -44,3 +44,15 @@ class BeastProgress(unittest.TestCase):
         for extra in ([], [(0xb742dd6c, 1), (0xb742dd6c, 1)], [(0xb742dd6c, 2)]):
             with self.subTest(extra=extra), self.assertRaises(ValueError):
                 bp.inspect("ruta", [(k, v) for k, v in self.flags.items() if k != 0xb742dd6c] + extra)
+
+    def test_completed_route_requires_each_power_in_the_actual_inventory(self):
+        state = bp.Progress(1, 1, bp.BEASTS["ruta"][3], 0, 1, 1, 1)
+        got = [(crc("MainFieldDungeon_Obj_HeartUtuwa_A_01_3046120871"), 1),
+               (crc("IsPlayed_Demo122_0"), 1)]
+        power = [("Obj_HeroSoul_Zora", 1)]
+        self.assertEqual(bp.completion_issues("ruta", state, got, power), [])
+        for inventory in ([], power * 2, [("Obj_HeroSoul_Rito", 1)], [("Obj_HeroSoul_Zora", 2)]):
+            self.assertTrue(bp.completion_issues("ruta", state, got, inventory))
+        for flags in (got + got, got[:1], got[1:], [(got[0][0], 0), got[1]]):
+            self.assertTrue(bp.completion_issues("ruta", state, flags, power))
+        self.assertTrue(bp.completion_issues("ruta", self.report(self.flags), got, power))

@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — fin de Ruta et reprise au domaine Zora
+
+Dans `rrw4`, le socle lance `Demo044_0 / ClearRemainsWater` chez chaque joueur après la défaite de l'Ombre. Chaque jeu enchaîne avec `ClearRemains / Zora`. Un seul `Obj_HeroSoul_Zora` équipé reste dans chaque sacoche après rechargement. Le bit de l'acteur `MainFieldDungeon_Enemy_SiteBoss_Spear_781518966` reste à zéro. Pour vérifier ce scénario, utiliser `python tools/beast_progress.py ruta --after-clear J1/game_data.sav J2/game_data.sav`. Le contrôle impose les deux cartes, les cinq socles, la libération, le réceptacle et le don. Il échoue sur `ruta-ombre-vaincue`, sauvegardé entre le réceptacle et la libération. Le réceptacle est un critère de cet essai, le jeu permet de partir sans le prendre. [Relevé des deux profils](docs/evidence/2026-12-12_ruta-liberee-mipha_eden.log)
+
+Le parcours a utilisé des profils équipés et plusieurs rapprochements par le pilote. L'essai ne couvre pas un départ neuf sans assistance. Restent notamment la fermeture anticipée de la grille de la grande roue et la divergence de position des deux IA en phase 2.
+
 ## 12 décembre 2026 — Ruta, toit et montée des eaux
 
 - [V] Les trois tours de manivelle de J1 ouvrent les volets. La trompe à −92,5° depuis la carte de J2 éteint les flammes. Le suivi du pilote peut manquer la dernière ligne après de nombreux réglages. Vérifier l'angle rejoint dans l'autre jeu. La validation de J2 déclenche `Access02`. Les deux points ont zéro terminal restant et l'accès ouvert. [Relevé et empreintes](docs/evidence/2026-12-12_ruta-cinq-terminaux_eden.log)

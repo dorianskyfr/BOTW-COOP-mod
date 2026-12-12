@@ -22,6 +22,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ruta-ombre-arc` | ruta | avant-boss | prepared | oui | Ruta, début du combat avec arc multiple et carquois corrigé |
 | `ruta-ombre-debut` | ruta | avant-boss | prepared | oui | Ruta, sauvegardes automatiques du combat de l’Ombre d’eau |
 | `ruta-ombre-equipe` | ruta | avant-boss | prepared | non | Ruta, début du combat avec armure et arc multiple |
+| `ruta-liberee-mipha` | ruta | apres-liberation | prepared | oui | Ruta libérée à deux, cinq cœurs et Prière de Mipha au domaine Zora |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
 | `medoh-depart-equipe` | medoh | avant-quete | prepared | oui | Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
@@ -451,6 +452,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-07 : Eden duo : les deux joueurs chargent sur le socle d'entree de Ruta (48; 6; 3-6), J2 voit J1, Link repond aux commandes. Attention : A sur le socle = Quitter. ([preuve](evidence/2026-12-07_checkpoint-ruta-interieur-debut_j2-voit-j1_eden.png))
+
+## ruta-liberee-mipha
+
+- Ruta libérée à deux, cinq cœurs et Prière de Mipha au domaine Zora (prepared, ruta, apres-liberation), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Suite de ruta-ombre-arc sur rrw4. Équipement de test et placement assisté en début de combat. Chacun a vaincu son boss, pris un cœur et confirmé son unité centrale. Les cinématiques ont été jouées. Sauvegardes manuelles au domaine, position, PV et progression laissés au jeu.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `b8ec61329ec3be76...`), copie SHA-256 `b8ec61329ec3be76ccb77c2d9c32330bf66fed193ac44daf7a0cea137c658d7b`.
+  Carte MainField/I-4 [3283.87, 244.86, -430.41], coeurs 20/20 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100, Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Sword_018 3700 (equipe), Weapon_Bow_014 1900, Weapon_Bow_032 4000 (equipe), NormalArrow 30, ElectricArrow 0, BombArrow_A 35 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `ef9cce5f1f18c6d6...`), copie SHA-256 `ef9cce5f1f18c6d68fcc4e145841b50db009eed41be28ce734cc6d1edb5f76c9`.
+  Carte MainField/I-4 [3283.87, 244.86, -430.41], coeurs 20/20 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Sword_018 3700 (equipe), Weapon_Bow_001 2000, Weapon_Bow_032 3800 (equipe), NormalArrow 30, ElectricArrow 20, BombArrow_A 33 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : Deux Eden. Rechargement des révisions 22 et 17 au domaine Zora, cinq cœurs et un exemplaire équipé de la Prière de Mipha chez chacun. ([preuve](evidence/2026-12-12_ruta-liberee-mipha_eden.log))
 
 ## ruta-ombre-arc
 

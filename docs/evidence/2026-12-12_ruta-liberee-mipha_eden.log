@@ -1,0 +1,41 @@
+2026-12-12, rrw4. BOTW 1.9.0, deux instances locales Eden 0.2.1, module de développement main
+SHA-256 9c3a8dc1d1c0b18742e6b873f217adcbd335c7991cfe3297e4a2ec5c53a9678e.
+Suite de 2026-12-12_ruta-ombre-vaincue_eden.log. Point initial ruta-ombre-arc équipé,
+placements assistés en début de combat. Aucune écriture de PV, de terminal ou de victoire
+pour ces essais. La suite part des deux réceptacles acquis, sans recharger entre-temps.
+
+Marche vers l'unité centrale. Arrêt J1 (0.00226, 3.00632, -58.42919), J2 (0.00211, 3.00008, -58.39696).
+A, A, haut, A dans chaque jeu. Chacun accepte l'avertissement de non-retour.
+Extraits communs à rrw4_game.txt et rrw4_game2.txt, dans l'ordre local
+[botw-coop] evenement demande : Demo044_0 / ClearRemainsWater -> accepte
+[botw-coop] drapeau change : n.30174 hachage=b742dd6c 0 -> 1 (envoye)
+[botw-coop] evenement demande : ClearRemains / Zora -> accepte
+[botw-coop] drapeau change : n.2268 hachage=0d61d7d4 0 -> 1
+Scènes de Mipha, sortie de Ruta et tir sur le château vus sans passer la séquence.
+Les deux jeux reviennent au domaine Zora, affichent Mipha's Grace et Free the Divine Beasts.
+Les fenêtres peuvent être décalées de quelques secondes. Aucun démarrage synchronisé à l'image près revendiqué.
+
+15:44:10 (Paris) enregistrement automatique coop/2, empreintes SHA-256 de game_data.sav
+J1 révision 21 033b79f76dfe9ef38d06103b22f6fd0af671f2aca1eda026a7d72b446dd92396
+J2 révision 16 69fde82922c8f74976d3757476124a550c99708980502fa85c2f5fcc796e6448
+15:45:45 enregistrement manuel coop/1 et copie locale ruta-liberee-mipha
+J1 révision 22 b8ec61329ec3be76ccb77c2d9c32330bf66fed193ac44daf7a0cea137c658d7b
+J2 révision 17 ef9cce5f1f18c6d68fcc4e145841b50db009eed41be28ce734cc6d1edb5f76c9
+
+Rechargement manuel des deux points
+J1 [botw-coop] transferts : point charge, revision 22, 0 marqueur(s)
+J2 [botw-coop] transferts : point charge, revision 17, 3 marqueur(s)
+Deux arrivées MainField/I-4 [3283.87, 244.86, -430.41]. 20/20 quarts de cœur chacun.
+Vérification en lecture seule, remplacer J1 et J2 par les deux chemins game_data.sav
+python tools/beast_progress.py ruta --after-clear J1 J2
+J1 réceptacle et don confirmés, un exemplaire de Obj_HeroSoul_Zora
+J1 socle=1 carte=1 restants=0 actifs=(2418182701, 1474232055, 3878009531, 969080608, 2841367266) accès=1 libération=1 pouvoir=1
+J2 réceptacle et don confirmés, un exemplaire de Obj_HeroSoul_Zora
+J2 socle=1 carte=1 restants=0 actifs=(2418182701, 1474232055, 3878009531, 969080608, 2841367266) accès=1 libération=1 pouvoir=1
+MainFieldDungeon_Obj_HeartUtuwa_A_01_3046120871 et IsPlayed_Demo122_0 à 1 chacun.
+MainFieldDungeon_Enemy_SiteBoss_Spear_781518966 reste à 0, même ici. Ne pas en déduire une défaite.
+Témoin négatif. La même commande échoue sur les deux points ruta-ombre-vaincue avant libération.
+
+Planche 2026-12-12_ruta-liberee-mipha_eden.jpg, J1 à gauche, J2 à droite.
+Confirmation, cinématiques, retour, rechargement et pouvoir conservé.
+Le retour ultérieur auprès du roi Dorefah est un essai séparé.

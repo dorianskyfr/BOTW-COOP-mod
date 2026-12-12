@@ -20,6 +20,8 @@ La session `rrw2` part de deux profils jetables préparés avec `ruta-apres-gard
 
 11. Pour isoler le combat avec l'équipement du banc, utiliser le couple `ruta-ombre-arc` dérivé des sauvegardes automatiques. Vérifier les 40 flèches sélectionnées dans chaque menu. Après la montée des eaux, nager vers la plateforme en (12 / 6 / −30). Les tirs de chaque joueur comptent. Le coup fatal distant laisse 1 PV. Chaque partie doit accepter `Demo712_3 / Die`. J1 et J2 peuvent alors prendre séparément le réceptacle en (0 / 2,3 / −47,5). Vérifier que le premier ramassage laisse l'invite disponible chez le partenaire. [Combat et points](evidence/2026-12-12_ruta-ombre-vaincue_eden.log) · [Captures](evidence/2026-12-12_ruta-ombre-vaincue_eden.jpg)
 
+12. Après avoir pris le réceptacle, rejoindre le socle en marchant vers −Z. À z = −58,4, chaque joueur confirme la libération dans sa fenêtre en choisissant la réponse du haut. Laisser jouer les cinématiques. Au domaine Zora, sauvegarder puis recharger chaque partie et contrôler la sacoche. Le point `ruta-liberee-mipha` contient les deux sauvegardes. Contrôle en lecture seule avec `python tools/beast_progress.py ruta --after-clear J1/game_data.sav J2/game_data.sav`. [Journal](evidence/2026-12-12_ruta-liberee-mipha_eden.log) · [Captures](evidence/2026-12-12_ruta-liberee-mipha_eden.jpg)
+
 Les étapes précédentes sont archivées ci-dessous pour les repères et les essais à la main. Le pilote attend désormais la ligne finale de l'angle envoyée par le jeu.
 
 ## Premiers essais du pilote (branche `main`)

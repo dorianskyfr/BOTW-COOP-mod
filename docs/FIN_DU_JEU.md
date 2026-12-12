@@ -1,6 +1,8 @@
 # Fin du jeu à deux : état et plan
 
-Étude en lecture seule du 2026-12-06 (GPT Plus, relue par l’agent principal), à partir du code, de la RomFS 1.9.0 et des journaux existants. Rien ici n’est un nouvel essai en jeu.
+Étude initiale du 6 décembre 2026 à partir du code, de la RomFS 1.9.0 et des journaux. Les essais suivants sont datés séparément.
+
+Le 12 décembre, l'Ombre d'eau a été [vaincue dans Ruta sur deux Eden](evidence/2026-12-12_ruta-ombre-vaincue_eden.log) avec des équipements de test et des placements assistés. Les deux jeux ont [rechargé la Prière de Mipha](evidence/2026-12-12_ruta-liberee-mipha_eden.log). Le couple de points `ruta-liberee-mipha` permet désormais d'étudier l'absence du Fléau de l'eau au château après une libération jouée. Ce cas précis reste à tester.
 
 ## Ce qui a déjà été vu en jeu
 
