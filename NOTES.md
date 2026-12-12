@@ -1,5 +1,10 @@
 # NOTES — faits, hypothèses, inconnues
 
+## 12 décembre 2026 — Ruta, toit et montée des eaux
+
+- [V] Les trois tours de manivelle de J1 ouvrent les volets. La trompe à −92,5° depuis la carte de J2 éteint les flammes. Le suivi du pilote peut manquer la dernière ligne après de nombreux réglages. Vérifier l'angle rejoint dans l'autre jeu. La validation de J2 déclenche `Access02`. Les deux points ont zéro terminal restant et l'accès ouvert. [Relevé et empreintes](docs/evidence/2026-12-12_ruta-cinq-terminaux_eden.log)
+- [V] Après « Continuer », les révisions 19 et 14 de `ruta-ombre-debut` reprennent à l'entrée. Chez les deux joueurs, le combat redémarre près de z = −35. Le seuil de la montée des eaux a coïncidé avec deux coups à 79 ms d'intervalle. Chaque jeu garde son propre coup et applique une fois l'autre après `Demo712_3`. Les positions du boss divergent ensuite d'environ 26 m. Garder un témoin de chaque IA avant tout essai de correction spatiale. [Combat](docs/evidence/2026-12-12_ruta-ombre-deux-phases_eden.log)
+
 Dernière mise à jour : 2026-11-10 (session 1, Phase 0 en cours).
 Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, **[?]** inconnu.
 

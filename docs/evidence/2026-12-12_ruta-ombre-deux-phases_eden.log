@@ -1,0 +1,46 @@
+rrw2, 12 décembre 2026 heure de Paris. Deux Eden, mêmes profils et module que ruta-cinq-terminaux.
+Départ ruta-avant-ombre (préparé). Les deux cartes montrent l'unité centrale seule.
+Rapprochement de développement par tp 0 6 -57, puis marche vers le socle (0 / 3 / -59,5).
+14:52:38 A sur les deux invites Examine. Chaque jeu demande et accepte son événement.
+[botw-coop] evenement demande : Demo044_0 / ClearRemainsWater -> accepte
+Introduction et apparition de Enemy_SiteBoss_Spear. Aucun PV ou drapeau n'est forcé.
+Extraits du relais
+14:53:52.624 rencontre 2e950876 ouverte (J1, J2), tentative n.1, vie 800
+14:53:59.014 joueur 2 : degats 5 PV sur 2e950876, tentative n.1 -> J1
+14:53:59.147 joueur 1 : degats 15 PV sur 2e950876, tentative n.1 -> J2
+14:54:08.417 joueur 2 : degats 5 PV sur 2e950876, tentative n.1 -> J1
+14:54:17.377 rencontre 2e950876 fermee (tentative n.1)
+Échec à l'arc. Chacun a vu 775 PV. J1 continue seul après la mort de J2.
+
+Points automatiques de début de combat (14:53:54), archivés localement sous ruta-ombre-debut.
+J1 coop/3 révision 19 SHA-256 17feb299a2b50e9ca1287f98e239575a4fe3d25d9a7e76499fd1aa56cc7fd722
+J2 coop/2 révision 14 SHA-256 a3d894b21772f7b0c7c5a4b7a2dc9df3fcef9a6d26351799122fd48c4eaeb96c
+Continuer après Game Over charge ces deux révisions à l'entrée de Ruta. En revenant dans l'arène
+(tp 0 4 -49), le boss repart à 800 chez chacun. Aucun dégât reporté.
+14:57:45.767 rencontre 2e950876 ouverte (J1, J2), tentative n.2, vie 800
+Deuxième essai au contact, coups de 26 et 15. Game Over chez J2 à 584 PV, chez J1 à 480 PV.
+Les tentatives 3 à 6 ne permettent pas aux deux joueurs de passer ensemble à la seconde phase.
+La cinquième atteint la montée des eaux chez J1 seulement, la sixième chez J2 seulement.
+
+Tentative 7. Depuis le même point, J1 mange deux pommes et J2 une dans le menu.
+J2 sélectionne l'épée de chevalier. Rapprochement assisté en (±2 / 4 / -35), puis
+(±2 / 2 / -20) au début de la rencontre. Coups par ZL + Y au contact, corrections de direction
+au stick avec la vue de chaque client. Les deux Link passent de 16 à 3 quarts de cœur.
+17 coups à 26 PV (9 de J1, 8 de J2). Les deux derniers arrivent à 79 ms d'intervalle.
+15:09:55.374 joueur 1 : degats 26 PV sur 2e950876, tentative n.7 -> J2
+15:09:55.401 joueur 2 : degats 26 PV sur 2e950876, tentative n.7 -> J1
+15:09:55.950 joueur 2 : degats 26 PV sur 2e950876, tentative n.7 -> J1
+15:09:56.029 joueur 1 : degats 26 PV sur 2e950876, tentative n.7 -> J2
+Journal identique chez les deux joueurs
+[botw-coop] evenement demande : Demo712_3 / Demo712_3 -> accepte
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 baisse de 26 PV pendant un evenement (410 -> 384), tentative n.7, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 384 -> 358 (degats du partenaire)
+Résultat conforme à 800 - 17 × 26 = 358 après la cinématique native. Les deux coups concomitants
+sont conservés une fois chacun. Le jeu remplit la salle d'eau et découvre quatre plateformes.
+J1 et J2 sont ensuite relevés l'un par l'autre. Leur boss reste à 358 PV.
+Positions relevées en phase 2 pendant les menus, J1 (-12,76 / 18,19 / -30,66),
+J2 (12,99 / 18,05 / -30,63). L'IA locale peut choisir des côtés opposés.
+La synchronisation des positions et animations n'est donc pas acquise.
+Planche 2026-12-12_ruta-ombre-deux-phases_eden.jpg. J1 à gauche, J2 à droite.
+Unité centrale, introduction, première tentative, mêlée, tentative 7 et deux vues de la montée des eaux.
+Cette preuve s'arrête au changement de phase. Elle ne démontre ni le dernier coup ni la récompense.

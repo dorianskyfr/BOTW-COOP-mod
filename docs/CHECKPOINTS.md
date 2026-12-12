@@ -17,6 +17,8 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ruta-t2-equipe` | ruta | avant-mecanisme | prepared | non | Ruta, deux terminaux, inventaire de combat prepare |
 | `ruta-t2-naturel` | ruta | avant-mecanisme | natural | non | Ruta, deux terminaux actives, avant la grande roue |
 | `ruta-trompe-terminal4` | ruta | avant-mecanisme | prepared | oui | Ruta, quatre terminaux dont le bout de la trompe |
+| `ruta-avant-ombre` | ruta | avant-boss | prepared | oui | Ruta, cinq terminaux et unité centrale prête |
+| `ruta-ombre-debut` | ruta | avant-boss | prepared | oui | Ruta, sauvegardes automatiques du combat de l’Ombre d’eau |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
 | `medoh-depart-equipe` | medoh | avant-quete | prepared | oui | Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
@@ -411,6 +413,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-09 : Charge sur deux profils Eden. Le profil de J1 a rejoint la salle au pied des roues depuis la rampe ouest. Grille et troisieme terminal a valider. ([preuve](evidence/2026-12-09_ruta-reprise-grille_eden.log))
 
+## ruta-avant-ombre
+
+- Ruta, cinq terminaux et unité centrale prête (prepared, ruta, avant-boss), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rrw2. Suite préparée de ruta-trompe-terminal4. Approche assistée. Tir sur l’œil et trois tours de manivelle avec Polaris par J1. Trompe à −92,5° et A sur le dernier terminal par J2. Chaque partie possède les cinq terminaux, accès ouvert, aucun pouvoir et aucune libération.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `981cb9a1d5ea702e...`), copie SHA-256 `981cb9a1d5ea702e7c96b390abfc2e9549ceab33a3195f27627125705d775f3f`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 12/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100 (equipe), Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Bow_014 1900 (equipe), NormalArrow 30, ElectricArrow 0 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `b26c80841335f19b...`), copie SHA-256 `b26c80841335f19b637475c02c54592f3b87264f6648837fcfcb985177d87b74`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : Les révisions 18 et 13 sont rechargées, chaque carte affiche uniquement la nouvelle cible de l’unité centrale. ([preuve](evidence/2026-12-12_ruta-cinq-terminaux_eden.log))
+
 ## ruta-cartes-individuelles
 
 - Ruta, deux cartes téléchargées séparément (prepared, ruta, interieur), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -434,6 +448,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 16/16 quarts, terminaux restants {'Water': 5, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-07 : Eden duo : les deux joueurs chargent sur le socle d'entree de Ruta (48; 6; 3-6), J2 voit J1, Link repond aux commandes. Attention : A sur le socle = Quitter. ([preuve](evidence/2026-12-07_checkpoint-ruta-interieur-debut_j2-voit-j1_eden.png))
+
+## ruta-ombre-debut
+
+- Ruta, sauvegardes automatiques du combat de l’Ombre d’eau (prepared, ruta, avant-boss), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rrw2. Suite préparée de ruta-avant-ombre. Appui simultané sur les deux unités centrales et lancement natif de la première tentative à 800 PV. Points automatiques écrits avant les premiers coups. Aucun PV ni drapeau modifié par le pilote.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `17feb299a2b50e9c...`), copie SHA-256 `17feb299a2b50e9ca1287f98e239575a4fe3d25d9a7e76499fd1aa56cc7fd722`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 12/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100 (equipe), Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Bow_014 1900 (equipe), NormalArrow 30 (equipe), ElectricArrow 0, Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `a3d894b21772f7b0...`), copie SHA-256 `a3d894b21772f7b0c7c5a4b7a2dc9df3fcef9a6d26351799122fd48c4eaeb96c`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-12 : Continuer sur les deux Eden recharge les révisions 19 et 14. Les joueurs reviennent à l'entrée. Le retour dans l'arène ouvre une nouvelle tentative à 800 PV chacun. Montée des eaux commune vérifiée à la septième tentative. ([preuve](evidence/2026-12-12_ruta-ombre-deux-phases_eden.log))
 
 ## ruta-plateforme-ouest-j1
 

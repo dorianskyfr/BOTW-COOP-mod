@@ -1,0 +1,44 @@
+rrw2, 12 décembre 2026. Deux Eden 0.2.1, BOTW 1.9.0, 30 images/s. Module de développement
+9c3a8dc1d1c0b18742e6b873f217adcbd335c7991cfe3297e4a2ec5c53a9678e (COOP_REMOTE_PAD et COOP_TEST_RUTA).
+Départ préparé ruta-trompe-terminal4. Révisions 17 et 11. J1 meurt et recharge la révision 17.
+Le pilote rapproche J1 du terminal avec tp 4 81 73. Tir vers (0 / 87,18 / 79,5) depuis l'étage y = 68,05.
+J1
+[botw-coop] drapeau change : n.21759 hachage=83dd7d08 0 -> 1 (envoye, lune de sang)
+J2
+[botw-coop] objet : TwnObj_GanonGrudgeSolid_Eyeball_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 83dd7d08) -> retire ici
+
+Placement de développement de J1 en (0 / 81 / 69), J2 en (-2 / 81 / 66). J1 sélectionne Polaris,
+vise la poignée vers (0 / 80,48 / 86,5) et appuie sur A. Trois tours avec le stick droit.
+Mesure EMTX du pivot ae6749a0, angle atan2(m[4], m[0]). La cible précède la poignée de 62°,
+à 5,1 m du pivot dans le plan XY. Extraits de rrw2_magspin.txt en secondes et degrés.
+ t      pivot    volet droit 67ff7d77    volet gauche b5bc8dca
+ 0,0    148,0            +0,7                  -0,9
+ 6,5      2,5            +8,0                  -8,2
+12,5     91,6           +14,7                 -15,1
+J2 suit les trois acteurs de J1. B libère la poignée. Depuis le cran bas J2 fait trunk up 5.
+Le pilote de J2 ne confirme pas l'angle en fin d'essai, mais J1 le reçoit.
+[botw-coop] rotation : angle rejoint 79030d33 -92.50 -> -92.50 degres
+Chaque jeu demande localement l'événement. L'eau éteint les flammes.
+[botw-coop] evenement demande : Demo024_1 / NoSignalWait120SE -> accepte
+
+J2 descend à pied en allant vers (0 / 74,9), puis passe en XZ par (-2,2 / 74,4), (-2,2 / 71,2)
+et (0 / 71,2). Face à +Z en (-0,18 / 68,05 / 71,44), le jeu propose A Examine.
+J2
+[botw-coop] evenement demande : Demo044_0 / Access02 -> accepte
+[botw-coop] drapeau change : n.4776 hachage=1cc64a4e 0 -> 1 (envoye)
+J1
+[botw-coop] drapeau recu : n.4776 hachage=1cc64a4e mis a 1 (octet 1 : categorie 0 gardee)
+[botw-coop] terminaux restants ce303243 : 1 -> 0 (5 terminaux actives), sauvegardable, tous actives
+
+14:48:58 heure de Paris. Points manuels coop/0 sauvegardés puis chargés dans les deux fenêtres.
+SHA-256 J1 981cb9a1d5ea702e7c96b390abfc2e9549ceab33a3195f27627125705d775f3f
+SHA-256 J2 b26c80841335f19b637475c02c54592f3b87264f6648837fcfcb985177d87b74
+tools/beast_progress.py ruta, même lecture sur les deux fichiers
+actifs=(2418182701,1474232055,3878009531,969080608,2841367266) restants=0 accès=1 libération=0 pouvoir=0
+[botw-coop] transferts : point charge, revision 18, 0 marqueur(s)
+[botw-coop] transferts : point charge, revision 13, 3 marqueur(s)
+Les deux cartes affichent l'unité centrale seule. Point local ruta-avant-ombre.
+Aucun PV, terminal ou drapeau n'a été changé par le pilote. Le trajet complet à pied reste à vérifier.
+Planche 2026-12-12_ruta-cinq-terminaux_eden.jpg de gauche à droite puis de haut en bas
+œil avant et après le tir, prise par Polaris, eau chez J1 et J2, commande A et authentification,
+message et retour en jeu, cartes après rechargement.
