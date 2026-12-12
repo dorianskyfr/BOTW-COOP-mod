@@ -1,0 +1,18 @@
+2026-12-12, rrm1, deux Eden 0.2.1 locaux, BOTW 1.9.0, module de développement main, protocole 7.
+Point de départ ruta-interieur-debut. J2 a déjà la carte. Le module réactive le socle de J1.
+La première commande PLUS locale ouvre l'inventaire de J1. Avant la coupure,
+J1 sauvegarde via le menu Système et J2 attend à l'entrée de Ruta.
+
+Après arrêt du processus du relais, les deux instances écrivent
+[botw-coop] net: liaison fermee (echec d'envoi), reconnexion automatique
+[botw-coop] net: relais 127.0.0.1:47800 injoignable (errno 111), essai n.1, nouvel essai toutes les 3 s
+
+python tools/eden_keys.py rrm1 1 B
+1797079496685326400..1797079496936456100 ns : B transmis a Eden 1 PID 24824 (sans relais)
+python tools/eden_keys.py rrm1 2 MINUS
+1797079497899166700..1797079498149729900 ns : MINUS transmis a Eden 2 PID 21544 (sans relais)
+
+Le port 47800 n'a plus de listener. Capture 2026-12-12_eden-commandes-locales-hors-relais.jpg
+en haut avant, en bas après, J1 à gauche, J2 à droite. J1 revient au jeu, J2 ouvre la carte 3D.
+Les heures sont celles de l'envoi Windows. L'effet se vérifie dans l'image.
+Ce témoin valide le pilotage local. Aucun minerai n'a été ramassé pendant cet essai.
