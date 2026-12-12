@@ -11,6 +11,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 |---|---|---|---|---|---|
 | `ruta-cartes-individuelles` | ruta | interieur | prepared | oui | Ruta, deux cartes téléchargées séparément |
 | `ruta-interieur-debut` | ruta | interieur | natural | oui | Ruta, entree de la creature, aucun terminal active |
+| `ruta-ombre-vaincue` | ruta | interieur | prepared | non | Ruta, Ombre vaincue et deux réceptacles individuels |
 | `ruta-apres-gardien-j1` | ruta | avant-mecanisme | prepared | oui | Ruta : deux terminaux, Gardien vaincu dans la sauvegarde de J1 |
 | `ruta-plateforme-ouest-j1` | ruta | avant-mecanisme | prepared | non | Ruta : deux terminaux, J1 soigne 4/4 coeurs (reprise a l'entree) |
 | `ruta-roue-terminal3` | ruta | avant-mecanisme | prepared | oui | Ruta, troisième terminal de la grande roue activé |
@@ -18,7 +19,9 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `ruta-t2-naturel` | ruta | avant-mecanisme | natural | non | Ruta, deux terminaux actives, avant la grande roue |
 | `ruta-trompe-terminal4` | ruta | avant-mecanisme | prepared | oui | Ruta, quatre terminaux dont le bout de la trompe |
 | `ruta-avant-ombre` | ruta | avant-boss | prepared | oui | Ruta, cinq terminaux et unité centrale prête |
+| `ruta-ombre-arc` | ruta | avant-boss | prepared | oui | Ruta, début du combat avec arc multiple et carquois corrigé |
 | `ruta-ombre-debut` | ruta | avant-boss | prepared | oui | Ruta, sauvegardes automatiques du combat de l’Ombre d’eau |
+| `ruta-ombre-equipe` | ruta | avant-boss | prepared | non | Ruta, début du combat avec armure et arc multiple |
 | `medoh-depart` | medoh | avant-quete | relocated | non | Ecurie des Rito, avant la quete de Teba |
 | `medoh-depart-equipe` | medoh | avant-quete | prepared | oui | Ecurie des Rito, avant la quete de Teba, inventaire de combat prepare |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
@@ -449,6 +452,20 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Equipement : Weapon_Sword_043 800 (equipe), ElectricArrow 20 (equipe). Soins : Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-07 : Eden duo : les deux joueurs chargent sur le socle d'entree de Ruta (48; 6; 3-6), J2 voit J1, Link repond aux commandes. Attention : A sur le socle = Quitter. ([preuve](evidence/2026-12-07_checkpoint-ruta-interieur-debut_j2-voit-j1_eden.png))
 
+## ruta-ombre-arc
+
+- Ruta, début du combat avec arc multiple et carquois corrigé (prepared, ruta, avant-boss), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Copies des sauvegardes automatiques de ruta-ombre-debut. Même équipement de combat que ruta-ombre-equipe avec le nom natif BombArrow_A. Seuls les champs de la sacoche changent.
+- **J1** : source `build/checkpoints/ruta-ombre-debut/j1/01007EF00011E000/coop/0` (SHA-256 `17feb299a2b50e9c...`), copie SHA-256 `66598dd0f134fff3f0b9b8bbdd816ae0d8006cc713fef03bae18b2907ef4e698`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 12/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100, Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Sword_018 4100 (equipe), Weapon_Bow_014 1900, Weapon_Bow_032 4500 (equipe), NormalArrow 30, ElectricArrow 0, BombArrow_A 40 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Bow_032:4500:e BombArrow_A:40:e Armor_106_Head:0:e Armor_106_Upper:0:e Armor_106_Lower:0:e.
+- **J2** : source `build/checkpoints/ruta-ombre-debut/j2/01007EF00011E000/coop/0` (SHA-256 `a3d894b21772f7b0...`), copie SHA-256 `3c3ade63535a5e050ab6fb27f1711f89ab1606aa9c52e7983b4e20e308b866ff`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Sword_018 4100 (equipe), Weapon_Bow_001 2000, Weapon_Bow_032 4500 (equipe), NormalArrow 30, ElectricArrow 20, BombArrow_A 40 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Bow_032:4500:e BombArrow_A:40:e Armor_106_Head:0:e Armor_106_Upper:0:e Armor_106_Lower:0:e.
+- Valide en jeu le 2026-12-12 : Les deux jeux chargent le point, affichent 40 flèches équipées et reprennent le combat à 800 PV sur rrw4. Victoire et deux réceptacles individuels. ([preuve](evidence/2026-12-12_ruta-ombre-vaincue_eden.log))
+
 ## ruta-ombre-debut
 
 - Ruta, sauvegardes automatiques du combat de l’Ombre d’eau (prepared, ruta, avant-boss), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -460,6 +477,30 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700 (equipe), Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Bow_001 2000 (equipe), NormalArrow 30, ElectricArrow 20 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-12 : Continuer sur les deux Eden recharge les révisions 19 et 14. Les joueurs reviennent à l'entrée. Le retour dans l'arène ouvre une nouvelle tentative à 800 PV chacun. Montée des eaux commune vérifiée à la septième tentative. ([preuve](evidence/2026-12-12_ruta-ombre-deux-phases_eden.log))
+
+## ruta-ombre-equipe
+
+- Ruta, début du combat avec armure et arc multiple (prepared, ruta, avant-boss), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Copies des points automatiques de ruta-ombre-debut. Ajouts dans la sacoche pour éprouver la deuxième phase. Aucune modification de vie, de position ni de progression.
+- **J1** : source `build/checkpoints/ruta-ombre-debut/j1/01007EF00011E000/coop/0` (SHA-256 `17feb299a2b50e9c...`), copie SHA-256 `13f1b7d514b739e2c32893f345ccef2bf450a6f048216a6b46f901d7346bb63f`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 12/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100, Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Sword_018 4100 (equipe), Weapon_Bow_014 1900, Weapon_Bow_032 4500 (equipe), NormalArrow 30, ElectricArrow 0, BombArrow 40 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Bow_032:4500:e BombArrow:40:e Armor_106_Head:0:e Armor_106_Upper:0:e Armor_106_Lower:0:e.
+- **J2** : source `build/checkpoints/ruta-ombre-debut/j2/01007EF00011E000/coop/0` (SHA-256 `a3d894b21772f7b0...`), copie SHA-256 `a61d803cb007cad5a8a76ec462bf4f91ebe1b8cd7e37f4d76507bd32197edc25`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 14/16 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Sword_018 4100 (equipe), Weapon_Bow_001 2000, Weapon_Bow_032 4500 (equipe), NormalArrow 30, ElectricArrow 20, BombArrow 40 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Bow_032:4500:e BombArrow:40:e Armor_106_Head:0:e Armor_106_Upper:0:e Armor_106_Lower:0:e.
+
+## ruta-ombre-vaincue
+
+- Ruta, Ombre vaincue et deux réceptacles individuels (prepared, ruta, interieur), cree le 2026-12-12, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rrw4. Reprise équipée de ruta-ombre-arc, rapprochement assisté. Les deux combats se terminent par des tirs et la séquence Die dans chaque partie. J1 puis J2 prennent le réceptacle avant la libération. Aucune vie ni progression modifiée par le pilote.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `648facc045e9c840...`), copie SHA-256 `648facc045e9c840d12227217bc496372f6c671c91f071c71df0cfff8cec4079`.
+  Carte MainFieldDungeon/RemainsWater [47.72, 6.05, 6.3], coeurs 20/20 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2100, Weapon_Spear_027 2000, Weapon_Sword_013 1700, Weapon_Sword_018 3700 (equipe), Weapon_Bow_014 1900, Weapon_Bow_032 4000 (equipe), NormalArrow 30, ElectricArrow 0, BombArrow_A 35 (equipe), Weapon_Shield_002 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x28, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `a27d67847b8592ce...`), copie SHA-256 `a27d67847b8592ce0b3bfe8a2e02396c0a214dd83a4da2a262e4ddf0ae2ae707`.
+  Carte MainFieldDungeon/RemainsWater [48.0, 6.3, 3.0], coeurs 20/20 quarts, terminaux restants {'Water': 0, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_027 2700, Weapon_Sword_003 2500, Weapon_Spear_027 2000, Weapon_Sword_018 3700 (equipe), Weapon_Bow_001 2000, Weapon_Bow_032 3800 (equipe), NormalArrow 30, ElectricArrow 20, BombArrow_A 33 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_A x30, Item_Cook_C_17 x1.
 
 ## ruta-plateforme-ouest-j1
 

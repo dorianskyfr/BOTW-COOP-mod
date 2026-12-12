@@ -18,6 +18,8 @@ La session `rrw2` part de deux profils jetables préparés avec `ruta-apres-gard
 9. À l'unité centrale (0 / 3 / −59,5), attendre « A Examiner » dans chaque fenêtre puis valider chez les deux joueurs. Chacun doit lancer `ClearRemainsWater`. Après une défaite, « Continuer » charge `ruta-ombre-debut` à l'entrée. Revenir près du centre de l'arène vers z = −35 relance le combat à 800 PV.
 10. Lors de l'essai 7, les joueurs ont mangé les pommes de leur inventaire puis combattu au contact après rapprochement assisté. Les deux jeux lancent `Demo712_3` à 384 PV et finissent la transition à 358 PV. Vérifier séparément les dégâts, la position du boss et les récompenses. [Journal](evidence/2026-12-12_ruta-ombre-deux-phases_eden.log) · [Captures](evidence/2026-12-12_ruta-ombre-deux-phases_eden.jpg)
 
+11. Pour isoler le combat avec l'équipement du banc, utiliser le couple `ruta-ombre-arc` dérivé des sauvegardes automatiques. Vérifier les 40 flèches sélectionnées dans chaque menu. Après la montée des eaux, nager vers la plateforme en (12 / 6 / −30). Les tirs de chaque joueur comptent. Le coup fatal distant laisse 1 PV. Chaque partie doit accepter `Demo712_3 / Die`. J1 et J2 peuvent alors prendre séparément le réceptacle en (0 / 2,3 / −47,5). Vérifier que le premier ramassage laisse l'invite disponible chez le partenaire. [Combat et points](evidence/2026-12-12_ruta-ombre-vaincue_eden.log) · [Captures](evidence/2026-12-12_ruta-ombre-vaincue_eden.jpg)
+
 Les étapes précédentes sont archivées ci-dessous pour les repères et les essais à la main. Le pilote attend désormais la ligne finale de l'angle envoyée par le jeu.
 
 ## Premiers essais du pilote (branche `main`)

@@ -1,0 +1,113 @@
+12 décembre 2026 à Paris. rrw4, deux Eden 0.2.1 locaux, BOTW 1.9.0, relais v7.
+Module de développement COOP_REMOTE_PAD et COOP_TEST_RUTA
+9c3a8dc1d1c0b18742e6b873f217adcbd335c7991cfe3297e4a2ec5c53a9678e
+L'essai précédent rrw3 a révélé un carquois vide. Le nom natif du projectile dans ActorInfo est
+BombArrow_A. Les anciens points portant BombArrow ne prouvent pas que ces flèches ont été équipées.
+La correction ne réécrit pas les anciens points.
+
+Point de test préparé ruta-ombre-arc. Sources ruta-ombre-debut J1 révision 19, J2 révision 14.
+Les ajouts sont Weapon_Sword_018:4100:e Weapon_Bow_032:4500:e BombArrow_A:40:e
+Armor_106_Head:0:e Armor_106_Upper:0:e Armor_106_Lower:0:e.
+Comparaison binaire avec les deux points de départ. Seuls PorchItem, PorchItem_Value1
+et PorchItem_EquipFlag diffèrent, J1 274 octets, J2 272 octets. Aucun PV, drapeau,
+terminal ou emplacement modifié dans la sauvegarde. Carquois de 40 équipé vu chez les deux.
+J1 66598dd0f134fff3f0b9b8bbdd816ae0d8006cc713fef03bae18b2907ef4e698
+J2 3c3ade63535a5e050ab6fb27f1711f89ab1606aa9c52e7983b4e20e308b866ff
+
+Déplacements assistés. Depuis l'entrée de Ruta, placement (±2 / 4 / -35) pour la reprise du combat
+puis (±2 / 2 / -20) au contact. Coups avec ZL et Y. Après la montée des eaux, nage vers
+(12 / 6 / -30) et tirs à l'arc depuis la plateforme. Les attaques, blessures, chutes,
+retours sur la plateforme et tirs sont traités par le jeu.
+Extraits du relais
+15:30:02.586 joueur 1 : present dans la rencontre 2e950876 (800/800 PV, MainFieldDungeon/RemainsWater)
+15:30:02.600 joueur 2 : present dans la rencontre 2e950876 (800/800 PV, MainFieldDungeon/RemainsWater)
+15:30:02.600 rencontre 2e950876 ouverte (J1, J2), tentative n.1, vie 800
+15:30:03.304 joueur 2 : degats 58 PV sur 2e950876, tentative n.1 -> J1
+15:30:03.408 joueur 1 : degats 58 PV sur 2e950876, tentative n.1 -> J2
+15:30:03.740 joueur 2 : degats 58 PV sur 2e950876, tentative n.1 -> J1
+15:30:03.839 joueur 1 : degats 58 PV sur 2e950876, tentative n.1 -> J2
+15:30:04.292 joueur 2 : degats 58 PV sur 2e950876, tentative n.1 -> J1
+15:30:04.392 joueur 1 : degats 58 PV sur 2e950876, tentative n.1 -> J2
+15:30:05.161 joueur 1 : degats 58 PV sur 2e950876, tentative n.1 -> J2
+15:30:05.178 joueur 2 : degats 58 PV sur 2e950876, tentative n.1 -> J1
+15:30:32.728 joueur 2 : degats 102 PV sur 2e950876, tentative n.1 -> J1
+15:30:33.044 joueur 1 : degats 64 PV sur 2e950876, tentative n.1 -> J2
+15:30:33.477 joueur 1 : degats 19 PV sur 2e950876, tentative n.1 -> J2
+15:30:34.153 joueur 2 : degats 51 PV sur 2e950876, tentative n.1 -> J1
+15:30:34.385 joueur 2 : degats 51 PV sur 2e950876, tentative n.1 -> J1
+15:30:44.377 joueur 2 : degats 49 PV sur 2e950876, tentative n.1 -> J1
+15:30:44.378 rencontre 2e950876 fermee (tentative n.1)
+
+J1. Journal du jeu
+[botw-coop] transferts : point charge, revision 19, 0 marqueur(s)
+[botw-coop] evenement demande : Demo044_0 / PGanonAppearAgain -> accepte
+[botw-coop] rencontre : 2e950876 commune, tentative n.1, vie signalee 800
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 58 PV (800 -> 742), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 742 -> 684 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 58 PV (684 -> 626), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 626 -> 568 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 58 PV (568 -> 510), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 510 -> 452 (degats du partenaire)
+[botw-coop] evenement demande : Demo712_3 / Demo712_3 -> accepte
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 baisse de 58 PV pendant un evenement (452 -> 394), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 394 -> 336 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 336 -> 234 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 64 PV (234 -> 170), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 19 PV (170 -> 151), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 151 -> 100 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 100 -> 49 (degats du partenaire)
+[botw-coop] rencontre : 2e950876 individuelle, tentative n.1 terminee
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 49 -> 1 (degats du partenaire)
+[botw-coop] evenement demande : Demo712_3 / Die -> accepte
+[botw-coop] evenement demande : Demo002_0 / Demo002_1 -> accepte
+[botw-coop] transferts : point engage, revision 20, 0 marqueur(s)
+J1. Dernier tir et relevés du pilote, temps écoulé depuis la plateforme, visite, événement, vie de Link en quarts, PV du boss, positions
+11.91 (1, False, 5, 49) (13.35, 6.08, -28.35) (-12.66, 18.17, -48.08)
+fire 6 12.58 (-12.66, 20.43, -48.08) 34.6
+13.41 (1, False, 5, 1) (13.21, 6.08, -28.54) (-12.66, 18.17, -48.08)
+13.56 (1, True, 5, 0) (13.21, 6.08, -28.54) (-12.66, 18.18, -48.09)
+
+J2. Journal du jeu
+[botw-coop] transferts : point charge, revision 14, 3 marqueur(s)
+[botw-coop] evenement demande : Demo044_0 / PGanonAppearAgain -> accepte
+[botw-coop] rencontre : 2e950876 commune, tentative n.1, vie signalee 800
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 58 PV (800 -> 742), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 742 -> 684 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 58 PV (684 -> 626), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 626 -> 568 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 58 PV (568 -> 510), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 510 -> 452 (degats du partenaire)
+[botw-coop] evenement demande : Demo712_3 / Demo712_3 -> accepte
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 baisse de 58 PV pendant un evenement (452 -> 394), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 394 -> 336 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 102 PV (336 -> 234), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 234 -> 170 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 vie 170 -> 151 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 51 PV (151 -> 100), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Spear 2e950876 coup local 51 PV (100 -> 49), tentative n.1, envoi
+[botw-coop] evenement demande : Demo712_3 / Die -> accepte
+[botw-coop] evenement demande : Demo002_0 / Demo002_1 -> accepte
+[botw-coop] transferts : point engage, revision 15, 3 marqueur(s)
+J2. Dernier tir et relevés du pilote, temps écoulé depuis la plateforme, visite, événement, vie de Link en quarts, PV du boss, positions
+12.21 (1, False, 7, 49) (13.02, 6.08, -27.09) (-12.64, 18.16, -48.11)
+fire 9 12.62 (-12.64, 18.66, -48.11) 35.3
+13.48 (1, False, 7, 17) (13.02, 6.08, -27.09) (-12.64, 18.16, -48.11)
+13.53 (1, True, 7, 0) (13.02, 6.08, -27.09) (-12.64, 18.17, -48.12)
+
+Les 8 coups au contact font 464 dégâts. Chacun atteint 394 localement, puis 336 avec le coup
+du partenaire. La deuxième phase amène les deux copies à 49 PV. Le dernier tir de J2 fait
+passer son boss de 49 à 17 puis 0. La baisse distante laisse celui de J1 à 1. La flèche de J1
+est déjà en vol. Le relevé suivant passe à zéro localement. Chaque jeu demande et accepte Die.
+Ce résultat n'établit pas une trajectoire ou une animation identique dans tous les cas.
+
+Réceptacle. Depuis (0 / 2 / -44,5), marche vers -Z. A Take apparaît à z = -45,79.
+Après le A de J1, relevé HP J1 (20, 20) et J2 (7, 16). J2 a toujours A Take. Après son A,
+HP J1 (20, 20) et J2 (20, 20). Les deux jeux ont chacun gagné un cœur.
+15:34:52 sauvegarde manuelle avant activation définitive de l'unité centrale. Point ruta-ombre-vaincue.
+J1 coop/1 révision 20 SHA-256 648facc045e9c840d12227217bc496372f6c671c91f071c71df0cfff8cec4079
+J2 coop/1 révision 15 SHA-256 a27d67847b8592ce0b3bfe8a2e02396c0a214dd83a4da2a262e4ddf0ae2ae707
+MainFieldDungeon_Obj_HeartUtuwa_A_01_3046120871 vaut 1 chez les deux, maximum 20 quarts.
+MainFieldDungeon_Enemy_SiteBoss_Spear_781518966 vaut encore 0 dans les deux points,
+tout comme la libération et le pouvoir. Le rechargement de ce point intermédiaire reste à tester.
+Planche 2026-12-12_ruta-ombre-vaincue_eden.jpg. J1 à gauche, J2 à droite.
+Carquois, tirs, défaite du boss, réceptacle de J1, attente de J2, réceptacle de J2, unité centrale.
