@@ -1,0 +1,62 @@
+﻿# 2026-12-12 Coupure du relais pendant un ramassage (essai d1, mp4, trois Eden, loot_share=1)
+# J1 (Eden 1) tue un Talus junior (weaken 30 0) : 5 minerais, copies creees chez J2 et J3. Relais tue 1,5 s avant T, J2 et J3 appuient sur A a T.
+# Les appuis de drive.py passent par le relais : ils ne sont pas arrives. Relais relance 1 min plus tard avec le meme etat.
+
+## Eden 1
+[botw-coop] butin : Item_Ore_B pres de l'ennemi d72f6746, surveille pour partage
+[botw-coop] objet au sol : Item_Ore_B (valeur 1, bonus 0/0) lache en (-1087.0, 178.6, 1658.6), partage n.3, partenaire a 12.0 m
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1086.99, 178.65, 1658.63) dist=14.8
+[botw-coop] net: liaison fermee (echec d'envoi), reconnexion automatique
+[botw-coop] messages : "Coop : liaison perdue, reconnexion..."
+[botw-coop] net: relais 127.0.0.1:47800 injoignable (errno 111), essai n.1, nouvel essai toutes les 3 s
+[botw-coop] net: connecte au relais 127.0.0.1:47800 (apres 11 echec(s))
+[botw-coop] net: le relais nous attribue l'identifiant J2, reponse au defi envoyee
+[botw-coop] net: entree dans la session acceptee (J2)
+[botw-coop] net: etat complet recu du serveur (14 drapeaux en memoire chez lui)
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1086.99, 178.65, 1658.63) dist=14.8
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1086.99, 178.65, 1658.63) dist=14.8
+
+## Eden 2
+[botw-coop] objet au sol : Item_Ore_B (valeur 1, bonus 0/0) lache par le joueur 1 en (-1087.0, 178.6, 1658.6), a 12.8 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Ore_B creee (1 releve(s)), durabilite sans objet -> 100
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1087.00, 178.65, 1658.64) dist=12.9
+[botw-coop] net: liaison fermee (echec d'envoi), reconnexion automatique
+[botw-coop] messages : "Coop : liaison perdue, reconnexion..."
+[botw-coop] net: relais 127.0.0.1:47800 injoignable (errno 111), essai n.1, nouvel essai toutes les 3 s
+[botw-coop] net: connecte au relais 127.0.0.1:47800 (apres 11 echec(s))
+[botw-coop] net: le relais nous attribue l'identifiant J3, reponse au defi envoyee
+[botw-coop] net: entree dans la session acceptee (J3)
+[botw-coop] net: etat complet recu du serveur (14 drapeaux en memoire chez lui)
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1087.00, 178.65, 1658.64) dist=1.6
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1087.00, 178.65, 1658.64) dist=1.6
+
+## Eden 3
+[botw-coop] objet au sol : Item_Ore_B (valeur 1, bonus 0/0) lache par le joueur 1 en (-1087.0, 178.6, 1658.6), a 12.0 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Item_Ore_B creee (0 releve(s)), durabilite sans objet -> 100
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1087.00, 178.65, 1658.64) dist=12.0
+[botw-coop] net: liaison fermee (echec d'envoi), reconnexion automatique
+[botw-coop] messages : "Coop : liaison perdue, reconnexion..."
+[botw-coop] net: relais 127.0.0.1:47800 injoignable (errno 111), essai n.1, nouvel essai toutes les 3 s
+[botw-coop] net: connecte au relais 127.0.0.1:47800 (apres 11 echec(s))
+[botw-coop] net: le relais nous attribue l'identifiant J1, reponse au defi envoyee
+[botw-coop] net: entree dans la session acceptee (J1)
+[botw-coop] net: etat complet recu du serveur (14 drapeaux en memoire chez lui)
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1087.00, 178.65, 1658.64) dist=1.0
+[botw-coop] acteur : Item_Ore_B                               hash=00000000 etat=1 pos=(-1087.00, 178.65, 1658.64) dist=1.0
+
+## Relais relance (d1_relay2.log)
+12:58:54.196 joueur 1 connecte depuis 127.0.0.1:13015 (1 en ligne)
+12:58:54.196 joueur 2 connecte depuis 127.0.0.1:13016 (2 en ligne)
+12:58:54.230 joueur 3 connecte depuis 127.0.0.1:13017 (3 en ligne)
+12:59:57.210 joueur 4 connecte depuis 127.0.0.1:13228 (4 en ligne)
+13:00:02.074 joueur 4 connecte depuis 127.0.0.1:13316 (4 en ligne)
+13:01:58.433 joueur 4 connecte depuis 127.0.0.1:23940 (4 en ligne)
+13:02:42.671 joueur 4 connecte depuis 127.0.0.1:24004 (4 en ligne)
+13:03:32.160 joueur 4 connecte depuis 127.0.0.1:24045 (4 en ligne)
+13:03:49.536 joueur 4 connecte depuis 127.0.0.1:24087 (4 en ligne)
+13:03:54.284 joueur 4 connecte depuis 127.0.0.1:24091 (4 en ligne)
+13:03:59.026 joueur 4 connecte depuis 127.0.0.1:24099 (4 en ligne)
+13:04:22.815 joueur 4 connecte depuis 127.0.0.1:24166 (4 en ligne)
+
+## Apres coup
+actors Item_Ore : 0 dans les trois mondes (originaux de Eden 1 compris) ; sauvegardes de Eden 2 et Eden 3 relues : aucun Item_Ore.
