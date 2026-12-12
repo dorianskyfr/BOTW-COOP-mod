@@ -34,6 +34,8 @@ param(
     # Port UDP local du panneau partenaire (desktop_hud_port=) : joueur 1 sur HudPort, joueur 2 sur HudPort+1.
     # 0 = ligne retiree. Ecoute : python tools\hud_listen.py <port>.
     [int]$HudPort = 0,
+    # Pseudonymes des joueurs dans l'ordre (J1, J2...), ecrits en nickname_hex= (UTF-8) ; absent = ligne inchangee.
+    [string[]]$Nicknames = @(),
     [switch]$Stop
 )
 
@@ -121,6 +123,12 @@ foreach ($d in $dirs) {
     if (Test-Path $cfg) { $lines = @(Get-Content $cfg | Where-Object { $_ -notmatch '^(password|desktop_hud_port)=' }) }
     if ($pw -ne '') { $lines += "password=$pw" }
     if ($HudPort -gt 0) { $lines += "desktop_hud_port=$($HudPort + $n - 1)" }
+    # Avec powershell -File, la liste arrive en une seule chaine « A,B,C » : on la decoupe ici.
+    $Nicknames = @($Nicknames | ForEach-Object { $_ -split ',' })
+    if ($Nicknames.Count -ge $n -and $Nicknames[$n - 1] -ne '') {
+        $hex = -join ([Text.Encoding]::UTF8.GetBytes($Nicknames[$n - 1]) | ForEach-Object { $_.ToString('x2') })
+        $lines = @($lines | Where-Object { $_ -notmatch '^nickname_hex=' }) + "nickname_hex=$hex"
+    }
     if ($lines.Count -gt 0) {
         New-Item -ItemType Directory -Force $cfgDir | Out-Null
         $lines | Set-Content $cfg -Encoding ascii

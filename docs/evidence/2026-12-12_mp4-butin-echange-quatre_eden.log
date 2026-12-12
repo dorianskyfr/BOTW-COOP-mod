@@ -1,0 +1,103 @@
+# 2026-12-12 feature/multiplayer-4 : trois Eden reels (profils t_mp4_en1/2/3), pseudonymes Aube/Brise/Cedre
+# Extraits des journaux de jeu. r5 : echange adresse J2 -> J3 ; r6/r7 : boucles de butin trouvees ; r7/r8 : butin, ramassage, session a quatre (J4 simule).
+--- r5 J1 ---
+[botw-coop] messages : "Destinataire : Brise (J2) · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : Cèdre (J3) · L+R+Y proposer"
+--- r5 J2 ---
+[botw-coop] net: journal des transferts disponible au relais
+[botw-coop] transferts : point charge, revision 6, 1 marqueur(s)
+[botw-coop] messages : "1 × Champi d'Hyrule · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : Aube (J1) · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : Cèdre (J3) · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : premier partenaire qui accepte · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : Aube (J1) · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : Cèdre (J3) · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : premier partenaire qui accepte · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : Aube (J1) · L+R+Y proposer"
+[botw-coop] messages : "Destinataire : Cèdre (J3) · L+R+Y proposer"
+[botw-coop] transferts : don 60ff47dc de Item_Mushroom_E x1 (durabilite 0, bonus 0/0, destinataire J3), envoye a la prochaine sauvegarde
+[botw-coop] messages : "1 × Champi d'Hyrule · pour Cèdre à la prochaine sauvegarde"
+[botw-coop] transferts : intention 60ff47dc enregistree (INTENT)
+[botw-coop] sauvegardes : point 3 engage (1027248 octets, engagement n.1)
+[botw-coop] transferts : point engage, revision 7, 2 marqueur(s)
+[botw-coop] transferts : reconciliation 60ff47dc -> debit_confirme
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 2), offre 60ff47dc
+--- r5 J3 ---
+[botw-coop] net: journal des transferts disponible au relais
+[botw-coop] transferts : point charge, revision 9, 0 marqueur(s)
+[botw-coop] transferts : Item_Mushroom_E en depot (joueur 2), offre 60ff47dc
+[botw-coop] messages : "Offre : 1 × Champi d'Hyrule · L+R+A accepter, L+R+B refuser"
+[botw-coop] transferts : offre acceptee 60ff47dc
+[botw-coop] transferts : Item_Mushroom_E recu (transfert 60ff47dc), livre a la prochaine sauvegarde
+[botw-coop] messages : "Reçu : 1 × Champi d'Hyrule"
+[botw-coop] sauvegardes : point 3 engage (1027248 octets, engagement n.1)
+[botw-coop] transferts : point engage, revision 10, 1 marqueur(s)
+[botw-coop] transferts : reconciliation 60ff47dc -> credit_confirme
+--- r6 J1 ---
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 01e45471, surveille pour partage
+--- r7 J1 ---
+[botw-coop] vie ennemi : OUTIL DE TEST, 0 ennemi(s) a moins de 80 m mis a 1 point(s) de vie
+[botw-coop] acteur : Weapon_Bow_004                           hash=00000000 etat=1 pos=(-1210.02, 195.70, 1609.26) dist=34.5
+[botw-coop] acteur : Weapon_Bow_004                           hash=00000000 etat=1 pos=(-1224.35, 193.39, 1671.26) dist=39.3
+[botw-coop] vie ennemi : OUTIL DE TEST, 4 ennemi(s) a moins de 80 m mis a 0 point(s) de vie
+[botw-coop] butin : Weapon_Bow_004 pres de l'ennemi df1c9f1e, surveille pour partage
+[botw-coop] butin : Weapon_Bow_004 pres de l'ennemi 8fd10ead, surveille pour partage
+[botw-coop] objet au sol : Weapon_Bow_004 (valeur 1600, bonus 0/0) lache en (-1210.7, 195.4, 1610.8), partage n.2, partenaire a 34.4 m
+[botw-coop] objet au sol : Weapon_Bow_004 (valeur 1600, bonus 0/0) lache en (-1223.2, 193.0, 1668.7), partage n.5, partenaire a 48.7 m
+[botw-coop] butin : Weapon_Bow_004 pres de l'ennemi 8fd10ead, surveille pour partage
+[botw-coop] objet au sol : Weapon_Bow_004 (valeur 1, bonus 0/0) lache en (-1224.8, 193.0, 1669.9), partage n.a, partenaire a 50.7 m
+--- r7 J2 ---
+[botw-coop] objet au sol : copie de Weapon_Bow_004 creee (0 releve(s)), durabilite ecrite -> 1600
+[botw-coop] objet au sol : Weapon_Bow_004 (valeur 1600, bonus 0/0) lache par le joueur 1 en (-1223.2, 193.0, 1668.7), a 48.7 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Weapon_Bow_004 creee (1 releve(s)), durabilite ecrite -> 1600
+[botw-coop] objet au sol : Weapon_Bow_004 (valeur 1, bonus 0/0) lache par le joueur 1 en (-1224.8, 193.0, 1669.9), a 50.7 m de nous : copie demandee
+[botw-coop] objet au sol : copie de Weapon_Bow_004 creee (0 releve(s)), durabilite ecrite -> 1
+[botw-coop] objet au sol : Item_Enemy_00 (n.7 du joueur 1) ramasse ici, a 1.1 m, inventaire 1 -> 2 -> annonce
+--- r7 J1 ---
+[botw-coop] objet au sol : Item_Enemy_00 ramasse par le joueur 2 -> notre copie retiree
+--- r8 J1 ---
+[botw-coop] vie ennemi : OUTIL DE TEST, 4 ennemi(s) a moins de 80 m mis a 0 point(s) de vie
+[botw-coop] butin : ennemi df1c9f1e tue chez nous en (-1211.7, 195.9, 1609.8), 1 objet(s) deja autour
+[botw-coop] butin : ennemi 8fd10ead tue chez nous en (-1225.0, 193.6, 1669.1), 1 objet(s) deja autour
+[botw-coop] butin : ennemi e9519e32 tue chez nous en (-1200.6, 187.4, 1650.1), 0 objet(s) deja autour
+[botw-coop] butin : ennemi 28df41f2 tue chez nous en (-1199.5, 187.5, 1641.0), 1 objet(s) deja autour
+[botw-coop] butin : Weapon_Bow_004 pres de l'ennemi 8fd10ead, surveille pour partage
+[botw-coop] butin : Weapon_Bow_004 pres de l'ennemi df1c9f1e, surveille pour partage
+[botw-coop] objet au sol : Weapon_Bow_004 (valeur 1600, bonus 0/0) lache en (-1225.0, 193.0, 1670.9), partage n.1, partenaire a 42.8 m
+[botw-coop] butin : Item_Enemy_00 pres de l'ennemi e9519e32, surveille pour partage
+[botw-coop] butin : Item_Enemy_00 pres de l'ennemi df1c9f1e, surveille pour partage
+[botw-coop] butin : Item_Enemy_00 pres de l'ennemi 8fd10ead, surveille pour partage
+[botw-coop] butin : Item_Enemy_01 pres de l'ennemi 8fd10ead, surveille pour partage
+[botw-coop] butin : Item_Enemy_00 pres de l'ennemi 28df41f2, surveille pour partage
+[botw-coop] objet au sol : Weapon_Bow_004 (valeur 1600, bonus 0/0) lache en (-1209.9, 195.4, 1608.6), partage n.2, partenaire a 35.5 m
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1198.7, 187.6, 1641.0), partage n.3, partenaire a 4.8 m
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1224.3, 193.2, 1670.1), partage n.4, partenaire a 41.8 m
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1200.9, 187.6, 1651.3), partage n.5, partenaire a 11.6 m
+[botw-coop] objet au sol : Item_Enemy_01 (valeur 1, bonus 0/0) lache en (-1224.0, 193.2, 1669.7), partage n.6, partenaire a 41.3 m
+[botw-coop] objet au sol : Item_Enemy_00 (valeur 1, bonus 0/0) lache en (-1210.6, 195.5, 1608.1), partage n.7, partenaire a 36.2 m
+[botw-coop] butin : ennemi df1c9f1e, 2 objet(s) surveille(s) pour partage
+[botw-coop] butin : ennemi 8fd10ead, 3 objet(s) surveille(s) pour partage
+[botw-coop] butin : ennemi e9519e32, 1 objet(s) surveille(s) pour partage
+[botw-coop] butin : ennemi 28df41f2, 1 objet(s) surveille(s) pour partage
+[botw-coop] objet au sol : Item_Enemy_00 ramasse par le joueur 2 -> notre copie retiree
+--- r8 J2 ---
+[botw-coop] objet au sol : Item_Enemy_00 (n.3 du joueur 1) ramasse ici, a 1.9 m, inventaire 1 -> 2 -> annonce
+[botw-coop] messages : "Joueur 4 a rejoint la partie"
+--- r8 J3 ---
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(-1195.54, 186.87, 1643.05) pos=(-1195.55, 186.87, 1643.05) avant=(-0.88, -0.48) | ecritures=2244 interpolees=2234 figees=12 pas max=0.260 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(-1199.81, 186.87, 1641.45) pos=(-1199.82, 186.87, 1641.44) avant=(-0.34, 0.94) | ecritures=2394 interpolees=2384 figees=12 pas max=0.076 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(-1197.52, 186.87, 1637.47) pos=(-1197.46, 186.87, 1637.46) avant=(0.99, 0.15) | ecritures=2544 interpolees=2534 figees=12 pas max=0.178 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(-1194.00, 186.87, 1640.46) pos=(-1194.00, 186.87, 1640.53) avant=(-0.04, -1.00) | ecritures=2694 interpolees=2681 figees=15 pas max=0.2
+--- r8 J1 ---
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(-1195.42, 186.87, 1637.87) pos=(-1195.40, 186.87, 1637.88) avant=(0.85, -0.53) | ecritures=1864 interpolees=2062 figees=9 pas max=0.264 m | deplace par le jeu=0
+[botw-coop] acteur distant (place 2) : vivant etat=1 lu=(-1194.80, 186.87, 1642.46) pos=(-1194.80, 186.87, 1642.46) avant=(-0.68, -0.73) | ecritures=2014 interpolees=2212 figees=9 pas max=0.178 m | deplace par le jeu=0
+# r7 J1 : 0 ligne(s) d'erreur GPU (Unimplemented engine / memory_manager / Assertion)
+# r7 J2 : 0 ligne(s) d'erreur GPU (Unimplemented engine / memory_manager / Assertion)
+# r7 J3 : 0 ligne(s) d'erreur GPU (Unimplemented engine / memory_manager / Assertion)

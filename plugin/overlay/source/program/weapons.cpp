@@ -177,6 +177,26 @@ namespace coop::weapons {
         };
         LetGo s_LetGo[Slots];
         int s_GiftLogs = 0;
+        /* Butin non partage (partenaires trop loin) : la surveillance du butin ne le reprend pas. Sans cela, l'objet
+           revenait comme « nouveau » au releve suivant, sans fin (essai r5 : 6 objets a 160 m des partenaires). */
+        constexpr int LootDeclinedSlots = 16;
+        std::uintptr_t s_LootDeclined[LootDeclinedSlots] = {};
+        int s_LootDeclinedNext = 0;
+        bool LootDeclined(std::uintptr_t actor) {
+            for (const std::uintptr_t a : s_LootDeclined)
+                if (a != 0 && a == actor)
+                    return true;
+            return false;
+        }
+        /* Case de butin videe sans partage (trop loin, disparu, delai) : l'objet ne revient pas comme nouveau
+           (essai r6 : croc en cours de suppression, etat 3, repris a chaque releve). */
+        void ForgetLetGo(LetGo& lg) {
+            if (lg.m_Loot != 0 && lg.m_Actor != 0 && !LootDeclined(lg.m_Actor)) {
+                s_LootDeclined[s_LootDeclinedNext] = lg.m_Actor;
+                s_LootDeclinedNext = (s_LootDeclinedNext + 1) % LootDeclinedSlots;
+            }
+            lg = LetGo {};
+        }
 
         /*
          * Bonus des armes : l'acteur lache ne dit pas ou il le garde (botw-coop non plus,
@@ -814,14 +834,14 @@ namespace coop::weapons {
                     continue;
                 if (++lg.m_Scans > LetGoScans || !coop::game::IsActorListed(lg.m_Actor) || coop::game::GetActorState(lg.m_Actor) == 3
                     || std::strcmp(coop::game::GetActorName(lg.m_Actor), lg.m_Name) != 0) {
-                    lg = LetGo {};
+                    ForgetLetGo(lg);
                     continue;
                 }
                 float m[12], rel[12];
                 coop::game::GetActorMtx(lg.m_Actor, m);
                 Relative(link, m, rel);
                 if (IsWornRel(rel)) { /* revenue sur Link (ramassee, ou arme maniee) */
-                    lg = LetGo {};
+                    ForgetLetGo(lg);
                     continue;
                 }
                 const float mx = m[3] - lg.m_Pos[0], my = m[7] - lg.m_Pos[1], mz = m[11] - lg.m_Pos[2];
@@ -850,7 +870,7 @@ namespace coop::weapons {
                     if (s_DropLogs++ < 40)
                         Logging.Log("[botw-coop] objet au sol : %s lache a %.0f m du partenaire, non partage", lg.m_Name,
                             static_cast<double>(toPartner));
-                    lg = LetGo {};
+                    ForgetLetGo(lg);
                     continue;
                 }
                 Drop* d = FreeDrop();
@@ -916,6 +936,11 @@ namespace coop::weapons {
             bool m_Rebase = false;             /* l'ennemi a bouge : noter les objets deja autour de sa nouvelle place */
             std::uintptr_t m_Gone[8] = {};
             int m_GoneN = 0;
+            /* Armes deja retenues pour ce mort : l'arme tenue par l'ennemi est prise pendant la chute du corps,
+               puis le jeu la remplace par un autre acteur a 2 m (essai r7 : arc du garde partage deux fois). */
+            char m_WeaponName[4][48] = {};
+            float m_WeaponPos[4][3] = {};
+            int m_WeaponN = 0;
         };
         LootWatch s_Loot[LootWatches];
         int s_LootLogs = 0;
@@ -987,7 +1012,8 @@ namespace coop::weapons {
                 }
                 return false;
             }
-            if (!IsLootName(info.m_Name) || DropTracked(info.m_Actor) || IsPartnerDropCopy(info.m_Actor, info.m_Name))
+            if (!IsLootName(info.m_Name) || DropTracked(info.m_Actor) || IsPartnerDropCopy(info.m_Actor, info.m_Name)
+                || LootDeclined(info.m_Actor) || coop::game::GetActorState(info.m_Actor) == 3)
                 return false;
             for (int i = 0; i < s_LootWornN; i++)
                 if (s_LootWorn[i] == info.m_Actor)
@@ -1020,8 +1046,20 @@ namespace coop::weapons {
                         info.m_Name, w.m_Hash, deleted ? "" : ", retrait refuse");
                 return false;
             }
+            const bool weapon = std::strncmp(info.m_Name, "Weapon_", 7) == 0;
+            if (weapon)
+                for (int i = 0; i < w.m_WeaponN; i++) {
+                    const float dx = p[0] - w.m_WeaponPos[i][0], dy = p[1] - w.m_WeaponPos[i][1], dz = p[2] - w.m_WeaponPos[i][2];
+                    if (std::strcmp(w.m_WeaponName[i], info.m_Name) == 0 && dx * dx + dy * dy + dz * dz < 3.0f * 3.0f)
+                        return false;  /* la meme arme, sous un autre acteur */
+                }
             for (LetGo& lg : s_LetGo)
                 if (lg.m_Actor == 0) {
+                    if (weapon && w.m_WeaponN < 4) {
+                        std::strncpy(w.m_WeaponName[w.m_WeaponN], info.m_Name, sizeof(w.m_WeaponName[0]) - 1);
+                        std::memcpy(w.m_WeaponPos[w.m_WeaponN], p, sizeof(p));
+                        w.m_WeaponN++;
+                    }
                     lg = LetGo {};
                     lg.m_Actor = info.m_Actor;
                     std::strncpy(lg.m_Name, info.m_Name, sizeof(lg.m_Name) - 1);

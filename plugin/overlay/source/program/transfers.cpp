@@ -119,6 +119,7 @@ namespace coop::transfers {
             std::uint32_t m_ModFlags = 0;    /* equipement : bonus */
             std::int32_t m_ModValue = 0;
             int m_Target = 0;                /* donneur : destinataire choisi (0 : tout partenaire) */
+            int m_Giver = 0;                 /* receveur : numero de session du donneur (0 : inconnu) */
         };
         Entry s_Entries[MaxEntries];
         std::uint32_t s_Counter = 0;
@@ -537,6 +538,7 @@ namespace coop::transfers {
                 e->m_Role = Role::Receiver;
                 e->m_Step = Step::Offered;
                 e->m_OwnDeposit = profile != nullptr && std::strcmp(giver, profile) == 0;
+                e->m_Giver = giverPid;
                 e->m_SinceMs = coop::clock::NowMs();
                 Logging.Log("[botw-coop] transferts : %s en depot (joueur %d), offre %.8s", name, giverPid, id);
             } else if (std::sscanf(line, "TXA %39s %47s", id, word) == 2) {
@@ -679,10 +681,17 @@ namespace coop::transfers {
         if (Entry* offer = ledger ? FirstOffer(false) : nullptr) {
             if (std::strcmp(presented, offer->m_Id) != 0) {
                 std::memcpy(presented, offer->m_Id, sizeof(presented));
-                char msg[192];
+                char msg[288];
                 char what[128];
                 DescribeItem(what, sizeof(what), Label(offer->m_Name), offer->m_Count, offer->m_Value, offer->m_ModFlags, offer->m_ModValue);
-                std::snprintf(msg, sizeof(msg), "Offre : %s · L+R+A accepter, L+R+B refuser", what);
+                /* Pseudonyme du donneur s'il est en ligne (numero de session de l'offre) ; sinon l'offre seule. */
+                char who[112] = {};
+                if (offer->m_Giver > 0 && offer->m_Giver != coop::session::g_LocalId && PeerPresent(offer->m_Giver))
+                    coop::net_probe::DisplayNameOf(offer->m_Giver, who, sizeof(who));
+                if (who[0] != '\0')
+                    std::snprintf(msg, sizeof(msg), "Offre de %s : %s · L+R+A accepter, L+R+B refuser", who, what);
+                else
+                    std::snprintf(msg, sizeof(msg), "Offre : %s · L+R+A accepter, L+R+B refuser", what);
                 coop::notify::Post(msg);
             }
         } else {

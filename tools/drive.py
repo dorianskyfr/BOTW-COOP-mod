@@ -215,6 +215,7 @@ def main():
         elif op == "bring":
             # Essai combat : le plugin amene le Bokoblin le plus proche a 8 m devant le joueur (en z), au sol.
             p.pad(buttons=1 << 54, ms=300)
+            time.sleep(0.4)  # comme weaken : laisser une image lire la commande avant la suivante
             p.log("bring : Bokoblin le plus proche amene a 8 m")
         elif op == "goto_tp":
             # Essai : voyage du jeu vers le point de voyage le plus proche de (x, z) (metres, champs du stick).
@@ -238,6 +239,9 @@ def main():
             radius = int(float(args[0])) if args else 30
             zero = len(args) > 1 and args[1] == "0"
             p.pad(buttons=1 << 60, lx=radius, ly=-1 if zero else 0, ms=300)
+            # Le module ne garde que la derniere commande : sans attente, la suivante (actors...) l'ecrasait avant
+            # qu'une image la lise (essai r7, aucun ennemi affaibli).
+            time.sleep(0.4)
             p.log(f"weaken : ennemis a moins de {radius} m mis a {0 if zero else 1} point de vie")
         elif op == "chestnear":
             # Essai sans ecran : le plugin pose Link a 1,6 m du coffre (TBox_*) le plus proche, cote +Z (1) ou -Z (-1).
