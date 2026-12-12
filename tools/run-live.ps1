@@ -79,6 +79,20 @@ if ($relay.HasExited) { Write-Output 'LE RELAIS NE DEMARRE PAS (port 47800 deja 
 $ids = @($relay.Id)
 $gamePids = @()
 $n = 0
+# Liste blanche des drapeaux du banc : regeneree si elle est plus ancienne que ses regles ou que le catalogue.
+# (2026-12-12 : celle de build\deploy datait du 2026-11-20 et partageait 811 drapeaux exclus depuis,
+# dont les terminaux d'entree et de telechargement.) Le catalogue peut venir du depot principal (worktree).
+$sfOut = Join-Path $project 'build\deploy\romfs\botw-coop\sync-flags.bin'
+$gd = @((Join-Path $project 'build\gamedata'), (Join-Path $project '..\..\build\gamedata')) | Where-Object { Test-Path (Join-Path $_ 'flags.tsv') } | Select-Object -First 1
+if ($gd) {
+    $sources = @((Join-Path $PSScriptRoot 'build_sync_flags.py'), (Join-Path $gd 'flags.tsv'), (Join-Path $gd 'quest-local.tsv')) | Where-Object { Test-Path $_ }
+    $newest = ($sources | ForEach-Object { (Get-Item $_).LastWriteTime } | Measure-Object -Maximum).Maximum
+    if (-not (Test-Path $sfOut) -or (Get-Item $sfOut).LastWriteTime -lt $newest) {
+        & python -I (Join-Path $PSScriptRoot 'build_sync_flags.py') (Join-Path $gd 'flags.tsv') $sfOut | Out-Null
+        if ($LASTEXITCODE -ne 0) { Write-Output 'LISTE BLANCHE NON REGENEREE (build_sync_flags.py en echec)'; exit 1 }
+        Write-Output "liste blanche regeneree : $sfOut"
+    }
+}
 foreach ($d in @($Dir, $Dir2)) {
     if ($d -eq '') { continue }
     $n++
