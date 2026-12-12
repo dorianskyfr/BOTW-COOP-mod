@@ -32,6 +32,8 @@ Commandes :
   hour h [lune]            essai : fait avancer l'heure de la session a h (0..360), meme jour ;
                            lune = minuteur de lune de sang annonce (2520 = 7 jours)
   clear [n]                ferme tutoriels et messages (B) jusqu'a ce que Link bouge (n essais, 15)
+  trunk top|up N|down N    commande de Creature divine depuis la carte native (trompe de Ruta) ;
+                           affiche le dernier angle de rotation du journal du jeu
   wait s
 """
 import json
@@ -55,6 +57,19 @@ def combo(name):
     for part in name.split("+"):
         value |= BUTTONS[part]
     return value
+
+
+def last_rotation(game_log, tail=400_000):
+    """Derniere ligne « rotation : ... -> X degres » du journal du jeu (angle de la Creature divine)."""
+    if not game_log or not os.path.exists(game_log):
+        return None
+    with open(game_log, "rb") as f:
+        f.seek(max(0, os.path.getsize(game_log) - tail))
+        lines = f.read().decode("utf-8", "replace").splitlines()
+    for line in reversed(lines):
+        if "rotation :" in line and "degres" in line:
+            return line.split("rotation :", 1)[1].strip()
+    return None
 
 
 def main():
@@ -334,6 +349,31 @@ def main():
                 time.sleep(2.0)
             else:
                 p.log(f"clear : Link ne bouge toujours pas apres {tries} appuis sur B")
+        elif op == "trunk":
+            # Commande d'une Creature divine depuis la carte native (trompe de Ruta, essai ruta20 du 2026-12-10) :
+            # MOINS ouvre la carte de la Creature, HAUT/BAS deplacent le cran, A valide (animation de 5 a 6 s),
+            # B ferme. Releve ruta20 : cran du haut = -150 degres (79030d33), deux crans plus bas = -125.
+            if not args or args[0] not in ("top", "up", "down"):
+                raise SystemExit("trunk top | trunk up N | trunk down N")
+            key = "DOWN" if args[0] == "down" else "UP"
+            n = 9 if args[0] == "top" else int(args[1]) if len(args) > 1 else 1
+            if not 1 <= n <= 9:
+                raise SystemExit("trunk : 1 a 9 crans")
+            p.press(BUTTONS["MINUS"], times=1, gap=3.0, name="MINUS")
+            p.press(BUTTONS[key], times=n, gap=0.4 if args[0] == "top" else 0.8, name=key)
+            p.press(BUTTONS["A"], times=1, gap=6.0, name="A")
+            p.press(BUTTONS["B"], times=1, gap=1.5, name="B")
+            # Le journal d'Eden arrive avec plusieurs secondes de retard (essai tr1 : rien apres 2 s,
+            # -146,5 degres apres 12 s) : attendre deux lectures identiques, 30 s au plus.
+            game_log = getattr(p, "game_log", None) or os.path.join(runs, f"{name}_game.txt")
+            angle, end = None, time.time() + 30
+            while time.time() < end:
+                time.sleep(3.0)
+                now = last_rotation(game_log)
+                if now is not None and now == angle:
+                    break
+                angle = now
+            p.log(f"trunk {' '.join(args)} : {angle or 'aucun angle de rotation dans le journal du jeu'}")
         elif op == "wait":
             time.sleep(float(args[0]))
         else:
