@@ -35,6 +35,9 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `medoh-couloir-ouvert` | medoh | interieur | prepared | oui | Medoh, premier œil de Malice détruit par J2 |
 | `medoh-entree-apres-canons` | medoh | interieur | prepared | oui | Vah Medoh après le vol et les quatre canons |
 | `medoh-cinq-terminaux` | medoh | avant-boss | prepared | non | Medoh, cinq terminaux actives (J1 : B, D, E ; J2 : C, A) |
+| `medoh-fleau-arc` | medoh | avant-boss | prepared | non | Medoh, avant Windblight, arc multiple et carquois |
+| `medoh-fleau-vaincu` | medoh | avant-boss | prepared | oui | Medoh, Fleau du Vent vaincu par chacun (dernier coup individuel), avant receptacle et activation finale |
+| `medoh-liberee` | medoh | apres-liberation | prepared | oui | Medoh liberee par chacun (activation finale et scene de Revali individuelles), Village Piaf |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
@@ -430,6 +433,43 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/B-2 [-3800.25, 267.35, -2314.58], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1200 (equipe), NormalArrow 52 (equipe), ElectricArrow 20, BombArrow_A 40, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-12 : mdh12b, rechargement des deux sauvegardes manuelles d’origine de 19 h 24. Les deux dialogues de Teba reprennent aux consignes du combat. ([preuve](evidence/2026-12-12_medoh-epreuve-teba_eden.jpg))
+
+## medoh-fleau-arc
+
+- Medoh, avant Windblight, arc multiple et carquois (prepared, medoh, avant-boss), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Depuis medoh-cinq-terminaux : arc Lynel x3, 200 fleches normales, 30 explosives, bouclier ajoutes a la main (comme ruta-ombre-arc). Aucun PV, coeur, drapeau ou terminal modifie.
+- **J1** : source `build/checkpoints/medoh-cinq-terminaux/j1/01007EF00011E000/coop/0` (SHA-256 `d15f02798af82289...`), copie SHA-256 `45e68bea55f87f3378664e214875b38e0cb0b9e166e7067cc2d78985c7d19b44`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 300, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 251 (equipe), ElectricArrow 1, BombArrow_A 62, Weapon_Shield_003 2000, Weapon_Shield_002 2000, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow_A:30 Weapon_Shield_003:2300:e.
+- **J2** : source `build/checkpoints/medoh-cinq-terminaux/j2/01007EF00011E000/coop/0` (SHA-256 `5515bf0920dd1831...`), copie SHA-256 `353da5ff3f337cee21fc25c7e34ef80421238ad2396022035bc8f145747063ea`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 8/16 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 200, Weapon_Bow_033 2000 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 252 (equipe), ElectricArrow 20, BombArrow_A 60, Weapon_Shield_002 2000, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Bow_033:2000:e Weapon_Bow_033:2000 Weapon_Bow_033:2000 NormalArrow:200:e BombArrow_A:30 Weapon_Shield_003:2300:e.
+
+## medoh-fleau-vaincu
+
+- Medoh, Fleau du Vent vaincu par chacun (dernier coup individuel), avant receptacle et activation finale (prepared, medoh, avant-boss), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes manuelles coop/2 de mdh13 (11:06) apres le combat avec equipement prepare ; Link reapparait a l'entree de la Creature
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `91cdc30546b54814...`), copie SHA-256 `91cdc30546b54814a1ee376e180530f22e3a343d16868aae0b22e90e6caa15ef`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 300, Weapon_Bow_033 1600 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 247 (equipe), ElectricArrow 1, BombArrow_A 62, Weapon_Shield_003 2000, Weapon_Shield_002 2000, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `1c6554badb2ba3a0...`), copie SHA-256 `1c6554badb2ba3a09980e1aa152172c35521e840817310625fb17f6940ec37bf`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 200, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 232 (equipe), ElectricArrow 20, BombArrow_A 60, Weapon_Shield_002 2000, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x9, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-13 : repris en mdh14 : receptacles et activations finales individuelles ([preuve](evidence/2026-12-13_medoh-liberation-rafale-rechargement_eden.log))
+
+## medoh-liberee
+
+- Medoh liberee par chacun (activation finale et scene de Revali individuelles), Village Piaf (prepared, medoh, apres-liberation), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes manuelles de mdh14 apres liberation ; rechargees et Rafale utilisee par les deux en mdh15
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `01ef64a404ad0ea7...`), copie SHA-256 `01ef64a404ad0ea702df7cb251010af48a6e005b6a10198d9363758f137a8e17`.
+  Carte MainField/B-3 [-3589.79, 317.95, -1802.25], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 300, Weapon_Bow_033 1600 (equipe), Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 247 (equipe), ElectricArrow 1, BombArrow_A 62, Weapon_Shield_003 2000, Weapon_Shield_002 2000, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `4a496636bfd69df1...`), copie SHA-256 `4a496636bfd69df1847485828fc2c7f8d1232f1230e8a2fef3920b608da06de3`.
+  Carte MainField/B-3 [-3589.79, 317.95, -1802.25], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 200, Weapon_Bow_033 2000, Weapon_Bow_033 2000, NormalArrow 232 (equipe), ElectricArrow 20, BombArrow_A 60, Weapon_Shield_002 2000, Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x9, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-13 : rechargement des deux Eden (mdh15), Rafale utilisee par J1 et J2 ([preuve](evidence/2026-12-13_medoh-liberation-rafale-rechargement_eden.log))
 
 ## medoh-rencontre-teba
 

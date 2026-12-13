@@ -1,0 +1,68 @@
+# Vah Medoh : liberation individuelle, Rafale de Revali, rechargement (2026-12-13)
+# Extraits des journaux Eden (meme PC, deux instances, relais local). Positions aidees par drive.py.
+
+== mdh14 J1 (Eden t_rr12_1) ==
+[botw-coop] evenement demande : Demo025_0 / Demo025_0 -> accepte
+[botw-coop] evenement demande : Demo002_0 / Demo002_1 -> accepte
+[botw-coop] cinematique : Demo002_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo002_0)
+[botw-coop] acteur distant : de nouveau affiche apres 623 images (dernier evenement Demo002_0)
+[botw-coop] acteur distant : de nouveau affiche apres 656 images (dernier evenement Demo002_0)
+[botw-coop] evenement demande : Demo044_0 / ClearRemainsWind -> accepte
+[botw-coop] drapeau change : n.9622 hachage=39d2bcdf 0 -> 1 (envoye)
+[botw-coop] evenement demande : ClearRemains / Rito -> accepte
+[botw-coop] acteur distant : masque (evenement local, dernier demande ClearRemains)
+[botw-coop] coop: moi=J1 connecte en jeu pos=(-3589.79, 317.96, -1802.25) avant=(-1.00, -0.04) envois=2793 | distant=J2 actif=1 pos=(-1.50, 30.66, 20.88) avant=(-0.97, -0.21) recus=2725
+[botw-coop] coop: moi=J1 connecte en jeu pos=(-3589.79, 317.96, -1802.25) avant=(-1.00, -0.04) envois=2843 | distant=J2 actif=1 pos=(-1.29, 17.75, 20.77) avant=(0.91, -0.40) recus=2775
+[botw-coop] drapeau change : n.890 hachage=0559e0a4 0 -> 1
+[botw-coop] evenement demande : RitoSongMystery / Ready_Npc_HighMountain012_Near -> accepte
+[botw-coop] evenement demande : RitoSongMystery / Ready_Npc_HighMountain012_Near -> accepte
+
+== mdh14 J2 (Eden t_rr12_2) ==
+[botw-coop] evenement demande : Demo025_0 / Demo025_0 -> accepte
+[botw-coop] evenement demande : Demo002_0 / Demo002_1 -> accepte
+[botw-coop] cinematique : Demo002_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo002_0)
+[botw-coop] acteur distant : de nouveau affiche apres 666 images (dernier evenement Demo002_0)
+[botw-coop] drapeau recu : liberation 39d2bcdf mise en attente (joueur dans MainFieldDungeon/RemainsWind)
+[botw-coop] acteur distant : de nouveau affiche apres 19 images (dernier evenement Demo002_0)
+[botw-coop] evenement demande : Demo044_0 / ClearRemainsWind -> accepte
+[botw-coop] drapeau change : n.9622 hachage=39d2bcdf 0 -> 1 (envoye)
+[botw-coop] drapeau recu : liberation 39d2bcdf appliquee a la sortie de MainFieldDungeon/RemainsWind
+[botw-coop] evenement demande : ClearRemains / Rito -> accepte
+[botw-coop] acteur distant : masque (evenement local, dernier demande ClearRemains)
+[botw-coop] coop: moi=J2 connecte en jeu pos=(-3589.79, 317.96, -1802.25) avant=(-1.00, -0.04) envois=3176 | distant=J1 actif=1 pos=(-3589.79, 317.96, -1802.26) avant=(-1.00, -0.04) recus=3327
+[botw-coop] coop: moi=J2 connecte en jeu pos=(-3589.79, 317.96, -1802.25) avant=(-1.00, -0.04) envois=3226 | distant=J1 actif=1 pos=(-3589.79, 317.96, -1802.26) avant=(-1.00, -0.04) recus=3377
+[botw-coop] drapeau change : n.890 hachage=0559e0a4 0 -> 1
+[botw-coop] evenement demande : RitoSongMystery / Ready_Npc_HighMountain012_Near -> accepte
+[botw-coop] evenement demande : RitoSongMystery / Ready_Npc_HighMountain012_Near -> accepte
+
+== mdh15 J1 apres rechargement ==
+[botw-coop] coop: moi=J1 connecte en jeu pos=(-3589.79, 317.95, -1802.25) avant=(-1.00, -0.04) envois=9 | distant=J0 actif=0 pos=(0.00, 0.00, 0.00) avant=(0.00, 1.00) recus=0
+[botw-coop] evenement demande : Demo025_0 / Demo025_0 -> accepte
+[botw-coop] coop: moi=J1 connecte en jeu pos=(-3589.79, 317.96, -1802.25) avant=(-1.00, -0.04) envois=59 | distant=J0 actif=0 pos=(0.00, 0.00, 0.00) avant=(0.00, 1.00) recus=0
+[botw-coop] evenement demande : RitoSongMystery / Ready_Npc_HighMountain012_Near -> accepte
+[botw-coop] evenement demande : Demo048_0 / Demo048_0 -> accepte
+
+== mdh15 J2 apres rechargement ==
+[botw-coop] coop: moi=J2 connecte en jeu pos=(-3589.79, 317.95, -1802.25) avant=(0.00, 0.00) envois=0 | distant=J1 actif=1 pos=(-3589.79, 317.96, -1802.26) avant=(-1.00, -0.04) recus=141
+[botw-coop] coop: moi=J2 connecte en jeu pos=(-3589.79, 317.96, -1802.25) avant=(-1.00, -0.04) envois=37 | distant=J1 actif=1 pos=(-3589.79, 317.96, -1802.26) avant=(-1.00, -0.04) recus=193
+[botw-coop] evenement demande : Demo025_0 / Demo025_0 -> accepte
+[botw-coop] evenement demande : RitoSongMystery / Ready_Npc_HighMountain012_Near -> accepte
+
+== Sauvegardes manuelles apres liberation (J1 coop/2 11:39:55, J2 coop/1 11:40:36), beast_progress --after-clear ==
+J1 réceptacle et don confirmés, un exemplaire de Obj_HeroSoul_Rito
+J1 socle=1 carte=1 restants=0 actifs=(260772032, 346006798, 646222239, 2384676482, 3082533551) accès=1 libération=1 pouvoir=1
+J2 réceptacle et don confirmés, un exemplaire de Obj_HeroSoul_Rito
+J2 socle=1 carte=1 restants=0 actifs=(260772032, 346006798, 646222239, 2384676482, 3082533551) accès=1 libération=1 pouvoir=1
+1:2 Die_PGanonWind=[1] IsPlayed_Demo118_0=[1] MainFieldDungeon_Obj_HeartUtuwa_A_01_2805247992=[1] MaxHartValue=[20] Clear_RemainsWind=[1] IsPlayed_Demo119_0=[1]
+2:1 Die_PGanonWind=[1] IsPlayed_Demo118_0=[1] MainFieldDungeon_Obj_HeartUtuwa_A_01_2805247992=[1] MaxHartValue=[20] Clear_RemainsWind=[1] IsPlayed_Demo119_0=[1]
+
+== Rafale de Revali (drive.py hold X 2.5 puis position 1,2 s apres) ==
+mdh14 J1 : 317.96 -> 360.23 (HUD Rafale x2 ensuite)
+mdh14 J2 : aucune montee (4 essais, saut simple X normal) ; HUD sans icone de Rafale alors que la sauvegarde a Obj_HeroSoul_Rito equipe
+mdh15 (apres arret et relance des deux Eden, chargement des sauvegardes ci-dessus) : HUD J2 Rafale x3
+mdh15 J2 : 317.96 -> 360.22 ; mdh15 J1 : 317.96 -> 360.28
+
+== Plantage mdh13 (avant correctif) ==
+mdh13 J1 : eden.exe APPCRASH c0000005 decalage 0x7868f7 a 11:17, pendant la scene ClearRemains/Rito (plantage de l emulateur, sauvegarde de liberation non ecrite)
