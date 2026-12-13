@@ -109,6 +109,20 @@ namespace coop::flags {
                 Crc32("IsGet_App_ElectricRelic"), Crc32("Clear_RemainsElectric") },
         };
 
+        /*
+         * Liberation recue pendant que le joueur local est encore dans la meme Creature (essai mdh13) : appliquee
+         * des qu'il en sort. Sinon son unite centrale passe a l'etat libere et il ne peut plus faire lui-meme
+         * l'activation finale (scene du Prodige, sortie de la Creature) ; la competence arrivait par GiveReward.
+         */
+        std::uint32_t s_HeldClear[std::size(BeastMaps)] = {};
+
+        int ClearedBeastIndex(std::uint32_t hash) {
+            for (int i = 0; i < static_cast<int>(std::size(BeastMaps)); i++)
+                if (BeastMaps[i].m_Cleared == hash)
+                    return i;
+            return -1;
+        }
+
         /* Chaque Fléau a le même placement dans les deux variantes de sa carte. */
         struct BeastBoss {
             const char* m_Scene;
@@ -1330,8 +1344,30 @@ namespace coop::flags {
             }
 
             /* Drapeaux recus de l'autre joueur : mise a 1 seulement, jamais de remise a 0. */
+            const auto stageNow = coop::game::ReadLoadedStage();
+            Change replay[std::size(BeastMaps)] {};
+            int replayCount = 0;
+            if (s_HaveSnapshot && inGame && stageNow.m_Revision != 0)
+                for (int b = 0; b < static_cast<int>(std::size(BeastMaps)); b++)
+                    if (s_HeldClear[b] != 0 && std::strcmp(stageNow.m_Key, BeastMaps[b].m_Scene) != 0) {
+                        Logging.Log("[botw-coop] drapeau recu : liberation %08x appliquee a la sortie de %s",
+                            s_HeldClear[b], BeastMaps[b].m_Scene);
+                        replay[replayCount++] = Change { s_HeldClear[b], Change_Set };
+                        s_HeldClear[b] = 0;
+                    }
             Change in {};
-            for (int n = 0; n < 256 && s_HaveSnapshot && inGame && g_Incoming.Pop(in); n++) {
+            for (int n = 0; n < 256 && s_HaveSnapshot && inGame
+                    && (n < replayCount ? (in = replay[n], true) : g_Incoming.Pop(in)); n++) {
+                if (n >= replayCount && in.m_Value == Change_Set) {
+                    const int b = ClearedBeastIndex(in.m_Hash);
+                    if (b >= 0 && stageNow.m_Revision != 0 && std::strcmp(stageNow.m_Key, BeastMaps[b].m_Scene) == 0) {
+                        if (s_HeldClear[b] == 0)
+                            Logging.Log("[botw-coop] drapeau recu : liberation %08x mise en attente (joueur dans %s)",
+                                in.m_Hash, BeastMaps[b].m_Scene);
+                        s_HeldClear[b] = in.m_Hash;
+                        continue;
+                    }
+                }
                 std::uintptr_t flag = 0;
                 const int idx = FindByHash(bools, in.m_Hash, flag);
                 std::uint8_t cur = 0xff;
