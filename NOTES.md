@@ -1,5 +1,9 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Escorte de Yunobo — fenêtre de départ
+
+Le pilote imposait par défaut une abscisse supérieure à 20 m et inférieure à 12 m. Le journal rdn7_escort1.log contient deux départs réussis à 1,5 et 1,6 m. Les nouveaux réglages du premier trajet utilisent 1 à 12 m et l’abri (2353,6 / −2332,1). Le mode --dry n’envoie plus de commandes de manette. Après une perte de cible, attendre deux observations avant toute décision.
+
 ## Rudania — canon de Yunobo au pont d’Ordinn, rdn6 (2026-12-13)
 
 - Fait : le canon `FldObj_GoronCannon_YunBo` (2162 ; 634,8 ; −2285,36) a un lacet initial de 95°. Un coup verrouillé (ZL+Y) sur le levier le fait tourner de +45°, à 140° : il vise alors le pont. Le levier passe de (2153,2 ; −2283,3) à (2157,87 ; −2277,72) et emporte le joueur sur sa plateforme.
