@@ -1,5 +1,7 @@
 # NOTES — faits, hypothèses, inconnues
 
+**13 décembre — rotations.** Correctif duo 6a75deb porté sur v8. Les commandes locales et les nouvelles cibles annulent les états différés de la partie concernée. Module de production compilé depuis l’index sans les travaux v9. Pas encore essayé en jeu. SHA-256 de subsdk9 `71e94750439afc1453a2b0ae21f54b4b8f45ca918a97fdf3be9274b6857c8b78`. Sur cet instantané, `drop_four_tests` (3), `encounter_four_tests` (9) et `player_limit_tests` (32) passent sur sockets locales avec clients simulés.
+
 Dernière mise à jour : 2026-11-10 (session 1, Phase 0 en cours).
 Convention : **[V]** vérifié (source citée ou test fait), **[S]** supposé, **[?]** inconnu.
 

@@ -1,5 +1,7 @@
 # PROGRESS
 
+**13 décembre — rotations.** Correctif duo 6a75deb porté sur v8. Les commandes locales et les nouvelles cibles annulent les états différés de la partie concernée. Module de production compilé depuis l’index sans les travaux v9. Pas encore essayé en jeu.
+
 Les jalons indiquent le dernier contrôle réalisé : non commencé, implémenté, compilé, testé automatiquement, vérifié en jeu ou entièrement validé. Les entrées historiques conservent leur état et précisent la preuve disponible.
 Dernière mise à jour le 2026-12-12. L’étude du projet `botw-coop` est dans `docs/AUDIT_REFERENCE_BOTW_COOP.md`. Détails et sources dans `NOTES.md`, preuves dans `docs/evidence/`.
 

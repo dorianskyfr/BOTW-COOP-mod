@@ -1,4 +1,5 @@
 #include "beast_rotate.hpp"
+#include "rotation_pending.hpp"
 
 #include "clock.hpp"
 #include "config.hpp"
@@ -147,8 +148,7 @@ namespace coop::beast_rotate {
             std::uint32_t m_Hash = 0;
             int m_Beast = -1;          /* indice dans Beasts, -1 si pas de drapeaux d'etat connus */
             int m_Mask = -1;           /* nos drapeaux d'etat (fil du jeu, OnFrame) */
-            int m_PendingMask = -1;    /* drapeaux recus a poser (angle atteint) */
-            int m_PendingQuarter = -1; /* Naboris : compteur de tablette a poser (angle atteint sur un quart de tour) */
+            PendingRotation m_Pending{};
             std::uintptr_t m_Action = 0; /* nouvelle action (entree dans la Creature, attente <-> rotation) : on repart de son angle */
             bool m_Seen = false;
             float m_LastSeen = 0;      /* angle a la fin du dernier appel (apres notre ecriture eventuelle) */
@@ -380,8 +380,11 @@ namespace coop::beast_rotate {
                 }
                 /* Le partenaire a donne un angle plus recent que le notre : nous ne le renvoyons plus (sinon, hors
                    de la Creature, nous continuions a renvoyer notre ancien angle). */
-                if (e != nullptr && e->m_OwnMove == 0)
+                if (e != nullptr && e->m_OwnMove == 0) {
                     e->m_Mine = false;
+                    // Une autre destination peut arriver avant la mise a jour des drapeaux (15 images).
+                    e->m_Pending.OnTarget(std::fabs(AngleDiff(in.m_Angle, e->m_LastSeen)) <= Epsilon, in.m_Mask);
+                }
                 Target* t = FindTarget(in.m_Hash, true);
                 t->m_Angle = in.m_Angle;
                 t->m_From = in.m_From;
@@ -474,7 +477,7 @@ namespace coop::beast_rotate {
                 e->m_OwnMove = OwnMoveHold;
                 e->m_SinceOwn = 0;
                 e->m_Mine = true;
-                e->m_PendingQuarter = -1; /* notre commande fixe elle-meme le compteur de tablette (relecture Codex) */
+                e->m_Pending = {}; /* notre commande fixe les drapeaux et le compteur de tablette */
             }
             e->m_LastSeen = angle;
             if (e->m_Cooldown > 0)
@@ -503,7 +506,7 @@ namespace coop::beast_rotate {
             if (std::fabs(AngleDiff(t->m_Angle, angle)) <= Epsilon) {
                 /* Angle deja atteint : drapeaux d'etat de l'emetteur a poser s'ils different des notres. */
                 if (t->m_Mask >= 0 && e->m_Mask >= 0 && t->m_Mask != e->m_Mask)
-                    e->m_PendingMask = t->m_Mask;
+                    e->m_Pending.mask = t->m_Mask;
                 return;
             }
             if (!coop::game::IsWorldReady() || !coop::game::CanReadMemory(action + Action_Axis, 12))
@@ -549,7 +552,7 @@ namespace coop::beast_rotate {
                     const float k = std::nearbyint(t->m_Angle / quarter);
                     if (std::fabs(t->m_Angle - k * quarter) < 0.01f) {
                         const int ki = static_cast<int>(k);
-                        e->m_PendingQuarter = ((-ki) % 4 + 4) % 4;
+                        e->m_Pending.quarter = ((-ki) % 4 + 4) % 4;
                     }
                 }
                 e->m_Applied = 0;
@@ -728,19 +731,19 @@ namespace coop::beast_rotate {
                 if (e.m_Hash == 0 || e.m_Beast < 0)
                     continue;
                 const Beast& b = Beasts[e.m_Beast];
-                if (e.m_PendingMask >= 0) {
+                if (e.m_Pending.mask >= 0) {
                     int done = 0;
                     for (int i = 0; i < b.m_Count; i++)
-                        done += coop::flags::SetLocalState(b.m_Flags[i], (e.m_PendingMask >> i) & 1) ? 1 : 0;
+                        done += coop::flags::SetLocalState(b.m_Flags[i], (e.m_Pending.mask >> i) & 1) ? 1 : 0;
                     if (s_Logs++ < 200)
                         Logging.Log("[botw-coop] rotation : drapeaux d'etat %s recopies (masque %x -> %x, %d/%d)", b.m_Suffix, e.m_Mask,
-                            e.m_PendingMask, done, b.m_Count);
-                    e.m_PendingMask = -1;
+                            e.m_Pending.mask, done, b.m_Count);
+                    e.m_Pending.mask = -1;
                 }
                 /* Naboris : compteur de quarts de tour de la tablette (voir Beast::m_Part), dans le fil du jeu. */
-                if (e.m_PendingQuarter >= 0 && (e.m_OwnMove > 0 || e.m_Mine))
-                    e.m_PendingQuarter = -1; /* commande locale entre-temps : elle fait foi */
-                if (e.m_PendingQuarter >= 0 && b.m_Part >= 0) {
+                if (e.m_Pending.quarter >= 0 && (e.m_OwnMove > 0 || e.m_Mine))
+                    e.m_Pending.quarter = -1; /* commande locale entre-temps : elle fait foi */
+                if (e.m_Pending.quarter >= 0 && b.m_Part >= 0) {
                     constexpr std::uintptr_t UiPtr = 0x1e17020, UiDrumQuarter = 0xd54;
                     const std::uintptr_t uiSlot = Base() + UiPtr;
                     const std::uintptr_t ui = coop::game::CanReadMemory(uiSlot, 8) ? *reinterpret_cast<const std::uintptr_t*>(uiSlot) : 0;
@@ -749,16 +752,16 @@ namespace coop::beast_rotate {
                         auto* p = reinterpret_cast<std::int32_t*>(q);
                         const std::int32_t old = *p;
                         if (old >= 0 && old <= 3) {
-                            *p = e.m_PendingQuarter;
+                            *p = e.m_Pending.quarter;
                             static const int CodeOfQuarter[4] = { 0, 3, 2, 1 };
-                            s_PendingIaCode[b.m_Part].store(CodeOfQuarter[e.m_PendingQuarter]);
+                            s_PendingIaCode[b.m_Part].store(CodeOfQuarter[e.m_Pending.quarter]);
                             if (s_Logs++ < 200)
-                                Logging.Log("[botw-coop] rotation : tablette, tambour %d : quart de tour %d -> %d", b.m_Part, old, e.m_PendingQuarter);
+                                Logging.Log("[botw-coop] rotation : tablette, tambour %d : quart de tour %d -> %d", b.m_Part, old, e.m_Pending.quarter);
                         } else if (s_Logs++ < 200) {
                             Logging.Log("[botw-coop] rotation : tablette, tambour %d : valeur inattendue %d, non modifiee", b.m_Part, old);
                         }
                     }
-                    e.m_PendingQuarter = -1;
+                    e.m_Pending.quarter = -1;
                 }
                 int mask = 0;
                 for (int i = 0; i < b.m_Count; i++) {

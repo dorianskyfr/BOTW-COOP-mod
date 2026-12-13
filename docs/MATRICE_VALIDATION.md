@@ -1,5 +1,7 @@
 # Matrice de validation
 
+Rotations différées, 13 décembre · production v8 compilée. Aucun nouveau critère en jeu. Les tests de relais utilisent des clients simulés.
+
 État au 2026-12-12. Cette page résume ; les preuves sont dans `NOTES.md`, `PROGRESS.md` et `docs/evidence/`. Elle ne remplace pas un essai.
 
 Niveaux, du plus faible au plus fort :
