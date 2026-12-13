@@ -1,0 +1,29 @@
+rdn2 — profils préparés, trajet assisté, dialogues par commandes du jeu.
+
+J1 coop/0 SHA-256 a54186e92a3a6ca003412f279066cd7febc59a1f3053e3ad48efcaeaaa40295b
+[botw-coop] dialogue : TLINE J2 12880869/1 Fire_Relic:talk13, carte MainField valide
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Fire_Relic:talk13 (n.29, appelant main+0x6fafe4)
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Fire_Relic:talk153 (n.36, appelant main+0x6fafe4)
+[botw-coop] dialogue : TLINE J2 12880869/8 Fire_Relic:talk153, carte MainField valide
+[botw-coop] drapeau change : n.35471 hachage=d801d1b8 0 -> 1
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.3)
+Fire_Relic_Activated=1
+MainField_FldObj_BreakableRockDeathMT_A_01_895200412=1
+IsPlayed_Demo346_0=1
+Fire_Relic_Meet_StrageYunBo=1
+IsPlayed_Demo175_0=1
+Fire_Relic_Storage=1
+Fire_Relic_Bridge=0
+
+J2 coop/3 SHA-256 78f3a37016e9850a80f7aa421b8517de6c64f9d0de30dc566770265f7ff0d749
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Fire_Relic:talk13 (n.52, appelant main+0x6fafe4)
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Fire_Relic:talk153 (n.59, appelant main+0x6fafe4)
+[botw-coop] drapeau change : n.35471 hachage=d801d1b8 0 -> 1
+[botw-coop] sauvegardes : lecture du point 3 (lecture n.3)
+Fire_Relic_Activated=1
+MainField_FldObj_BreakableRockDeathMT_A_01_895200412=1
+IsPlayed_Demo346_0=1
+Fire_Relic_Meet_StrageYunBo=1
+IsPlayed_Demo175_0=1
+Fire_Relic_Storage=1
+Fire_Relic_Bridge=0

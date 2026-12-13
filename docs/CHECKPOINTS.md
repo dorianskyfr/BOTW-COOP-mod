@@ -42,6 +42,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
 | `rudania-apres-bludo` | rudania | avant-approche | prepared | non | Cite goron, apres le dialogue de Bludo (Fire_Relic_Activated chez chacun) |
 | `rudania-apres-yunobo` | rudania | avant-approche | prepared | oui | Mine du nord après la rencontre de Yunobo |
+| `rudania-sortie-hangar` | rudania | avant-approche | prepared | oui | Yunobo reparti vers la cité goron |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
 | `naboris-depart-equipe` | naboris | avant-quete | prepared | oui | Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare |
 | `chateau-saas-kosah-equipe` | chateau | avant-boss | prepared | oui | Chateau d'Hyrule, entree du sanctuaire interieur, inventaire de combat |
@@ -564,6 +565,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/G-3 [1652.0, 431.0, -1968.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Armor_011_Head:0:e Armor_011_Upper:0:e Armor_011_Lower:0:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent a la mine du Sud (1652; 430; -1968) en armure ignifugee, aucun feu, J2 garde 4 coeurs. Sans cette armure (ancien point retire), J2 brulait : docs/evidence/2026-12-07_checkpoint-rudania-sans-protection_j2-brule_eden.png. Horloges differentes entre instances (02:35 / 02:45). ([preuve](evidence/2026-12-07_checkpoint-rudania-depart-ignifuge_j2_eden.png))
+
+## rudania-sortie-hangar
+
+- Yunobo reparti vers la cité goron (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rdn2, trajets assistés, tenue ignifuge préparée. Chaque joueur a terminé le dialogue de Yunobo (Fire_Relic_Storage). Revenir auprès de Bludo.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `a54186e92a3a6ca0...`), copie SHA-256 `a54186e92a3a6ca003412f279066cd7febc59a1f3053e3ad48efcaeaaa40295b`.
+  Carte MainField/G-2 [1628.21, 555.09, -2912.77], coeurs 2/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `78f3a37016e9850a...`), copie SHA-256 `78f3a37016e9850a80f7aa421b8517de6c64f9d0de30dc566770265f7ff0d749`.
+  Carte MainField/G-2 [1628.21, 555.09, -2912.77], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-13 : rdn2, les deux sauvegardes rechargées replacent les joueurs dehors, étape Storage validée. ([preuve](evidence/2026-12-13_rudania-sortie_eden.jpg))
 
 ## ruta-apres-gardien-j1
 
