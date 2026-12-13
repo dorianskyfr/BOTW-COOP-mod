@@ -1,0 +1,87 @@
+rdn7, Eden dev, J2, équipement préparé, manette pilotée. J1 près du canon 2.
+Premier essai, paroi puis alerte et Game Over. Reprise automatique 2 depuis le titre de reprise.
+python -B tools/escort_yunobo.py rdn7 2 --walk-only --duration 35 --go 2267 -2377 2277 -2386 2286 -2392 2296 -2388 2304 -2381 2313 -2370 2325 -2359
+python -B tools/escort_yunobo.py rdn7 2 --duration 68
+Extraits rdn7_escort2.log puis rdn7_game2.txt
+   47.0s escorte : course : joueur (2378.6, 649.4, -2314.2), drone s=44.1 a 10.2 m (plan)
+   48.0s escorte : course : joueur (2378.7, 650.0, -2314.2), drone s=44.9 a 9.4 m (plan)
+   49.0s escorte : course : joueur (2378.7, 650.0, -2314.2), drone s=45.0 a 9.3 m (plan)
+   50.1s escorte : course : joueur (2378.7, 650.0, -2314.2), drone s=45.0 a 9.3 m (plan)
+   50.7s escorte : blocage a 6.6 m du point (2385.0, -2312.0), arret
+   50.7s escorte : fin en phase course
+--- demarrage 2026-12-13 19:46:43 ---
+    0.1s escorte : course : joueur (2246.3, 633.2, -2376.8), drone s=9.1 a 102.3 m (plan)
+    1.1s escorte : course : joueur (2250.0, 633.4, -2375.7), drone s=2.1 a 92.6 m (plan)
+    2.2s escorte : course : joueur (2255.7, 633.8, -2376.0), drone s=0.0 a 85.7 m (plan)
+    3.2s escorte : course : joueur (2261.4, 633.7, -2376.5), drone s=-0.0 a 80.4 m (plan)
+    4.0s escorte : point (2267, -2377) atteint apres 4.0 s
+    4.2s escorte : course : joueur (2266.2, 634.2, -2376.9), drone s=0.0 a 76.2 m (plan)
+    5.3s escorte : course : joueur (2270.3, 634.8, -2380.4), drone s=1.5 a 75.2 m (plan)
+    6.3s escorte : course : joueur (2274.7, 635.5, -2384.0), drone s=5.1 a 76.6 m (plan)
+    6.6s escorte : point (2277, -2386) atteint apres 6.6 s
+    7.4s escorte : course : joueur (2279.1, 637.0, -2387.4), drone s=11.3 a 80.8 m (plan)
+    8.4s escorte : course : joueur (2283.2, 638.9, -2390.2), drone s=18.3 a 86.5 m (plan)
+    8.7s escorte : point (2286, -2392) atteint apres 8.7 s
+    9.4s escorte : course : joueur (2286.7, 640.5, -2390.9), drone s=25.5 a 91.6 m (plan)
+   10.5s escorte : course : joueur (2292.2, 641.3, -2389.3), drone s=32.9 a 93.8 m (plan)
+   10.9s escorte : point (2296, -2388) atteint apres 10.9 s
+   11.5s escorte : course : joueur (2296.1, 641.7, -2387.4), drone s=40.1 a 96.9 m (plan)
+   12.5s escorte : course : joueur (2300.5, 643.1, -2383.9), drone s=45.2 a 96.4 m (plan)
+   13.1s escorte : point (2304, -2381) atteint apres 13.1 s
+   13.6s escorte : course : joueur (2304.4, 643.9, -2380.3), drone s=45.0 a 90.8 m (plan)
+   14.6s escorte : course : joueur (2307.6, 646.0, -2376.4), drone s=44.9 a 85.8 m (plan)
+   15.7s escorte : course : joueur (2310.5, 648.2, -2372.9), drone s=43.5 a 79.9 m (plan)
+   16.1s escorte : point (2313, -2370) atteint apres 16.1 s
+   16.7s escorte : course : joueur (2314.2, 648.8, -2368.9), drone s=39.9 a 70.8 m (plan)
+   17.7s escorte : course : joueur (2318.4, 648.3, -2365.0), drone s=34.2 a 59.4 m (plan)
+   18.8s escorte : course : joueur (2322.7, 647.1, -2361.1), drone s=26.8 a 46.3 m (plan)
+   19.2s escorte : point (2325, -2359) atteint apres 19.2 s
+   19.2s escorte : fin en phase fin
+--- demarrage 2026-12-13 19:47:05 ---
+    0.1s escorte : attente : joueur (2324.2, 646.3, -2359.6), drone s=24.0 a 41.4 m (plan)
+    1.1s escorte : attente : joueur (2324.5, 646.1, -2359.4), drone s=-0.0 a 16.8 m (plan)
+    2.1s escorte : attente : joueur (2324.5, 646.1, -2359.4), drone s=0.0 a 16.9 m (plan)
+    3.1s escorte : attente : joueur (2324.5, 646.1, -2359.4), drone s=0.0 a 16.9 m (plan)
+    4.2s escorte : attente : joueur (2324.5, 646.1, -2359.4), drone s=1.0 a 17.9 m (plan)
+    4.2s escorte : depart vers l'abri, drone a s=1.0 en eloignement
+    5.2s escorte : abri : joueur (2328.1, 644.9, -2356.0), drone s=4.3 a 16.2 m (plan)
+    6.3s escorte : abri : joueur (2332.2, 643.7, -2352.2), drone s=9.8 a 16.4 m (plan)
+    7.3s escorte : abri : joueur (2336.5, 644.1, -2348.2), drone s=17.1 a 17.9 m (plan)
+    8.4s escorte : abri : joueur (2340.8, 644.6, -2344.1), drone s=24.6 a 19.5 m (plan)
+    9.5s escorte : abri : joueur (2345.1, 645.2, -2340.1), drone s=32.0 a 20.8 m (plan)
+   10.5s escorte : abri : joueur (2349.2, 645.4, -2336.2), drone s=39.2 a 22.2 m (plan)
+   11.5s escorte : a l'abri apres 7.3 s
+   11.6s escorte : abri : joueur (2353.4, 645.0, -2332.3), drone s=45.3 a 22.6 m (plan)
+   12.6s escorte : abri : joueur (2353.5, 644.9, -2332.2), drone s=45.1 a 22.2 m (plan)
+   13.6s escorte : abri : joueur (2353.5, 644.9, -2332.2), drone s=45.0 a 22.1 m (plan)
+   14.4s escorte : sifflet : Yunobo s'arrete
+   14.7s escorte : cache : joueur (2353.5, 644.9, -2332.2), drone s=43.8 a 20.9 m (plan)
+   15.7s escorte : cache : joueur (2353.5, 644.9, -2332.2), drone s=40.4 a 17.6 m (plan)
+   16.8s escorte : cache : joueur (2353.5, 644.9, -2332.2), drone s=34.8 a 12.0 m (plan)
+   17.8s escorte : cache : joueur (2353.5, 644.9, -2332.2), drone s=27.7 a 5.4 m (plan)
+   18.9s escorte : cache : joueur (2353.5, 644.9, -2332.2), drone s=20.2 a 4.0 m (plan)
+   19.9s escorte : cache : joueur (2353.5, 644.9, -2332.2), drone s=13.0 a 10.4 m (plan)
+   21.0s escorte : cache : joueur (2353.5, 644.9, -2332.2), drone s=5.8 a 17.1 m (plan)
+   21.7s escorte : drone revenu a s=2.8 : sifflet, Yunobo repart
+   22.0s escorte : course : joueur (2354.0, 644.9, -2331.7), drone s=-0.2 a 23.7 m (plan)
+   23.0s escorte : course : joueur (2358.2, 644.9, -2327.8), drone s=-0.1 a 29.3 m (plan)
+   24.0s escorte : course : joueur (2362.3, 644.3, -2324.0), drone s=-0.0 a 35.0 m (plan)
+   24.7s escorte : point (2366, -2320) atteint apres 3.3 s
+   25.1s escorte : course : joueur (2366.3, 644.7, -2320.6), drone s=0.6 a 39.6 m (plan)
+   26.1s escorte : course : joueur (2371.3, 644.8, -2317.7), drone s=3.2 a 42.6 m (plan)
+   26.2s escorte : point (2373, -2317) atteint apres 4.8 s
+   27.1s escorte : course : joueur (2373.9, 644.8, -2314.4), drone s=8.0 a 42.0 m (plan)
+   28.2s escorte : course : joueur (2377.1, 644.7, -2309.4), drone s=14.9 a 40.8 m (plan)
+   28.9s escorte : point (2380, -2305) atteint apres 7.5 s
+   29.2s escorte : course : joueur (2380.0, 645.0, -2305.0), drone s=22.2 a 38.6 m (plan)
+   30.3s escorte : course : joueur (2383.1, 645.5, -2300.0), drone s=29.6 a 36.8 m (plan)
+   31.3s escorte : course : joueur (2386.0, 646.4, -2295.2), drone s=36.8 a 35.3 m (plan)
+   32.3s escorte : course : joueur (2389.0, 647.4, -2290.4), drone s=44.0 a 34.0 m (plan)
+   32.6s escorte : point (2390, -2288) atteint apres 11.2 s
+   33.4s escorte : course : joueur (2392.6, 648.5, -2288.4), drone s=45.0 a 36.8 m (plan)
+   34.4s escorte : course : joueur (2398.2, 649.8, -2287.8), drone s=45.0 a 41.0 m (plan)
+   35.4s escorte : point (2405, -2287) atteint apres 14.0 s
+   35.4s escorte : fin en phase fin
+[botw-coop] evenement demande : Demo346_5 / Demo346_5_Drone001 -> accepte
+[botw-coop] sauvegardes : lecture du point 2 (lecture n.2)
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2401.89, 649.87, -2288.22) dist=2.5

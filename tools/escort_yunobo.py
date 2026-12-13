@@ -48,7 +48,9 @@ def parse_args(argv=None):
     cli.add_argument("--port", type=int, default=47800)
     cli.add_argument("--drone", default="de7bb1ac")
     cli.add_argument("--hide", type=float, nargs=2, default=(2353.6, -2332.1))
-    cli.add_argument("--go", type=float, nargs="+", default=[2366.0, -2320.5, 2385.0, -2312.0, 2400.0, -2308.0])
+    cli.add_argument("--go", type=float, nargs="+")
+    cli.add_argument("--walk-only", action="store_true",
+                     help="suivre les points --go directement, sans attente ni sifflet")
     cli.add_argument("--leave", type=float, default=1.0, help="partir quand le drone depasse cette abscisse en s'eloignant")
     cli.add_argument("--leave-max", type=float, default=12.0, help="... et tant qu'il est encore sous cette abscisse")
     cli.add_argument("--back", type=float, default=3.0, help="repartir quand le drone revient sous cette abscisse")
@@ -64,6 +66,15 @@ def parse_args(argv=None):
         cli.error("rail sans longueur finie positive")
     if not (0 <= args.leave < min(args.leave_max, length) and math.isfinite(args.leave_max)):
         cli.error("fenetre de depart inaccessible sur ce rail")
+    if args.go is None:
+        if args.walk_only:
+            cli.error("--walk-only exige des points --go explicites")
+        # rdn7 J2 : filer vers (2385, -2312) fait grimper Link sur la paroi.
+        # Longer le virage du sentier pour que Yunobo sorte aussi du faisceau.
+        args.go = [2366.0, -2320.5, 2373.0, -2316.7, 2380.0, -2305.0,
+                   2390.5, -2288.1, 2405.0, -2287.0]
+    if not all(map(math.isfinite, args.go + list(args.hide))):
+        cli.error("coordonnees non finies")
     if len(args.go) % 2:
         cli.error("--go attend des couples X Z")
     return args
@@ -79,7 +90,9 @@ def main():
     pilot.target = int(state.get("ids", {}).get(str(args.player), args.player))
     key = int(args.drone, 16)
     route = list(zip(args.go[0::2], args.go[1::2]))
-    phase, phase_at = "attente", time.monotonic()
+    phase = "course" if args.walk_only else "attente"
+    phase_at = progress_at = time.monotonic()
+    best = math.inf
     last_s, last_log, settle_at = None, 0.0, None
     last_us = -1
     log = lambda text: pilot.log(f"escorte : {text}")
@@ -151,7 +164,14 @@ def main():
                     log(f"drone revenu a s={s:.1f} : sifflet, Yunobo repart")
                     phase, phase_at = "course", now
             elif phase == "course":
-                if route and steer(latest, route[0], tol=1.5):
+                distance = math.hypot(route[0][0] - px, route[0][1] - pz)
+                if distance < best - 0.4:
+                    best, progress_at = distance, now
+                elif not args.dry and now - progress_at >= 4:
+                    log(f"blocage a {distance:.1f} m du point {route[0]}, arret")
+                    return 1
+                if steer(latest, route[0], tol=1.5):
+                    best = math.inf
                     log(f"point ({route[0][0]:.0f}, {route[0][1]:.0f}) atteint apres {now - phase_at:.1f} s")
                     route.pop(0)
                 if not route:
@@ -162,6 +182,8 @@ def main():
             pilot.pad(0, ms=100)
         log(f"fin en phase {phase}")
         pilot.sock.close()
+    if args.walk_only and not args.dry and phase != "fin":
+        return 1
 
 
 if __name__ == "__main__":

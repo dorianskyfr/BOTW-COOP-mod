@@ -1,5 +1,9 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — J2 au-delà de la première patrouille
+
+Sur le pont, « A whistle! » est le deuxième choix affiché après le refus du clin d’œil. Depuis la reprise automatique près de (2246,3 / 633,2 / −2376,8), utiliser [les deux commandes du journal](docs/evidence/2026-12-13_rudania-patrouille-j2_eden.log). L’ancien cap vers (2385 / −2312) faisait escalader la paroi à J2, Yunobo restait sous le faisceau et l’alerte s’est terminée en Game Over. Le détour par (2380 / −2305) a conduit [les deux personnages](docs/evidence/2026-12-13_rudania-patrouille-j2_eden.jpg) au-delà de la patrouille en 35,4 s après le démarrage du pilote. Seules les commandes du jeu ont été utilisées sur ce segment. Le pilote mesure l’arrivée de Link, vérifier Yunobo séparément. Après rechargement, contrôler le point de départ avant de rejouer le trajet.
+
 ## Rudania — deuxième tir de J1, rdn7
 
 Après deux retours au Game Over sur le point automatique 4, charger la sauvegarde manuelle 3 depuis le titre. Vérifier le curseur sur le Durian avant le combat. Depuis le plateau, le pilote répond à DoubleAttack et Rebound (commande dans le [journal](docs/evidence/2026-12-13_rudania-canon2-j1_eden.log)). Sept coups contre 89c55766, de 360 à 0 PV. Aucun soin nécessaire.
