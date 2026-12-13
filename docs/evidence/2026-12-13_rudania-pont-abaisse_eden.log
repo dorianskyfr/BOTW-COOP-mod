@@ -1,0 +1,21 @@
+﻿# rdn6, 2026-12-13 : pont d'Ordinn abaisse par chacun (Eden duo, 2 instances locales reelles)
+# Image : haut = J1 (bombe deposee dans l'ouverture arriere, puis dialogue natif de Yunobo), bas = J2 (meme chose)
+## J1 (rdn6_game.txt)
+[botw-coop] evenement demande : Demo346_3 / Demo346_3 -> accepte
+[botw-coop] cinematique : Demo346_3 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo346_3, personnage retire)
+[botw-coop] drapeau change : n.40197 hachage=f44a4daa 0 -> 1
+[botw-coop] drapeau change : n.31877 hachage=c1ce70c1 0 -> 1
+[botw-coop] acteur distant : de nouveau affiche apres 2529 images (dernier evenement Demo346_3)
+[botw-coop] acteur distant : de nouveau affiche apres 36 images (dernier evenement Demo346_3)
+## J2 (rdn6_game2.txt)
+[botw-coop] evenement demande : Demo346_3 / Demo346_3 -> accepte
+[botw-coop] cinematique : Demo346_3 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo346_3, personnage retire)
+[botw-coop] drapeau change : n.40197 hachage=f44a4daa 0 -> 1
+[botw-coop] acteur distant : de nouveau affiche apres 1458 images (dernier evenement Demo346_3)
+[botw-coop] drapeau change : n.31877 hachage=c1ce70c1 0 -> 1
+## Sauvegardes manuelles coop/0
+J1 game_data.sav sha256 ad310933ac27deceec615bcc6bd835ea2bbe9cc257df1a4774306544a058df90 : Fire_Relic_Bridge=1 DeathBridgeONOFF=1 NPC020_Follow=1 GoDeathMt_EnemyDie=1
+J2 game_data.sav sha256 5fe0f20d1c8d1a80b10d760696fca989dd42f3dcacb612cd9dee0268f83da423 : idem
+## Relais : aucun drapeau de pont transmis (progression individuelle, J2 inchange apres le tir de J1)

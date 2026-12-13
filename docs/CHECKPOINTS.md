@@ -44,6 +44,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-apres-daruk` | rudania | avant-approche | prepared | oui | Après le souvenir de Daruk, vers le pont |
 | `rudania-apres-yunobo` | rudania | avant-approche | prepared | oui | Mine du nord après la rencontre de Yunobo |
 | `rudania-moblins-vaincus` | rudania | avant-approche | prepared | oui | Pont d’Ordinn, Moblins vaincus, Yunobo au canon |
+| `rudania-pont-abaisse` | rudania | avant-approche | prepared | oui | Pont d'Ordinn abaisse par chacun (canon de Yunobo) |
 | `rudania-pont-yunobo` | rudania | avant-approche | prepared | oui | Pont d’Ordinn après l’appel de Yunobo |
 | `rudania-retour-bludo` | rudania | avant-approche | prepared | oui | Sortie de la mine avant le retour à Bludo |
 | `rudania-sortie-hangar` | rudania | avant-approche | prepared | oui | Yunobo reparti vers la cité goron |
@@ -593,6 +594,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/H-2 [2138.28, 632.97, -2285.4], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-13 : rdn6 : victoire de chacun, sauvegardes manuelles des deux joueurs ([preuve](evidence/2026-12-13_rudania-moblins-pont_eden.jpg))
+
+## rudania-pont-abaisse
+
+- Pont d'Ordinn abaisse par chacun (canon de Yunobo) (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rdn6, equipement prepare (herite de rudania-moblins-vaincus). Chacun a tourne le canon (coup ZL+Y sur le levier, +45 deg), depose une bombe telecommandee dans l'ouverture arriere du canon (A, pas lancer) et l'a fait exploser : Demo346_3, Fire_Relic_Bridge et DeathBridgeONOFF a 1 chez les deux. Escorte et sentinelles a faire.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `ad310933ac27dece...`), copie SHA-256 `ad310933ac27deceec615bcc6bd835ea2bbe9cc257df1a4774306544a058df90`.
+  Carte MainField/H-2 [2158.21, 634.5, -2297.89], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 3200 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), Weapon_Shield_003 2300, Weapon_Shield_003 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x8, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `5fe0f20d1c8d1a80...`), copie SHA-256 `5fe0f20d1c8d1a80b10d760696fca989dd42f3dcacb612cd9dee0268f83da423`.
+  Carte MainField/H-2 [2143.77, 634.57, -2297.08], coeurs 9/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-13 : rdn6 : pont abaisse par chacun (Demo346_3, Fire_Relic_Bridge=1), sauvegardes manuelles des deux joueurs ; rechargement de ce point pas encore teste ([preuve](evidence/2026-12-13_rudania-pont-abaisse_eden.jpg))
 
 ## rudania-pont-yunobo
 

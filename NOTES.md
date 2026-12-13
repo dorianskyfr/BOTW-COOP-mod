@@ -1,5 +1,14 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — canon de Yunobo au pont d’Ordinn, rdn6 (2026-12-13)
+
+- Fait : le canon `FldObj_GoronCannon_YunBo` (2162 ; 634,8 ; −2285,36) a un lacet initial de 95°. Un coup verrouillé (ZL+Y) sur le levier le fait tourner de +45°, à 140° : il vise alors le pont. Le levier passe de (2153,2 ; −2283,3) à (2157,87 ; −2277,72) et emporte le joueur sur sa plateforme.
+- Fait : Yunobo monte dans le canon à (2162 ; 639,7 ; −2285,3) tant que le joueur reste sur la plateforme arrière ou près du canon. Il en sort quand le joueur s’éloigne vers le sud-est (2156 ; −2289).
+- Fait : l’ouverture de chargement est à l’arrière du canon. Dans `bphysics`, le corps `Barrier` est à (0 ; 4,35 ; −5,27) dans le repère du canon. Après rotation, elle est vers (2158,6 ; 639 ; −2281,3). Depuis (2157,9 ; −2279,8), face au canon, une bombe sortie avec L puis **déposée avec A** tombe dans le canon, vers (2161,8 ; 637,4 ; −2284,7). Lancée avec R depuis 3 m, elle passe par-dessus et atterrit 19 m plus loin. Une bombe posée à côté du canon ou derrière lui explose sans effet.
+- Fait : de retour à (2156 ; −2278,3), L fait exploser la bombe sans blesser le joueur. Le jeu lance alors `Demo346_3` (tir et pont). `Fire_Relic_DeathBridgeONOFF`, puis `Fire_Relic_Bridge`, passent à 1. `Fire_Relic_Bridge_Cannon` revient à 0 dans la sauvegarde. Rien ne passe par le relais. L’autre monde ne change pas, et chaque joueur doit faire son propre tir.
+- Fait : le dialogue de J2 avec Yunobo après le combat, choix par défaut compris, mène à « Take aim at the Bridge of Eldin ». Yunobo s’installe ensuite seul dans le canon de J2.
+- Inconnu : si l’ordre bombe puis rotation (méthode de la mine du nord) marche aussi ici. Non essayé.
+
 ## Rudania — Moblins du pont d’Ordinn, rdn6 (2026-12-13)
 
 - Les deux `Enemy_Moriblin_Senior_Volcano` (360 PV, rencontres 7889f0f6 et b3306ac9) frappent 11 à 15 quarts. Avec 4 cœurs, il faut se soigner après chaque coup. Les Moblins n’annoncent pas leurs animations : le pilote `combat_aim.py --melee` ne frappait jamais. La nouvelle option `--melee-every N` frappe toutes les N s, avec `--keep 1.5 3 --dodge-kinds strike --dodge-delays 0 --heal-below 0.8`.
