@@ -1,0 +1,11 @@
+rdn7, développement J1, placements assistés, plaque levée avec Polaris.
+Captures : sélection de la plaque, impact, rechargement, escorte après le passage.
+J2 reste au pont. Les échantillons proviennent du journal de J1.
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=6221df5c etat=1 pos=(2667.22, 711.82, -2326.77) dist=12.2
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=6221df5c etat=0 pos=(2667.67, 711.25, -2327.18) dist=11.6
+[botw-coop] sauvegardes : lecture du point 3 (lecture n.10)
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2496.26, 668.31, -2282.88) dist=5.2
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=74230c18 etat=0 pos=(2624.98, 698.00, -2288.75) dist=24.6
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=6221df5c etat=0 pos=(2667.67, 711.25, -2327.18) dist=76.5
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2674.33, 692.83, -2328.33) dist=2.3
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2681.03, 724.59, -2366.98) dist=20.7

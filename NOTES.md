@@ -1,5 +1,13 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — rdn7, J1 après le premier canon
+
+La caisse initiale était trop loin. Après placement assisté sur la corniche, prise de la caisse haute près de (2625,4 / 694 / −2327,6). Avancer avec elle vers (2629,45 / 694,24 / −2319,27), la pousser avec Haut, puis la balayer au retour de la sentinelle 74230c18. [Impact et reprise](docs/evidence/2026-12-13_rudania-sentinelle4_eden.jpg).
+
+Pour 6221df5c, plaque déplacée depuis (2652,66 / 688,17 / −2332,41), puis lâchée sur la faille. Depuis le rebord (2666,43 / 700,06 / −2329,86), sélectionner la plaque en contrebas puis A et stick droit vers le haut. [Captures](docs/evidence/2026-12-13_rudania-sentinelle5_eden.jpg). Placement assisté, commandes normales pour les actions de Polaris.
+
+Reprise préparée `rudania-sentinelle5-j1` au canon 1. Les deux sentinelles sont inactives après rechargement. Siffler pour rappeler Yunobo puis suivre le sentier est. Le passage entre les rochers a nécessité des placements assistés. Yunobo atteint (2681,03 / 724,59 / −2366,98). Premier combat raté contre 89c55766, 360 PV. Après rechargement, le curseur d’inventaire était sur la torche et le soin automatique a échoué. Vérifier le curseur avant toute nouvelle tentative. J2 est resté au pont.
+
 ## Escorte de Yunobo — fenêtre de départ
 
 Le pilote imposait par défaut une abscisse supérieure à 20 m et inférieure à 12 m. Le journal rdn7_escort1.log contient deux départs réussis à 1,5 et 1,6 m. Les nouveaux réglages du premier trajet utilisent 1 à 12 m et l’abri (2353,6 / −2332,1). Le mode --dry n’envoie plus de commandes de manette. Après une perte de cible, attendre deux observations avant toute décision.

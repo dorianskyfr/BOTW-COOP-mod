@@ -44,11 +44,13 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-apres-daruk` | rudania | avant-approche | prepared | oui | Après le souvenir de Daruk, vers le pont |
 | `rudania-apres-yunobo` | rudania | avant-approche | prepared | oui | Mine du nord après la rencontre de Yunobo |
 | `rudania-canon1-j1` | rudania | avant-approche | natural | non | Rudania : premier tir de canon reussi chez J1 |
+| `rudania-corniche-j1` | rudania | avant-approche | prepared | non | J1 au premier canon après la quatrième sentinelle |
 | `rudania-escorte-fleches` | rudania | avant-approche | prepared | non | Escorte de Yunobo, apres le pont (fleches explosives) |
 | `rudania-moblins-vaincus` | rudania | avant-approche | prepared | oui | Pont d’Ordinn, Moblins vaincus, Yunobo au canon |
 | `rudania-pont-abaisse` | rudania | avant-approche | prepared | oui | Pont d'Ordinn abaisse par chacun (canon de Yunobo) |
 | `rudania-pont-yunobo` | rudania | avant-approche | prepared | oui | Pont d’Ordinn après l’appel de Yunobo |
 | `rudania-retour-bludo` | rudania | avant-approche | prepared | oui | Sortie de la mine avant le retour à Bludo |
+| `rudania-sentinelle5-j1` | rudania | avant-approche | prepared | non | Rudania, J1 après la cinquième sentinelle |
 | `rudania-sortie-hangar` | rudania | avant-approche | prepared | oui | Yunobo reparti vers la cité goron |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
 | `naboris-depart-equipe` | naboris | avant-quete | prepared | oui | Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare |
@@ -567,6 +569,17 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/H-2 [2143.77, 634.57, -2297.08], coeurs 9/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
 
+## rudania-corniche-j1
+
+- J1 au premier canon après la quatrième sentinelle (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rdn7, équipement préparé et déplacement assisté sur la corniche. J1 a détruit la quatrième sentinelle avec Polaris. J2 reste au pont. Au rechargement du point 3, J1 revient au canon 1. Les caisses reviennent et la sentinelle 74230c18 reste inactive. J2 non rechargé.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `c5f323e2223afd11...`), copie SHA-256 `c5f323e2223afd11d551448ac2306e77c63805ba244c1949a40011984f0a81ad`.
+  Carte MainField/H-2 [2491.29, 667.15, -2283.68], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 3200 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `66ab014081f2ff80...`), copie SHA-256 `66ab014081f2ff80dc3a372d8cb2ff5c77d6cc89fa297b5453270ce3df3554b0`.
+  Carte MainField/H-2 [2143.77, 634.57, -2297.08], coeurs 9/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+
 ## rudania-depart
 
 - Mine du sud, avant la quete de Yunobo (relocated, rudania, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -656,6 +669,17 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/G-2 [1628.21, 555.09, -2912.77], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-13 : rdn4, deux Eden. Les deux joueurs reprennent à la sortie de la mine, puis rejoignent Bludo par déplacement assisté. ([preuve](evidence/2026-12-13_rudania-banque-pnj_eden.jpg))
+
+## rudania-sentinelle5-j1
+
+- Rudania, J1 après la cinquième sentinelle (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rdn7, équipement préparé et déplacement assisté sur la corniche. J1 a détruit la cinquième sentinelle avec Polaris. J2 reste au pont.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `a7eb45a2075b1cb5...`), copie SHA-256 `a7eb45a2075b1cb5e2de50bb95e5825b007e28eed962ff054cdea49bc1e6c4a4`.
+  Carte MainField/H-2 [2491.29, 667.15, -2283.68], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 3200 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `66ab014081f2ff80...`), copie SHA-256 `66ab014081f2ff80dc3a372d8cb2ff5c77d6cc89fa297b5453270ce3df3554b0`.
+  Carte MainField/H-2 [2143.77, 634.57, -2297.08], coeurs 9/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
 
 ## rudania-sortie-hangar
 
