@@ -2940,3 +2940,15 @@ Tests de régression ajoutés (`tools/test_sync_rules.py`, classe `StaleWhitelis
 - `ShrineTerminalFlags` doit être triée.
 
 Dans un worktree, le test prend le catalogue du dépôt principal.
+
+## Vah Medoh, terminaux et premier contact avec le Fléau (2026-12-13, `mdh13`)
+
+- Carte de Medoh : chacun la télécharge à sa console (A). Le drapeau `IsGet_App_WindRelic` reste local. Inclinaison au menu de la carte (MOINS, A « Incliner », stick gauche, B « Exécuter ») : ±25° autour de l'axe Z. Une divergence a été vue une fois et ne s'est pas reproduite. Le relevé `rotation diag` est conservé dans les modules de développement.
+- Œil de Malice du terminal A (`TwnObj_GanonGrudgeSolid_Eyeball_A_01` 4030089798, `SaveFlag` 11fb1cfa). L'œil, le générateur et la Malice fusionnée sont supprimés par `DeadUp`, puis `LinkTagOr`, puis `Delete`. Un `Area` de 16 × 7 × 18 en (58, 3.5, 25.5), derrière la Malice, signale l'œil et le générateur (`MaliceEnemyRandom`, au plus 2).
+  - Depuis (55, 2, 3.6), un pilier masque l'œil. Deux flèches explosives y ont éclaté contre Link (deux morts).
+  - Derrière la Malice, à (58, −2.8, 22), Link perd ses 12 quarts en quelques secondes.
+  - Une flèche normale tirée depuis (59, 2, 4) détruit l'œil. Le drapeau de lune de sang passe chez J2 : l'œil y est retiré, la Malice et le générateur aussi. J2 active ensuite A sans dégâts.
+- Compteur des terminaux chez J2 : le jeu le décrémente pour les terminaux activés par J2 (C, A). Le module ne journalise que ses propres corrections, ici E.
+- Une sauvegarde rechargée dans une Créature replace Link à l'entrée. Après l'activation de l'unité centrale (`Demo044_0 / ClearRemainsWind`), le Fléau réapparaît dès qu'on revient près de l'unité.
+- Windblight : la rencontre `a005bd2a` s'ouvre à 800 PV pour les deux joueurs. Avec 4 cœurs et sans pilote actif dès l'apparition, les deux Link meurent en moins d'une minute. Il faut un point d'équipement préparé, et un pilote de combat lancé avant l'activation.
+- Banc : `run-live.ps1` lancé par une tâche d'arrière-plan de l'outil ne rend pas la main. À la limite de temps de cette tâche, l'outil arrête aussi l'arbre de processus, relais compris. Lancer avec la limite maximale, et arrêter la session avant cette limite.

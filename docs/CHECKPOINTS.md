@@ -34,6 +34,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `medoh-rencontre-teba` | medoh | avant-approche | prepared | non | Terrain de vol, Teba avant son dialogue |
 | `medoh-couloir-ouvert` | medoh | interieur | prepared | oui | Medoh, premier œil de Malice détruit par J2 |
 | `medoh-entree-apres-canons` | medoh | interieur | prepared | oui | Vah Medoh après le vol et les quatre canons |
+| `medoh-cinq-terminaux` | medoh | avant-boss | prepared | non | Medoh, cinq terminaux actives (J1 : B, D, E ; J2 : C, A) |
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
@@ -353,6 +354,17 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : objets retires : BombArrow x1.
   Changement : objets ajoutes : BombArrow_A:20 NormalArrow:0:e Armor_009_Head:0:e Armor_009_Upper:0:e Armor_009_Lower:0:e.
 - Valide en jeu le 2026-12-12 : mdh12b, deux Eden au Village Piaf après rechargement. Froid protégé. Transfert de développement vers le terrain d’exercice, chutes et sauvetage réciproque, puis rencontre Demo174_0 acceptée chez chacun. ([preuve](evidence/2026-12-12_medoh-arrivee-teba_eden.jpg))
+
+## medoh-cinq-terminaux
+
+- Medoh, cinq terminaux actives (J1 : B, D, E ; J2 : C, A) (prepared, medoh, avant-boss), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Issu de medoh-couloir-ouvert ; placements assistes (tp) vers chaque terminal et vers le point de tir de l'oeil de Malice du terminal A ; fleches normales equipees par l'inventaire chez J1.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `d15f02798af82289...`), copie SHA-256 `d15f02798af82289a5473e1e24f8e73f9883c4a3b6cf4c9654c9f8bc5165389c`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 300 (equipe), NormalArrow 51 (equipe), ElectricArrow 1, BombArrow_A 32, Weapon_Shield_003 2000, Weapon_Shield_002 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `5515bf0920dd1831...`), copie SHA-256 `5515bf0920dd18315547b09c2b5186be5cc7912b6fafa05a8e2f68415d0c49b5`.
+  Carte MainFieldDungeon/RemainsWind [3.84, 3.08, -76.95], coeurs 8/16 quarts, terminaux restants {'Water': 3, 'Wind': 0, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 200 (equipe), NormalArrow 52, ElectricArrow 20, BombArrow_A 30 (equipe), Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
 
 ## medoh-couloir-ouvert
 

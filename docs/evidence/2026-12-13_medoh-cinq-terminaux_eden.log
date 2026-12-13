@@ -1,0 +1,56 @@
+# mdh13, 2026-12-13, deux Eden 0.2.1 sur le meme PC, BOTW 1.9.0, protocole 7, modules COOP_REMOTE_PAD + COOP_TEST_RUTA.
+# Placements assistes (tp du banc) ; activations par A et tirs a l'arc par la manette de developpement (visee flight_aim).
+# Oeil de Malice du terminal A (TwnObj_GanonGrudgeSolid_Eyeball_A_01 4030089798, drapeau 11fb1cfa) :
+#  - depuis (55, 2, 3.6) un pilier masque l'oeil ; deux fleches explosives y ont eclate pres de J1 (deux morts, un sauvetage) ;
+#  - derriere la Malice (58, -2.8, 22), J1 a perdu sa vie en quelques secondes ;
+#  - fleches normales equipees par l'inventaire ; depuis (59, 2, 4) une fleche a detruit l'oeil.
+# Terminal E par J1, C et A par J2 ; B et D par J1 le matin (journal precedent).
+# Session precedente (avant la relance de 10:47) :
+J1 [botw-coop] fleches : BombArrow_A 0 -> 32 (releve initial)
+J1 [botw-coop] fleches : BombArrow_A 32 -> 31
+J1 [botw-coop] sauvetage : Link releve par le partenaire (J2 a 95 m), vie 0 -> 12 quarts (n.1)
+J1 [botw-coop] sauvetage : refuse (sauvetage trop recent, distance 97 m, vie du partenaire 8 quarts, -1 inconnue) -> Game Over
+J1 [botw-coop] fleches : BombArrow_A 31 -> 30
+J1 [botw-coop] fleches : BombArrow_A 30 -> 32
+J1 [botw-coop] fleches : BombArrow_A 32 -> 31
+J1 [botw-coop] sauvetage : Link releve par le partenaire (J2 a 111 m), vie 0 -> 12 quarts (n.2)
+J1 [botw-coop] sauvetage : refuse (sauvetage trop recent, distance 109 m, vie du partenaire 8 quarts, -1 inconnue) -> Game Over
+J1 [botw-coop] fleches : BombArrow_A 31 -> 32
+J1 [botw-coop] drapeau change : n.13736 hachage=522c9804 0 -> 1 (envoye)
+J1 [botw-coop] drapeau recu : n.21378 hachage=814048a3 mis a 1 (octet 1 : categorie 0 gardee)
+J1 [botw-coop] objet : FldObj_Terminal_A_01 active par l'autre joueur (drapeau 814048a3) -> laisse en place
+J1 [botw-coop] terminaux restants 978537d6 : 2 -> 1 (4 terminaux actives), sauvegardable
+J1 [botw-coop] drapeau change : n.3028 hachage=11fb1cfa 0 -> 1 (envoye, lune de sang)
+J1 [botw-coop] drapeau recu : n.39671 hachage=f12238cd mis a 1 (octet 1 : categorie 0 gardee)
+J1 [botw-coop] objet : FldObj_Terminal_A_01 active par l'autre joueur (drapeau f12238cd) -> laisse en place
+J1 [botw-coop] terminaux restants 978537d6 : 1 -> 0 (5 terminaux actives), sauvegardable, tous actives
+J1 [botw-coop] evenement demande : Demo044_0 / ClearRemainsWind -> accepte
+J1 [botw-coop] sauvetage : Link releve par le partenaire (J2 a 12 m), vie 0 -> 12 quarts (n.3)
+J1 [botw-coop] sauvetage : refuse (sauvetage trop recent, distance 8 m, vie du partenaire 16 quarts, -1 inconnue) -> Game Over
+J2 [botw-coop] fleches : BombArrow_A 0 -> 30 (releve initial)
+J2 [botw-coop] drapeau recu : n.13736 hachage=522c9804 mis a 1 (octet 1 : categorie 0 gardee)
+J2 [botw-coop] objet : FldObj_Terminal_A_01 active par l'autre joueur (drapeau 522c9804) -> laisse en place
+J2 [botw-coop] terminaux restants 978537d6 : 3 -> 2 (3 terminaux actives), sauvegardable
+J2 [botw-coop] drapeau change : n.21378 hachage=814048a3 0 -> 1 (envoye)
+J2 [botw-coop] drapeau recu : n.3028 hachage=11fb1cfa mis a 1 (octet 1 : categorie 0 gardee)
+J2 [botw-coop] objet : TwnObj_GanonGrudgeSolid_Eyeball_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 11fb1cfa) -> retire ici
+J2 [botw-coop] drapeau change : n.39671 hachage=f12238cd 0 -> 1 (envoye)
+J2 [botw-coop] evenement demande : Demo044_0 / ClearRemainsWind -> accepte
+# Session relancee (combat) :
+J1 [botw-coop] cinematique : Demo025_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+J1 [botw-coop] sauvetage : Link releve par le partenaire (J2 a 2 m), vie 0 -> 12 quarts (n.1)
+J1 [botw-coop] sauvetage : refuse (sauvetage trop recent, distance 17 m, vie du partenaire 5 quarts, -1 inconnue) -> Game Over
+J2 [botw-coop] cinematique : Demo025_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+J2 [botw-coop] sauvetage : Link releve par le partenaire (J1 a 6 m), vie 0 -> 12 quarts (n.1)
+J2 [botw-coop] sauvetage : refuse (pas de partenaire en jeu, distance -1 m, vie du partenaire 0 quarts, -1 inconnue) -> Game Over
+# relais :
+10:28:00.325 joueur 1 : drapeau nouveau n.1 = 522c9804 1 (33 en memoire, 111 deja connus)
+10:29:38.990 joueur 2 : drapeau nouveau n.1 = 814048a3 1 (34 en memoire, 37 deja connus)
+10:34:47.186 joueur 1 : drapeau de lune de sang 11fb1cfa a 1 (6 en memoire)
+10:37:04.567 joueur 2 : drapeau nouveau n.2 = f12238cd 1 (35 en memoire, 37 deja connus)
+10:45:58.436 joueur 1 : present dans la rencontre a005bd2a (800/800 PV, MainFieldDungeon/RemainsWind)
+10:46:59.809 joueur 2 : present dans la rencontre a005bd2a (800/800 PV, MainFieldDungeon/RemainsWind)
+10:52:08.139 joueur 1 : present dans la rencontre a005bd2a (800/800 PV, MainFieldDungeon/RemainsWind)
+10:52:12.531 joueur 2 : present dans la rencontre a005bd2a (800/800 PV, MainFieldDungeon/RemainsWind)
+10:52:12.532 rencontre a005bd2a ouverte (J1, J2), tentative n.1, vie 800
+10:53:09.231 rencontre a005bd2a fermee (tentative n.1)
