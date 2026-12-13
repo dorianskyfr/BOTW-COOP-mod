@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — reprise décalée des deux joueurs (rdn7)
+
+J2 a repassé la patrouille en 40,8 s. La sauvegarde manuelle à cet endroit ramène au pont (2246,3 / 633,54 / −2376,77). Après un premier échec avec chute, placement assisté sur la corniche, arrêt de Yunobo au sifflet. Depuis (2427,17 / 676,13 / −2304,97), `adv 1 0.12 0.38 / wait 0.4 / adv 0.87 0.49 1.15` laisse J2 sur la corniche. La sentinelle a97c813a passe de 1 à 3 puis 0. Placement assisté en bas, dégager les deux rochers à la bombe, rappeler Yunobo. Passer par (2437 / −2305), (2453 / −2309) puis (2463 / −2310) pour contourner le dernier rocher.
+
+Levier du premier canon, depuis (2494 / 671,95 / −2272,01) face à (2494 / −2269,3), Y une fois. Dépôt depuis (2498,60 / 672,24 / −2266,57), recul puis L. [Impact](docs/evidence/2026-12-13_rudania-canon1-j2_eden.jpg), [reprise manuelle](docs/evidence/2026-12-13_rudania-canon1-j2_eden-reprise.jpg). J1 a essayé le surplomb de la sentinelle fixe 9a2d6d34, éjecté sans neutralisation. Reprendre depuis `rudania-canons-2-1`. À étudier pour J1, la sentinelle mobile 0449f897 près de la fixe, puis trois patrouilles vers le troisième canon. Pas de preuve de synchronisation des tirs.
+
 ## Rotations différées — 13 décembre
 
 La copie des drapeaux a lieu toutes les 15 images. Entre deux copies, une commande locale annulait le quart de tour mais laissait le masque précédent. Le nouveau contrôle invalide les deux par partie mobile. À tester sur Medoh et sur les trois tambours de Naboris, en inversant les commandes avant la copie. Le lien avec les divergences de Medoh reste à démontrer.

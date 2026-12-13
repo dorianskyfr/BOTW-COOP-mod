@@ -1,0 +1,34 @@
+rdn7, BOTW 1.9.0, deux Eden dev. Actions de J2 seul, J1 au deuxième canon.
+Profils préparés, placements assistés sur la corniche, le chemin bas et le canon.
+Deuxième passage de la patrouille après reprise. Extraits escort2, game2 et relais.
+   27.2s escorte : drone revenu a s=2.8 : sifflet, Yunobo repart
+   40.8s escorte : point (2405, -2287) atteint apres 14.0 s
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2402.21, 649.90, -2288.15) dist=2.2
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=a97c813a etat=3 pos=(2442.27, 668.99, -2297.92) dist=15.2
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=a97c813a etat=0 pos=(2435.97, 669.36, -2300.77) dist=22.3
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=a97c813a etat=0 pos=(2435.97, 669.36, -2300.77) dist=22.3
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.8
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=3.4
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=3.4
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo346_6, personnage retire)
+[botw-coop] acteur distant : de nouveau affiche apres 865 images (dernier evenement Demo346_6)
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.4)
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2493.24, 667.07, -2284.43) dist=2.1
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2493.24, 667.07, -2284.43) dist=2.1
+19:58:38.474 joueur 2 : bombe 0 = type 0 n.2 (position 2501.979 670.662 -2269.806)
+J1 slot 1 12/13/2026 19:53:05
+Fire_Relic_Battle1stAttack (97ae312d) = 1
+Fire_Relic_Battle2ndAttack (2e43b5dc) = 1
+Fire_Relic_Battle3rdAttack (122c85fb) = 0
+J1 slot 3 12/13/2026 18:47:10
+Fire_Relic_Battle1stAttack (97ae312d) = 1
+Fire_Relic_Battle2ndAttack (2e43b5dc) = 1
+Fire_Relic_Battle3rdAttack (122c85fb) = 0
+J2 slot 0 12/13/2026 19:59:20
+Fire_Relic_Battle1stAttack (97ae312d) = 1
+Fire_Relic_Battle2ndAttack (2e43b5dc) = 0
+Fire_Relic_Battle3rdAttack (122c85fb) = 0
+J2 slot 4 12/13/2026 19:59:05
+Fire_Relic_Battle1stAttack (97ae312d) = 1
+Fire_Relic_Battle2ndAttack (2e43b5dc) = 0
+Fire_Relic_Battle3rdAttack (122c85fb) = 0

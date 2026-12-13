@@ -1,5 +1,7 @@
 # PROGRESS
 
+**13 décembre, reprise Rudania.** Après deux passages de la première patrouille, J2 a neutralisé la deuxième sentinelle et [réussi le premier tir](docs/evidence/2026-12-13_rudania-canon1-j2_eden.log). Rechargement de J2 au canon 1. J1 reste au canon 2. Essais assistés, jeu de développement antérieur au correctif des rotations.
+
 **13 décembre, rotations.** Une nouvelle commande locale annule le masque distant en attente. Un changement de cible distante annule aussi le quart de tour différé de Naboris. [Contrôle C++ et deux compilations](docs/evidence/2026-12-13_rotation-commandes.log). À vérifier sur deux instances.
 
 **13 décembre, Rudania.** J2 et Yunobo ont franchi la [première patrouille](docs/evidence/2026-12-13_rudania-patrouille-j2_eden.log) par commandes pilotées sous Eden. Profil préparé. La suite vers les canons reste à faire chez J2.
