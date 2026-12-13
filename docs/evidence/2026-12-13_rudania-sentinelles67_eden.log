@@ -1,0 +1,28 @@
+rdn7, Eden développement. J1 seul, équipement préparé, placements assistés.
+Extraits du relais (J1), puis du journal du jeu J1. Reprise manuelle 3 après échec sur la patrouille suivante.
+20:01:29.568 joueur 1 : bombe 0 = type 1 n.9 (position 2740.990 747.195 -2438.837)
+20:01:35.242 joueur 1 : bombe 0 = type 0 n.9 (position 2753.285 746.313 -2437.862)
+20:01:41.839 joueur 1 : bombe 0 = type 1 n.10 (position 2740.990 747.193 -2438.837)
+20:01:47.310 joueur 1 : bombe 0 = type 0 n.10 (position 2752.302 747.671 -2437.940)
+20:02:06.920 joueur 1 : bombe 0 = type 1 n.11 (position 2740.990 747.191 -2438.837)
+20:02:17.412 joueur 1 : bombe 0 = type 0 n.11 (position 2750.182 749.693 -2438.108)
+20:02:22.489 joueur 1 : bombe 0 = type 1 n.12 (position 2740.990 747.190 -2438.837)
+20:02:30.042 joueur 1 : bombe 0 = type 0 n.12 (position 2750.182 749.693 -2438.108)
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=3 pos=(2755.17, 746.35, -2438.23) dist=14.2
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=14.2
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=0449f897 etat=3 pos=(2750.42, 748.18, -2443.05) dist=10.4
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=14.2
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=14.2
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2759.46, 738.35, -2466.39) dist=2.3
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=31.5
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=0449f897 etat=0 pos=(2759.90, 748.78, -2443.78) dist=26.4
+[botw-coop] sauvegardes : lecture du point 3 (lecture n.15)
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=44.4
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=0449f897 etat=0 pos=(2759.90, 748.78, -2443.78) dist=51.9
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=44.4
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=0449f897 etat=0 pos=(2759.90, 748.78, -2443.78) dist=51.9
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=68.7
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=0449f897 etat=0 pos=(2759.90, 748.78, -2443.78) dist=61.9
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2774.27, 752.73, -2501.69) dist=2.8
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9a2d6d34 etat=0 pos=(2755.17, 746.98, -2438.23) dist=68.7
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=0449f897 etat=0 pos=(2759.90, 748.78, -2443.78) dist=61.9

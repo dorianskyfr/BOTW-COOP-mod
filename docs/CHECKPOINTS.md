@@ -54,6 +54,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-pont-yunobo` | rudania | avant-approche | prepared | oui | Pont d’Ordinn après l’appel de Yunobo |
 | `rudania-retour-bludo` | rudania | avant-approche | prepared | oui | Sortie de la mine avant le retour à Bludo |
 | `rudania-sentinelle5-j1` | rudania | avant-approche | prepared | non | Rudania, J1 après la cinquième sentinelle |
+| `rudania-sentinelle7-j1` | rudania | avant-approche | prepared | non | Rudania, J1 après les sentinelles 6 et 7 et J2 au canon 1 |
 | `rudania-sortie-hangar` | rudania | avant-approche | prepared | oui | Yunobo reparti vers la cité goron |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
 | `naboris-depart-equipe` | naboris | avant-quete | prepared | oui | Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare |
@@ -715,6 +716,17 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 3200 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
 - **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `66ab014081f2ff80...`), copie SHA-256 `66ab014081f2ff80dc3a372d8cb2ff5c77d6cc89fa297b5453270ce3df3554b0`.
   Carte MainField/H-2 [2143.77, 634.57, -2297.08], coeurs 9/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+
+## rudania-sentinelle7-j1
+
+- Rudania, J1 après les sentinelles 6 et 7 et J2 au canon 1 (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rdn7. Équipement préparé. J1 placé sur corniche, deux sentinelles désactivées à la bombe ronde. J2 au premier canon après rechargement. Persistance du passage J1 à vérifier.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `e561f63893d5638f...`), copie SHA-256 `e561f63893d5638f7e72251025bba85d6e3f811fb190b6af0a67447476930631`.
+  Carte MainField/H-2 [2685.98, 725.89, -2370.13], coeurs 15/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2500 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `c72e5b5b364f5f2b...`), copie SHA-256 `c72e5b5b364f5f2b9cdaf8f335921d44c4765a1f102326453d0ad6eb4255fc8d`.
+  Carte MainField/H-2 [2491.29, 667.15, -2283.68], coeurs 13/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
 
 ## rudania-sortie-hangar

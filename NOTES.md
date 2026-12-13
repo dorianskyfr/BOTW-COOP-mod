@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — les deux sentinelles après le canon 2, J1
+
+Depuis la [corniche ouest](docs/evidence/2026-12-13_rudania-sentinelles67_eden-corniche.jpg) (2740,99 / 747,19 / −2438,84, placement assisté), face à (2755 / −2438,2), deux bombes rondes pour la fixe 9a2d6d34. Commande `press L / press R 1 0.19 / wait 0.7 / press L / actors Drone` avec recharge entre les essais. Même poste pour la mobile 0449f897. Préparer avec L, attendre x entre 2750,5 et 2752 et z supérieur à −2434, R pendant 165 ms puis L 830 ms après le début de R. Deux passages. [Les deux faisceaux disparaissent](docs/evidence/2026-12-13_rudania-sentinelles67_eden-apres.jpg). Retour assisté auprès de Yunobo puis marche et sauvegarde. L’essai par-dessus 9d40a92d avec la paravoile s’est terminé en Game Over. Aucun dégât confirmé sur cette troisième cible.
+
+Après lecture du point 3, les deux sentinelles précédentes sont restées inactives. Depuis le canon 2, sans siffler, `python tools/escort_yunobo.py rdn7 1 --walk-only --go 2697 -2372 2704 -2375 2707 -2384 2714 -2393 2719 -2403 2726 -2409` puis `--walk-only --go 2740 -2418 2754 -2439 2760 -2452 2761 -2469 2769 -2489 2777 -2504`. Vérifier que Yunobo suit à chaque arrêt. [Sentier après rechargement](docs/evidence/2026-12-13_rudania-sentinelles67_eden-sentier.jpg). Prochain obstacle, les trois patrouilles 9d40a92d, 734ec801 et ea4799bb. Caisses métalliques à l’ouest vers (2739,6 / 788,6 / −2562,4) et (2761,3 / 795,7 / −2594,8).
+
 ## Rudania — reprise décalée des deux joueurs (rdn7)
 
 J2 a repassé la patrouille en 40,8 s. La sauvegarde manuelle à cet endroit ramène au pont (2246,3 / 633,54 / −2376,77). Après un premier échec avec chute, placement assisté sur la corniche, arrêt de Yunobo au sifflet. Depuis (2427,17 / 676,13 / −2304,97), `adv 1 0.12 0.38 / wait 0.4 / adv 0.87 0.49 1.15` laisse J2 sur la corniche. La sentinelle a97c813a passe de 1 à 3 puis 0. Placement assisté en bas, dégager les deux rochers à la bombe, rappeler Yunobo. Passer par (2437 / −2305), (2453 / −2309) puis (2463 / −2310) pour contourner le dernier rocher.
