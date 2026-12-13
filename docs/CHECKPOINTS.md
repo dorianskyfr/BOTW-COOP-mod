@@ -43,6 +43,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-apres-bludo` | rudania | avant-approche | prepared | non | Cite goron, apres le dialogue de Bludo (Fire_Relic_Activated chez chacun) |
 | `rudania-apres-daruk` | rudania | avant-approche | prepared | oui | Après le souvenir de Daruk, vers le pont |
 | `rudania-apres-yunobo` | rudania | avant-approche | prepared | oui | Mine du nord après la rencontre de Yunobo |
+| `rudania-moblins-vaincus` | rudania | avant-approche | prepared | oui | Pont d’Ordinn, Moblins vaincus, Yunobo au canon |
 | `rudania-pont-yunobo` | rudania | avant-approche | prepared | oui | Pont d’Ordinn après l’appel de Yunobo |
 | `rudania-retour-bludo` | rudania | avant-approche | prepared | oui | Sortie de la mine avant le retour à Bludo |
 | `rudania-sortie-hangar` | rudania | avant-approche | prepared | oui | Yunobo reparti vers la cité goron |
@@ -580,6 +581,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/G-3 [1652.0, 431.0, -1968.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Armor_011_Head:0:e Armor_011_Upper:0:e Armor_011_Lower:0:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent a la mine du Sud (1652; 430; -1968) en armure ignifugee, aucun feu, J2 garde 4 coeurs. Sans cette armure (ancien point retire), J2 brulait : docs/evidence/2026-12-07_checkpoint-rudania-sans-protection_j2-brule_eden.png. Horloges differentes entre instances (02:35 / 02:45). ([preuve](evidence/2026-12-07_checkpoint-rudania-depart-ignifuge_j2_eden.png))
+
+## rudania-moblins-vaincus
+
+- Pont d’Ordinn, Moblins vaincus, Yunobo au canon (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rdn6, équipement préparé. Moblins vaincus par chacun (J1 en commun, J2 seul après Game Over et relève). GoDeathMt_EnemyDie à 1 chez les deux. Pont encore levé.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `d04847c993e1bd44...`), copie SHA-256 `d04847c993e1bd44a01f647ca5c38abed52140f572ee6fcd0e7bd8537989dac3`.
+  Carte MainField/H-2 [2160.45, 636.18, -2303.53], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 3200 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), Weapon_Shield_003 2300, Weapon_Shield_003 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x8, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `c02cd1717a247437...`), copie SHA-256 `c02cd1717a247437f49da8d0023117b3c3b335f59586287cddcad621690feebe`.
+  Carte MainField/H-2 [2138.28, 632.97, -2285.4], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-13 : rdn6 : victoire de chacun, sauvegardes manuelles des deux joueurs ([preuve](evidence/2026-12-13_rudania-moblins-pont_eden.jpg))
 
 ## rudania-pont-yunobo
 

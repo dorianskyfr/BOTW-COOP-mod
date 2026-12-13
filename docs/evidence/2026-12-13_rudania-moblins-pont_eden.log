@@ -1,0 +1,92 @@
+rdn6 — deux Eden locaux, module de développement (-DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA), équipement préparé, depuis rudania-pont-yunobo.
+Combat piloté par tools/combat_aim.py --melee --melee-every 3.5 (frappes périodiques : les Moblins n’annoncent pas leurs animations). Soins par le menu (Durian).
+Aucune modification de PV ni de drapeau. Les deux Moblins bleus (360 PV) frappent 11 à 15 quarts de cœur.
+
+--- J1
+[botw-coop] rencontre : 7889f0f6 commune, tentative n.3, vie signalee 360
+[botw-coop] rencontre : b3306ac9 commune, tentative n.4, vie signalee 360
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 coup local 58 PV (360 -> 302), tentative n.3, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 coup local 58 PV (302 -> 244), tentative n.3, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 coup local 58 PV (244 -> 186), tentative n.3, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 coup local 58 PV (186 -> 128), tentative n.3, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 coup local 58 PV (128 -> 70), tentative n.3, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 coup local 58 PV (70 -> 12), tentative n.3, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 vie 360 -> 302 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 vie 302 -> 244 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 vie 244 -> 186 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 vie 186 -> 128 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 vie 128 -> 70 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 coup local 58 PV (70 -> 12), tentative n.4, envoi
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.1)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> accepte
+[botw-coop] cinematique : Demo006_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> refuse
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo006_0)
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.2)
+[botw-coop] acteur distant : de nouveau affiche apres 1269 images (dernier evenement Demo006_0)
+[botw-coop] evenement demande : Fire_Relic / GoDeathMt_EnemyDie -> accepte
+J1 coop/0 SHA-256 d04847c993e1bd44a01f647ca5c38abed52140f572ee6fcd0e7bd8537989dac3 : GoDeathMt_EnemyDie=1, Bridge_Enemy_A_Die=1, Bridge_Enemy_B_Die=1, Fire_Relic_Bridge=0
+--- J2
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 vie 244 -> 186 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 vie 186 -> 128 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 vie 128 -> 70 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 coup local 58 PV (360 -> 302), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 vie 70 -> 12 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 coup local 58 PV (302 -> 244), tentative n.4, envoi
+[botw-coop] rencontre : 7889f0f6 individuelle, tentative n.3 terminee
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano 7889f0f6 vie 12 -> 1 (degats du partenaire)
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 coup local 58 PV (244 -> 186), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 coup local 58 PV (186 -> 128), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 coup local 58 PV (128 -> 70), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 vie 70 -> 12 (degats du partenaire)
+[botw-coop] rencontre : b3306ac9 individuelle, tentative n.4 terminee
+[botw-coop] rencontre : Enemy_Moriblin_Senior_Volcano b3306ac9 vie 12 -> 1 (degats du partenaire)
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.1)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> accepte
+[botw-coop] cinematique : Demo006_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> refuse
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo006_0, personnage retire)
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.2)
+[botw-coop] acteur distant : de nouveau affiche apres 2457 images (dernier evenement Demo006_0)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> accepte
+[botw-coop] cinematique : Demo006_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> refuse
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo006_0, personnage retire)
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.3)
+[botw-coop] acteur distant : de nouveau affiche apres 3228 images (dernier evenement Demo006_0)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> accepte
+[botw-coop] cinematique : Demo006_0 non annoncee (evenement du jeu, pas une cinematique de la liste)
+[botw-coop] evenement demande : Demo006_0 / Demo006_0 -> refuse
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo006_0, personnage retire)
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.4)
+[botw-coop] acteur distant : de nouveau affiche apres 2795 images (dernier evenement Demo006_0)
+[botw-coop] evenement demande : Fire_Relic / GoDeathMt_EnemyDie -> accepte
+J2 coop/0 SHA-256 c02cd1717a247437f49da8d0023117b3c3b335f59586287cddcad621690feebe : GoDeathMt_EnemyDie=1, Bridge_Enemy_A_Die=1, Bridge_Enemy_B_Die=1, Fire_Relic_Bridge=0
+
+--- Relais
+15:10:52.626 joueur 1 : present dans la rencontre 7889f0f6 (360/360 PV, MainField)
+15:10:52.626 joueur 1 : present dans la rencontre b3306ac9 (360/360 PV, MainField)
+15:11:08.839 joueur 2 : present dans la rencontre 7889f0f6 (360/360 PV, MainField)
+15:11:08.839 rencontre 7889f0f6 ouverte (J1, J2), tentative n.1, vie 360
+15:11:08.840 joueur 2 : present dans la rencontre b3306ac9 (360/360 PV, MainField)
+15:11:08.840 rencontre b3306ac9 ouverte (J1, J2), tentative n.2, vie 360
+15:14:31.334 joueur 2 : releve par son partenaire (6 m)
+15:14:44.859 joueur 1 : releve par son partenaire (15 m)
+15:14:54.959 rencontre 7889f0f6 fermee (tentative n.1)
+15:14:54.960 rencontre b3306ac9 fermee (tentative n.2)
+15:16:01.877 joueur 1 : present dans la rencontre 7889f0f6 (360/360 PV, MainField)
+15:16:01.878 joueur 1 : present dans la rencontre b3306ac9 (360/360 PV, MainField)
+15:16:08.210 joueur 2 : present dans la rencontre 7889f0f6 (360/360 PV, MainField)
+15:16:08.210 rencontre 7889f0f6 ouverte (J1, J2), tentative n.3, vie 360
+15:16:08.210 joueur 2 : present dans la rencontre b3306ac9 (360/360 PV, MainField)
+15:16:08.211 rencontre b3306ac9 ouverte (J1, J2), tentative n.4, vie 360
+15:22:11.308 rencontre 7889f0f6 fermee (tentative n.3)
+15:22:18.110 joueur 1 : releve par son partenaire (8 m)
+15:22:20.730 rencontre b3306ac9 fermee (tentative n.4)
+15:22:30.550 joueur 2 : releve par son partenaire (4 m)
+15:24:23.633 joueur 2 : present dans la rencontre b3306ac9 (360/360 PV, MainField)
+15:24:23.633 joueur 2 : present dans la rencontre 7889f0f6 (360/360 PV, MainField)
+15:26:13.768 joueur 2 : releve par son partenaire (3 m)
+15:27:52.109 joueur 2 : present dans la rencontre b3306ac9 (360/360 PV, MainField)
+15:27:52.109 joueur 2 : present dans la rencontre 7889f0f6 (360/360 PV, MainField)
+15:32:10.796 joueur 2 : releve par son partenaire (28 m)

@@ -373,6 +373,12 @@ class BowFighter:
                 self.melee_snap_at = None
                 self.capture_async(f"{self.melee_try[1]}{self.melee_tries:02d}_{anim}_{distance:.0f}m")
             return
+        every = getattr(self.args, "melee_every", 0.0)
+        if (self.melee_plan is None and every > 0 and anim == "?" and self.args.melee_anims
+                and distance < self.args.dodge_range and now >= getattr(self, "melee_next", 0.0)):
+            # Ennemi sans animation annoncee (EAS) : attaque periodique, comme apres une annonce.
+            self.melee_next = now + every
+            anim, anim_at = self.args.melee_anims[0], now
         if (self.melee_plan is None and anim in self.args.melee_anims and anim_at != self.melee_cycle
                 and now - anim_at < 1.5 and distance < self.args.dodge_range):
             self.melee_cycle = anim_at
@@ -1169,6 +1175,8 @@ def main():
                      help="corps a corps verrouille (ZL) : esquive ou parade sur les attaques, puis Y")
     cli.add_argument("--melee-anims", nargs="+", default=["Attack"],
                      help="animations de la cible qui declenchent l'esquive ou la parade")
+    cli.add_argument("--melee-every", type=float, default=0.0,
+                     help="corps a corps : sans animation annoncee pour la cible, reagir toutes les N s (0 : jamais)")
     cli.add_argument("--dodge-kinds", nargs="+", choices=("side", "back", "parry", "strike"), default=["side", "back", "parry"],
                      help="reactions essayees tour a tour")
     cli.add_argument("--dodge-delays", type=float, nargs="+", default=[0.2, 0.5, 0.8],

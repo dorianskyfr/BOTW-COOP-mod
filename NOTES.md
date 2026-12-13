@@ -1,5 +1,14 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — Moblins du pont d’Ordinn, rdn6 (2026-12-13)
+
+- Les deux `Enemy_Moriblin_Senior_Volcano` (360 PV, rencontres 7889f0f6 et b3306ac9) frappent 11 à 15 quarts. Avec 4 cœurs, il faut se soigner après chaque coup. Les Moblins n’annoncent pas leurs animations : le pilote `combat_aim.py --melee` ne frappait jamais. La nouvelle option `--melee-every N` frappe toutes les N s, avec `--keep 1.5 3 --dodge-kinds strike --dodge-delays 0 --heal-below 0.8`.
+- L’arc à 14–28 m a tiré 37 flèches sans aucune baisse, à éclaircir.
+- Les dégâts sont communs jusqu’à 12 PV, puis chacun termine sa rencontre (« individuelle, tentative terminee »). Après la mort et le rechargement de J2, le relais ne compte plus que J2 : J1 n’a plus ces Moblins dans son monde. J2 les bat seul. La relève par J1 évite un Game Over, sauf en cas de seconde chute pendant le délai.
+- Menu : la sélection directe par A équipe l’arme (la torche a été équipée par erreur). Depuis la torche, le Durian est à RIGHT 20 pour J1 et RIGHT 19 pour J2. Après un rechargement, le curseur revient sur la torche.
+- Canon de Yunobo (`FldObj_GoronCannon_YunBo` en (2162 / 634,8 / −2285,4), levier `0xdb5ac048` en AxisY, Angle 25, Speed 4,5). Le pont `FldObj_DeathBridge_A_01` est en (2234 / 633 / −2370), à 140° du canon. Après le dialogue `Bridge_Npc_FollowGoron_Talk`, `Fire_Relic_NPC020_Follow` et `Fire_Relic_Bridge_Cannon` passent à 1 et Yunobo entre dans le canon. Le coup verrouillé ZL+Y sur le levier fait pivoter le canon de 45°. D’après les guides, une bombe télécommandée dans l’ouverture puis déclenchée lance Yunobo. Deux essais de bombe sans tir. Le levier et l’ouverture sont difficiles à atteindre au pilote.
+[Journal](docs/evidence/2026-12-13_rudania-moblins-pont_eden.log)
+
 ## Rudania — pont d’Ordinn, rdn5
 
 Reprise vérifiée devant Bludo depuis `rudania-apres-daruk`. Chaque jeu accepte GoDeathMt et reçoit les deux pages de l’autre puis la fermeture. Le premier placement direct à (1870, 730, −2380) n'a pas déplacé J2. Trajet assisté réussi par (1830, 636, −2380), (2010, 719, −2330) et (2160, 657, −2320) avec paravoile. Chacun a déclenché GoDeathMt_Enemy et vu talk121 localement. Pas de partage TLINE revendiqué pour cet événement.

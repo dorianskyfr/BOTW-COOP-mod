@@ -1,5 +1,7 @@
 # PROGRESS
 
+**13 décembre, Moblins du pont d’Ordinn vaincus par chacun.** Sur deux Eden, J1 et J2 frappent ensemble le premier Moblin : 360 → 12 PV en commun. Le dernier coup reste individuel et chaque monde déclenche `GoDeathMt_EnemyDie`. J2, mort avant la fin, recharge son point de sauvegarde. Il retrouve les deux Moblins et les bat seul, relevé une fois par J1. Les deux sauvegardes manuelles contiennent `GoDeathMt_EnemyDie` et `Bridge_Enemy_A/B_Die`. Point `rudania-moblins-vaincus` validé. Le canon de Yunobo n’abaisse pas encore le pont. [Captures](docs/evidence/2026-12-13_rudania-moblins-pont_eden.jpg) · [Journaux](docs/evidence/2026-12-13_rudania-moblins-pont_eden.log)
+
 **13 décembre, reprise au pont d’Ordinn.** Après [rechargement devant Bludo](docs/evidence/2026-12-13_rudania-reprise-daruk_eden.jpg), J2 puis J1 ont déclenché l’appel de Yunobo avec des déplacements assistés. Les deux Eden ont rechargé leurs sauvegardes au pont. Reprendre à `rudania-pont-yunobo` pour affronter les deux Moblins. [Captures](docs/evidence/2026-12-13_rudania-pont_eden.jpg) · [Journaux](docs/evidence/2026-12-13_rudania-pont_eden.log)
 
 **13 décembre, dialogues de quête.** Sur deux Eden de développement, chaque module reçoit les trois premières répliques de Bludo pendant deux conversations locales simultanées. 301 contrôles du relais réussis, test C++ de dialogue réussi, modules de développement et de production compilés. [Réception](docs/evidence/2026-12-13_rudania-banque-pnj_eden.log) · [Captures](docs/evidence/2026-12-13_rudania-banque-pnj_eden.jpg)
