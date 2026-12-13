@@ -371,6 +371,23 @@ class StaleWhitelist(unittest.TestCase):
         missing = sorted(n for n in excluded if zlib.crc32(n.encode()) not in guarded)
         self.assertEqual(missing, [], "drapeaux exclus sans garde compilee")
 
+    def test_yunobo_rescue_is_personal(self):
+        # rdn2 : le rocher commande la scène locale de Yunobo. Un partenaire
+        # arrivé plus tard doit encore pouvoir la déclencher dans sa partie.
+        rock = "MainField_FldObj_BreakableRockDeathMT_A_01_895200412"
+        personal = {rock, "Fire_Relic_Activated", "IsPlayed_Demo346_0",
+                    "Fire_Relic_Meet_StrageYunBo", "IsPlayed_Demo175_0"}
+        self.assertFalse(personal - {r["name"] for r in self.rows})
+        self.assertIn(rock, self.local)
+        self.assertIn(zlib.crc32(rock.encode()), compiled_guards())
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "fresh.bin")
+            bsf.main(os.path.join(GAMEDATA, "flags.tsv"), out)
+            shared = WhitelistGeneration._read(None, out)
+        for name in personal:
+            with self.subTest(name=name):
+                self.assertNotIn(zlib.crc32(name.encode()), shared, name)
+
     def test_beast_progress_terminals_shared_and_downloads_local(self):
         """Terminaux de progression des Creatures (six par Creature) : partages. Terminaux de telechargement
         de carte : locaux, chacun telecharge sa carte."""
