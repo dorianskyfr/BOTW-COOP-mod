@@ -1,0 +1,29 @@
+rdn5 — deux Eden locaux, développement, équipement préparé, approche assistée depuis rudania-apres-daruk.
+Déplacements de développement, puis dialogues, sauvegarde et rechargement par commandes normales.
+La scène est locale. Aucune victoire ni activation du pont déduite de la scène.
+
+J1 coop/1 SHA-256 59b24f490ae808fa04293945bd4febca6b7d16fb4fb9d431a285ba8b1407e6c9
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.1)
+[botw-coop] dialogue : TLINE J2 16207201/1 Npc_Goron006:talk67, carte MainField valide
+[botw-coop] dialogue : TLINE J2 16207201/2 Npc_Goron006:talk117, carte MainField valide
+[botw-coop] dialogue : TLINE J2 16207201/3 :, carte MainField valide
+[botw-coop] evenement demande : Fire_Relic / GoDeathMt_Enemy -> accepte
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Fire_Relic:talk121 (n.4, appelant main+0x0)
+[botw-coop] sauvegardes : lecture du point 1 (lecture n.2)
+[botw-coop] coop: moi=J1 connecte en jeu pos=(2157.76, 632.10, -2322.24) avant=(0.97, 0.24) envois=1916 | distant=J2 actif=1 pos=(2160.19, 632.11, -2320.13) avant=(0.97, 0.24) recus=1910
+
+J2 coop/1 SHA-256 a8e6d6f783d20ce0566453c28fa52e8eda14708ff52b56d36190219960291d57
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.1)
+[botw-coop] dialogue : TLINE J1 16207135/1 Npc_Goron006:talk67, carte MainField valide
+[botw-coop] dialogue : TLINE J1 16207135/2 Npc_Goron006:talk117, carte MainField valide
+[botw-coop] dialogue : TLINE J1 16207135/3 :, carte MainField valide
+[botw-coop] evenement demande : Fire_Relic / GoDeathMt_Enemy -> accepte
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Fire_Relic:talk121 (n.4, appelant main+0x0)
+[botw-coop] sauvegardes : lecture du point 1 (lecture n.2)
+[botw-coop] coop: moi=J2 connecte en jeu pos=(2160.19, 632.11, -2320.13) avant=(0.00, 0.00) envois=1866 | distant=J1 actif=1 pos=(2157.76, 632.10, -2322.24) avant=(0.97, 0.24) recus=1868
+
+Relais avant et après rechargement
+13:35:00.938 rencontre 7889f0f6 ouverte (J1, J2), tentative n.1, vie 360
+13:35:00.940 rencontre b3306ac9 ouverte (J1, J2), tentative n.2, vie 360
+13:36:13.970 rencontre 7889f0f6 ouverte (J1, J2), tentative n.3, vie 360
+13:36:13.970 rencontre b3306ac9 ouverte (J1, J2), tentative n.4, vie 360

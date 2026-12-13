@@ -41,8 +41,9 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-depart` | rudania | avant-quete | relocated | non | Mine du sud, avant la quete de Yunobo |
 | `rudania-depart-ignifuge` | rudania | avant-quete | prepared | oui | Mine du sud, avant la quete de Yunobo, inventaire de combat et armure ignifugee prepares |
 | `rudania-apres-bludo` | rudania | avant-approche | prepared | non | Cite goron, apres le dialogue de Bludo (Fire_Relic_Activated chez chacun) |
-| `rudania-apres-daruk` | rudania | avant-approche | prepared | non | Après le souvenir de Daruk, vers le pont |
+| `rudania-apres-daruk` | rudania | avant-approche | prepared | oui | Après le souvenir de Daruk, vers le pont |
 | `rudania-apres-yunobo` | rudania | avant-approche | prepared | oui | Mine du nord après la rencontre de Yunobo |
+| `rudania-pont-yunobo` | rudania | avant-approche | prepared | oui | Pont d’Ordinn après l’appel de Yunobo |
 | `rudania-retour-bludo` | rudania | avant-approche | prepared | oui | Sortie de la mine avant le retour à Bludo |
 | `rudania-sortie-hangar` | rudania | avant-approche | prepared | oui | Yunobo reparti vers la cité goron |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
@@ -537,6 +538,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 - **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `287a0f64cb04ecdd...`), copie SHA-256 `287a0f64cb04ecdd3b7b5641e7ae261e541523e8e24166e7a33222340c5ec908`.
   Carte MainField/G-2 [1705.16, 496.02, -2448.75], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-13 : rdn5, deux Eden devant Bludo à la cité goron. Le dialogue GoDeathMt oriente les deux joueurs vers le pont d’Ordinn. ([preuve](evidence/2026-12-13_rudania-reprise-daruk_eden.jpg))
 
 ## rudania-apres-yunobo
 
@@ -578,6 +580,18 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/G-3 [1652.0, 431.0, -1968.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Armor_011_Head:0:e Armor_011_Upper:0:e Armor_011_Lower:0:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent a la mine du Sud (1652; 430; -1968) en armure ignifugee, aucun feu, J2 garde 4 coeurs. Sans cette armure (ancien point retire), J2 brulait : docs/evidence/2026-12-07_checkpoint-rudania-sans-protection_j2-brule_eden.png. Horloges differentes entre instances (02:35 / 02:45). ([preuve](evidence/2026-12-07_checkpoint-rudania-depart-ignifuge_j2_eden.png))
+
+## rudania-pont-yunobo
+
+- Pont d’Ordinn après l’appel de Yunobo (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : rdn5, équipement préparé, approche assistée depuis la cité. GoDeathMt_Enemy et talk121 chez chacun. Deux Moblins à combattre, pont encore levé.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `59b24f490ae808fa...`), copie SHA-256 `59b24f490ae808fa04293945bd4febca6b7d16fb4fb9d431a285ba8b1407e6c9`.
+  Carte MainField/H-2 [2157.76, 632.1, -2322.24], coeurs 2/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 1 (equipe), Weapon_Shield_003 2300, Weapon_Shield_003 2300 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `a8e6d6f783d20ce0...`), copie SHA-256 `a8e6d6f783d20ce0566453c28fa52e8eda14708ff52b56d36190219960291d57`.
+  Carte MainField/H-2 [2160.19, 632.11, -2320.13], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- Valide en jeu le 2026-12-13 : rdn5, lecture du point 1 chez les deux joueurs. Deux rencontres communes rouvertes à 360 PV. Combat à faire. ([preuve](evidence/2026-12-13_rudania-pont_eden.jpg))
 
 ## rudania-retour-bludo
 

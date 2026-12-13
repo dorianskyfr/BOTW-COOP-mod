@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — pont d’Ordinn, rdn5
+
+Reprise vérifiée devant Bludo depuis `rudania-apres-daruk`. Chaque jeu accepte GoDeathMt et reçoit les deux pages de l’autre puis la fermeture. Le premier placement direct à (1870, 730, −2380) n'a pas déplacé J2. Trajet assisté réussi par (1830, 636, −2380), (2010, 719, −2330) et (2160, 657, −2320) avec paravoile. Chacun a déclenché GoDeathMt_Enemy et vu talk121 localement. Pas de partage TLINE revendiqué pour cet événement.
+
+Reprendre directement à `rudania-pont-yunobo`, à hauteur 632. Yunobo se trouve à (2153,40 / 638,91 / −2284,75). Moblins repérés chez J1 à (2167,12 / 634,07 / −2294,57) et (2142,43 / 634,03 / −2288,29). J1 a peu de vie. Après rechargement du point 1, le [relais](docs/evidence/2026-12-13_rudania-pont_eden.log) ouvre les tentatives 3 et 4 à 360 PV. Vérifier les dégâts dans les deux sens, le secours de Yunobo et le pont. Aucun ennemi vaincu dans cet essai.
+
 ## Rudania — banque de dialogue, rdn4
 
 Les deux sauvegardes `rudania-retour-bludo` chargent la sortie de la mine (1628,21 / 555,09 / −2912,77). Après le trajet assisté, les deux instances ouvrent `Fire_Relic / GoGoronCity_Npc_Goron006_Talk`. Le module accepte la banque de la quête ou celle du PNJ identifié par cette entrée. Le couple banque et identifiant distingue les pages. Le contexte expire aussi pour une conversation terminée sans réplique détectée. Les [deux receveurs](docs/evidence/2026-12-13_rudania-banque-pnj_eden.log) voient talk93, talk95 et talk113 dans cet ordre. J1 était encore éloigné lors de la première annonce de J2. Le test porte sur le transport des identifiants. Le panneau Windows, les choix et la version de production restent à contrôler.
