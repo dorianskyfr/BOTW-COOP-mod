@@ -43,6 +43,8 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-apres-bludo` | rudania | avant-approche | prepared | non | Cite goron, apres le dialogue de Bludo (Fire_Relic_Activated chez chacun) |
 | `rudania-apres-daruk` | rudania | avant-approche | prepared | oui | Après le souvenir de Daruk, vers le pont |
 | `rudania-apres-yunobo` | rudania | avant-approche | prepared | oui | Mine du nord après la rencontre de Yunobo |
+| `rudania-canon1-j1` | rudania | avant-approche | natural | non | Rudania : premier tir de canon reussi chez J1 |
+| `rudania-escorte-fleches` | rudania | avant-approche | prepared | non | Escorte de Yunobo, apres le pont (fleches explosives) |
 | `rudania-moblins-vaincus` | rudania | avant-approche | prepared | oui | Pont d’Ordinn, Moblins vaincus, Yunobo au canon |
 | `rudania-pont-abaisse` | rudania | avant-approche | prepared | oui | Pont d'Ordinn abaisse par chacun (canon de Yunobo) |
 | `rudania-pont-yunobo` | rudania | avant-approche | prepared | oui | Pont d’Ordinn après l’appel de Yunobo |
@@ -554,6 +556,17 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), Weapon_Shield_003 2300 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
 - Valide en jeu le 2026-12-13 : rdn2, rechargement des deux sauvegardes manuelles de 13 h 10 dans le hangar ouvert, après la rencontre de Yunobo. ([preuve](evidence/2026-12-13_rudania-yunobo_eden.jpg))
 
+## rudania-canon1-j1
+
+- Rudania : premier tir de canon reussi chez J1 (natural, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : J1 : drones 1 et 2 passes (abri sous l'arche, rocher pousse sur le drone 2), rochers ecartes a la bombe, canon 1 tourne de 45 deg (85 -> 130) puis tir : Battle1stAttack=1. J2 reste au pont abaisse (coop/0).
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `a63ba804ce6dd477...`), copie SHA-256 `a63ba804ce6dd477fda2b3a02490a16710b6d2d115e6d6d672d8ddb988eb2130`.
+  Carte MainField/H-2 [2491.29, 667.15, -2283.68], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 3200 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x7, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `66ab014081f2ff80...`), copie SHA-256 `66ab014081f2ff80dc3a372d8cb2ff5c77d6cc89fa297b5453270ce3df3554b0`.
+  Carte MainField/H-2 [2143.77, 634.57, -2297.08], coeurs 9/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+
 ## rudania-depart
 
 - Mine du sud, avant la quete de Yunobo (relocated, rudania, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -582,6 +595,19 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/G-3 [1652.0, 431.0, -1968.0].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Armor_011_Head:0:e Armor_011_Upper:0:e Armor_011_Lower:0:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent a la mine du Sud (1652; 430; -1968) en armure ignifugee, aucun feu, J2 garde 4 coeurs. Sans cette armure (ancien point retire), J2 brulait : docs/evidence/2026-12-07_checkpoint-rudania-sans-protection_j2-brule_eden.png. Horloges differentes entre instances (02:35 / 02:45). ([preuve](evidence/2026-12-07_checkpoint-rudania-depart-ignifuge_j2_eden.png))
+
+## rudania-escorte-fleches
+
+- Escorte de Yunobo, apres le pont (fleches explosives) (prepared, rudania, avant-approche), cree le 2026-12-13, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : J1 : sauvegarde automatique apres traversee du pont, Demo346_4 et choix du sifflet (YunboStopGo=1). J2 : pont abaisse, traversee a faire. Ajout de 20 fleches explosives chacun pour abattre les sentinelles (degats de bombe x50, vie 1000). Deux Game Over de J1 sous le premier drone (crete a ~645, drone a 666,4, detection a 6 m).
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/4` (SHA-256 `7924f7ef5ba65c61...`), copie SHA-256 `168ffe1d3f0e85bd104dd4ae5dfbf956bd6af2bec12275624fa9728651a22cb2`.
+  Carte MainField/H-2 [2246.3, 633.54, -2376.77], coeurs 16/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 3200 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_014 2000, Weapon_Bow_033 1900 (equipe), NormalArrow 60, ElectricArrow 0 (equipe), BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 2000 (equipe). Soins : Item_Mushroom_J x1, Item_Fruit_D x8, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : BombArrow:20.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `5fe0f20d1c8d1a80...`), copie SHA-256 `66ab014081f2ff80dc3a372d8cb2ff5c77d6cc89fa297b5453270ce3df3554b0`.
+  Carte MainField/H-2 [2143.77, 634.57, -2297.08], coeurs 9/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60, ElectricArrow 20 (equipe), BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x6, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : BombArrow:20.
 
 ## rudania-moblins-vaincus
 

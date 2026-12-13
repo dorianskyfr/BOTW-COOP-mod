@@ -1018,13 +1018,16 @@ class BowFighter:
         # ne touchent plus ; essai aim6). Sous --bomb-below, fleches explosives et tir seulement pendant
         # les animations --bomb-anims (la grosse boule de feu en charge).
         bomb_below = getattr(self.args, "bomb_below", 0.0)
-        bomb_phase = bomb_below > 0 and enemy.max_life > 0 and enemy.life <= bomb_below * enemy.max_life
+        # --bomb-always : fleches explosives des le depart, sans fenetre d'animation (sentinelles de Rudania,
+        # vie illisible, degats de bombe x50).
+        bomb_always = getattr(self.args, "bomb_always", False)
+        bomb_phase = bomb_always or (bomb_below > 0 and enemy.max_life > 0 and enemy.life <= bomb_below * enemy.max_life)
         remote = getattr(self.args, "bomb_mode", "arrow") == "remote"
         if not remote and bomb_phase != bool(self.arrow_index):
             self.switch_arrows(1 if bomb_phase else -1)
             return
         in_window = anim in getattr(self.args, "bomb_anims", ()) and now - anim_at < 4.0
-        hold_fire = bomb_phase and not in_window
+        hold_fire = bomb_phase and not in_window and not bomb_always
         if remote and bomb_phase:
             # Bombe telecommandee (rune choisie a la roue avant l'essai) : une par cycle, lancee face a la cible
             # pendant la charge de la grosse boule de feu (aspiration), detonnee apres un delai variable.
@@ -1158,6 +1161,8 @@ def main():
     cli.add_argument("--eat", type=int, default=3, help="objets manges par soin")
     cli.add_argument("--heal-column", type=int, help=argparse.SUPPRESS)  # anciens scripts de reprise
     cli.add_argument("--bow-changes", type=int, default=3, help="changements d'arc maximum (arc casse ou roue)")
+    cli.add_argument("--bomb-always", action="store_true",
+                     help="fleches explosives des le depart, tir sans fenetre d'animation (sentinelles de Rudania)")
     cli.add_argument("--bomb-below", type=float, default=0.0,
                      help="part de la vie de la cible sous laquelle passer aux fleches explosives (0 : jamais)")
     cli.add_argument("--bomb-anims", nargs="*", default=["BigFireBall"],

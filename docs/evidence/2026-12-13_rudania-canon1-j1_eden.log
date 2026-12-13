@@ -1,0 +1,37 @@
+# Rudania, J1 (rdn7, Eden, 2026-12-13) : premier tir de canon de Yunobo
+# Placements : aucun tp. Escorte pilotee (drive.py, escort_yunobo.py). Rochers deplaces a la bombe telecommandee.
+# Levier frappe (Y) : il tourne avec le canon de 45 deg (85 -> 130 deg), puis bombe deposee (A) dans l'ouverture arriere et declenchee (L).
+# Extrait du journal du module (rdn7_game.txt) :
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2493.98, 672.40, -2269.25) dist=1.1
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.6
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2494.82, 672.40, -2266.40) dist=2.7
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.3
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2493.97, 672.40, -2269.26) dist=2.6
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.4
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2494.26, 672.40, -2267.85) dist=2.7
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.4
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.6
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.4
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.6
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.4
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.6
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.4
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.9
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.7
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.9
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=9.7
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.6
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=8.3
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=8eb575e2 etat=1 pos=(2497.21, 672.40, -2263.45) dist=2.6
+[botw-coop] acteur : FldObj_GoronCannon_YunBo_60              hash=5795674e etat=1 pos=(2502.61, 667.95, -2270.26) dist=8.3
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo346_6)
+[botw-coop] acteur distant : de nouveau affiche apres 1322 images (dernier evenement Demo346_6)
+# Sauvegarde manuelle J1 coop/3 (point rudania-canon1-j1) :
+Fire_Relic_YunboStopGo = 1
+Fire_Relic_BattlePlaying = 0
+Fire_Relic_DroneAlert1st = 0
+Fire_Relic_Battle1stAttack = 1
+Fire_Relic_Bridge = 1
+Fire_Relic_NPC020_Follow = 1
+# Message affiche apres la scene Demo346_6 : "We did it, goro! If we can keep this up, we should be able to corner Rudania." (capture jointe)
+# J2 n'a pas encore fait l'escorte : son monde reste au pont abaisse.

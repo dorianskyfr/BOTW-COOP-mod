@@ -312,7 +312,13 @@ namespace coop::ruta_telemetry {
         }
 
         bool CollectEnemy(const coop::game::ActorInfo& info, void* context) {
-            if (info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0)
+            if (info.m_Name == nullptr)
+                return false;
+            /* Sentinelles de Rudania (RemainsFire_Drone_*) : publiees pour l'escorte de Yunobo
+               (outil de developpement : escort_yunobo.py suit le rail d'une sentinelle, drone_probe.py
+               verifie qu'une sentinelle detruite n'est plus active). */
+            const bool drone = std::strncmp(info.m_Name, "RemainsFire_Drone", 17) == 0;
+            if (!drone && std::strncmp(info.m_Name, "Enemy_", 6) != 0)
                 return false;
             /* Points faibles de la Bete (Enemy_GanonBeast_WeakPoint) : absents des releves de ganon14.
                Leur position d'acteur peut rester a l'origine pendant que le corps suit la Bete : on prend
@@ -362,7 +368,8 @@ namespace coop::ruta_telemetry {
             std::memcpy(seen.m_Pos, pos, sizeof(pos));
             seen.m_Dist2 = d2;
             std::uintptr_t lifePtr = 0;
-            if (!coop::game::GetEnemyLife(info.m_Actor, seen.m_Life, seen.m_MaxLife, lifePtr))
+            if (!coop::game::GetEnemyLife(info.m_Actor, seen.m_Life, seen.m_MaxLife, lifePtr)
+                    || (drone && (seen.m_MaxLife <= 0 || seen.m_MaxLife > 100000)))
                 seen.m_Life = seen.m_MaxLife = -1;
             if (scan.m_Count < 16) {
                 scan.m_Seen[scan.m_Count++] = seen;
