@@ -160,6 +160,9 @@ namespace coop::beast_rotate {
             float m_LastSent = 1000.0f;
             std::uint32_t m_Applied = 0;
             std::uint64_t m_Use = 0;
+            std::uint32_t m_Calls = 0;     /* diagnostic : appels de calc_ vus */
+            std::uint32_t m_Ignored = 0;   /* diagnostic : angles recus ignores (priorite) */
+            std::uint32_t m_OwnStarts = 0; /* diagnostic : mouvements locaux detectes */
         };
         /* Derniere cible recue par Creature (separee : des hachages inconnus ne prennent pas la place des locales). */
         struct Target {
@@ -354,6 +357,7 @@ namespace coop::beast_rotate {
                 const bool busy = e != nullptr && (e->m_OwnMove > 0 || e->m_SinceOwn < PriorityGrace || s_Frames < e->m_IgnoreUntil);
                 if (busy && in.m_From > coop::session::g_LocalId) {
                     e->m_IgnoreUntil = s_Frames + PriorityGrace;
+                    e->m_Ignored++;
                     static int s_IgnoreLogs = 0;
                     if (s_IgnoreLogs++ < 20)
                         Log("angle recu ignore (nous avons la priorite)", in.m_Hash, e->m_LastSeen, in.m_Angle);
@@ -451,6 +455,7 @@ namespace coop::beast_rotate {
             DrainIncoming();
             Local* e = FindLocal(hash, true);
             e->m_Use = ++s_Clock;
+            e->m_Calls++;
             e->m_Beast = s_LastBeast;
             if (e->m_Action != action) {
                 e->m_Action = action;
@@ -464,6 +469,7 @@ namespace coop::beast_rotate {
             /* Le jeu local a fait bouger la Creature depuis l'appel precedent (pas nous) : on donne l'angle. */
             if (std::fabs(angle - e->m_LastSeen) > 0.00001f) {
                 if (e->m_OwnMove == 0) {
+                    e->m_OwnStarts++;
                     Log("mouvement local", hash, e->m_LastSeen, angle);
 #ifdef COOP_TEST_LOG_ROTTAG
                     Log("cible de l'action (+0xd8) au debut du mouvement", hash, angle, ReadTarget(action));
@@ -772,6 +778,26 @@ namespace coop::beast_rotate {
                 }
                 e.m_Mask = mask;
             }
+#ifdef COOP_REMOTE_PAD
+        /* Diagnostic d'essai (jamais dans la build a jouer) : etat de priorite de chaque Creature suivie, toutes les
+           600 images, hors plafond de journal. Essai mdh13 : inclinaisons divergentes apres deux commandes opposees. */
+        if (s_Frames % 600 == 0)
+            for (const Local& e : s_Locals) {
+                if (e.m_Hash == 0)
+                    continue;
+                const Target* t = nullptr;
+                for (const Target& c : s_Targets)
+                    if (c.m_Hash == e.m_Hash)
+                        t = &c;
+                const std::uint64_t f = s_Frames;
+                Logging.Log("[botw-coop] rotation diag : %08x appels %u, propre %d (debuts %u), depuis %d, ignore +%lld (%u), mien %d, "
+                            "angle %.2f, cible %.2f de J%d %s",
+                    e.m_Hash, e.m_Calls, e.m_OwnMove, e.m_OwnStarts, e.m_SinceOwn,
+                    static_cast<long long>(e.m_IgnoreUntil > f ? e.m_IgnoreUntil - f : 0), e.m_Ignored, e.m_Mine ? 1 : 0,
+                    static_cast<double>(e.m_LastSeen * 57.29578f), t != nullptr ? static_cast<double>(t->m_Angle * 57.29578f) : 0.0,
+                    t != nullptr ? t->m_From : 0, t != nullptr && t->m_Valid ? "valide" : "invalide");
+            }
+#endif
         /* Celui qui a donne l'angle le renvoie de temps en temps, meme sorti de la Creature (partenaire qui entre plus tard). */
         if (coop::config::g_BeastRotate && s_Frames % ResendEvery == 0 && coop::session::g_Remote.IsActive())
             for (Local& e : s_Locals)

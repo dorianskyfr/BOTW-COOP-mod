@@ -1,0 +1,34 @@
+# Session mdh13 (Eden x2, meme PC, 2026-12-13) : Medoh carte individuelle, inclinaison, terminaux B et D.
+# Placements assistes (tp/goto du banc) ; commandes du jeu reelles (A, MOINS, stick, B). Extraits filtres.
+J1 [botw-coop] acteur : FldObj_Terminal_A_01                     hash=70a81b91 etat=1 pos=(5.55, 3.05, -72.25) dist=5.0
+J1 [botw-coop] rotation : angle final envoye bb50a14c 25.00 -> 25.00 degres
+J1 [botw-coop] rotation : angle rejoint bb50a14c 24.90 -> 24.90 degres
+   ... 125 paliers intermediaires ...
+J1 [botw-coop] rotation : angle rejoint bb50a14c -25.00 -> -25.00 degres
+J1 [botw-coop] rotation : angle final envoye bb50a14c 0.00 -> 0.00 degres
+J1 [botw-coop] acteur : FldObj_Terminal_A_01                     hash=70a81b91 etat=1 pos=(5.55, 3.05, -72.25) dist=45.6
+J1 [botw-coop] acteur : RemainsClearTerminal                     hash=d7ea149d etat=1 pos=(0.00, 17.75, 22.00) dist=51.1
+J1 [botw-coop] acteur : DgnObj_RemainsClearTerminalBody_A_01     hash=c09100de etat=1 pos=(0.00, 17.75, 22.00) dist=51.1
+J1 [botw-coop] acteur : FldObj_Terminal_A_01                     hash=149fa50e etat=1 pos=(-56.60, -2.70, 7.50) dist=66.5
+J1 [botw-coop] acteur : DgnObj_RemainsTerminalBody_A             hash=b2e8aeba etat=1 pos=(-56.60, -2.70, 7.50) dist=66.5
+J2 [botw-coop] acteur : FldObj_Terminal_A_01                     hash=70a81b91 etat=1 pos=(5.55, 3.05, -72.25) dist=5.0
+J2 [botw-coop] rotation : angle rejoint bb50a14c 0.10 -> 0.10 degres
+   ... 31 paliers intermediaires ...
+J2 [botw-coop] rotation : angle rejoint bb50a14c 25.00 -> 25.00 degres
+J2 [botw-coop] rotation : angle final envoye bb50a14c 0.00 -> 0.00 degres
+J2 [botw-coop] rotation : angle final envoye bb50a14c -25.00 -> -25.00 degres
+J2 [botw-coop] rotation : angle final envoye bb50a14c 0.00 -> 0.00 degres
+J2 [botw-coop] rotation : angle final envoye bb50a14c -25.00 -> -25.00 degres
+J2 [botw-coop] rotation : angle rejoint bb50a14c -24.90 -> -24.90 degres
+   ... 33 paliers intermediaires ...
+J2 [botw-coop] rotation : angle rejoint bb50a14c 0.00 -> 0.00 degres
+J2 [botw-coop] acteur : FldObj_Terminal_A_01                     hash=70a81b91 etat=1 pos=(5.55, 3.05, -72.25) dist=45.6
+J2 [botw-coop] acteur : RemainsClearTerminal                     hash=d7ea149d etat=1 pos=(0.00, 17.75, 22.00) dist=51.1
+J2 [botw-coop] acteur : DgnObj_RemainsClearTerminalBody_A_01     hash=c09100de etat=1 pos=(0.00, 17.75, 22.00) dist=51.1
+J2 [botw-coop] acteur : FldObj_Terminal_A_01                     hash=149fa50e etat=1 pos=(-56.60, -2.70, 7.50) dist=66.5
+J2 [botw-coop] acteur : DgnObj_RemainsTerminalBody_A             hash=b2e8aeba etat=1 pos=(-56.60, -2.70, 7.50) dist=66.5
+# relais :
+# Etat du relais apres la session (mdh13_state.json) : drapeaux de terminal Medoh B f89e7227 et D 8e1c9b59 retenus ;
+# carte IsGet_App_WindRelic a5ab9adf absente (individuelle, filtree par BeastMaps) :
+{"flags": ["00a9b377", "0228c21c", "118af194", "124c796c", "15da6f8c", "16e7358d", "24d1570f", "3678c8aa", "4beb4635", "4e661a39", "4f23bd9c", "5c83d022", "5f4558da", "6a1efe41", "6dcb5428", "7133d21a", "8e1c9b59", "8e7575c0", "9297df8d", "ca7a7eca", "d1999e6d", "d25f1695", "d7128463", "ddfecc39", "e2d863ed", "e4c238f6", "ec9664be", "ece2f71a", "f29845a5", "f5f4546b", "f86167a4", "f89e7227"], "moon_flags": ["1effb1fe", "7e560512", "b5492da5", "b91dc3d3", "f57d0207"], "time": "43.139 21 0 2316.1"}
+# Le journal du jeu d'avant le redemarrage (activation B et D par J1, reception J2) a ete ecrase par la relance de 09:39 ; captures conservees.
