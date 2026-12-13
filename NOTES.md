@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — mine du nord, rdn2, 13 décembre
+
+Depuis `rudania-apres-bludo`, trajets assistés et équipement préparé. Le rocher 355bac9c dépend de la quête locale (audit quest-local.tsv, fba37b02). J2 était dans la cité à l’ouverture chez J1. À son arrivée, le rocher était encore présent. Chacun a déclenché Demo346_0 avec les commandes du jeu pendant la rotation de la plateforme. L’ouverture a réussi aux positions (1551,69 / 557,01 / −2897,47) et (1551,75 / 557,01 / −2897,35). Le levier fd6455b8 est suivi comme objet mobile. La synchronisation du mécanisme à deux sur la même plateforme reste à vérifier.
+
+Après le placement assisté dans le hangar, la rencontre et Demo175_0 sont enregistrées, mais Fire_Relic_Storage reste à zéro. Un retour immédiat à Bludo donne encore NorthMine_Npc_Goron006_Talk. Reprendre au hangar pour parler à Yunobo après sa présentation. [Preuve](docs/evidence/2026-12-13_rudania-yunobo_eden.log)
+
 ## Medoh — premier œil de Malice, mdh12c
 
 Le tir axial depuis (−0,10 / 3 / −42,13) a laissé la barrière en place. Depuis (7,02 / 3 / −41,43), J2 atteint l’œil `ed9e3253` à 20,5 m. Le relais reçoit `7e560512` à 20 h 00 min 05 s. J1 retire l’acteur et avance sans tirer jusqu’à (0,01 / 3 / −27,22). Les deux fichiers coop/3 de 20 h 00 min 52 s portent la valeur 1, contre 0 dans les deux coop/4. Recharger replace les joueurs à l’entrée. Le couloir reste libre. Depuis `medoh-couloir-ouvert`, suivre le courant ascendant et rejoindre la console de carte (0 / −2 / 90,5). Le Gardien est placé vers (0 / −2,8 / 62,4). [Journal et SHA-256](docs/evidence/2026-12-12_medoh-malice_eden.log)

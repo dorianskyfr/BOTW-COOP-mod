@@ -1,0 +1,34 @@
+rdn2, deux Eden locaux, développement, profils préparés, positions assistées.
+Les colonnes des captures montrent la même étape à des moments différents.
+
+J1 coop/0 SHA-256 205c74c0693caa33622e4020d9a775f889ea37ecff308f76b2a17ee60e8d6dd3
+[botw-coop] drapeau change : n.36221 hachage=dc8b830f 0 -> 1
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo346_0)
+[botw-coop] drapeau change : n.41352 hachage=fba37b02 0 -> 1
+[botw-coop] drapeau change : n.11202 hachage=431b04cb 0 -> 1
+[botw-coop] drapeau change : n.21763 hachage=83e4c65d 0 -> 1
+[botw-coop] drapeau change : n.6784 hachage=2928461c 0 -> 1
+[botw-coop] sauvegardes : lecture du point 0 (lecture n.2)
+Fire_Relic_Activated=1
+MainField_FldObj_BreakableRockDeathMT_A_01_895200412=1
+IsPlayed_Demo346_0=1
+Fire_Relic_Meet_StrageYunBo=1
+IsPlayed_Demo175_0=1
+Fire_Relic_Storage=0
+Fire_Relic_Bridge=0
+
+J2 coop/3 SHA-256 5722fb5da26c17bea42e6feab416a6898f43491900c0a925b7ae45df997f8e78
+[botw-coop] drapeau change : n.36221 hachage=dc8b830f 0 -> 1
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo346_0, personnage retire)
+[botw-coop] drapeau change : n.41352 hachage=fba37b02 0 -> 1
+[botw-coop] drapeau change : n.11202 hachage=431b04cb 0 -> 1
+[botw-coop] drapeau change : n.21763 hachage=83e4c65d 0 -> 1
+[botw-coop] drapeau change : n.6784 hachage=2928461c 0 -> 1
+[botw-coop] sauvegardes : lecture du point 3 (lecture n.2)
+Fire_Relic_Activated=1
+MainField_FldObj_BreakableRockDeathMT_A_01_895200412=1
+IsPlayed_Demo346_0=1
+Fire_Relic_Meet_StrageYunBo=1
+IsPlayed_Demo175_0=1
+Fire_Relic_Storage=0
+Fire_Relic_Bridge=0
