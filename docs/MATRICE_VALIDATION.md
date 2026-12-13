@@ -1,5 +1,7 @@
 # Matrice de validation
 
+[Rotations différées](evidence/2026-12-13_rotation-commandes.log) · contrôle statique et compilations uniquement. Aucun critère de parcours supplémentaire.
+
 État du 13 décembre 2026. La référence « avant » est reconstruite à partir des preuves de `1f7152a` (duo) et `ea3b28f` (multijoueur). La matrice de ces commits ne donnait pas de pourcentages. La colonne « actuel » mesure la part des critères démontrés, pas le temps de développement écoulé. La variation est en points. Aucun crédit pour un commit, une tentative infructueuse ou une victoire forcée. Les critères sont propres à chaque ligne. Les additionner donnerait un total trompeur.
 
 ## Lecture des preuves

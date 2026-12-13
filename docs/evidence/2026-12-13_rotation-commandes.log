@@ -1,0 +1,7 @@
+Contrôle local, 13 décembre 2026. Aucune validation en jeu de ce correctif.
+build/host-compiler/ziglang/zig.exe c++ -std=c++20 -c tools/test_rotation_pending.cpp -o build/test_rotation_pending.obj
+Code retour 0. Contrôle statique de trois tambours, nouvelle cible, renvoi et reprise locale.
+plugin/build.sh, base 216162d et correctif de rotation. Codes retour 0.
+prod subsdk9 SHA256 50647c31cbb6d0c388699a0a4032805b0a14f83e461299046fb77d161cdcffd6
+dev subsdk9 SHA256 05c660b1226916d2fb8324c8cff54e72ff3c624611246887bccae674f6605740
+dev = -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA. Pas de remplacement dans Eden.

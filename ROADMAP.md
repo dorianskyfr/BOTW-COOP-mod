@@ -1,5 +1,7 @@
 # Roadmap de BOTW Coop
 
+**Rotations.** Vérifier les commandes rapprochées sur deux modules mis à jour, puis comparer l’angle, les drapeaux et la tablette après stabilisation.
+
 L’objectif est de rendre **toute l’histoire principale jouable à deux**, du Plateau du Prélude au combat final. Le mod partage la progression et les récompenses. Chaque joueur conserve son inventaire, son équipement et sa santé.
 
 La version **1.0** vise le parcours principal complet à deux. Sa validation finale inclut les essais du mainteneur sur deux PC physiques. Les essais de développement se font avec deux instances locales. Les versions déjà disponibles sont indiquées dans les [Releases](https://github.com/dorianskyfr/BOTW-COOP-mod/releases).

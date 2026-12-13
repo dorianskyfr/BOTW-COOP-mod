@@ -1,5 +1,7 @@
 # PROGRESS
 
+**13 décembre, rotations.** Une nouvelle commande locale annule le masque distant en attente. Un changement de cible distante annule aussi le quart de tour différé de Naboris. [Contrôle C++ et deux compilations](docs/evidence/2026-12-13_rotation-commandes.log). À vérifier sur deux instances.
+
 **13 décembre, Rudania.** J2 et Yunobo ont franchi la [première patrouille](docs/evidence/2026-12-13_rudania-patrouille-j2_eden.log) par commandes pilotées sous Eden. Profil préparé. La suite vers les canons reste à faire chez J2.
 
 **13 décembre, escorte de J1.** Les sentinelles [4](docs/evidence/2026-12-13_rudania-sentinelle4_eden.log) et [5](docs/evidence/2026-12-13_rudania-sentinelle5_eden.log) sont restées inactives après rechargement. Yunobo a rejoint le plateau du deuxième canon. Déplacements assistés, équipement préparé. J1 a ensuite vaincu le Moblin, réussi le [deuxième tir](docs/evidence/2026-12-13_rudania-canon2-j1_eden.log) et retrouvé Yunobo après rechargement de la sauvegarde manuelle. Aucune validation de ce passage pour J2.
