@@ -2962,3 +2962,17 @@ Dans un worktree, le test prend le catalogue du dépôt principal.
 - Rafale avant rechargement : J1 monte de 318 à 360 m. Chez J2, aucune icône au HUD et aucune montée (quatre essais), alors que le saut simple fonctionne et que la sauvegarde contient l'objet équipé. La décompilation (`uiPauseMenuDataMgr.cpp`, `isEquipped` sur `mRitoSoulItem`) lie la compétence à l'objet de la sacoche. Le module n'a touché ni la sacoche ni l'objet. Cause non établie, vue une fois. Après arrêt et relance des deux Eden (`mdh15`), J2 affiche Rafale ×3, et les deux joueurs montent à 360 m. À refaire en inversant l'ordre des libérations.
 - `mdh13` : l'Eden de J1 a planté (`c0000005`, décalage `0x7868f7`) pendant la scène `ClearRemains / Rito`, avant toute sauvegarde. C'est un plantage de l'émulateur, de la même famille que les deux déjà notés. Il ne s'est pas reproduit en `mdh14`.
 - Banc : `run-live.ps1` lance Ryujinx par défaut ; il faut `-Emu eden` pour les dossiers `t_rr12_*`. `test_relay.py` a échoué une fois (« EDST non reçu ») pendant qu'un relais de session tournait, puis il est passé 300/300 au second essai.
+
+## Vah Rudania, quête de Yunobo : Bludo (2026-12-13, `rdn1`, `rdn2`)
+
+- Point de départ `rudania-depart-ignifuge` : `Fire_Relic_Ready` et `Fire_Relic_Rready_NPC020_GranPa` déjà à 1.
+- PNJ (cartes `G-2_Static` du DLC 1, extraites dans `build/romfs-aoc` par `RomfsExtract --aoc`) :
+  - Bludo est `Npc_Goron006`, nommé « Burudo » dans `Fire_Relic.bfevfl`, en (1714, 498, −2447) dans la cité.
+  - `Npc_Goron020` est Yunobo ; `Npc_Goron020_2` est le Yunobo d'après la quête.
+  - Le stockage de Yunobo (`FldObj_DeathMtGeyser_YunboStorage`) est en (1599, 497, −2876), à la mine abandonnée du nord.
+- `Fire_Relic / Ready_Npc_Goron006_Talk` pose `Fire_Relic_Ready_NPC006_First` (`a12467bc`), puis `Fire_Relic_Activated` (`dc8b830f`). Les deux drapeaux restent locaux, comme les étapes de Medoh. Chez J2, le premier dialogue s'est arrêté après le premier drapeau. Un second dialogue a posé `Fire_Relic_Activated`. Les deux sauvegardes manuelles contiennent les deux drapeaux : point `rudania-apres-bludo`.
+- Banc :
+  - la limite de 250 m de `tp` compte aussi la hauteur ;
+  - une téléportation longue fait traverser le terrain avant le chargement des collisions : deux morts sous la cité en `rdn1`, puis une sauvegarde automatique prise au point de chute, qui a enfermé J1 dans une boucle de fin de partie ;
+  - méthode sûre : `tp` 30 à 60 m au-dessus du sol, puis X (paravoile) et 5 à 10 s de vol ;
+  - `drive.py tp` demande `wait 3` après `to N`.
