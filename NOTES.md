@@ -1,5 +1,9 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — conversation après la présentation, rdn3
+
+Reprise préparée `rudania-apres-yunobo`. Le filtre excluait toute entrée contenant Demo. Dans `NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Talk`, ce fragment indique une scène déjà vue. Le filtre accepte la condition suivie de Talk, en excluant les événements Demo et les remarques Near. Chaque joueur a parlé à Yunobo après un placement assisté (1630, 561, −2941). J1 a ouvert sa propre conversation avant que celle de J2 se ferme. Les deux séquences sont distinctes et complètes dans les [journaux des receveurs](docs/evidence/2026-12-13_rudania-dialogue_eden.log). Les deux quêtes ont traversé Storage localement. Pour continuer après la mine, charger `rudania-sortie-hangar`.
+
 ## Rudania — mine du nord, rdn2, 13 décembre
 
 Depuis `rudania-apres-bludo`, trajets assistés et équipement préparé. Le rocher 355bac9c dépend de la quête locale (audit quest-local.tsv, fba37b02). J2 était dans la cité à l’ouverture chez J1. À son arrivée, le rocher était encore présent. Chacun a déclenché Demo346_0 avec les commandes du jeu pendant la rotation de la plateforme. L’ouverture a réussi aux positions (1551,69 / 557,01 / −2897,47) et (1551,75 / 557,01 / −2897,35). Le levier fd6455b8 est suivi comme objet mobile. La synchronisation du mécanisme à deux sur la même plateforme reste à vérifier.

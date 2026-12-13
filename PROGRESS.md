@@ -1,5 +1,7 @@
 # PROGRESS
 
+**13 décembre, Yunobo dans les deux sens.** Deux Eden de développement ont chacun reçu huit répliques TLINE et la fermeture du dialogue du partenaire. Les captures montrent la boîte locale et l’annonce du partenaire. Le panneau Windows reste à vérifier ici. [Journal](docs/evidence/2026-12-13_rudania-dialogue_eden.log) · [Captures](docs/evidence/2026-12-13_rudania-dialogue_eden.jpg)
+
 **13 décembre, départ de Yunobo.** La seconde conversation au hangar a débloqué `Fire_Relic_Storage` chez les deux joueurs. Le point préparé `rudania-sortie-hangar` a été rechargé à la sortie de la mine. Retour à Bludo à vérifier. [Captures](docs/evidence/2026-12-13_rudania-sortie_eden.jpg) · [Contrôle des sauvegardes](docs/evidence/2026-12-13_rudania-sortie_eden.log)
 
 **13 décembre, Rudania — mine du nord.** Chaque joueur a parlé à Bludo, ouvert le hangar et rencontré Yunobo sur deux Eden de développement. Les deux sauvegardes rechargées conservent la rencontre. Le point préparé `rudania-apres-yunobo` précède la validation de `Fire_Relic_Storage`. [Captures](docs/evidence/2026-12-13_rudania-yunobo_eden.jpg) · [Drapeaux et empreintes](docs/evidence/2026-12-13_rudania-yunobo_eden.log)

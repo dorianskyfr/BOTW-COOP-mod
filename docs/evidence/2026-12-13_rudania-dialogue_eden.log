@@ -1,0 +1,52 @@
+13 décembre 2026 — rdn3, deux Eden locaux, module de développement, rudania-apres-yunobo.
+Profils coop préparés. Placement assisté près de Yunobo, dialogue natif avec A.
+Le test vérifie les annonces et la réception des identifiants. Panneau Windows non évalué.
+SHA-256 du module 5d4c6ec983873946a40788966f2021f36171758b79dfa235af619690df1810c9
+
+Relais
+13:20:27.568 joueur 2 : conversation Fire_Relic NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Talk
+13:20:27.778 joueur 2 : replique 15444424/1 Fire_Relic:talk13 (MainField)
+13:20:40.232 joueur 2 : replique 15444424/2 Fire_Relic:talk00 (MainField)
+13:20:42.480 joueur 2 : replique 15444424/3 Fire_Relic:talk01 (MainField)
+13:20:47.454 joueur 2 : replique 15444424/4 Fire_Relic:talk148 (MainField)
+13:20:50.712 joueur 2 : replique 15444424/5 Fire_Relic:talk149 (MainField)
+13:20:53.254 joueur 2 : replique 15444424/6 Fire_Relic:talk151 (MainField)
+13:20:56.712 joueur 2 : replique 15444424/7 Fire_Relic:talk152 (MainField)
+13:21:07.207 joueur 2 : replique 15444424/8 Fire_Relic:talk153 (MainField)
+13:21:28.180 joueur 1 : conversation Fire_Relic NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Talk
+13:21:28.386 joueur 1 : replique 15505049/1 Fire_Relic:talk13 (MainField)
+13:21:31.950 joueur 2 : replique 15444424/9 -:- (MainField)
+13:21:40.196 joueur 1 : replique 15505049/2 Fire_Relic:talk00 (MainField)
+13:21:42.332 joueur 1 : replique 15505049/3 Fire_Relic:talk01 (MainField)
+13:21:47.368 joueur 1 : replique 15505049/4 Fire_Relic:talk148 (MainField)
+13:21:50.525 joueur 1 : replique 15505049/5 Fire_Relic:talk149 (MainField)
+13:21:53.183 joueur 1 : replique 15505049/6 Fire_Relic:talk151 (MainField)
+13:21:56.645 joueur 1 : replique 15505049/7 Fire_Relic:talk152 (MainField)
+13:22:01.007 joueur 1 : replique 15505049/8 Fire_Relic:talk153 (MainField)
+13:22:19.632 joueur 1 : replique 15505049/9 -:- (MainField)
+
+Réception J1
+[botw-coop] dialogue du partenaire : J2 Fire_Relic / NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Talk, bandeau « J2 parle à Yunobo (3 m) »
+[botw-coop] dialogue : TLINE J2 15444424/1 Fire_Relic:talk13, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/2 Fire_Relic:talk00, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/3 Fire_Relic:talk01, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/4 Fire_Relic:talk148, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/5 Fire_Relic:talk149, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/6 Fire_Relic:talk151, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/7 Fire_Relic:talk152, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/8 Fire_Relic:talk153, carte MainField valide
+[botw-coop] dialogue : TLINE J2 15444424/9 :, carte MainField valide
+[botw-coop] drapeau change : n.35471 hachage=d801d1b8 0 -> 1
+
+Réception J2
+[botw-coop] dialogue du partenaire : J1 Fire_Relic / NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Talk, bandeau « J1 parle à Yunobo (28 m) »
+[botw-coop] dialogue : TLINE J1 15505049/1 Fire_Relic:talk13, carte MainField valide
+[botw-coop] drapeau change : n.35471 hachage=d801d1b8 0 -> 1
+[botw-coop] dialogue : TLINE J1 15505049/2 Fire_Relic:talk00, carte MainField valide
+[botw-coop] dialogue : TLINE J1 15505049/3 Fire_Relic:talk01, carte MainField valide
+[botw-coop] dialogue : TLINE J1 15505049/4 Fire_Relic:talk148, carte MainField valide
+[botw-coop] dialogue : TLINE J1 15505049/5 Fire_Relic:talk149, carte MainField valide
+[botw-coop] dialogue : TLINE J1 15505049/6 Fire_Relic:talk151, carte MainField valide
+[botw-coop] dialogue : TLINE J1 15505049/7 Fire_Relic:talk152, carte MainField valide
+[botw-coop] dialogue : TLINE J1 15505049/8 Fire_Relic:talk153, carte MainField valide
+[botw-coop] dialogue : TLINE J1 15505049/9 :, carte MainField valide

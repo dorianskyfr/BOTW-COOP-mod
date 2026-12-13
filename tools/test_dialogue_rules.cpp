@@ -55,6 +55,18 @@ int main() {
     // Remarques de proximité, cinématiques, souvenirs, événements de carte : pas une conversation.
     assert(!IsConversation("Npc_Zora011", "Near"));
     assert(!IsConversation("GotoZoraVillage", "Ready_Npc_Zora036_Near"));
+    // rdn2 : la scène déjà vue conditionne le dialogue de Yunobo.
+    constexpr auto yunobo = "NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Talk";
+    assert(IsConversation("Fire_Relic", yunobo));
+    assert(Label("Fire_Relic", yunobo, "Npc_Goron020"));
+    assert(IsConversation("Fire_Relic", "Storage_Npc_Goron020_IsPlayed_Demo175_0_Talk"));
+    assert(!IsConversation("Demo175_0", yunobo));
+    assert(!IsConversation("Fire_Relic", "NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Near"));
+    assert(!IsConversation("Fire_Relic", "Npc_Goron020_IsPlayed_Demo175_0_Talk_Demo006_0"));
+    assert(!IsConversation("Fire_Relic", "Npc_Goron020_IsPlayed_Demo175_0_TalkExtra"));
+    assert(!IsConversation("Fire_Relic", "Npc_Goron020_IsPlayed_Demo_0_Talk"));
+    assert(!IsConversation("Fire_Relic", "Npc_Goron020_IsPlayed_Demo175__Talk"));
+    assert(!IsConversation("Fire_Relic", "IsPlayed_Demo175_0_Talk"));
     assert(!IsConversation("RememberTag", "Talk_Demo137_0"));
     assert(!IsConversation("Demo025_0", "Talk"));
     assert(!IsConversation("HyruleCastle", "BossRoom0"));
