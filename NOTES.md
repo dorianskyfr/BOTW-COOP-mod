@@ -1,5 +1,11 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — deuxième tir de J1, rdn7
+
+Après deux retours au Game Over sur le point automatique 4, charger la sauvegarde manuelle 3 depuis le titre. Vérifier le curseur sur le Durian avant le combat. Depuis le plateau, le pilote répond à DoubleAttack et Rebound (commande dans le [journal](docs/evidence/2026-12-13_rudania-canon2-j1_eden.log)). Sept coups contre 89c55766, de 360 à 0 PV. Aucun soin nécessaire.
+
+Levier déplacé de (2694,52 / 730,66 / −2357,29) à (2698,68 / 730,66 / −2354,70). Depuis Polaris, `python tools/rune_wheel.py rdn7 1 UP -2` sélectionne la bombe ronde. Trois essais sans tir. Dépôt réussi par A depuis (2699,12 / 730,35 / −2357,54), direction (0,445 / −0,896). Attendre que la bombe atteigne (2701,13 / 729,01 / −2362,45), reculer puis L. [Impact](docs/evidence/2026-12-13_rudania-canon2-j1_eden.jpg) et [rechargement](docs/evidence/2026-12-13_rudania-canon2-j1_eden-reprise.jpg). Reprendre à `rudania-canon2-j1` près de Yunobo pour le troisième canon. Placement assisté, équipement préparé. J2 au pont.
+
 ## Rudania — rdn7, J1 après le premier canon
 
 La caisse initiale était trop loin. Après placement assisté sur la corniche, prise de la caisse haute près de (2625,4 / 694 / −2327,6). Avancer avec elle vers (2629,45 / 694,24 / −2319,27), la pousser avec Haut, puis la balayer au retour de la sentinelle 74230c18. [Impact et reprise](docs/evidence/2026-12-13_rudania-sentinelle4_eden.jpg).

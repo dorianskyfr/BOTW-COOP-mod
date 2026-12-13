@@ -1,0 +1,55 @@
+13 décembre 2026, Eden, BOTW 1.9.0, rdn7, développement, J1 seul en progression.
+J2 au pont. Équipement préparé et déplacements assistés. Combat et tir par commandes du jeu.
+python tools/combat_aim.py rdn7 1 --target 89c55766 --melee --melee-anims Rebound NoWeaponAttackB Attack DoubleAttack Turn --melee-every 2 --dodge-range 3.3 --keep 1.5 3 --dodge-kinds strike --dodge-delays 0 --heal-below 0.8 --eat 1 --duration 33
+Extraits rdn7_game.txt
+[botw-coop] sauvegardes : lecture du point 3 (lecture n.13)
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=109.6
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=1 pos=(2695.70, 726.70, -2371.72) dist=18.7
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "Notice" (fait foi)
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "BattleWait" (fait foi)
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "Walk" (fait foi)
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "Notice" (fait foi)
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "BattleWait" (fait foi)
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "Run" (fait foi)
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "DoubleAttack" (fait foi)
+[botw-coop] vie ennemi : Enemy_Moriblin_Senior_Volcano 89c55766 360 -> 302 chez nous (max 360), annonce, n.1
+[botw-coop] vie ennemi : Enemy_Moriblin_Senior_Volcano 89c55766 302 -> 244 chez nous (max 360), annonce, n.2
+[botw-coop] vie ennemi : Enemy_Moriblin_Senior_Volcano 89c55766 244 -> 186 chez nous (max 360), annonce, n.3
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "Rebound" (fait foi)
+[botw-coop] vie ennemi : Enemy_Moriblin_Senior_Volcano 89c55766 186 -> 128 chez nous (max 360), annonce, n.4
+[botw-coop] vie ennemi : Enemy_Moriblin_Senior_Volcano 89c55766 128 -> 70 chez nous (max 360), annonce, n.5
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "NoWeaponAttackB" (fait foi)
+[botw-coop] vie ennemi : Enemy_Moriblin_Senior_Volcano 89c55766 70 -> 12 chez nous (max 360), annonce, n.6
+[botw-coop] animation ennemi : 89c55766 creneau 0 banque 0 "Die" (fait foi)
+[botw-coop] vie ennemi : Enemy_Moriblin_Senior_Volcano 89c55766 12 -> 0 chez nous (max 360), annonce, n.7
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=6.9
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=4.7
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=7.0
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=13.9
+[botw-coop] acteur : FldObj_GoronCannonSwitch_A_01            hash=60bb14ce etat=1 pos=(2698.68, 730.66, -2354.70) dist=0.8
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=8.1
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=17.0
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=5.3
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=14.8
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=7.7
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=16.7
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=5.3
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=14.9
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=3.6
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=13.2
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=5.9
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=15.0
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2700.87, 731.10, -2363.15) dist=5.9
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=15.0
+[botw-coop] acteur : RemoteBomb                               hash=00000000 etat=1 pos=(2701.13, 729.01, -2362.45) dist=5.5
+[botw-coop] sauvegardes : lecture du point 3 (lecture n.14)
+[botw-coop] acteur : EventSystemActor                         hash=00000000 etat=2 pos=(2688.20, 726.17, -2372.20) dist=3.0
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=9.9
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2688.20, 726.17, -2372.20) dist=3.0
+[botw-coop] acteur : EventSystemActor                         hash=00000000 etat=2 pos=(2688.20, 726.17, -2372.20) dist=3.0
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=89c55766 etat=0 pos=(2695.70, 726.70, -2371.72) dist=9.9
+[botw-coop] acteur : Npc_FollowGoron                          hash=81503be3 etat=1 pos=(2688.20, 726.17, -2372.20) dist=3.0
+Lecture seule de la sauvegarde manuelle J1, slot 3
+Fire_Relic_Battle1stAttack (97ae312d) = 1
+Fire_Relic_Battle2ndAttack (2e43b5dc) = 1
+Fire_Relic_Battle3rdAttack (122c85fb) = 0

@@ -1,6 +1,6 @@
 # PROGRESS
 
-**13 décembre, escorte de J1.** Les sentinelles [4](docs/evidence/2026-12-13_rudania-sentinelle4_eden.log) et [5](docs/evidence/2026-12-13_rudania-sentinelle5_eden.log) sont restées inactives après rechargement. Yunobo a rejoint le plateau du deuxième canon. Déplacements assistés, équipement préparé. Le Moblin reste à vaincre. Aucune validation de ce passage pour J2.
+**13 décembre, escorte de J1.** Les sentinelles [4](docs/evidence/2026-12-13_rudania-sentinelle4_eden.log) et [5](docs/evidence/2026-12-13_rudania-sentinelle5_eden.log) sont restées inactives après rechargement. Yunobo a rejoint le plateau du deuxième canon. Déplacements assistés, équipement préparé. J1 a ensuite vaincu le Moblin, réussi le [deuxième tir](docs/evidence/2026-12-13_rudania-canon2-j1_eden.log) et retrouvé Yunobo après rechargement de la sauvegarde manuelle. Aucune validation de ce passage pour J2.
 
 **13 décembre, pilote d’escorte.** Fenêtre de départ corrigée et rails configurables. Quatre tests automatisés réussis. Les nouveaux réglages restent à essayer sur le premier passage en jeu.
 
