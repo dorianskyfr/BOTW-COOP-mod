@@ -118,6 +118,12 @@ namespace coop::dialogue {
         out[len] = '\0';
     }
 
+    // Bludo utilise Npc_Goron006 dans le flow de quête Fire_Relic.
+    inline bool MatchesDialogueBank(const char* flow, const char* npc, const char* bank) {
+        return *flow && (std::strcmp(flow, bank) == 0 ||
+            (std::strncmp(npc, "Npc_", 4) == 0 && npc[4] && std::strcmp(npc, bank) == 0));
+    }
+
     /* Réglage dialogue= de botw-coop.txt (écrit par le lanceur). */
     enum class Mode { Individual = 0, Invite = 1, Shared = 2 };
 

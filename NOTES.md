@@ -1,5 +1,9 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — banque de dialogue, rdn4
+
+Les deux sauvegardes `rudania-retour-bludo` chargent la sortie de la mine (1628,21 / 555,09 / −2912,77). Après le trajet assisté, les deux instances ouvrent `Fire_Relic / GoGoronCity_Npc_Goron006_Talk`. Le module accepte la banque de la quête ou celle du PNJ identifié par cette entrée. Le couple banque et identifiant distingue les pages. Le contexte expire aussi pour une conversation terminée sans réplique détectée. Les [deux receveurs](docs/evidence/2026-12-13_rudania-banque-pnj_eden.log) voient talk93, talk95 et talk113 dans cet ordre. J1 était encore éloigné lors de la première annonce de J2. Le test porte sur le transport des identifiants. Le panneau Windows, les choix et la version de production restent à contrôler.
+
 ## Rudania — retour à Bludo, rdn3
 
 Après Storage, placer le joueur près de (1710, 497, −2450) face à Bludo. La conversation GoGoronCity utilise la banque Npc_Goron006. Le retour après le souvenir donne GoDeathMt. Les deux sauvegardes de `rudania-apres-daruk` contiennent la récompense 4eca5cbc. Bridge reste à zéro. Les déplacements vers la cité ont été assistés.

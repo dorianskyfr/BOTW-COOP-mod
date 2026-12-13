@@ -1,0 +1,33 @@
+13 décembre 2026, rdn4, deux Eden locaux, développement, profils coop préparés.
+SHA-256 du module cba1f99226c3561ec2f92d9228de345b9d9a8753642a23e1587329e4e2285b3a
+Chargement de rudania-retour-bludo. Retour à la cité par déplacement assisté.
+Contrôle de la transmission uniquement. Aucun contrôle du rendu Windows ou des choix.
+Relais
+13:29:59.371 joueur 1 : etat n.100 = MTX 0.9866 0.0000 0.1633 1628.206 0.0000 1.0000 0.0000 555.085 -0.1633 0.0000 0.9866 -2912.768 0 MainField
+13:29:59.541 joueur 2 : etat n.100 = MTX 0.9866 0.0000 0.1633 1628.206 0.0000 1.0000 0.0000 555.085 -0.1633 0.0000 0.9866 -2912.768 0 MainField
+13:30:36.108 joueur 2 : conversation Fire_Relic GoGoronCity_Npc_Goron006_Talk
+13:30:36.209 joueur 2 : replique 16052974/1 Npc_Goron006:talk93 (MainField)
+13:31:10.073 joueur 1 : conversation Fire_Relic GoGoronCity_Npc_Goron006_Talk
+13:31:10.174 joueur 1 : replique 16086955/1 Npc_Goron006:talk93 (MainField)
+13:31:19.738 joueur 1 : replique 16086955/2 Npc_Goron006:talk95 (MainField)
+13:31:19.767 joueur 2 : replique 16052974/2 Npc_Goron006:talk95 (MainField)
+13:31:24.415 joueur 1 : replique 16086955/3 Npc_Goron006:talk113 (MainField)
+13:31:24.535 joueur 2 : replique 16052974/3 Npc_Goron006:talk113 (MainField)
+
+J1
+[botw-coop] dialogue : TLINE J2 16052974/1 Npc_Goron006:talk93, carte MainField valide
+[botw-coop] evenement demande : Fire_Relic / GoGoronCity_Npc_Goron006_Talk -> accepte
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk93 (n.2, appelant main+0x0)
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk95 (n.3, appelant main+0x0)
+[botw-coop] dialogue : TLINE J2 16052974/2 Npc_Goron006:talk95, carte MainField valide
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk113 (n.4, appelant main+0x0)
+[botw-coop] dialogue : TLINE J2 16052974/3 Npc_Goron006:talk113, carte MainField valide
+
+J2
+[botw-coop] evenement demande : Fire_Relic / GoGoronCity_Npc_Goron006_Talk -> accepte
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk93 (n.2, appelant main+0x0)
+[botw-coop] dialogue : TLINE J1 16086955/1 Npc_Goron006:talk93, carte MainField valide
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk95 (n.3, appelant main+0x0)
+[botw-coop] dialogue : TLINE J1 16086955/2 Npc_Goron006:talk95, carte MainField valide
+[botw-coop] dialogue : TLINE J1 16086955/3 Npc_Goron006:talk113, carte MainField valide
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk113 (n.4, appelant main+0x0)

@@ -1,5 +1,7 @@
 # PROGRESS
 
+**13 décembre, dialogues de quête.** Sur deux Eden de développement, chaque module reçoit les trois premières répliques de Bludo pendant deux conversations locales simultanées. 301 contrôles du relais réussis, test C++ de dialogue réussi, modules de développement et de production compilés. [Réception](docs/evidence/2026-12-13_rudania-banque-pnj_eden.log) · [Captures](docs/evidence/2026-12-13_rudania-banque-pnj_eden.jpg)
+
 **13 décembre, retour à Bludo.** Deux sauvegardes préparées avant et après le souvenir de Daruk. Chaque joueur a reçu sa récompense. Prochaine étape sur les deux profils, retrouver Yunobo au pont d’Ordinn. [Captures](docs/evidence/2026-12-13_rudania-bludo_eden.jpg) · [Journaux et empreintes](docs/evidence/2026-12-13_rudania-bludo_eden.log)
 
 **13 décembre, Yunobo dans les deux sens.** Deux Eden de développement ont chacun reçu huit répliques TLINE et la fermeture du dialogue du partenaire. Les captures montrent la boîte locale et l’annonce du partenaire. Le panneau Windows reste à vérifier ici. [Journal](docs/evidence/2026-12-13_rudania-dialogue_eden.log) · [Captures](docs/evidence/2026-12-13_rudania-dialogue_eden.jpg)

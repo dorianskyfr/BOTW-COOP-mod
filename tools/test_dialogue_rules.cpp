@@ -37,6 +37,14 @@ static bool Label(const char* flow, const char* entry, const char* expected) {
 }
 
 int main() {
+    using coop::dialogue::MatchesDialogueBank;
+    char bludo[48];
+    NpcLabel("Fire_Relic", "GoGoronCity_Npc_Goron006_Talk", bludo);
+    assert(MatchesDialogueBank("Fire_Relic", bludo, "Npc_Goron006"));
+    assert(MatchesDialogueBank("Fire_Relic", bludo, "Fire_Relic"));
+    assert(!MatchesDialogueBank("Fire_Relic", bludo, "Npc_Goron020"));
+    assert(!MatchesDialogueBank("Fire_Relic", bludo, "Npc_Goron006_Extra"));
+    assert(!MatchesDialogueBank("", bludo, "Npc_Goron006"));
     // Conversations relevées dans les journaux d'essai.
     assert(IsConversation("Npc_Kakariko001", "Talk"));
     assert(IsConversation("Find_Impa", "Finish_Npc_Kakariko005_Talk"));

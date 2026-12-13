@@ -950,7 +950,14 @@ def dialogue_line_tests(check):
         check("réplique : page suivante, réplique périmée écartée, fermeture explicite",
               page == f"TLINE {a.pid} 17 2 {bank} talk00 MainField" and end == f"TLINE {a.pid} 17 3 - - MainField")
 
-        a.send(f"TLINE 18 1 {bank} talk03 MainField\n{MTX_MATRIX} 0 CDungeon/Dungeon061")
+        # Une quête peut alterner entre sa banque et celle du PNJ sans changer de label.
+        a.send("TLINE 18 1 Fire_Relic talk93 MainField\nTLINE 18 2 Npc_Goron006 talk93 MainField")
+        check("réplique : même label dans deux banques successives",
+              [b.expect("TLINE ") for _ in range(2)] == [
+                  f"TLINE {a.pid} 18 1 Fire_Relic talk93 MainField",
+                  f"TLINE {a.pid} 18 2 Npc_Goron006 talk93 MainField"])
+
+        a.send(f"TLINE 19 1 {bank} talk03 MainField\n{MTX_MATRIX} 0 CDungeon/Dungeon061")
         b.send("STATE")
         b.expect("STATEEND")
         check("réplique : la sortie de carte annule une ligne en attente", not b.take("TLINE "))
