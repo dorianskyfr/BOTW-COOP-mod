@@ -1,5 +1,9 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — retour à Bludo, rdn3
+
+Après Storage, placer le joueur près de (1710, 497, −2450) face à Bludo. La conversation GoGoronCity utilise la banque Npc_Goron006. Le retour après le souvenir donne GoDeathMt. Les deux sauvegardes de `rudania-apres-daruk` contiennent la récompense 4eca5cbc. Bridge reste à zéro. Les déplacements vers la cité ont été assistés.
+
 ## Rudania — conversation après la présentation, rdn3
 
 Reprise préparée `rudania-apres-yunobo`. Le filtre excluait toute entrée contenant Demo. Dans `NorthMine_Npc_Goron020_IsPlayed_Demo175_0_Talk`, ce fragment indique une scène déjà vue. Le filtre accepte la condition suivie de Talk, en excluant les événements Demo et les remarques Near. Chaque joueur a parlé à Yunobo après un placement assisté (1630, 561, −2941). J1 a ouvert sa propre conversation avant que celle de J2 se ferme. Les deux séquences sont distinctes et complètes dans les [journaux des receveurs](docs/evidence/2026-12-13_rudania-dialogue_eden.log). Les deux quêtes ont traversé Storage localement. Pour continuer après la mine, charger `rudania-sortie-hangar`.

@@ -1,0 +1,32 @@
+13 décembre 2026, rdn3 — deux Eden locaux, développement, profils coop préparés.
+Trajet assisté de la mine à la cité. Dialogue avec A et souvenir natif de Daruk.
+Les captures sont successives. Elles ne mesurent pas la synchronisation temporelle.
+Avant correction, TALK émis, banque du PNJ absente des TLINE.
+
+J1
+[botw-coop] evenement demande : Fire_Relic / GoGoronCity_Npc_Goron006_Talk -> accepte
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk93 (n.11, appelant main+0x0)
+[botw-coop] drapeau change : n.13191 hachage=4eca5cbc 0 -> 1
+[botw-coop] evenement demande : Fire_Relic / GoDeathMt_Npc_Goron006_Talk -> accepte
+rudania-retour-bludo SHA-256 400f813e80fc50397f83a47853aa9d83dfcf4dbe4103ad8d0feb971a89de7f02
+Fire_Relic_Storage=1
+Fire_Relic_BurudoThankYouGoods=0
+Fire_Relic_Bridge=0
+rudania-apres-daruk SHA-256 b0138a5577fb56f1c8c07b795142da848ba50be06ba3c640e678b76c35f5cb11
+Fire_Relic_Storage=1
+Fire_Relic_BurudoThankYouGoods=1
+Fire_Relic_Bridge=0
+
+J2
+[botw-coop] evenement demande : Fire_Relic / GoGoronCity_Npc_Goron006_Talk -> accepte
+[botw-coop] essai : boite principale acceptee EventFlowMsg/Npc_Goron006:talk93 (n.11, appelant main+0x0)
+[botw-coop] drapeau change : n.13191 hachage=4eca5cbc 0 -> 1
+[botw-coop] evenement demande : Fire_Relic / GoDeathMt_Npc_Goron006_Talk -> accepte
+rudania-retour-bludo SHA-256 6c448421194a942dc98e5d9175b22a9fc1d1c67028162d6edca17a74b58dd26d
+Fire_Relic_Storage=1
+Fire_Relic_BurudoThankYouGoods=0
+Fire_Relic_Bridge=0
+rudania-apres-daruk SHA-256 287a0f64cb04ecdd3b7b5641e7ae261e541523e8e24166e7a33222340c5ec908
+Fire_Relic_Storage=1
+Fire_Relic_BurudoThankYouGoods=1
+Fire_Relic_Bridge=0
