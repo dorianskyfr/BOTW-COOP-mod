@@ -10,7 +10,10 @@
 - Une caisse portée sur la trajectoire arrête la sentinelle à 3,8 m. Les contacts la déplacent et réduisent sa [barre de vie](docs/evidence/2026-12-16_rudania-patrouilles-canon3_eden-vie.jpg), environ un quart après quatre essais. La télémétrie lit PV −1, la vie n'est visible qu'à l'écran.
 - Caisses utilisables près de la crête ouest (2765 / 795 / −2596, placement assisté) : (2754,3 / 797,5 / −2597,7), (2756,8 / 796,7 / −2592,7) et (2761,3 / 795,7 / −2594,8). Dans rdn8, deux d'entre elles sont tombées dans la pente.
 - Carquois de J1 vide après cinq tirs manqués de `combat_aim.py` sur la cible en mouvement à 6,5 m/s.
-- Pistes restantes : bombes, comme pour les sentinelles 6 et 7, depuis un poste à moins de 5 m du cercle, ou bombe cube posée sur une caisse portée puis déclenchée après changement de rune. Il faut aussi des flèches et une visée anticipée.
+- **Méthode qui fonctionne : lâcher minuté.** Tenir la caisse 5 à 7 m au-dessus d'un point du cercle, sur le cercle ou jusqu'à 1,8 m à l'intérieur. Lancer ensuite `tools/drone_strike.py rdn8 1 CLE X Z --release --trigger T`, qui appuie sur B quand la sentinelle s'approche à moins de T m du point. La caisse tombe sur elle et la détruit en un coup : `etat=3` puis `etat=0` dans le journal, et elle disparaît de la télémétrie. T vaut 6 à 6,5 m pour 7 m de chute et 5,3 m pour 5,3 m de chute.
+- Postes de J1, en placement assisté : la crête pour ea4799bb et 734ec801. Pour 9d40a92d, tp sur la corniche gauche (2745 / 792 / −2560), saisie de la caisse (2739,5 / 788,6 / −2562,4) à 6 m. J1 marche ensuite 7 m vers l'est avec la caisse (`adv 0.94 0.34 2`), tourne de 30° (`camera 1 0 0.32`), pousse (`hold UP 1.5`) puis lève (`camera 0 1 0.3`). La corniche (2752 / 784 / −2554) n'est pas repérée par 9d40a92d.
+- Les trois sentinelles sont neutralisées dans rdn8, sauvegarde manuelle 3 de J1 de 17:47:20. Restent les deux ennemis de 360 PV près du canon 3, puis le canon lui-même.
+- J2 n'a pas encore fait ce passage, son escorte est au canon 1. Inconnue à vérifier : les sentinelles détruites par J1 le sont-elles aussi dans la partie de J2 ?
 
 ## Rudania — les deux sentinelles après le canon 2, J1
 

@@ -20,3 +20,21 @@ Journal du jeu J1 (dernières lignes ea4799bb) :
 [botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=1 pos=(2788.51, 796.18, -2589.41) dist=79.7
 [botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=1 pos=(2790.97, 796.18, -2592.62) dist=69.1
 [botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=1 pos=(2788.57, 796.18, -2589.46) dist=58.4
+
+--- Suite, même session : les trois patrouilles neutralisées (lâcher de caisse minuté) ---
+Méthode : caisse tenue par Polaris ~5 à 7 m au-dessus d'un point du cercle (sur le cercle ou jusqu'à 1,8 m à l'intérieur),
+puis tools/drone_strike.py --release : B quand la sentinelle s'approche à moins de --trigger m du point, chute libre sur elle.
+Placements assistés (tp) de J1 : crête (2765 / 795 / -2596) pour ea4799bb et 734ec801, corniche gauche (2745 / 792 / -2560) pour 9d40a92d.
+
+ea4799bb : caisse (2782,62 / 803,06 / -2594,26), --trigger 6.0 -> déclenchement à 5,9 m, absente 1,7 s après, rc=0.
+734ec801 : caisse (2787,73 / 797,65 / -2577,46), --trigger 6.5 -> déclenchement à 6,4 m, absente 1,8 s après, rc=0.
+9d40a92d : caisse (2774,92 / 791,66 / -2553,34), --trigger 5.3 -> déclenchement à 5,1 m, absente 1,6 s après, rc=0.
+Sauvegardes manuelles emplacement 3 de J1 : 17:35:12, 17:38:51 (après les deux premières), 17:47:20 (après la troisième).
+drone_probe après coup : plus aucune sentinelle active, seuls 3ca9ff5e et 2a926fd2 (360 PV) près du canon 3.
+
+Journal du jeu J1 :
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=3 pos=(2781.04, 796.48, -2598.47) dist=16.9
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=0 pos=(2789.79, 796.80, -2598.01) dist=20.6
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=734ec801 etat=0 pos=(2781.43, 791.00, -2569.94) dist=18.4
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=9d40a92d etat=3 pos=(2778.45, 770.16, -2556.88) dist=30.0
+Captures : -d1kill.jpg (après la troisième), -sauvegarde.jpg.
