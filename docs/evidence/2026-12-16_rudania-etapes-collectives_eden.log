@@ -1,0 +1,68 @@
+Rudania — étapes collectives : J2 profite des canons de J1 sans refaire l'escorte (rdn9, Eden, 16 décembre 2026)
+=================================================================================================================
+
+Montage : deux instances Eden sur ce PC (t_rr12_1 = J1, t_rr12_2 = J2), relais local, module main construit
+avec -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA. Essai local sur une seule machine ; pas de LAN ni de VPN.
+Sauvegardes d'avant l'essai copiées dans build\checkpoints\rudania-avant-etapes-collectives\ (j1, j2).
+
+État de départ (lu dans les sauvegardes, lecture seule, tools/save_diff.py) :
+- J1 : slot 3 du 16/12 18:21, dans Rudania (canons 1, 2, 3 tirés, entrée faite).
+- J2 : slot 0 du 13/12 19:59, Mont de la Mort, canon 1 tiré (Fire_Relic_Battle1stAttack = 1),
+  canons 2 et 3 non tirés, jamais entré dans Rudania.
+
+Aucun drapeau n'a été écrit par l'outillage. J2 a seulement maintenu le stick gauche (rejoindre le
+partenaire), appuyé sur A pendant le dialogue de Daruk et fait une sauvegarde puis un chargement par le menu.
+
+1. Connexion de J2 : le relais rejoue les drapeaux de J1, dont le déclencheur de l'étape « canon 3 ».
+   Les étapes manquantes chez J2 sont appliquées dans l'ordre. L'étape « canon 1 », déjà faite par J2,
+   n'est pas rejouée.
+
+[botw-coop] etape collective recue : Rudania canon 3
+[botw-coop] etape collective : Rudania canon 2 appliquee (3 ecritures, 0 introuvables)
+[botw-coop] etape collective : Rudania canon 3 appliquee (8 ecritures, 0 introuvables)
+[botw-coop] drapeaux : resynchronisation envoyee (total envoyes 51, recus appliques 13, perdus 0)
+
+2. Sentinelles détruites par J1 (drapeaux MainField_RemainsFire_Drone_A_01_*, désormais partagés) :
+   les 5 sentinelles chargées autour de J2 sont retirées.
+
+[botw-coop] objet : RemainsFire_Drone_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau fd1fd949) -> retire ici
+[botw-coop] objet : RemainsFire_Drone_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 7fe7c231) -> retire ici
+[botw-coop] objet : RemainsFire_Drone_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau b40bb329) -> retire ici
+[botw-coop] objet : RemainsFire_Drone_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 6bf0f9ef) -> retire ici
+[botw-coop] objet : RemainsFire_Drone_A_01 pris, ouvert ou vaincu par l'autre joueur (drapeau 2c61e6db) -> retire ici
+
+3. Entrée commune : J2, au canon 1 (2491 / 667 / −2284), maintient le stick gauche. J1 est dans
+   MainFieldDungeon/RemainsFire. Le module fait le même changement de scène que la cinématique
+   Demo346_6 (carte et point StartDemoEnter lus dans son flux d'événements). À l'arrivée, il demande la
+   scène d'entrée Demo705_0 / EnterRemainFire au jeu de J2, sans l'annoncer à J1.
+
+[botw-coop] changement de scene transmis au jeu : carte "MainFieldDungeon/RemainsFire", point "StartDemoEnter"
+[botw-coop] entree commune : MainFieldDungeon/RemainsFire point StartDemoEnter, scene d'entree Demo705_0
+[botw-coop] evenement demande : Demo705_0 / EnterRemainFire -> accepte (rejeu)
+[botw-coop] entree commune : scene Demo705_0 / EnterRemainFire demandee -> acceptee
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo705_0)
+[botw-coop] acteur distant : de nouveau affiche apres 3007 images (dernier evenement Demo705_0)
+
+   Captures : -entree-j2 (« Travel Gate registered to map »), -pierre-guidage-montree (Daruk montre la
+   pierre de guidage sous le grand œil rouge), -j2-dans-rudania (J2 a la main au terminal d'entrée, J1 visible
+   à droite).
+
+4. Sauvegarde manuelle de J2 dans Rudania (slot 0, 19:00:17 ; autosauvegarde d'entrée slot 5, 18:59:28).
+   Comparaison avec le slot 3 de J1 sur Fire_Relic_*, IsPlayed_Demo346_*, IsPlayed_Demo114_0,
+   IsPlayed_Demo705_0, Enter_RemainsFire, FirstMessage_RemainsFire, sentinelles et terminal d'entrée :
+   aucune différence. Enter_RemainsFire, FirstMessage_RemainsFire et IsPlayed_Demo705_0 ont été posés par
+   le jeu de J2 pendant sa scène d'entrée (ils ne font pas partie des écritures des étapes).
+
+5. Chargement de cette sauvegarde par le menu de J2 : reprise dans Rudania, au terminal d'entrée
+   (capture -j2-apres-rechargement). Le déclencheur, rejoué à nouveau par le relais, est ignoré, car
+   l'étape est déjà faite (aucune ligne « appliquee »).
+
+[botw-coop] etape collective recue : Rudania canon 3
+
+Ce qui n'est PAS encore validé :
+- le sens J2 → J1 et deux joueurs qui agissent en même temps sur la même étape. Le code ignore une étape
+  déjà faite, mais cela n'a pas été vu en jeu ;
+- un joueur présent dans la zone pendant l'action de l'autre. Ici, J2 a reçu les étapes au chargement.
+  Avec les acteurs déjà chargés (Yunobo, canons), l'état visible ne suit qu'après un changement de zone ;
+- la rotation des canons (état d'acteur) ;
+- des PC distincts, en LAN ou par VPN (essais réservés à Dorian).

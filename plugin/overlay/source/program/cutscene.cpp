@@ -248,6 +248,10 @@ namespace coop::cutscene {
         return *reinterpret_cast<const std::uintptr_t*>(mgr + Manager_ActiveEvent) != 0;
     }
 
+    bool PlayOwnEvent(const char* event, const char* entry) {
+        return coop::game::IsSupported() && PlayLocally(event, entry, true);
+    }
+
     void LastEventName(char (&out)[48]) {
         while (s_LastEventLock.test_and_set(std::memory_order_acquire)) { }
         std::memcpy(out, s_LastEvent, sizeof(out));

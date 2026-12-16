@@ -2,6 +2,8 @@
 
 #include "clock.hpp"
 #include "config.hpp"
+#include "cutscene.hpp"
+#include "flags.hpp"
 #include "game.hpp"
 #include "notify.hpp"
 #include "session.hpp"
@@ -206,6 +208,59 @@ namespace coop::warp {
         bool s_DebugTravelRequested = false;
 #endif
 
+        /* Entree commune dans une Creature (etapes collectives) : scene d'entree a demander a l'arrivee. */
+        char s_EntryStage[64] = {};
+        const char* s_EntryEvent = nullptr;
+        const char* s_EntryPoint = nullptr;
+        std::uint64_t s_EntryUntilMs = 0;
+        int s_EntryFrames = 0;
+
+        /* Partenaire dans une Creature divine que ce joueur peut rejoindre (derniere etape d'approche faite
+           ici, par lui ou recue) : changement de scene du jeu, comme la scene de fin d'approche. */
+        bool JoinPartnerBeast() {
+            char partner[64], local[64];
+            coop::flags::CollectiveEntry entry;
+            if (!coop::session::g_Remote.Stage(partner) || !coop::game::ReadStageKey(local)
+                || std::strcmp(partner, local) == 0 || !coop::flags::CollectiveEntryFor(partner, entry))
+                return false;
+            if (!coop::game::ChangeStage(partner, entry.m_Point)) {
+                Logging.Log("[botw-coop] entree commune : changement de scene vers %s refuse", partner);
+                return false;
+            }
+            std::memcpy(s_EntryStage, partner, sizeof(s_EntryStage));
+            s_EntryEvent = entry.m_Event[0] ? entry.m_Event : nullptr;
+            s_EntryPoint = entry.m_Entry;
+            s_EntryUntilMs = coop::clock::NowMs() + 90000;
+            s_EntryFrames = 0;
+            Logging.Log("[botw-coop] entree commune : %s point %s, scene d'entree %s", partner, entry.m_Point,
+                s_EntryEvent != nullptr ? s_EntryEvent : "deja vue");
+            char msg[64];
+            std::snprintf(msg, sizeof(msg), "Entrée dans la Créature avec le joueur %d", coop::session::g_Remote.Id());
+            coop::notify::Post(msg);
+            return true;
+        }
+
+        /* A l'arrivee, apres 2 s sans evenement : scene d'entree (Daruk...) que le joueur n'a pas vue. */
+        void PlayPendingEntryEvent() {
+            if (s_EntryEvent == nullptr)
+                return;
+            if (coop::clock::NowMs() > s_EntryUntilMs) {
+                Logging.Log("[botw-coop] entree commune : scene %s abandonnee (pas d'arrivee dans %s)", s_EntryEvent, s_EntryStage);
+                s_EntryEvent = nullptr;
+                return;
+            }
+            char local[64];
+            if (!coop::game::ReadStageKey(local) || std::strcmp(local, s_EntryStage) != 0 || coop::cutscene::IsEventActive()) {
+                s_EntryFrames = 0;
+                return;
+            }
+            if (++s_EntryFrames < 60)
+                return;
+            const bool ok = coop::cutscene::PlayOwnEvent(s_EntryEvent, s_EntryPoint);
+            Logging.Log("[botw-coop] entree commune : scene %s / %s demandee -> %s", s_EntryEvent, s_EntryPoint, ok ? "acceptee" : "refusee");
+            s_EntryEvent = nullptr;
+        }
+
         /* Ecrit la position ; false si une verification echoue (rien n'est alors ecrit). */
         bool Place(const coop::game::PlayerState& st, const float target[3], bool firstWrite) {
             if (firstWrite) {
@@ -290,6 +345,7 @@ namespace coop::warp {
             s_HoldLeft = 0;
             return;
         }
+        PlayPendingEntryEvent();
 #ifdef COOP_REMOTE_PAD
         if (s_DebugTravelRequested) {
             /* Essai : voyage vers le point le plus proche de Link a plus de 300 m (COOP_TEST_TRAVEL_MIN pour changer). */
@@ -331,6 +387,8 @@ namespace coop::warp {
         std::uint64_t updates = 0;
         if (!coop::session::g_Remote.Snapshot(prev, last, updates)
             || (s_RequestedTrack != 0 && s_RequestedTrack != last.m_Track)) {
+            if (s_RequestedTrack == 0 && JoinPartnerBeast())
+                return;
             coop::notify::Post(coop::session::g_Remote.IsActive() ? "Téléportation : position du partenaire indisponible dans cette carte"
                                                                 : "Téléportation : aucun partenaire en ligne");
             return;

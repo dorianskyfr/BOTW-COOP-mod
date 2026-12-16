@@ -30,6 +30,10 @@ namespace coop::cutscene {
        d'evenement actif a mgr+0x1d2b8. False si le gestionnaire est illisible. Tout fil. */
     bool IsEventActive();
 
+    /* Demande au jeu local un evenement qui revient a ce joueur (scene d'entree d'une Creature apres une
+       etape collective...). Jamais annonce au partenaire. Fil du jeu ; faux si le jeu refuse. */
+    bool PlayOwnEvent(const char* event, const char* entry);
+
     /* Nom du dernier evenement accepte par le jeu local (journal), "" si aucun. */
     void LastEventName(char (&out)[48]);
 
