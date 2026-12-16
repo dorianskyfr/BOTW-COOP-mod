@@ -21,6 +21,11 @@ Voir le [journal](docs/evidence/2026-12-16_rudania-canon3-entree_eden.log). Apr�
   Scène `Demo346_6`, puis entrée dans Rudania (`Demo705_0`, porte de voyage, dialogue de Daruk, 14 appuis sur A).
 - La sauvegarde manuelle ne doit pas être faite pendant un dialogue : les appuis du menu sont absorbés. L'entrée dans Rudania écrit aussi une sauvegarde automatique (emplacement 4 ou 5).
 - Dans Rudania, le journal suit `DungeonRotateTagRemainsFire` (HashId 516353cc) : c'est la rotation à synchroniser.
+- La carte du jeu (`list_pack_map.py build\romfs-1.9.0\Pack\RemainsFire.pack Terminal`, lecture seule) donne les positions suivantes, dans le même repère que `actors` (le terminal d'entrée concorde) :
+  - pierre de guidage `FldObj_DownloadTerminal_A_01` en (0 ; 0,1 ; −58,4) ;
+  - terminaux en (−28,5 ; 10 ; 19), (−15,4 ; 8,5 ; −25,5), (0 ; 1,4 ; 65,5), (0 ; 41,2 ; −22) et (28,5 ; 0 ; 25,5) ;
+  - unité centrale `RemainsClearTerminal` en (0 ; 22,5 ; 5).
+- Échec, non résolu : un tp vers (0 ; 3 ; −55) pose J1 sur un sol à y 0,06, dans le noir complet. On n'y voit qu'un disque orange à quelques mètres. La pierre n'apparaît pas dans `actors` et A ne fait rien. Retour au terminal d'entrée par tp ; l'état n'a pas été sauvegardé. Prochain essai : rejoindre la salle montrée par Daruk (pierre sous un grand œil, salle éclairée) à pied depuis l'entrée, sans tp.
 
 ## Rudania — les trois patrouilles avant le canon 3, J1 (rdn8, 16 décembre)
 
