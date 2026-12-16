@@ -171,6 +171,7 @@ namespace coop::flags {
             std::uint32_t m_Trigger;
             int           m_First;
             int           m_Count;
+            int           m_After; /* etape requise (indice dans CollectiveSteps), -1 : aucune */
         };
         struct CollectiveChain {
             const char*   m_Name;
@@ -185,8 +186,8 @@ namespace coop::flags {
         };
 #include "collective_steps.inc"
 
-        /* Etape la plus avancee recue et pas encore appliquee, par chaine (indice + 1, 0 = rien). */
-        int s_CollectiveWanted[std::size(CollectiveChains)] = {};
+        /* Etapes recues pas encore appliquees, avec celles qu'elles requierent (m_After, de proche en proche). */
+        bool s_StepPending[std::size(CollectiveSteps)] = {};
         bool s_CollectiveBlockedLogged[std::size(CollectiveChains)] = {};
 
         int CollectiveStepIndex(std::uint32_t hash) {
@@ -445,15 +446,18 @@ namespace coop::flags {
         void ApplyCollectiveSteps(const PtrArray& bools) {
             bool eventChecked = false;
             for (int c = 0; c < static_cast<int>(std::size(CollectiveChains)); c++) {
-                const int want = s_CollectiveWanted[c] - 1;
-                if (want < 0)
+                const auto& chain = CollectiveChains[c];
+                int last = -1;
+                for (int s = chain.m_FirstStep; s < chain.m_FirstStep + chain.m_NumSteps; s++)
+                    if (s_StepPending[s])
+                        last = s;
+                if (last < 0)
                     continue;
                 if (!eventChecked) {
                     if (coop::cutscene::IsEventActive())
                         return;
                     eventChecked = true;
                 }
-                const auto& chain = CollectiveChains[c];
                 std::uintptr_t flag = 0;
                 std::uint8_t value = 0;
                 const int req = FindByHash(bools, chain.m_Requires, flag);
@@ -461,23 +465,28 @@ namespace coop::flags {
                     if (!s_CollectiveBlockedLogged[c]) {
                         s_CollectiveBlockedLogged[c] = true;
                         Logging.Log("[botw-coop] etape collective : %s en attente (prerequis %08x absent ici)",
-                            CollectiveSteps[want].m_Name, chain.m_Requires);
+                            CollectiveSteps[last].m_Name, chain.m_Requires);
                     }
                     continue;
                 }
-                bool done = true;
-                for (int s = chain.m_FirstStep; s <= want; s++) {
+                s_CollectiveBlockedLogged[c] = false;
+                /* Ordre de la table : une etape requise la precede toujours (verifie par collective_steps.py). */
+                for (int s = chain.m_FirstStep; s <= last; s++) {
+                    if (!s_StepPending[s])
+                        continue;
                     const auto& step = CollectiveSteps[s];
                     std::uintptr_t trigger = 0;
                     std::uint8_t triggerValue = 0;
                     const int ti = FindByHash(bools, step.m_Trigger, trigger);
                     if (ti < 0 || !ReadBoolValue(trigger, triggerValue)) {
                         Logging.Log("[botw-coop] etape collective : %s, declencheur %08x introuvable", step.m_Name, step.m_Trigger);
-                        done = false;
-                        break;
+                        s_StepPending[s] = false;
+                        continue;
                     }
-                    if (triggerValue == 1)
-                        continue; /* deja faite ici */
+                    if (triggerValue == 1) {
+                        s_StepPending[s] = false; /* deja faite ici */
+                        continue;
+                    }
                     int written = 0, failed = 0;
                     for (int w = step.m_First; w < step.m_First + step.m_Count; w++) {
                         const auto& write = CollectiveWrites[w];
@@ -496,26 +505,22 @@ namespace coop::flags {
                             failed++;
                             continue;
                         }
-                        s_LastBool[i] = write.m_Value; /* pas de renvoi ni de � bascule � */
+                        s_LastBool[i] = write.m_Value; /* pas de renvoi ni de « bascule » */
                         if (write.m_Value)
                             coop::objects::OnRemoteFlagSet(write.m_Hash);
                         written++;
                     }
                     if (!SetSavedBoolValue(ti, trigger, true)) {
-                        Logging.Log("[botw-coop] etape collective : %s, declencheur refuse par le jeu", step.m_Name);
-                        done = false;
-                        break;
+                        Logging.Log("[botw-coop] etape collective : %s, declencheur refuse par le jeu (nouvel essai)", step.m_Name);
+                        return; /* garde l'etape en attente : nouvel essai a l'image suivante */
                     }
                     s_LastBool[ti] = 1;
+                    s_StepPending[s] = false;
                     Logging.Log("[botw-coop] etape collective : %s appliquee (%d ecritures, %d introuvables)",
                         step.m_Name, written, failed);
                     char msg[64];
                     std::snprintf(msg, sizeof(msg), "Étape partagée : %s", step.m_Name);
                     coop::notify::Post(msg);
-                }
-                if (done) {
-                    s_CollectiveWanted[c] = 0;
-                    s_CollectiveBlockedLogged[c] = false;
                 }
             }
         }
@@ -1506,11 +1511,10 @@ namespace coop::flags {
                 if (n >= replayCount && in.m_Value == Change_Set) {
                     const int step = CollectiveStepIndex(in.m_Hash);
                     if (step >= 0) {
-                        auto& wanted = s_CollectiveWanted[CollectiveSteps[step].m_Chain];
-                        if (step + 1 > wanted) {
-                            wanted = step + 1;
+                        if (!s_StepPending[step])
                             Logging.Log("[botw-coop] etape collective recue : %s", CollectiveSteps[step].m_Name);
-                        }
+                        for (int s = step; s >= 0; s = CollectiveSteps[s].m_After)
+                            s_StepPending[s] = true;
                         continue;
                     }
                     const int b = ClearedBeastIndex(in.m_Hash);

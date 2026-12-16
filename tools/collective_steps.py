@@ -13,6 +13,8 @@ Une etape est decrite ici par :
     sauvegardes avant et apres l'action (tools/save_diff.py, NOTES). Chez le destinataire, le plugin
     applique les etapes manquantes dans l'ordre, une fois qu'aucun evenement n'est en cours, puis pose le
     declencheur. Une etape deja faite localement n'est pas rejouee (actions simultanees sans doublon).
+  - l'etape qu'elle requiert (par defaut la precedente de la chaine ; None : aucune) : recevoir une etape
+    applique aussi celles qu'elle requiert, de proche en proche (batteries de Medoh dans n'importe quel ordre).
   - la chaine porte un prerequis (la quete a ete acceptee par le destinataire) : sans lui, rien n'est
     applique et l'etape reste en attente.
 
@@ -62,7 +64,47 @@ CHAINS = [
                 "Fire_Relic_BattlePlaying_AreaInAppear", "Fire_Relic_BattlePlaying_ForceSavePos_YunBo_Cannon2nd"]),
         ],
     },
+    # Medoh (Wind_Relic), d'apres medoh-apres-saki -> medoh-entree-apres-canons (J1, 12 decembre 2026) et le
+    # flux Demo348_0 (fin du combat : Battery_A_02_Die_*, Demo117_0, puis scene vers RemainsWind StartDemoEnter).
+    # Les quatre batteries tombent dans n'importe quel ordre : chacune ne demande que l'epreuve de Teba.
+    {
+        "name": "Medoh",
+        "requires": "Wind_Relic_Activated",
+        "stage": "MainFieldDungeon/RemainsWind",
+        "entered": "Enter_RemainsWind",
+        "entry_event": ("Demo704_0", "EnterRemainWind"),
+        "entry_played": "IsPlayed_Demo704_0",
+        "steps": [
+            ("epreuve de Teba", "Wind_Relic_ParashawlClear", [
+                "Wind_Relic_Parashawl", "Wind_Relic_ParashawlFinished", "Wind_Relic_ParashawlPlaying",
+                "Wind_Relic_Step1", "Wind_Relic_NPC010_First", "Wind_Relic_NPC010_Parashowl_First",
+                "Wind_Relic_BombArrow2", "Rito_NPC010_First_Parashawl",
+            ], [], None),
+            ("batterie avant", "Wind_Relic_Battery_A_02_Die_Front", [], [], "epreuve de Teba"),
+            ("batterie gauche", "Wind_Relic_Battery_A_02_Die_L", [], [], "epreuve de Teba"),
+            ("batterie droite", "Wind_Relic_Battery_A_02_Die_R", [], [], "epreuve de Teba"),
+            ("batterie arriere", "Wind_Relic_Battery_A_02_Die_Rear", [], [], "epreuve de Teba"),
+            ("combat gagne", "Wind_Relic_BattleClear", [
+                "Wind_Relic_Battle", "Wind_Relic_BattleFinished", "Wind_Relic_BattlePlaying",
+                "Wind_Relic_NPC010_Battle_First", "Wind_Relic_Battery_A_02_Die_Front", "Wind_Relic_Battery_A_02_Die_L",
+                "Wind_Relic_Battery_A_02_Die_R", "Wind_Relic_Battery_A_02_Die_Rear", "IsPlayed_Demo348_0",
+                "IsPlayed_Demo117_0",
+            ], ["Wind_Relic_NPC10_HelpYou"], "epreuve de Teba"),
+        ],
+    },
 ]
+
+PREVIOUS = object()  # etape precedente de la chaine (defaut)
+
+
+def steps_of(chain):
+    """(libelle, declencheur, poses, remises a zero, libelle de l'etape requise ou None)."""
+    previous = None
+    for step in chain["steps"]:
+        label, trigger, sets, clears = step[:4]
+        after = step[4] if len(step) > 4 else PREVIOUS
+        yield label, trigger, sets, clears, previous if after is PREVIOUS else after
+        previous = label
 
 
 def crc(name):
@@ -73,7 +115,7 @@ def step_flags():
     """Drapeaux rendus coherents entre les joueurs par les etapes (declencheurs et ecritures)."""
     names = set()
     for chain in CHAINS:
-        for _, trigger, sets, clears in chain["steps"]:
+        for _, trigger, sets, clears, _ in steps_of(chain):
             names.add(trigger)
             names.update(sets)
             names.update(clears)
@@ -83,12 +125,16 @@ def step_flags():
 def check(catalog_names=None):
     seen = {}
     for chain in CHAINS:
-        for label, trigger, sets, clears in chain["steps"]:
+        labels = []
+        for label, trigger, sets, clears, after in steps_of(chain):
             if trigger in sets or trigger in clears or set(sets) & set(clears):
                 raise SystemExit(f"{chain['name']} {label} : drapeau a la fois pose et remis a zero")
             if trigger in seen:
                 raise SystemExit(f"declencheur en double : {trigger}")
+            if after is not None and after not in labels:
+                raise SystemExit(f"{chain['name']} {label} : l'etape requise {after!r} doit la preceder")
             seen[trigger] = label
+            labels.append(label)
     if catalog_names is not None:
         wanted = step_flags() | {c[k] for c in CHAINS for k in ("requires", "entered", "entry_played")}
         missing = sorted(wanted - catalog_names)
@@ -101,10 +147,13 @@ def render():
     writes, steps, chains = [], [], []
     for c, chain in enumerate(CHAINS):
         first_step = len(steps)
-        for label, trigger, sets, clears in chain["steps"]:
+        index = {}
+        for label, trigger, sets, clears, after in steps_of(chain):
             first = len(writes)
             writes += [(crc(n), 1, n) for n in sets] + [(crc(n), 0, n) for n in clears]
-            steps.append((c, f"{chain['name']} {label}", crc(trigger), trigger, first, len(writes) - first))
+            index[label] = len(steps)
+            steps.append((c, f"{chain['name']} {label}", crc(trigger), trigger, first, len(writes) - first,
+                          index[after] if after is not None else -1))
         ev, entry = chain["entry_event"]
         chains.append((chain["name"], crc(chain["requires"]), chain["stage"], crc(chain["entered"]), ev, entry,
                        crc(chain["entry_played"]), first_step, len(steps) - first_step))
@@ -112,8 +161,8 @@ def render():
     out += [f"    {{ 0x{h:08x}, {v} }}, /* {n} */" for h, v, n in writes]
     out.append("};")
     out.append("constexpr CollectiveStep CollectiveSteps[] = {")
-    out += [f"    {{ {c}, \"{label}\", 0x{h:08x}, {first}, {count} }}, /* {t} */"
-            for c, label, h, t, first, count in steps]
+    out += [f"    {{ {c}, \"{label}\", 0x{h:08x}, {first}, {count}, {after} }}, /* {t} */"
+            for c, label, h, t, first, count, after in steps]
     out.append("};")
     out.append("constexpr CollectiveChain CollectiveChains[] = {")
     out += [f"    {{ \"{n}\", 0x{req:08x}, \"{stage}\", 0x{ent:08x}, \"{ev}\", \"{entry}\", 0x{played:08x}, {fs}, {ns} }},"
