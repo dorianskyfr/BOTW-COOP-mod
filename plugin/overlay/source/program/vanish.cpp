@@ -65,6 +65,14 @@ namespace coop::vanish {
             /* La barriere porte l'interaction du moine qui remet l'embleme a ce joueur. */
             if (std::strcmp(name, "DgnObj_GoalShield_A") == 0)
                 return false;
+            /* Mecanismes jamais detruits, que le jeu decharge par zones (masquage des salles des Creatures divines).
+               Essai rdn9 : J1 franchit la porte de Rudania, son terminal d'entree sort de la liste a 4 m et etait
+               annonce comme detruit ; J2 perdait son terminal (porte de voyage). */
+            static const char* const Fixtures[] = { "Terminal", "Shutter", "Door", "Reactor", "Elevator", "WarpPoint",
+                "Ibutsu", "Remains", "Switch", "MapModel", "Rotate", "Gate" };
+            for (const char* fixture : Fixtures)
+                if (std::strstr(name, fixture) != nullptr)
+                    return false;
             return std::strncmp(name, "DgnObj_", 7) == 0 || std::strncmp(name, "FldObj_", 7) == 0
                 || coop::puzzle_names::IsExtraDestructible(name);
         }
