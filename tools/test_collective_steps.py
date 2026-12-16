@@ -33,6 +33,15 @@ class CollectiveSteps(unittest.TestCase):
             for own in ("Enter_RemainsFire", "FirstMessage_RemainsFire", "IsPlayed_Demo705_0"):
                 self.assertNotIn(own, sets)
 
+    def test_medoh_batteries_in_any_order(self):
+        medoh = next(c for c in cs.CHAINS if c["name"] == "Medoh")
+        after = {label: req for label, _, _, _, req in cs.steps_of(medoh)}
+        self.assertIsNone(after["epreuve de Teba"])
+        for battery in ("batterie avant", "batterie gauche", "batterie droite", "batterie arriere", "combat gagne"):
+            self.assertEqual(after[battery], "epreuve de Teba")
+        # La derniere etape ouvre l'entree commune.
+        self.assertEqual(medoh["steps"][-1][1], "Wind_Relic_BattleClear")
+
     def test_audit_counts_step_flags_as_shared(self):
         import audit_quest_objects as aq
         rows = [{"name": n, "type": "bool_data", "IsSave": "True"}
