@@ -1,0 +1,22 @@
+rdn8, Eden développement (main 8df40a1, -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA), J1 seul, profils t_rr12_1/2.
+Chargement de la sauvegarde manuelle 3 de J1 (20:03) : reprise au canon 2 (2685,98 / 725,89 / -2370,13) avec Yunobo.
+Les deux trajets escort_yunobo --walk-only de NOTES rejoués : (2726,-2409) en 11,2 s puis (2777,-2504) en 21,7 s, Yunobo à (2774,40 / 753,06 / -2502,42).
+
+Trois patrouilles circulaires (relevés drone_probe, 24 s, 1 Hz) :
+  9d40a92d centre ~(2778,5 / -2547,5) rayon ~7 m, y 786,4, tour ~6,3 s
+  734ec801 centre ~(2788,5 / -2570,3) rayon ~7 m, y 790,4, tour ~6,5 s
+  ea4799bb centre ~(2786,3 / -2594,4) rayon ~5,5 m, y 796,2, tour ~5,8 s
+Ennemis 3ca9ff5e (2785,0 / 775,5 / -2643,0) et 2a926fd2 (2783,2 / 774,9 / -2654,4), 360 PV, près du canon 3.
+
+Polaris (placement assisté de J1 sur la crête (2765,25 / 795,02 / -2596,08)) : caisse portée sur le cercle de ea4799bb.
+La sentinelle s'arrête à ~3,8 m de la caisse placée sur sa trajectoire. Balayages, poussées et levées : elle est déplacée,
+barre de vie visible réduite d'environ un quart (capture -vie), sans destruction. Cinq flèches tirées par combat_aim, aucune touche, carquois vide.
+Deux caisses tombées dans la pente lors des essais.
+
+Hypothèse testée et réfutée : sur le sentier, J1 et Yunobo à (2781,86 / 759,99 / -2544,18), 26 m sous 9d40a92d,
+sont repérés (bouclier de Yunobo, capture -detection) puis Game Over (capture -gameover). Retour au canon 2.
+
+Journal du jeu J1 (dernières lignes ea4799bb) :
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=1 pos=(2788.51, 796.18, -2589.41) dist=79.7
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=1 pos=(2790.97, 796.18, -2592.62) dist=69.1
+[botw-coop] acteur : RemainsFire_Drone_A_01                   hash=ea4799bb etat=1 pos=(2788.57, 796.18, -2589.46) dist=58.4

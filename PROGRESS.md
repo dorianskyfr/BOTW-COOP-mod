@@ -1,5 +1,7 @@
 # PROGRESS
 
+**16 décembre, Rudania, canon 3.** Session rdn8 relancée sur main 8df40a1. Après rechargement, J1 et Yunobo refont le trajet du canon 2 vers le sentier en 33 s, ce qui confirme la reproductibilité. [Les trois dernières patrouilles](docs/evidence/2026-12-16_rudania-patrouilles-canon3_eden.log) tournent sans fenêtre de passage. Elles repèrent Yunobo à 26 m en dessous, ce qui a provoqué un Game Over. La caisse de Polaris les blesse sans les détruire. Aucune n'est neutralisée, le troisième canon reste bloqué. J2 est toujours au premier canon.
+
 **13 décembre, Rudania.** [Deux sentinelles après le deuxième canon](docs/evidence/2026-12-13_rudania-sentinelles67_eden.log) neutralisées par J1 et encore inactives après rechargement. J1 et Yunobo ont rejoint le sentier en direction du troisième canon. Placement assisté sur la corniche, puis déplacement piloté. J2 est au premier canon.
 
 **13 décembre, reprise Rudania.** Après deux passages de la première patrouille, J2 a neutralisé la deuxième sentinelle et [réussi le premier tir](docs/evidence/2026-12-13_rudania-canon1-j2_eden.log). Rechargement de J2 au canon 1. J1 reste au canon 2. Essais assistés, jeu de développement antérieur au correctif des rotations.

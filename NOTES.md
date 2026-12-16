@@ -1,5 +1,17 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — les trois patrouilles avant le canon 3, J1 (rdn8, 16 décembre)
+
+[Journal](docs/evidence/2026-12-16_rudania-patrouilles-canon3_eden.log). La sauvegarde manuelle 3 de J1 ramène au canon 2 avec Yunobo. Les deux trajets `--walk-only` ci-dessous se rejouent tels quels (11,2 s puis 21,7 s).
+
+- Les trois sentinelles tournent en cercle sans arrêt, rayon 5,5 à 7 m, un tour en 6 s environ. 9d40a92d à y 786,4, 734ec801 à y 790,4 et ea4799bb à y 796,2. Aucune fenêtre de passage.
+- Hauteur de détection supérieure à 22 m : sur le sentier à (2781,9 / 760 / −2544,2), 26 m sous 9d40a92d, [repérage](docs/evidence/2026-12-16_rudania-patrouilles-canon3_eden-detection.jpg) puis Game Over. Les tuer avant d'avancer.
+- Polaris : la cible est verrouillée quand l'objet devient jaune. Au-delà d'environ 18 m, ou si le bord du rocher masque l'objet, il reste rose et A ne fait rien. Portée de poussée 23 m.
+- Une caisse portée sur la trajectoire arrête la sentinelle à 3,8 m. Les contacts la déplacent et réduisent sa [barre de vie](docs/evidence/2026-12-16_rudania-patrouilles-canon3_eden-vie.jpg), environ un quart après quatre essais. La télémétrie lit PV −1, la vie n'est visible qu'à l'écran.
+- Caisses utilisables près de la crête ouest (2765 / 795 / −2596, placement assisté) : (2754,3 / 797,5 / −2597,7), (2756,8 / 796,7 / −2592,7) et (2761,3 / 795,7 / −2594,8). Dans rdn8, deux d'entre elles sont tombées dans la pente.
+- Carquois de J1 vide après cinq tirs manqués de `combat_aim.py` sur la cible en mouvement à 6,5 m/s.
+- Pistes restantes : bombes, comme pour les sentinelles 6 et 7, depuis un poste à moins de 5 m du cercle, ou bombe cube posée sur une caisse portée puis déclenchée après changement de rune. Il faut aussi des flèches et une visée anticipée.
+
 ## Rudania — les deux sentinelles après le canon 2, J1
 
 Depuis la [corniche ouest](docs/evidence/2026-12-13_rudania-sentinelles67_eden-corniche.jpg) (2740,99 / 747,19 / −2438,84, placement assisté), face à (2755 / −2438,2), deux bombes rondes pour la fixe 9a2d6d34. Commande `press L / press R 1 0.19 / wait 0.7 / press L / actors Drone` avec recharge entre les essais. Même poste pour la mobile 0449f897. Préparer avec L, attendre x entre 2750,5 et 2752 et z supérieur à −2434, R pendant 165 ms puis L 830 ms après le début de R. Deux passages. [Les deux faisceaux disparaissent](docs/evidence/2026-12-13_rudania-sentinelles67_eden-apres.jpg). Retour assisté auprès de Yunobo puis marche et sauvegarde. L’essai par-dessus 9d40a92d avec la paravoile s’est terminé en Game Over. Aucun dégât confirmé sur cette troisième cible.
