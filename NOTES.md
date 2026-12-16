@@ -1,5 +1,27 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Rudania — canon 3 et entrée dans la Créature, J1 (rdn8, 16 décembre)
+
+Voir le [journal](docs/evidence/2026-12-16_rudania-canon3-entree_eden.log). Après les trois patrouilles, l'escorte jusqu'au canon 3 se fait sans tp : sifflet, puis deux `escort_yunobo.py --walk-only` (21 s au total). En approchant, le jeu sauvegarde automatiquement ; il replace ensuite J1 et Yunobo à 12 m des Moblins.
+
+- **Arc contre les Moblins (360 PV, 50 par flèche).** Trois causes d'échec ont été trouvées, et elles expliquent sans doute les « 37 flèches sans baisse » du pont :
+  - les flèches équipées étaient les flèches électriques ×0 : après chaque reprise, le compteur de flèches affiche 0 et les « tirs » partent à vide ;
+  - Yunobo, bouclier levé, arrête les flèches lorsqu'il se trouve à moins de 1,6 m de la ligne de tir ;
+  - le point visé est aux pieds : une crête devant la cible arrête les flèches.
+  Remède : rééquiper les flèches normales par le menu, se décaler et utiliser `combat_aim.py --drop 0.006`. Résultat : 16 touches sur 18.
+- Le corps à corps avec 4 cœurs se termine en Game Over (charge à −4 puis −9 quarts). Un Moblin tué reste mort après la reprise (`etat=0`).
+- Le menu ne met pas le jeu en pause : les soins doivent être rapides. Le curseur de l'inventaire revient sur la torche après une reprise. Durian : `RIGHT 18` depuis la torche, mais certains appuis à 0,3 s se perdent, donc vérifier par capture.
+- Perte inexpliquée de 1 quart toutes les 3 à 5 s pendant le tir depuis (2783 / 766,8 / −2618). Elle n'existe pas au repos ailleurs. Inconnu.
+- **Levier du canon 3.** Un coup Y depuis (2797,6 / −2648,8), J1 face à (0,28 / −0,96), fait tourner le canon de −175° à −130°. Le levier passe en (2802,15 / −2653,8) et Yunobo monte dans le canon. Frapper depuis l'autre côté ramène le canon en arrière. Un seul coup suffit, comme aux canons 1 et 2.
+- **Bombe du canon 3.** La grille ronde arrière est à hauteur de poitrine : une bombe posée devant tombe dessous, et une bombe lancée reste sur le fût. Procédure réussie :
+  1. monter sur le rebord arrière par `goto 2800 -2653.2`, puis `goto 2798.9 -2654.6` ;
+  2. `face 2794.5 -2657.9 0.25 0.3`, ce qui donne J1 en (2800,3 / 779,25 / −2654,5) ;
+  3. L puis A : la bombe arrive en (2795,1 / 777,6 / −2657,9), au centre et 2,8 m plus haut ;
+  4. reculer, puis L.
+  Scène `Demo346_6`, puis entrée dans Rudania (`Demo705_0`, porte de voyage, dialogue de Daruk, 14 appuis sur A).
+- La sauvegarde manuelle ne doit pas être faite pendant un dialogue : les appuis du menu sont absorbés. L'entrée dans Rudania écrit aussi une sauvegarde automatique (emplacement 4 ou 5).
+- Dans Rudania, le journal suit `DungeonRotateTagRemainsFire` (HashId 516353cc) : c'est la rotation à synchroniser.
+
 ## Rudania — les trois patrouilles avant le canon 3, J1 (rdn8, 16 décembre)
 
 [Journal](docs/evidence/2026-12-16_rudania-patrouilles-canon3_eden.log). La sauvegarde manuelle 3 de J1 ramène au canon 2 avec Yunobo. Les deux trajets `--walk-only` ci-dessous se rejouent tels quels (11,2 s puis 21,7 s).

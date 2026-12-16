@@ -1,0 +1,42 @@
+rdn8, Eden développement (main 8df40a1, -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA), J1 seul joue ; J2 reste au canon 1.
+Suite de 2026-12-16_rudania-patrouilles-canon3_eden.log (trois patrouilles détruites, sauvegarde 3 de 17:47:20).
+
+Escorte (commandes de manette uniquement, pas de tp) :
+  drive.py to 1 , press DOWN (sifflet, Yunobo suit)
+  escort_yunobo.py rdn8 1 --walk-only --go 2781 -2520 2782 -2535 2782 -2550 2783 -2565   -> 12,2 s, Yunobo à (2781,25 / 760,50 / -2561,43)
+  escort_yunobo.py rdn8 1 --walk-only --go 2784 -2580 2785 -2595 2785 -2610              -> 9,2 s, Yunobo à (2783,29 / 769,02 / -2607,15)
+  Sauvegarde automatique du jeu vers (2785 / -2609) ; elle replace ensuite J1 et Yunobo vers (2778,6 / 773,1 / -2635,1).
+
+Deux Enemy_Moriblin_Senior_Volcano (3ca9ff5e, 2a926fd2), 360 PV :
+  1. fight_reactive rush (épée 58, 4 cœurs) : aucun coup porté, J1 à 0 en 25 s -> Game Over.
+  2. combat_aim à l'arc : 8 « tirs » sans touche. Cause 1 : Yunobo (bouclier levé) à 1,6 m de la ligne de tir.
+     Après déplacement de J1 : 5 touches sur 6, puis 3 sur 3 -> 3ca9ff5e à 0/360. Arc 50, flèches normales : 50 PV par flèche.
+  3. Approche de 2a926fd2 : charge du Moblin (-4 puis -9 quarts) -> Game Over. 3ca9ff5e reste mort après la reprise (etat=0).
+  4. Cause 2 : la reprise rétablit les flèches électriques x0 équipées (le compteur affiche 0, capture -fleche-rocher).
+     Cause 3 : le point visé est aux pieds ; la crête rocheuse devant le Moblin arrête les flèches (même capture).
+     Flèches normales rééquipées par le menu, combat_aim --drop 0.006 : 8 touches sur 9 -> 2a926fd2 à 0/360.
+  Soins : Durian vitalité par le menu (le menu ne met pas le jeu en pause). Perte régulière de 1 quart toutes les 3 à 5 s
+  pendant le tir depuis (2783 / 766,8 / -2618), absente au repos à (2775,9 / -2631,7) : cause non établie (chaleur près de la lave ?).
+
+Canon 3 (FldObj_GoronCannon_YunBo_60 en (2794,50 / 774,84 / -2657,93), levier FldObj_GoronCannonSwitch_A_01) :
+  Y depuis (2797,64 / -2648,78), avant (0,28 / -0,96) : levier (2796,99 / -2649,60) -> (2802,15 / -2653,80), +45°, lacet -130°.
+  Yunobo monte dans le canon (2794,43 / 779,87 / -2657,52).
+  Un second coup depuis (2801,32 / -2652,06) ramène le levier à l'origine (-45°) ; le premier geste le remet à -130°.
+  Dépôts manqués : A depuis 6,2 m (bombe à (2798,01 / 776,26 / -2655,98)), R depuis 6,9 m (bombe à (2795,45 / 777,34 / -2655,83)),
+  A face à l'ouest (bombe roulée à (2791,14 / 775,91 / -2644,82)). Explosions sans effet.
+  Dépôt réussi : face 2794.5 -2657.9 depuis (2800,26 / 779,25 / -2654,48), avant (-0,958 / -0,287), L puis A :
+  bombe à (2795,08 / 777,62 / -2657,88), 0,6 m du centre, 2,8 m au-dessus (comme au canon 2). Recul, L.
+  Scène Demo346_6 : impact sur Rudania (capture -impact-rudania), « It's time to finish the job! » (-yunobo),
+  puis entrée dans Rudania, « Travel Gate registered to map. » (-porte-voyage), dialogue de Daruk, contrôle rendu (-interieur).
+
+Journal du jeu J1 :
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=3ca9ff5e etat=0 pos=(2785.01, 775.49, -2642.99) dist=141.7
+[botw-coop] acteur : Enemy_Moriblin_Senior_Volcano            hash=2a926fd2 etat=0 pos=(2783.17, 774.42, -2654.44) dist=152.8
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo346_6)
+[botw-coop] acteur distant : de nouveau affiche apres 2672 images (dernier evenement Demo346_6)
+[botw-coop] rotation : action 21b05a9d28 de DungeonRotateTagRemainsFire (HashId 516353cc) suivie
+[botw-coop] acteur distant : masque (evenement local, dernier demande Demo705_0)
+
+Sauvegarde manuelle emplacement 3 de J1, 18:21:18, dans Rudania (-4,35 / 16,45 / 64,97). Lecture tools/save_flags.py :
+Fire_Relic_Battle1stAttack = 1, Fire_Relic_Battle2ndAttack = 1, Fire_Relic_Battle3rdAttack = 1, Fire_Relic_Bridge = 1,
+IsPlayed_Demo346_6 = 1, IsPlayed_Demo705_0 = 1. Aucun drapeau écrit par l'outillage.
