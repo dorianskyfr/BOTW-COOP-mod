@@ -1,5 +1,22 @@
 # NOTES — faits, hypothèses, inconnues
 
+## Étapes collectives des quêtes (16 décembre)
+
+- **Relever une étape.** Comparer deux sauvegardes de référence prises avant et après l'action, en lecture seule : `python -B tools\save_diff.py A.sav B.sav 'Fire_Relic|IsPlayed_Demo'`. Ne recopier ni ce qui dépend du joueur (sifflet, cheval, objets, compteurs `Defeated_*`, heure `WM_*`) ni l'entrée elle-même (`Enter_Remains*`, `FirstMessage_*`, `IsPlayed_Demo70x_0`). Le jeu de celui qui entre les pose pendant sa propre scène.
+- **Entrée des quatre Créatures** (flux d'événements du jeu, lecture seule) :
+
+  | Créature | Fin d'approche | Changement de scène | Scène d'entrée |
+  | --- | --- | --- | --- |
+  | Ruta | `Demo344_1` | `MainFieldDungeon/RemainsWater` `StartDemoEnter` | `Demo708_0` / `EnterRemainWater` |
+  | Rudania | `Demo346_6` | `MainFieldDungeon/RemainsFire` `StartDemoEnter` | `Demo705_0` / `EnterRemainFire` |
+  | Naboris | `Demo347_3` | `MainFieldDungeon/RemainsElectric` `StartDemoEnter` | `Demo706_0` / `EnterRemainElectric` |
+  | Medoh | `Demo348_0` | `MainFieldDungeon/RemainsWind` `StartDemoEnter` | `Demo704_0` / `EnterRemainWind` |
+
+  `Demo346_6` appelle aussi `Demo114_0`, et `Demo348_0` appelle `Demo117_0`.
+- **Drapeaux de fin d'approche** : Ruta `Water_Relic_Step4` (avec `Water_Relic_RainStop`), Naboris `Electric_Relic_Battle` / `Electric_Relic_Invasion`, Medoh `Wind_Relic_Battery_A_02_Die_*` puis `Wind_Relic_BattleClear`.
+- **Rattrapage.** Les drapeaux du partenaire sont renvoyés quand un joueur se connecte ou charge une sauvegarde. Les étapes manquantes sont alors réappliquées (rdn12, depuis une sauvegarde plus ancienne). Les acteurs déjà chargés (Yunobo, canons) ne changent qu'au rechargement de la zone ; l'entrée commune la recharge de toute façon.
+- **Intérieur de Rudania sous Eden.** Les murs restent noirs, en Vulkan comme en OpenGL : seuls le sol, les flammes et la Malice sont visibles. Les acteurs se chargent par salles et réapparaissent quand on revient vers eux. Les réacteurs `DgnObj_AncientReactor_B_01` sont des interrupteurs à torche (`SwitchTorchSpType`). La torche s'allume à la flamme bleue des réacteurs déjà allumés (±3 ; 0 ; 33), et ces réacteurs ouvrent les grilles `ShutterFence`. Celui en (13 ; 0 ; 2) est couvert par la Malice de l'œil en (8 ; 1,5 ; 6). Ses abords ont coûté deux fois 2 quarts, puis un Game Over à 4 cœurs : il faut tuer l'œil à distance. `combat_aim` sans `--target` a visé un autre acteur, à 34 m.
+
 ## Rudania — canon 3 et entrée dans la Créature, J1 (rdn8, 16 décembre)
 
 Voir le [journal](docs/evidence/2026-12-16_rudania-canon3-entree_eden.log). Après les trois patrouilles, l'escorte jusqu'au canon 3 se fait sans tp : sifflet, puis deux `escort_yunobo.py --walk-only` (21 s au total). En approchant, le jeu sauvegarde automatiquement ; il replace ensuite J1 et Yunobo à 12 m des Moblins.
