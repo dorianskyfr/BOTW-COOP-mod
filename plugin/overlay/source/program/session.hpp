@@ -88,6 +88,21 @@ namespace coop::session {
         }
 
     public:
+        /* Scene du partenaire si sa position est fraiche, quelle que soit la scene locale. */
+        bool Stage(char (&out)[64]) const {
+            State state;
+            for (int attempt = 0; attempt < 8; attempt++) {
+                if (!m_Shared.TryLoad(state))
+                    continue;
+                if (state.m_Id == 0 || coop::clock::NowMs() - state.m_Last.m_TimeMs >= PoseLifetimeMs)
+                    return false;
+                std::memcpy(out, state.m_Stage, sizeof(out));
+                out[sizeof(out) - 1] = '\0';
+                return out[0] != '\0';
+            }
+            return false;
+        }
+
         bool IsActive() const { return Id() != 0; }
         int Id() const { return m_Id.load(std::memory_order_acquire); }
         /* Compteur de diagnostic du fil reseau. */

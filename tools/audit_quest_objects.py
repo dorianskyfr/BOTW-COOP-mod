@@ -54,6 +54,7 @@ import oead
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_sync_flags as bsf  # noqa: E402
+import collective_steps  # noqa: E402
 
 MAP_FLAG = re.compile(r"^(MainField|AocField|CDungeon|MainFieldDungeon)_[A-Za-z][A-Za-z0-9_]*_\d+$")
 # Liens qui creent ou suppriment l'objet cible.
@@ -147,10 +148,12 @@ def build_rules(rows):
     """Drapeaux nommes connus et partages (groupes de progression actifs par defaut ou non)."""
     bools = {r["name"] for r in rows if r["type"] == "bool_data" and r["IsSave"] == "True"}
     shared_rx = [rx for g, rx in bsf.RULES if g in (1, 6, 8)]
+    # Ecrits par une etape collective chez tous les joueurs (collective_steps.py) : coherents.
+    steps = collective_steps.step_flags()
 
     def unshared_named(flag):
-        return (flag in bools and flag not in PHASE and not flag.startswith("WM_") and not MAP_FLAG.match(flag)
-                and not any(rx.match(flag) for rx in shared_rx))
+        return (flag in bools and flag not in PHASE and flag not in steps and not flag.startswith("WM_")
+                and not MAP_FLAG.match(flag) and not any(rx.match(flag) for rx in shared_rx))
     return unshared_named
 
 

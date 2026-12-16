@@ -29,6 +29,17 @@ namespace coop::flags {
      */
     bool SetLocalState(std::uint32_t hash, bool value);
 
+    /* Entree commune d'une Creature divine (tools/collective_steps.py) : vrai si stage est la scene d'une
+       chaine dont la derniere etape est faite ici (par ce joueur ou recue). m_Point : point d'arrivee
+       ("StartDemoEnter" la premiere fois, comme la scene du jeu, sinon "Entrance_1") ; m_Event / m_Entry :
+       scene d'entree a demander a l'arrivee, vides si elle a deja ete vue. Fil du jeu. */
+    struct CollectiveEntry {
+        const char* m_Point = "";
+        const char* m_Event = "";
+        const char* m_Entry = "";
+    };
+    bool CollectiveEntryFor(const char* stage, CollectiveEntry& out);
+
     /* Hachage du drapeau booleen d'indice index dans la table du jeu ; 0 si illisible. Fil du jeu. */
     std::uint32_t HashOfBoolIndex(int index);
 

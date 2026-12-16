@@ -2,6 +2,7 @@
 #include "clock.hpp"
 #include "config.hpp"
 #include "cutscene.hpp"
+#include "notify.hpp"
 #include "objects.hpp"
 #include "ruta_return.hpp"
 #include "saves.hpp"
@@ -158,6 +159,44 @@ namespace coop::flags {
            aux drapeaux recus, ce qui protege les joueurs dont la liste blanche est plus ancienne. */
 #include "quest_local_flags.inc"
 
+        /* Etapes collectives des quetes (tools/collective_steps.py) : le declencheur d'une etape faite
+           par un joueur circule comme un drapeau partage ; chez les autres, les ecritures de l'etape et
+           celles des etapes precedentes manquantes sont appliquees dans l'ordre (ApplyCollectiveSteps). */
+        struct CollectiveWrite {
+            std::uint32_t m_Hash;
+            std::uint8_t  m_Value;
+        };
+        struct CollectiveStep {
+            int           m_Chain;
+            const char*   m_Name;
+            std::uint32_t m_Trigger;
+            int           m_First;
+            int           m_Count;
+        };
+        struct CollectiveChain {
+            const char*   m_Name;
+            std::uint32_t m_Requires;
+            const char*   m_Stage;
+            std::uint32_t m_Entered;
+            const char*   m_EntryEvent;
+            const char*   m_EntryPoint;
+            std::uint32_t m_EntryPlayed;
+            int           m_FirstStep;
+            int           m_NumSteps;
+        };
+#include "collective_steps.inc"
+
+        /* Etape la plus avancee recue et pas encore appliquee, par chaine (indice + 1, 0 = rien). */
+        int s_CollectiveWanted[std::size(CollectiveChains)] = {};
+        bool s_CollectiveBlockedLogged[std::size(CollectiveChains)] = {};
+
+        int CollectiveStepIndex(std::uint32_t hash) {
+            for (int s = 0; s < static_cast<int>(std::size(CollectiveSteps)); s++)
+                if (CollectiveSteps[s].m_Trigger == hash)
+                    return s;
+            return -1;
+        }
+
         /* Terminaux d'entree (y compris les fins d'epreuve) et de rune du catalogue GameData 1.9.0.
            Ils restent locaux aussi avec une ancienne liste CSF1 qui les classait parmi les objets.
            Le retrait premature prive le destinataire de l'acces au sanctuaire ou de la rune. */
@@ -197,6 +236,13 @@ namespace coop::flags {
          * dans la liste privee, jamais vu repasser a 0.
          */
         bool Shareable(std::uintptr_t flag, int index, std::uint32_t hash) {
+            if (CollectiveStepIndex(hash) >= 0) {
+                /* Declencheur d'etape : hors liste blanche, avec les enigmes des Creatures (groupe 8). Le jeu
+                   ne le pose que par evenement (pas IsProgramWritable), comme les tours. */
+                std::uint8_t props = 0;
+                return (coop::config::g_ShareGroups & (1u << 8)) != 0 && Read(flag + 0x9, props)
+                    && (props & 0x4) != 0;
+            }
             const int group = coop::config::SyncFlagGroup(hash);
             if (group <= 0 || (coop::config::g_ShareGroups & (1u << group)) == 0)
                 return false;
@@ -391,6 +437,88 @@ namespace coop::flags {
             const auto setS32 = reinterpret_cast<Setter>(base + TriggerParamSetS32);
             return setS32(s_ParamOther, value, index, false, false)
                 && setS32(s_Param, value, index, false, false);
+        }
+
+        /* Etapes recues : une chaine a la fois, toutes ses etapes manquantes dans l'ordre jusqu'a la plus
+           avancee recue. Jamais pendant un evenement (cinematique, dialogue, sauvegarde de quete) ; une
+           etape deja faite localement (declencheur a 1) n'est pas rejouee. Sans le prerequis de la chaine
+           (quete pas encore acceptee ici), l'etape reste en attente. */
+        void ApplyCollectiveSteps(const PtrArray& bools) {
+            bool eventChecked = false;
+            for (int c = 0; c < static_cast<int>(std::size(CollectiveChains)); c++) {
+                const int want = s_CollectiveWanted[c] - 1;
+                if (want < 0)
+                    continue;
+                if (!eventChecked) {
+                    if (coop::cutscene::IsEventActive())
+                        return;
+                    eventChecked = true;
+                }
+                const auto& chain = CollectiveChains[c];
+                std::uintptr_t flag = 0;
+                std::uint8_t value = 0;
+                const int req = FindByHash(bools, chain.m_Requires, flag);
+                if (req < 0 || !ReadBoolValue(flag, value) || value != 1) {
+                    if (!s_CollectiveBlockedLogged[c]) {
+                        s_CollectiveBlockedLogged[c] = true;
+                        Logging.Log("[botw-coop] etape collective : %s en attente (prerequis %08x absent ici)",
+                            CollectiveSteps[want].m_Name, chain.m_Requires);
+                    }
+                    continue;
+                }
+                bool done = true;
+                for (int s = chain.m_FirstStep; s <= want; s++) {
+                    const auto& step = CollectiveSteps[s];
+                    std::uintptr_t trigger = 0;
+                    std::uint8_t triggerValue = 0;
+                    const int ti = FindByHash(bools, step.m_Trigger, trigger);
+                    if (ti < 0 || !ReadBoolValue(trigger, triggerValue)) {
+                        Logging.Log("[botw-coop] etape collective : %s, declencheur %08x introuvable", step.m_Name, step.m_Trigger);
+                        done = false;
+                        break;
+                    }
+                    if (triggerValue == 1)
+                        continue; /* deja faite ici */
+                    int written = 0, failed = 0;
+                    for (int w = step.m_First; w < step.m_First + step.m_Count; w++) {
+                        const auto& write = CollectiveWrites[w];
+                        std::uintptr_t f = 0;
+                        std::uint8_t cur = 0xff;
+                        const int i = FindByHash(bools, write.m_Hash, f);
+                        if (i < 0 || !ReadBoolValue(f, cur)) {
+                            failed++;
+                            continue;
+                        }
+                        if (cur == write.m_Value)
+                            continue;
+                        if (!SetSavedBoolValue(i, f, write.m_Value != 0)) {
+                            Logging.Log("[botw-coop] etape collective : %s, ecriture %08x=%u refusee par le jeu",
+                                step.m_Name, write.m_Hash, write.m_Value);
+                            failed++;
+                            continue;
+                        }
+                        s_LastBool[i] = write.m_Value; /* pas de renvoi ni de � bascule � */
+                        if (write.m_Value)
+                            coop::objects::OnRemoteFlagSet(write.m_Hash);
+                        written++;
+                    }
+                    if (!SetSavedBoolValue(ti, trigger, true)) {
+                        Logging.Log("[botw-coop] etape collective : %s, declencheur refuse par le jeu", step.m_Name);
+                        done = false;
+                        break;
+                    }
+                    s_LastBool[ti] = 1;
+                    Logging.Log("[botw-coop] etape collective : %s appliquee (%d ecritures, %d introuvables)",
+                        step.m_Name, written, failed);
+                    char msg[64];
+                    std::snprintf(msg, sizeof(msg), "Étape partagée : %s", step.m_Name);
+                    coop::notify::Post(msg);
+                }
+                if (done) {
+                    s_CollectiveWanted[c] = 0;
+                    s_CollectiveBlockedLogged[c] = false;
+                }
+            }
         }
 
         constexpr std::uint32_t FirstTowerActivation = Crc32("MapTower_07");
@@ -1059,6 +1187,23 @@ namespace coop::flags {
         return true;
     }
 
+    bool CollectiveEntryFor(const char* stage, CollectiveEntry& out) {
+        for (const auto& chain : CollectiveChains) {
+            if (std::strcmp(stage, chain.m_Stage) != 0)
+                continue;
+            const auto& last = CollectiveSteps[chain.m_FirstStep + chain.m_NumSteps - 1];
+            if ((Query(last.m_Trigger) & 0xff) != 1)
+                return false;
+            const bool entered = (Query(chain.m_Entered) & 0xff) == 1;
+            const bool seen = (Query(chain.m_EntryPlayed) & 0xff) == 1;
+            out.m_Point = entered ? "Entrance_1" : "StartDemoEnter";
+            out.m_Event = seen ? "" : chain.m_EntryEvent;
+            out.m_Entry = seen ? "" : chain.m_EntryPoint;
+            return true;
+        }
+        return false;
+    }
+
     bool IsQuestLocalEnemy(std::uint32_t placementId, const char* scene) {
         if (std::binary_search(std::begin(QuestLocalEnemyIds), std::end(QuestLocalEnemyIds), placementId))
             return true;
@@ -1374,6 +1519,15 @@ namespace coop::flags {
             for (int n = 0; n < 256 && s_HaveSnapshot && inGame
                     && (n < replayCount ? (in = replay[n], true) : g_Incoming.Pop(in)); n++) {
                 if (n >= replayCount && in.m_Value == Change_Set) {
+                    const int step = CollectiveStepIndex(in.m_Hash);
+                    if (step >= 0) {
+                        auto& wanted = s_CollectiveWanted[CollectiveSteps[step].m_Chain];
+                        if (step + 1 > wanted) {
+                            wanted = step + 1;
+                            Logging.Log("[botw-coop] etape collective recue : %s", CollectiveSteps[step].m_Name);
+                        }
+                        continue;
+                    }
                     const int b = ClearedBeastIndex(in.m_Hash);
                     if (b >= 0 && stageNow.m_Revision != 0 && std::strcmp(stageNow.m_Key, BeastMaps[b].m_Scene) == 0) {
                         if (s_HeldClear[b] == 0)
@@ -1429,6 +1583,8 @@ namespace coop::flags {
 
             if (s_FirstTowerPending && s_HaveSnapshot && inGame && CompleteSharedFirstTower(bools))
                 s_FirstTowerPending = false;
+            if (s_HaveSnapshot && inGame)
+                ApplyCollectiveSteps(bools);
 
             /* Resynchronisation : on renvoie par tranches tous les drapeaux partages deja a 1. */
             if (s_HaveSnapshot && inGame && g_ResyncRequested.exchange(false))
