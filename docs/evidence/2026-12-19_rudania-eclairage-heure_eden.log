@@ -89,3 +89,21 @@ Pas encore fait : pierre de guidage, cartes, rotations, terminaux, Fléau de feu
    - T_B : flèches bloquées par le cadre de pierre depuis le sol (0°) ; à 90°, tp au terminal = dans la Malice -> Game Over
      (2 sauvetages). Après Continue (point 1), le relais renvoie 38cf0d9d et 3741659e ; carte de J1 : 3 terminaux restants
      (capture -terminaux-2-sur-5_eden-j1-carte.png). Sauvegarde : « point 3 engage (engagement n.3) ».
+   - T_B 830334165 (suite) : à 90°, œil 962283061 tué à l'arc depuis l'extérieur de la Malice (combat_aim --keep 5 30) ;
+     J1 « n.35249 hachage=d682dc96 0 -> 1 (envoye, lune de sang) », J2 retire son œil ; tp près du terminal [assisté], A ;
+     J1 « n.21969 hachage=85470cec 0 -> 1 (envoye) » ; J2 « FldObj_Terminal_A_01 active par l'autre joueur (drapeau 85470cec)
+     -> laisse en place », « terminaux restants ee506ae7 : 3 -> 2 (3 terminaux actives) ». Sauvegarde engagement n.5.
+
+9. rdn19 (suite) : terminal T_D, 4 sur 5
+   - À 90°, la face du terminal T_D devient verticale : inaccessible. Deux chutes (tp hors sol, puis rotation de retour
+     lancée debout sur l'aileron) : Game Over, reprise au point 3 ; le relais renvoie b07251c0 (œil déjà tué).
+   - Œil e57a04e6 (local (3.2, 35.3, -28.4)) tué à 90° : J1 « n.29001 hachage=b07251c0 (envoye, lune de sang) », J2 « retire ici ».
+   - À 0°, tp sur l'aileron (0, 43, -14) [assisté]. Deux crânes volants de Malice gardent la zone (une mort à 3 cœurs).
+     Œil 53ee9aa8 (local (-1.6, 49, -26.7)) tué depuis (0, 43, -14) : J1 « n.15660 hachage=5dc5c600 (envoye, lune de sang) »,
+     J2 « drapeau recu ... 5dc5c600 », « Eyeball ... -> retire ici ». La Malice du générateur se dissipe
+     (capture -terminal-d-malice-dissipee_eden-j1.png). Sauvegarde engagement n.6.
+   - tp (0, 42, -20) [assisté], A : « Sheikah Slate authenticated. » (capture -terminal-d-active_eden-j1.png) ;
+     J1 « n.39841 hachage=f23aaae0 0 -> 1 (envoye) » ; J2 « FldObj_Terminal_A_01 active par l'autre joueur (drapeau f23aaae0)
+     -> laisse en place », « terminaux restants ee506ae7 : 2 -> 1 (4 terminaux actives), sauvegardable ». Sauvegarde n.8.
+   - Limite : le relevé `actors` plafonne à ~196 acteurs ; le générateur et l'œil de T_D n'y figuraient pas à 0°, mais la
+     télémétrie de combat les suivait.
