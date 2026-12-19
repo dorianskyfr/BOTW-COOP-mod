@@ -1,5 +1,12 @@
 # PROGRESS
 
+**19 décembre, intérieur de Rudania : obscurité corrigée, perte de vie expliquée.** Essais rdn13 à rdn15, J1 au pilote, sans PV ni drapeau forcé.
+- **Obscurité.** Le rendu est correct : l'éclairage suit l'heure du monde. Dans la Créature, l'heure locale de J1 ne progressait plus et le module la recalait toutes les 5 s (n.72), de 16 h à 3 h en quelques minutes. Correctif `world_sync.cpp` : pas de recalage tant que l'heure locale reste immobile. En rdn15, un seul recalage, puis l'heure s'écoule et les murs sont éclairés de jour.
+- **Perte de vie.** Torche allumée en main, Link prend feu au contact de la flamme bleue et perd un quart de cœur toutes les ~3 s. Sans torche : 25 s de marche sans perte. Un Gardien miniature (`5b532a40`) tirait aussi à travers le mur ; il a été tué d'une flèche réelle.
+- **Destructions partagées.** Deux yeux de Malice et le Gardien, tués par J1 à l'arc : leur drapeau est envoyé et enregistré dans les sauvegardes de J1 et de J2. Après rechargement, ils restent inactifs (état 0) dans les deux mondes.
+- **Énigme.** Les deux réacteurs-torches ouvrent leurs grilles (10 ; 0 ; 0) et (−10 ; 0 ; −42,5). Game Over par le feu avant la pierre de guidage. Les réacteurs ne sont pas sauvegardés, l'énigme se rejoue.
+- [Journal et captures](docs/evidence/2026-12-19_rudania-eclairage-heure_eden.log). Recherches de sous-agents relues : [Naboris](docs/research/2026-12-19_naboris-recherche-carte.md), [fin du jeu](docs/research/2026-12-19_fin-du-jeu-etat.md). Reste : pierre de guidage, terminaux, Fléau de feu.
+
 **16 décembre, étapes collectives : Rudania partagée sans refaire l'escorte.** Ajout d'un système générique (`tools/collective_steps.py`, qui génère `collective_steps.inc`).
 - **Fonctionnement.** Une étape de quête se résume à son déclencheur, accompagné des drapeaux posés et remis à zéro, relevés par comparaison des sauvegardes de J1 (`tools/save_diff.py`). Seul le déclencheur circule ; le relais le garde et le rejoue. Le destinataire applique les étapes manquantes, ainsi que celles qu'elles requièrent, hors événement. Les sentinelles de l'approche sont désormais partagées. L'entrée commune reprend le changement de scène de la cinématique de fin d'approche et la scène d'entrée du joueur.
 - **Essai rdn9.** J2, au canon 1, reçoit les canons 2 et 3 de J1 et voit 5 sentinelles retirées. Il entre dans Rudania avec la scène de Daruk et sauvegarde : l'état de quête est identique à celui de J1, et il est conservé au rechargement.

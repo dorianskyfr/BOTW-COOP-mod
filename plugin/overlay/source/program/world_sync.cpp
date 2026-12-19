@@ -27,6 +27,18 @@ namespace coop::world_sync {
         std::uint64_t s_LastAdjustFrame = 0;
         std::uint64_t s_Adjustments = 0;
 
+        /*
+         * Heure figee par le jeu. A l'interieur de Vah Rudania (essai rdn14, 2026-12-19), l'heure locale ne
+         * bouge plus : le jeu l'arrete. Le recalage toutes les 5 s la faisait pourtant avancer avec celle de la
+         * session (16 h -> 3 h en quelques minutes), et l'interieur passait a l'eclairage de nuit, presque noir.
+         * Quand l'heure locale reste immobile plus de FrozenFrames images, on ne recale plus. Cela vaut pour une
+         * Creature divine, un menu ou un evenement. Le recalage reprend des que l'heure locale avance de nouveau.
+         */
+        constexpr std::uint64_t FrozenFrames = 90;
+        float s_SeenTime = -1.0f;
+        std::uint64_t s_SeenTimeFrame = 0;
+        bool s_FrozenLogged = false;
+
         /* Ecart signe le plus court entre deux heures, en tenant compte du passage a minuit. */
         float TimeDiff(float a, float b) {
             float d = a - b;
@@ -263,6 +275,18 @@ namespace coop::world_sync {
 
         SyncWeather();
 
+        /* Releve de l'heure locale (toutes les 10 images) : derniere image ou elle a change. */
+        if (s_Frames % 10 == 0) {
+            coop::game::WorldState seen;
+            if (coop::game::ReadWorld(seen)) {
+                const float moved = TimeDiff(seen.m_Time, s_SeenTime);
+                if (s_SeenTime < 0.0f || moved > 0.001f || moved < -0.001f) {
+                    s_SeenTime = seen.m_Time;
+                    s_SeenTimeFrame = s_Frames;
+                }
+            }
+        }
+
         auto& remote = coop::session::g_RemoteWorld;
         const auto updates = remote.m_Updates.load(std::memory_order_acquire);
         if (updates == s_LastSeenUpdate)
@@ -326,6 +350,19 @@ namespace coop::world_sync {
                     static_cast<double>(hostTime));
             }
             return;
+        }
+
+        if (s_SeenTime >= 0.0f && s_Frames - s_SeenTimeFrame > FrozenFrames) {
+            if (!s_FrozenLogged) {
+                s_FrozenLogged = true;
+                Logging.Log("[botw-coop] monde : heure locale %.2f figee par le jeu (Creature divine, menu ou evenement), pas de recalage sur J%d %.2f",
+                    static_cast<double>(world.m_Time), fromId, static_cast<double>(hostTime));
+            }
+            return;
+        }
+        if (s_FrozenLogged) {
+            s_FrozenLogged = false;
+            Logging.Log("[botw-coop] monde : l'heure locale avance de nouveau, recalage repris");
         }
 
         if (coop::game::RequestWorldTime(hostTime)) {
