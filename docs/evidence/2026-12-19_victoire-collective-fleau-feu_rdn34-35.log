@@ -1,0 +1,44 @@
+﻿# rdn34 (essai 2) et rdn35 (rechargement), Eden duo t_rr12_1/t_rr12_2, module compile avec -DCOOP_COLLECTIVE_KILL=1 (19/12 18:38)
+# Depart : sauvegardes prep4 (11:11 J1, 11:13 J2) chargees par le menu Systeme ; essai 1 perdu (deux Game Over a 132 PV), Continue, essai 2 ci-dessous
+## Jeu J1
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (314 -> 264), tentative n.2, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (264 -> 214), tentative n.2, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 214 -> 164 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (164 -> 114), tentative n.2, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 114 -> 64 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (64 -> 14), tentative n.2, envoi
+[botw-coop] rencontre : 2835855b individuelle, tentative n.2 terminee
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 14 -> 0 (degats du partenaire, coup fatal collectif)
+## Jeu J2
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 373 -> 364 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (364 -> 314), tentative n.2, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 314 -> 264 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (264 -> 214), tentative n.2, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 214 -> 164 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 164 -> 114 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (114 -> 64), tentative n.2, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 64 -> 14 (degats du partenaire)
+## Pilotes
+  921.0s combat : vie de la cible a 0
+  922.7s combat : animation du boss 2835855b : Damage_Last_Loop (n.37)
+  977.7s combat : vie de la cible a 0
+## Images : rdn34_k1b/k2b (les deux au receptacle apres un seul coup fatal), rdn34_y1/y2 (5 coeurs, Prodige x3)
+## Sauvegardes ecrites par le jeu (save_diff prep4 -> apres), copies build/backups/rdn34-victoire-collective
+### J1 coop/5
+MaxHartValue	16	20
+Defeated_Enemy_SiteBoss_Lsword_Num	0	1
+Clear_RemainsFire	0	1
+Die_PGanonFire	0	1
+Get_HeartUtuwa_Fire	0	1
+IsGet_Obj_HeroSoul_Goron	0	1
+MainFieldDungeon_Obj_HeartUtuwa_A_01_2224435968	0	1
+### J2 coop/2
+MaxHartValue	16	20
+Defeated_Enemy_SiteBoss_Lsword_Num	0	1
+Clear_RemainsFire	0	1
+Die_PGanonFire	0	1
+Get_HeartUtuwa_Fire	0	1
+IsGet_Obj_HeroSoul_Goron	0	1
+MainFieldDungeon_Obj_HeartUtuwa_A_01_2224435968	0	1
+## rdn35 : rechargement, deux joueurs a (1589.8, 485.5, -2427.2), 5 coeurs, Prodige x3 (rdn35_r1/r2)
+## Note : le jeu a ecrit ses sauvegardes automatiques dans ses emplacements tournants des profils d'essai (J1 coop/4 et 5, J2 coop/1 et 2), remplacant d'anciennes sauvegardes automatiques de ces profils jetables.

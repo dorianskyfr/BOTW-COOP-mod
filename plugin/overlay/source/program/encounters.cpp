@@ -52,6 +52,19 @@ namespace coop::encounters {
         };
 
         constexpr std::uint32_t BeastHash = 0x9b3e2effu;
+
+#ifndef COOP_COLLECTIVE_KILL
+#define COOP_COLLECTIVE_KILL 0
+#endif
+        /* Victoire collective (essai, COOP_COLLECTIVE_KILL=1) : le coup fatal d'un partenaire tue aussi notre
+           copie au lieu de la laisser a 1 PV. Limite aux boss dont la mort se joue par la vie seule, comme dans
+           enemy_life.cpp (Fleaux du chateau et Ganon : vie 0 recue -> mort native chez les deux, essais bc3, bc4,
+           aim7). Sans la definition, le mecanisme valide reste en place : chacun porte son dernier coup. */
+        bool CollectiveKill(const char* name) {
+            if (!COOP_COLLECTIVE_KILL || name == nullptr)
+                return false;
+            return std::strncmp(name, "Enemy_SiteBoss_", 15) == 0 || std::strcmp(name, "Enemy_Ganon") == 0;
+        }
         enum class Kind { Open, Close, Damage, Eye };
 
         struct Incoming {
@@ -354,12 +367,13 @@ namespace coop::encounters {
             LogDamage("[botw-coop] rencontre : %s %08x coup local %d PV (%d -> %d), tentative n.%u, envoi",
                 info.m_Name, info.m_HashId, encounter->m_LastLife - life, encounter->m_LastLife, life, encounter->m_Attempt);
         }
-        if (encounter->m_Pending > 0 && life > 1) {
-            /* Le dernier coup et sa transition restent au jeu local. */
-            const int target = std::max(1, life - encounter->m_Pending);
+        const bool collective = CollectiveKill(info.m_Name);
+        if (encounter->m_Pending > 0 && (life > 1 || (collective && life > 0))) {
+            /* Le dernier coup et sa transition restent au jeu local, sauf victoire collective (voir CollectiveKill). */
+            const int target = std::max(collective ? 0 : 1, life - encounter->m_Pending);
             std::memcpy(reinterpret_cast<void*>(lifePtr), &target, sizeof(target));
-            Logging.Log("[botw-coop] rencontre : %s %08x vie %d -> %d (degats du partenaire)",
-                info.m_Name, info.m_HashId, life, target);
+            Logging.Log("[botw-coop] rencontre : %s %08x vie %d -> %d (degats du partenaire%s)",
+                info.m_Name, info.m_HashId, life, target, target == 0 ? ", coup fatal collectif" : "");
             life = target;
         }
         encounter->m_Pending = 0;

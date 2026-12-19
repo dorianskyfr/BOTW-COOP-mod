@@ -1,5 +1,24 @@
 # PROGRESS
 
+**19 décembre (rdn34, rdn35), victoire collective : un seul coup fatal pour les deux joueurs, démontrée sur le Fléau du Feu.** Relevé : [docs/evidence/2026-12-19_victoire-collective-fleau-feu_rdn34-35.log](docs/evidence/2026-12-19_victoire-collective-fleau-feu_rdn34-35.log).
+- **Code (`encounters.cpp`, option de compilation `COOP_COLLECTIVE_KILL=1`, désactivée par défaut).**
+  - Pour `Enemy_SiteBoss_*` et `Enemy_Ganon`, les dégâts du partenaire peuvent mener la vie locale à 0. Le plancher de 1 PV ne s'applique plus.
+  - Sans l'option, l'ancien mécanisme reste inchangé : chaque joueur porte son propre dernier coup.
+  - Même règle que le chemin `enemy_life.cpp` déjà validé au château (essais bc3, bc4, aim7).
+- **En jeu (rdn34, depuis les sauvegardes prep4 rechargées par le menu, inventaire préparé, aucun PV forcé).**
+  - Premier essai perdu : deux Game Over, boss à 132 PV.
+  - Second essai : J2 porte le coup fatal (14 → 0). J1 reçoit « vie 14 → 0 (dégâts du partenaire, coup fatal collectif) ».
+  - Les deux jeux jouent ensuite `Damage_Last_Loop` et apparaissent ensemble devant le réceptacle de cœur.
+  - Ni boss à 1 PV, ni blocage de cinématique.
+- **Récompenses.**
+  - Chacun prend un seul réceptacle (16 → 20 quarts), active l'unité principale et reçoit le Prodige de Daruk ×3.
+  - Les sauvegardes écrites par le jeu montrent les mêmes drapeaux que rdn32, chez les deux. `Defeated_Enemy_SiteBoss_Lsword_Num` vaut 1, y compris chez J1, qui n'a pas porté le coup.
+  - Rechargement vérifié (rdn35).
+- **Reste avant d'activer l'option par défaut.**
+  - Ganon, avec sa transition de mi-vie et le passage à la Bête.
+  - Un joueur en retard ou déconnecté : ses dégâts sont écartés hors présence, il doit encore finir seul. Pas encore essayé avec l'option.
+  - Le Fléau de la Foudre de Naboris.
+
 **19 décembre (rdn32, rdn33), Vah Rudania libérée par les deux joueurs : Fléau du Feu vaincu, Prodige de Daruk reçu, progression conservée au rechargement.** Combat au pilote `combat_aim.py`, sans PV, victoire ni drapeau forcés. Préparation assistée de l'inventaire seulement, celle de l'entrée suivante (`prep4` : fées, Durians, flèches de glace, arcs). Relevé : [docs/evidence/2026-12-19_rudania-fleau-vaincu_rdn32-33.log](docs/evidence/2026-12-19_rudania-fleau-vaincu_rdn32-33.log).
 - **Combat (rdn32, ~21 min).**
   - Phase 1 partagée, de 800 à 400 PV. Les coups de J1 et de J2 passent chez l'autre.
