@@ -128,6 +128,19 @@ namespace coop::objects {
             return Crc32(flagName);
         }
 
+        /* Mecanismes dont le drapeau dit « active », pas « pris » : on ne les retire jamais. Le jeu les recree
+           dans leur etat a partir du drapeau au prochain chargement de la zone. */
+        bool IsActivatedMechanism(const char* name) {
+            static constexpr const char* Prefixes[] = {
+                "FldObj_Terminal", "FldObj_DownloadTerminal", "DgnObj_RemainsTerminal", "DgnObj_AncientReactor",
+                "DgnObj_ShutterFence", "DgnObj_AncientBallSwitch", "DgnObj_DungeonSwitch",
+            };
+            for (const char* p : Prefixes)
+                if (std::strncmp(name, p, std::strlen(p)) == 0)
+                    return true;
+            return std::strstr(name, "Switch") != nullptr || std::strstr(name, "Reactor") != nullptr;
+        }
+
         bool OnActor(const coop::game::ActorInfo& info, void*) {
             s_Seen++;
             s_SeenWithId += info.m_HashId != 0;
@@ -278,10 +291,12 @@ namespace coop::objects {
                         std::memcpy(c.m_Name, v.m_Name, sizeof(c.m_Name));
                         break;
                     }
-            } else if (std::strncmp(v.m_Name, "FldObj_Terminal", 15) == 0) {
+            } else if (IsActivatedMechanism(v.m_Name)) {
                 /* Terminal de Creature divine active par l'autre (essai md1) : son drapeau dit « active », pas « pris ».
                    Le retirer le faisait disparaitre ici ; il reste en place (le jeu le montrera active au prochain
-                   chargement, son drapeau est deja a 1). */
+                   chargement, son drapeau est deja a 1). Meme chose pour les reacteurs-torches et interrupteurs
+                   (essais rdn14, rdn15 : le reacteur-torche de Rudania allume par J1 etait retire chez J2, puis chez
+                   J1 lui-meme apres rechargement ; la grille qu'il ouvre ne pouvait plus etre ouverte). */
                 Logging.Log("[botw-coop] objet : %s active par l'autre joueur (drapeau %08x) -> laisse en place", v.m_Name, v.m_Flag);
             } else {
                 const bool ok = coop::game::DeleteActor(v.m_Actor);

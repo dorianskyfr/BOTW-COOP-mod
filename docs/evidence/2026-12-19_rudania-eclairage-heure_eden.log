@@ -39,4 +39,14 @@ Gameplay réel au pilote (drive.py, combat_aim.py) ; aucun PV ni drapeau forcé.
    - Réacteur-torche (-12,5, 0, -41) allumé -> grille (-10, 0, -42,5) ouverte (rdn15), puis Game Over par le feu
      avant la pierre de guidage. Les réacteurs n'ont pas de drapeau de sauvegarde (MakeSaveFlag 0).
 
+5. Réacteur-torche retiré par la synchronisation des objets (rdn15 à rdn17)
+   - Journal rdn15 J2 : « drapeau recu : n.7527 hachage=2dccf457 mis a 1 » puis « objet : DgnObj_AncientReactor_B_01
+     pris, ouvert ou vaincu par l'autre joueur (drapeau 2dccf457) -> retire ici ». Même ligne plus tard chez J1 (rechargement).
+     rdn14 J2 : même retrait pour e3100f86.
+   - Conséquence : cinq coups de torche (allumée, captures prises) dans le vide, grille 2 restée fermée.
+   - Correctif objects.cpp (IsActivatedMechanism) : réacteurs, interrupteurs, terminaux, grilles laissés en place.
+     rdn17 : `actors` liste de nouveau DgnObj_AncientReactor_B_01 (-12.50, 0.00, -41.00) chez J1 après rechargement.
+   - rdn17 : Gardien 5b532a40 de nouveau actif (drapeau d2882c9d = 0 dans le point chargé, tué après la dernière
+     sauvegarde) ; vie en pas de 2 quarts ; deux Game Over, reprise au point d'entrée, aucune sauvegarde écrasée.
+
 Pas encore fait : pierre de guidage, cartes, rotations, terminaux, Fléau de feu. Sens J2 -> J1 non essayé ici.

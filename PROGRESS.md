@@ -1,9 +1,19 @@
 # PROGRESS
 
+**19 décembre (suite), réacteur-torche retiré à tort par la synchronisation des objets.** Essais rdn15 à rdn17.
+- **Cause.** En allumant le réacteur-torche (−12,5 ; 0 ; −41), J1 passe son drapeau `2dccf457` à 1. Le module l'envoyait comme un objet « pris, ouvert ou vaincu ». J2 retirait alors son réacteur, puis J1 aussi au rechargement suivant (journal rdn15). Même chose en rdn14 pour `e3100f86`. Sans réacteur, la grille 2 ne pouvait plus s'ouvrir : cinq essais à la torche ont échoué contre le vide.
+- **Correctif `objects.cpp`.** Les réacteurs, interrupteurs, terminaux, pierres de guidage et grilles ne sont plus jamais retirés. Leur drapeau signifie « activé ». En rdn17, le réacteur est de nouveau présent chez J1 après rechargement.
+- **`game.cpp`.** `CanRead` accepte une plage à cheval sur deux régions lisibles voisines. Avant, le relevé des acteurs s'arrêtait sur un tel acteur. Le cas n'a pas été observé en rdn16 ou rdn17, mais un journal le signalera.
+- **Correction des notes précédentes.**
+  - Le Gardien `5b532a40`, tué en rdn15 après la dernière sauvegarde, est de nouveau actif en rdn17 : son drapeau vaut 0 dans le point chargé. La règle reste la même : une destruction n'est durable qu'après une sauvegarde.
+  - En rdn17, la vie a baissé de 2 quarts à la fois. Cela correspond aux tirs du Gardien. Avec la torche seule, on mesure 16 → 14 quarts en ~35 s.
+  - Deux Game Over pendant ces essais. Pas de sauvegarde écrasée : la reprise se fait au point d'entrée.
+- **Prochain essai.** Tuer d'abord le Gardien à l'arc, puis la torche jusqu'à la pierre de guidage, et sauvegarder aussitôt.
+
 **19 décembre, intérieur de Rudania : obscurité corrigée, perte de vie expliquée.** Essais rdn13 à rdn15, J1 au pilote, sans PV ni drapeau forcé.
 - **Obscurité.** Le rendu est correct : l'éclairage suit l'heure du monde. Dans la Créature, l'heure locale de J1 ne progressait plus et le module la recalait toutes les 5 s (n.72), de 16 h à 3 h en quelques minutes. Correctif `world_sync.cpp` : pas de recalage tant que l'heure locale reste immobile. En rdn15, un seul recalage, puis l'heure s'écoule et les murs sont éclairés de jour.
 - **Perte de vie.** Torche allumée en main, Link prend feu au contact de la flamme bleue et perd un quart de cœur toutes les ~3 s. Sans torche : 25 s de marche sans perte. Un Gardien miniature (`5b532a40`) tirait aussi à travers le mur ; il a été tué d'une flèche réelle.
-- **Destructions partagées.** Deux yeux de Malice et le Gardien, tués par J1 à l'arc : leur drapeau est envoyé et enregistré dans les sauvegardes de J1 et de J2. Après rechargement, ils restent inactifs (état 0) dans les deux mondes.
+- **Destructions partagées.** Deux yeux de Malice et le Gardien, tués par J1 à l'arc : leur drapeau est envoyé. L'œil `10d70312` est enregistré dans les sauvegardes de J1 et de J2 et reste inactif après rechargement. Le Gardien, tué après la dernière sauvegarde, est revenu (voir l'entrée suivante).
 - **Énigme.** Les deux réacteurs-torches ouvrent leurs grilles (10 ; 0 ; 0) et (−10 ; 0 ; −42,5). Game Over par le feu avant la pierre de guidage. Les réacteurs ne sont pas sauvegardés, l'énigme se rejoue.
 - [Journal et captures](docs/evidence/2026-12-19_rudania-eclairage-heure_eden.log). Recherches de sous-agents relues : [Naboris](docs/research/2026-12-19_naboris-recherche-carte.md), [fin du jeu](docs/research/2026-12-19_fin-du-jeu-etat.md). Reste : pierre de guidage, terminaux, Fléau de feu.
 
