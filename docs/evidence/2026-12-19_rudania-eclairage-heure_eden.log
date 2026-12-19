@@ -50,3 +50,16 @@ Gameplay réel au pilote (drive.py, combat_aim.py) ; aucun PV ni drapeau forcé.
      sauvegarde) ; vie en pas de 2 quarts ; deux Game Over, reprise au point d'entrée, aucune sauvegarde écrasée.
 
 Pas encore fait : pierre de guidage, cartes, rotations, terminaux, Fléau de feu. Sens J2 -> J1 non essayé ici.
+
+6. rdn18 : pierre de guidage atteinte (J1)
+   - combat_aim : « tir n.1 sur 5b532a40 (BeamSmall) a 20.8 m, vie 13 » -> « TOUCHE n.1 : vie 13 -> 0/13 ». Sauvegarde.
+   - combat_aim sur l'œil 20b64398 : 5 tirs, « drapeau change : n.5892 hachage=2390c75b 0 -> 1 (envoye, lune de sang) » ;
+     J1 tombe ensuite (Malice, 2 sauvetages dont 1 refusé -> Game Over). Après Continue : « drapeau recu : ... 2390c75b
+     mis a 1 » puis « objet : TwnObj_GanonGrudgeSolid_Eyeball_A_01 ... -> retire ici ». Sauvegarde (engagement n.2).
+   - Torche : réacteur bleu (3, 33) -> réacteur 1 (13, 2) -> réacteur 2 allumé (capture -pierre-guidage_eden-reacteur2-allume.png),
+     grille 2 franchie : position (-9.90, 0.06, -44.47).
+   - Pierre (0, 0.1, -58.4), A : « Sheikah Slate authenticated. Distilling map of Divine Beast. » (capture -j1-carte.png) ;
+     « drapeau change : n.19436 hachage=7532e9f2 0 -> 1 » = IsGet_App_FireRelic ; mini-carte de Rudania (capture -j1-minicarte.png).
+     Sauvegarde : « point 3 engage (1027248 octets, engagement n.4) ».
+   - J2 (game2) : « drapeau recu : n.7527 hachage=2dccf457 mis a 1 » puis « objet : DgnObj_AncientReactor_B_01 active par
+     l'autre joueur (drapeau 2dccf457) -> laisse en place ».

@@ -8,7 +8,14 @@
   - Le Gardien `5b532a40`, tué en rdn15 après la dernière sauvegarde, est de nouveau actif en rdn17 : son drapeau vaut 0 dans le point chargé. La règle reste la même : une destruction n'est durable qu'après une sauvegarde.
   - En rdn17, la vie a baissé de 2 quarts à la fois. Cela correspond aux tirs du Gardien. Avec la torche seule, on mesure 16 → 14 quarts en ~35 s.
   - Deux Game Over pendant ces essais. Pas de sauvegarde écrasée : la reprise se fait au point d'entrée.
-- **Prochain essai.** Tuer d'abord le Gardien à l'arc, puis la torche jusqu'à la pierre de guidage, et sauvegarder aussitôt.
+- **rdn18 : pierre de guidage atteinte, carte de Rudania obtenue par J1.** Gameplay réel au pilote, sans PV ni drapeau forcé.
+  - Gardien `5b532a40` tué d'une flèche (13 → 0 à 20,8 m), puis sauvegarde.
+  - Œil de Malice `20b64398` tué à l'arc. Après le Game Over qui a suivi, le relais a renvoyé le drapeau `2390c75b` et J1 a retiré son œil. Sauvegarde.
+  - Torche : réacteur bleu, réacteur 1, réacteur 2. Grille 2 franchie (z = −44,5).
+  - « Sheikah Slate authenticated. Distilling map of Divine Beast. » `IsGet_App_FireRelic` passe à 1 et la mini-carte apparaît. Sauvegarde, engagement n.4.
+  - Chez J2 : « DgnObj_AncientReactor_B_01 active par l'autre joueur (drapeau 2dccf457) -> laisse en place ». Le correctif fonctionne.
+  - La carte reste propre à chaque joueur : chacun la télécharge à la pierre, et le module réactive la pierre pour celui qui n'a pas l'application. J2 n'est pas encore allé à la pierre.
+- **Prochain essai.** Terminaux (bascule de la Créature par la carte), puis J2 à la pierre de guidage.
 
 **19 décembre, intérieur de Rudania : obscurité corrigée, perte de vie expliquée.** Essais rdn13 à rdn15, J1 au pilote, sans PV ni drapeau forcé.
 - **Obscurité.** Le rendu est correct : l'éclairage suit l'heure du monde. Dans la Créature, l'heure locale de J1 ne progressait plus et le module la recalait toutes les 5 s (n.72), de 16 h à 3 h en quelques minutes. Correctif `world_sync.cpp` : pas de recalage tant que l'heure locale reste immobile. En rdn15, un seul recalage, puis l'heure s'écoule et les murs sont éclairés de jour.
