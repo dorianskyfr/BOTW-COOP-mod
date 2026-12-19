@@ -1,0 +1,104 @@
+﻿# rdn32 (combat, liberation) et rdn33 (rechargement), Eden duo t_rr12_1 / t_rr12_2, sous-module subsdk9 du 19/12 13:00
+# Sauvegardes de depart : build/backups/rdn19-avant-fleau/j1_prep4.sav (13F9D42E), j2_prep4.sav (4622990B), preparation assistee documentee dans .prepare.txt
+## Pilote J1 (combat_aim.py) : touches, bombes, mort
+   39.3s combat : TOUCHE n.1 : vie 800 -> 750/800 (tir n.2, 16.7 m, horloge 1797698823017471 us)
+   99.8s combat : TOUCHE n.2 : vie 650 -> 600/800 (tir n.6, 16.3 m, horloge 1797698883488876 us)
+  132.0s combat : TOUCHE n.3 : vie 600 -> 550/800 (tir n.8, 16.6 m, horloge 1797698915690701 us)
+  142.2s combat : TOUCHE n.4 : vie 550 -> 500/800 (tir n.10, 25.6 m, horloge 1797698925884504 us)
+  710.5s combat : bombe n.1 lancee a 32.5 m pendant Attack_Tornado, explosion apres 3.5 s
+  710.5s combat : animation du boss 2835855b : DownWait (n.135)
+  712.0s combat : animation du boss 2835855b : DownWait (n.136)
+  713.6s combat : TOUCHE n.5 : vie 382 -> 332/800 (tir n.11, 29.7 m, horloge 1797699497323840 us)
+  714.4s combat : animation du boss 2835855b : DownWait (n.137)
+  714.7s combat : TOUCHE n.6 : vie 332 -> 282/800 (tir n.12, 29.0 m, horloge 1797699498436196 us)
+  732.3s combat : TOUCHE n.7 : vie 232 -> 182/800 (tir n.13, 16.3 m, horloge 1797699516059166 us)
+ 1048.9s combat : bombe n.2 lancee a 23.2 m pendant BigFireBallWait, explosion apres 2.5 s
+ 1048.9s combat : animation du boss 2835855b : Damage_Last_Loop (n.200)
+ 1103.9s combat : vie de la cible a 0
+ 1103.9s combat : 16677 releves, 13 tirs, 7 touches
+## Pilote J2
+   84.2s combat : TOUCHE n.1 : vie 750 -> 700/800 (tir n.1, 27.0 m, horloge 1797698870051054 us)
+   85.3s combat : TOUCHE n.2 : vie 700 -> 650/800 (tir n.2, 27.0 m, horloge 1797698871197488 us)
+  457.4s combat : TOUCHE n.3 : vie 500 -> 450/800 (tir n.4, 16.9 m, horloge 1797699243291697 us)
+  695.1s combat : TOUCHE n.4 : vie 450 -> 400/800 (tir n.5, 16.5 m, horloge 1797699480987709 us)
+  708.9s combat : bombe n.1 lancee a 32.1 m pendant Attack_Tornado, explosion apres 2.5 s
+  709.0s combat : animation du boss 2835855b : DownWait (n.18)
+  712.5s combat : TOUCHE n.5 : vie 332 -> 282/800 (tir n.6, 29.8 m, horloge 1797699498424603 us)
+  807.8s combat : bombe n.2 lancee a 24.6 m pendant BigFireBallWait, explosion apres 3.5 s
+  923.8s combat : bombe n.3 lancee a 23.7 m pendant BigFireBallWait, explosion apres 2.5 s
+  946.5s combat : TOUCHE n.6 : vie 82 -> 32/800 (tir n.7, 16.2 m, horloge 1797699732383890 us)
+ 1221.1s combat : animation du boss 2835855b : Damage_Last (n.102)
+ 1222.1s combat : animation du boss 2835855b : Damage_Last_Loop (n.103)
+ 1287.4s combat : TOUCHE n.7 : vie 1 -> 0/1200 (tir n.8, 16.2 m, horloge 1797700073233549 us)
+ 1287.4s combat : vie de la cible a 0
+ 1287.4s combat : 18117 releves, 8 tirs, 7 touches
+## Jeu J1 (rencontre partagee 2835855b)
+[botw-coop] rencontre : 2835855b commune, tentative n.1, vie signalee 800
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (800 -> 750), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 750 -> 700 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 700 -> 650 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (650 -> 600), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (600 -> 550), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (550 -> 500), tentative n.1, envoi
+[botw-coop] rencontre : 2835855b individuelle, tentative n.1 terminee
+[botw-coop] rencontre : 2835855b commune, tentative n.2, vie signalee 500
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 500 -> 450 (degats du partenaire)
+[botw-coop] rencontre : 2835855b commune, tentative n.3, vie signalee 450
+[botw-coop] rencontre : 2835855b individuelle, tentative n.3 terminee
+[botw-coop] rencontre : 2835855b commune, tentative n.4, vie signalee 450
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 450 -> 400 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 9 PV (400 -> 391), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 391 -> 382 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (382 -> 332), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (332 -> 282), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 282 -> 232 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (232 -> 182), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 182 -> 132 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 132 -> 82 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 82 -> 32 (degats du partenaire)
+## Jeu J2
+[botw-coop] rencontre : 2835855b commune, tentative n.1, vie signalee 800
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 800 -> 750 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (750 -> 700), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (700 -> 650), tentative n.1, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 650 -> 600 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 600 -> 550 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 550 -> 500 (degats du partenaire)
+[botw-coop] rencontre : 2835855b individuelle, tentative n.1 terminee
+[botw-coop] rencontre : 2835855b commune, tentative n.2, vie signalee 500
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (500 -> 450), tentative n.2, envoi
+[botw-coop] rencontre : 2835855b commune, tentative n.3, vie signalee 450
+[botw-coop] rencontre : 2835855b individuelle, tentative n.3 terminee
+[botw-coop] rencontre : 2835855b commune, tentative n.4, vie signalee 450
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b baisse de 50 PV pendant un evenement (450 -> 400), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 400 -> 391 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 9 PV (391 -> 382), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 382 -> 332 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (332 -> 282), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 282 -> 232 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 232 -> 182 (degats du partenaire)
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (182 -> 132), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (132 -> 82), tentative n.4, envoi
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b coup local 50 PV (82 -> 32), tentative n.4, envoi
+[botw-coop] rencontre : 2835855b individuelle, tentative n.4 terminee
+[botw-coop] rencontre : Enemy_SiteBoss_Lsword 2835855b vie 32 -> 1 (degats du partenaire)
+## Sauvegardes ecrites par le jeu apres la liberation (save_diff.py prep4 -> apres)
+### J1 coop/2 (59580CD1)
+MaxHartValue	16	20
+Defeated_Enemy_SiteBoss_Lsword_Num	0	1
+Clear_RemainsFire	0	1
+Die_PGanonFire	0	1
+Get_HeartUtuwa_Fire	0	1
+Fire_Relic_Dungeon	0	1
+IsGet_Obj_HeroSoul_Goron	0	1
+MainFieldDungeon_Obj_HeartUtuwa_A_01_2224435968	0	1
+### J2 coop/5 (67B95429)
+MaxHartValue	16	20
+Defeated_Enemy_SiteBoss_Lsword_Num	0	1
+Clear_RemainsFire	0	1
+Die_PGanonFire	0	1
+Get_HeartUtuwa_Fire	0	1
+Fire_Relic_Dungeon	0	1
+IsGet_Obj_HeroSoul_Goron	0	1
+MainFieldDungeon_Obj_HeartUtuwa_A_01_2224435968	0	1
+## rdn33 : rechargement, les deux joueurs a (1589.8, 485.5, -2427.2), 5 coeurs, Prodige de Daruk x3 au HUD (captures rdn33_r1/r2)

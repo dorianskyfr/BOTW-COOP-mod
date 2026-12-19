@@ -1,5 +1,28 @@
 # PROGRESS
 
+**19 décembre (rdn32, rdn33), Vah Rudania libérée par les deux joueurs : Fléau du Feu vaincu, Prodige de Daruk reçu, progression conservée au rechargement.** Combat au pilote `combat_aim.py`, sans PV, victoire ni drapeau forcés. Préparation assistée de l'inventaire seulement, celle de l'entrée suivante (`prep4` : fées, Durians, flèches de glace, arcs). Relevé : [docs/evidence/2026-12-19_rudania-fleau-vaincu_rdn32-33.log](docs/evidence/2026-12-19_rudania-fleau-vaincu_rdn32-33.log).
+- **Combat (rdn32, ~21 min).**
+  - Phase 1 partagée, de 800 à 400 PV. Les coups de J1 et de J2 passent chez l'autre.
+  - En seconde phase, J2 lance une bombe pendant `Attack_Tornado` : `DownWait`, puis une flèche (332 → 282). D'autres bombes partent pendant `BigFireBallWait`, et les flèches font descendre le boss jusqu'à 32 PV.
+  - J1 fait tomber le boss de 32 à 0 avec une bombe pendant `BigFireBallWait`. `Damage_Last_Loop` suit, puis le réceptacle de cœur et l'unité principale apparaissent chez J1.
+  - **Dernier coup :** J2 reçoit les 32 PV de J1 sous la forme « vie 32 → 1 (dégâts du partenaire) ». C'est la règle de `encounters.cpp` : le coup fatal et sa transition restent au jeu de chaque joueur. Le Fléau de J2 reste donc en combat à 1 PV, jusqu'à ce que J2 le touche d'une flèche, environ 3 min plus tard (1 → 0). Les deux jeux jouent ensuite leur propre fin. La victoire est naturelle des deux côtés, mais pas simultanée.
+- **Récompenses et libération.**
+  - Chaque joueur prend son réceptacle de cœur (4 → 5 cœurs) et active l'unité principale (« Yes. »). Ce choix et la cinématique de Daruk restent à chaque joueur.
+  - Les deux reçoivent le Prodige de Daruk : ×3 au HUD, fenêtre « Daruk's Protection » chez J1.
+  - Les deux ressortent près de Goron, en (1589,8 ; 485,5 ; −2427,2).
+- **Sauvegardes écrites par le jeu, après la libération.** J1 `coop/2` (59580CD1), J2 `coop/5` (67B95429), copiées dans `build/backups/rdn32-apres-rudania`. `save_diff.py` montre, chez les deux, par rapport à prep4 :
+  - `Clear_RemainsFire`, `Die_PGanonFire`, `Defeated_Enemy_SiteBoss_Lsword_Num` ;
+  - `Get_HeartUtuwa_Fire`, `IsGet_Obj_HeroSoul_Goron`, `Fire_Relic_Dungeon` ;
+  - `MaxHartValue` de 16 à 20.
+  - Les sauvegardes prep4 (`coop/0`, `coop/3`) restent intactes.
+- **Rechargement (rdn33).** Les deux joueurs reviennent au même point, avec 5 cœurs et le Prodige ×3.
+- **Pas encore vérifié.**
+  - Le déclenchement du Prodige de Daruk en combat et sa retransmission `KAGO`.
+  - Le correctif FallRescue de `beast_rotate.cpp`.
+  - La synchronisation des canons et des sentinelles de Rudania après libération.
+  - La simultanéité du coup fatal : J2 doit encore porter un coup sur son Fléau à 1 PV.
+  - Essais faits sur un seul PC, avec deux instances Eden. Pas de validation LAN ni VPN, et pas d'essai à quatre.
+
 **19 décembre (rdn20 à rdn30), Fléau du Feu : rencontre partagée jusqu'en seconde phase, pas encore vaincu.** Combat au pilote `combat_aim.py`, sans PV ni victoire forcés. Préparation assistée de l'inventaire seulement : fées, Durians, flèches de glace, arcs, listés dans les `.prepare.txt` de `build/backups/rdn19-avant-fleau`.
 - **Ce qui marche.**
   - La rencontre `2835855b` (800 PV) est partagée et les dégâts passent dans les deux sens : « coup local … envoi », puis « dégâts du partenaire ».
