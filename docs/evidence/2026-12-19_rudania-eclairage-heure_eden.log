@@ -72,3 +72,20 @@ Pas encore fait : pierre de guidage, cartes, rotations, terminaux, Fléau de feu
      diag « angle 90.00, cible 90.00 de J1 valide ».
    - Après rotation, `actors Terminal` donne les positions monde : (8, 36.5, 25.5), (-33.25, 8, -22), (-0.5, -7.45, -25.5),
      (6.6, 8, 65.5). J1 au nouveau sol y = -7.99 (capture -rotation_eden-j1-apres.png).
+
+8. rdn19 : terminaux de Rudania, 2 sur 5 (placements assistés par tp, activation native par A)
+   - Module main recompilé (rdn18 tournait avec le module mp4 installé par la compilation de port ; mêmes correctifs).
+   - Après rechargement, Rudania est à 0° chez les deux. Bascule : MOINS, poignée latérale (DROITE), A, B ; poignée du haut = retour.
+     Retour à 0° reçu par J2 : « angle rejoint 516353cc 0.00 », drapeaux d'état recopiés.
+   - Accès aux terminaux lus dans la RomFS (Pack/RemainsFire.pack, liens LinksToObj) : T_A (-28.5,10,19) derrière une grille
+     ouverte par la bille DgnObj_AncientBall_B_01 dans l'interrupteur (-30.5,8,29.5) ; T_B (-15.45,8.5,-25.5) sous Malice 4 et
+     l'œil 962283061 ; T_D (0,41.25,-22) sous un générateur de Malice ; T_C (0,1.4,65.5) et T_E (28.5,0,25.5) libres.
+   - Repère monde après bascule : (x, y) local -> (8 - y, x + 8).
+   - T_E 2189178038 : tp (28, 1, 23) [assisté], « A Examine », « Sheikah Slate authenticated. » (capture -terminal1_eden-j1.png) ;
+     J1 « drapeau change : n.9440 hachage=38cf0d9d 0 -> 1 (envoye) » ; J2 « drapeau recu ... 38cf0d9d », « objet : FldObj_Terminal_A_01
+     active par l'autre joueur (drapeau 38cf0d9d) -> laisse en place », « terminaux restants ee506ae7 : 5 -> 4 ».
+   - T_C 2019624366 : tp (0, 2, 63) [assisté], A ; J1 « n.9148 hachage=3741659e 0 -> 1 (envoye) » ; J2 « drapeau recu ... 3741659e »,
+     terminal laissé en place.
+   - T_B : flèches bloquées par le cadre de pierre depuis le sol (0°) ; à 90°, tp au terminal = dans la Malice -> Game Over
+     (2 sauvetages). Après Continue (point 1), le relais renvoie 38cf0d9d et 3741659e ; carte de J1 : 3 terminaux restants
+     (capture -terminaux-2-sur-5_eden-j1-carte.png). Sauvegarde : « point 3 engage (engagement n.3) ».
