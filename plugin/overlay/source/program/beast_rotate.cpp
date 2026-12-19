@@ -119,6 +119,13 @@ namespace coop::beast_rotate {
         constexpr std::uint64_t RescueWindowMs = 30000;
         constexpr std::uint64_t RescueWaitMs = 20000;  /* Demo048_0 sans saut vu : on abandonne */
         constexpr float RespawnJump = 20.0f;
+        /*
+         * Chute dans la Creature (essai rdn19) : J1, qui suivait une rotation de J2 a l'interieur de Rudania, a ete
+         * porte par la rotation puis est tombe de (7.93, -9.15) a moins de -23 m : Game Over avant tout retour du jeu
+         * au point sur (ce retour ne vient qu'apres une chute dans le vide exterieur). Une descente de plus de
+         * FallRescue metres apres un Demo048_0 declenche donc la repose sans attendre le jeu. Valeur : choix.
+         */
+        constexpr float FallRescue = 5.0f;
         constexpr int MaxRescues = 4;                   /* par fenetre */
         std::atomic<std::uint64_t> s_RescueUntilMs { 0 };
         std::atomic<int> s_RescueBeast { -1 };
@@ -571,6 +578,7 @@ namespace coop::beast_rotate {
             static bool s_Armed = false;          /* Demo048_0 vu, saut de retour attendu */
             static bool s_Jumped = false;         /* saut vu, pose a faire (reessayee tant que le monde n'est pas pret) */
             static std::uint64_t s_ArmedMs = 0, s_WatchSinceMs = 0, s_WindowEndMs = 0;
+            static float s_ArmedY = 0.0f;         /* hauteur au Demo048_0 (descente de FallRescue m -> repose) */
             static int s_Count = 0;
             static float s_Prev[3] = {};
             static bool s_HavePrev = false;
@@ -609,6 +617,7 @@ namespace coop::beast_rotate {
             if (!s_Armed && !s_Jumped && s_Count < MaxRescues && coop::cutscene::PlayedLocallySinceMs("Demo048_0", s_WatchSinceMs)) {
                 s_Armed = true;
                 s_ArmedMs = now;
+                s_ArmedY = st.m_Pos[1];
                 s_WatchSinceMs = now + 1;
                 Logging.Log("[botw-coop] rotation : chute (Demo048_0) dans %s en (%.2f, %.2f, %.2f), repose armee", b.m_Suffix,
                     static_cast<double>(st.m_Pos[0]), static_cast<double>(st.m_Pos[1]), static_cast<double>(st.m_Pos[2]));
@@ -621,6 +630,12 @@ namespace coop::beast_rotate {
                     Logging.Log("[botw-coop] rotation : retour au point sur du jeu vu, (%.2f, %.2f, %.2f) -> (%.2f, %.2f, %.2f)",
                         static_cast<double>(s_Prev[0]), static_cast<double>(s_Prev[1]), static_cast<double>(s_Prev[2]),
                         static_cast<double>(st.m_Pos[0]), static_cast<double>(st.m_Pos[1]), static_cast<double>(st.m_Pos[2]));
+                } else if (b.m_SafeCount > 0 && st.m_Pos[1] < s_ArmedY - FallRescue) {
+                    s_Armed = false;
+                    s_Jumped = true;
+                    Logging.Log("[botw-coop] rotation : chute de %.1f m dans la Creature (%.2f, %.2f, %.2f), repose sans attendre le jeu",
+                        static_cast<double>(s_ArmedY - st.m_Pos[1]), static_cast<double>(st.m_Pos[0]),
+                        static_cast<double>(st.m_Pos[1]), static_cast<double>(st.m_Pos[2]));
                 } else if (now - s_ArmedMs > RescueWaitMs) {
                     s_Armed = false;
                     Logging.Log("[botw-coop] rotation : chute sans retour vu en %lu ms, repose abandonnee", RescueWaitMs);

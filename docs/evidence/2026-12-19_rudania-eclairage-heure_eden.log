@@ -107,3 +107,23 @@ Pas encore fait : pierre de guidage, cartes, rotations, terminaux, Fléau de feu
      -> laisse en place », « terminaux restants ee506ae7 : 2 -> 1 (4 terminaux actives), sauvegardable ». Sauvegarde n.8.
    - Limite : le relevé `actors` plafonne à ~196 acteurs ; le générateur et l'œil de T_D n'y figuraient pas à 0°, mais la
      télémétrie de combat les suivait.
+
+10. rdn19 (suite) : terminal T_A, 5 sur 5 ; carte de J2 ; rotation de J2
+   - À 0°, tp devant T_A = dans le mur (T_A est sur la paroi gauche, local x = -28.5). Bascule à 90° depuis l'entrée
+     (poignée latérale, A, B) : J1 « angle final envoye 516353cc 90.00 », J2 « drapeaux d'etat RemainsFire recopies ».
+   - tp (-2, -19, 20) [assisté, derrière la grille de la bille] : « A Examine », « Sheikah Slate authenticated. »
+     (capture -terminal-a-active_eden-j1.png) ; J1 « n.18704 hachage=7107eb73 0 -> 1 (envoye) » ; Daruk : « There should be a
+     new glowing mark on your map » (capture -terminal-a-daruk_eden-j1.png) ; J1 pose localement Access_AllTerminalFire (b840c3e2).
+   - J2 « drapeau recu ... 7107eb73 », « FldObj_Terminal_A_01 active par l'autre joueur (drapeau 7107eb73) -> laisse en place »,
+     « terminaux restants ee506ae7 : 1 -> 0 (5 terminaux actives), sauvegardable, tous actives ». Sauvegarde J1 engagement n.10.
+   - Carte de J1 : « Main Control Unit » (capture -unite-principale_eden-j1-carte.png).
+   - Retour à 0° : depuis le rebord de l'entrée à 90° (-8, -5.26, 65.92), A sur la carte reste sans effet (3 essais) ; depuis
+     l'intérieur (0, -7.45, -26.86), DROITE (poignée du haut), A -> « Execute », B : « angle final envoye 516353cc 0.00 »,
+     J2 « drapeaux d'etat RemainsFire recopies (masque 0 -> 1) ». J1 reposé par le jeu en (-14.72, 0.05, -26.12).
+   - Carte de J2 : tp (0, 3, -55) [assisté], pierre de guidage, A : « Sheikah Slate authenticated. Distilling map of Divine
+     Beast. », « Divine Beast controls have been enabled. » (captures -pierre-guidage_eden-j2-carte.png, -j2-minicarte.png).
+     Sauvegarde J2 « point 0 engage (engagement n.2) ».
+   - Rotation par J2 : « angle final envoye 516353cc 90.00 » chez J2 ; J1 « angle rejoint 79.20 / 85.95 / 90.00 », puis
+     « chute sans retour vu en 20000 ms, repose abandonnee », « chute (Demo048_0) dans RemainsFire en (7.93, -9.15, -26.12),
+     repose armee » ; J1 tombe sous y = -23.8 : Game Over. Défaut : la repose attendait un retour du jeu au point sûr qui ne
+     vient qu'après une chute dans le vide extérieur. Correctif beast_rotate.cpp (descente > 5 m après Demo048_0 -> repose).

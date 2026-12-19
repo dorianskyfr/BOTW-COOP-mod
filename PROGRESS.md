@@ -1,5 +1,16 @@
 # PROGRESS
 
+**19 décembre (rdn19), Rudania : les cinq terminaux activés, carte de J2, rotation de J2 suivie par J1.** Activations natives par A, placements assistés par tp (documentés dans le relevé), aucun PV ni drapeau forcé.
+- **Terminaux.** J1 a activé les cinq terminaux, dans l'ordre E, C, B, D, A. Les yeux de Malice qui couvraient B et D ont été tués à l'arc : `d682dc96`, `b07251c0` et `5dc5c600`. J2 a reçu chaque drapeau. Il laisse ses terminaux en place et retire les yeux. Son compteur `Counter_TerminalFire` descend de 5 à 0. Le module pose ensuite `Access_AllTerminalFire` chez lui (« tous actives »).
+  - J1 a entendu Daruk et vu le repère de l'unité principale (`RemainsClearTerminal` en (0 ; 22,5 ; 5)). J2 voit ce repère sur sa propre carte. Les sauvegardes ont été faites après chaque étape. Les drapeaux tués avant un Game Over ont été renvoyés par le relais.
+  - T_D est vertical à 90° et T_A ne s'atteint qu'à 90°. Quatre Game Over pendant ces essais : chutes hors sol au tp, rotation lancée debout sur l'aileron, et crânes de Malice.
+- **Carte de J2.** J2 a reçu sa propre carte à la pierre de guidage (« Distilling map of Divine Beast », « Divine Beast controls have been enabled »). Sa mini-carte n'affiche que l'unité principale. Sa sauvegarde est faite.
+- **Rotation de J2 vers J1.** J2 a basculé Rudania à 90°. J1 a suivi l'angle, de 79,2 à 90°. Mais J1 était à l'intérieur : la rotation l'a porté de (−14,72 ; 0,05) à (7,93 ; −9,15), puis il est tombé au-dessous de −23 m. Game Over avant tout retour du jeu au point sûr.
+  - **Correctif `beast_rotate.cpp`.** Une descente de plus de 5 m après le `Demo048_0` déclenche la repose au point sûr le plus proche, sans attendre le jeu. Compilé, pas encore vérifié en jeu.
+- **Rotation de J1, retour à 0°.** Depuis le rebord de l'entrée, à 90°, la commande A de la carte ne fait rien. Depuis l'intérieur, le retour à 0° passe par la poignée du haut, puis « Execute ». J2 l'a reçu.
+- **Préparation du Fléau.** Les copies d'essai `t_rr12_1/2` reçoivent 40 flèches de glace et 20 Durians, avec `prepare_test_inventory.py`. Les sauvegardes d'origine sont conservées dans `build/backups/rdn19-avant-fleau`. Préparation assistée, non naturelle.
+- [Relevé](docs/evidence/2026-12-19_rudania-eclairage-heure_eden.log)
+
 **19 décembre (suite), réacteur-torche retiré à tort par la synchronisation des objets.** Essais rdn15 à rdn17.
 - **Cause.** En allumant le réacteur-torche (−12,5 ; 0 ; −41), J1 passe son drapeau `2dccf457` à 1. Le module l'envoyait comme un objet « pris, ouvert ou vaincu ». J2 retirait alors son réacteur, puis J1 aussi au rechargement suivant (journal rdn15). Même chose en rdn14 pour `e3100f86`. Sans réacteur, la grille 2 ne pouvait plus s'ouvrir : cinq essais à la torche ont échoué contre le vide.
 - **Correctif `objects.cpp`.** Les réacteurs, interrupteurs, terminaux, pierres de guidage et grilles ne sont plus jamais retirés. Leur drapeau signifie « activé ». En rdn17, le réacteur est de nouveau présent chez J1 après rechargement.
