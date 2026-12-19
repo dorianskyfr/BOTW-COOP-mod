@@ -263,18 +263,33 @@ namespace coop::game {
                     s_LastHit = i;
                     return true;
                 }
-            MemoryInfo mi;
-            u32 pageInfo;
-            s_Queries++;
-            if (R_FAILED(svcQueryMemory(&mi, &pageInfo, addr)) || (mi.perm & Perm_R) == 0
-                || addr + size > mi.addr + mi.size) {
-                s_Refused++;
-                return false;
+            /* Une plage peut chevaucher deux regions lisibles voisines (tas decoupe en blocs sous
+               Eden) : on suit les regions tant qu'elles se touchent et restent lisibles. Avant le
+               2026-12-19, un acteur a cheval sur deux regions etait refuse et TakeSnapshot arretait
+               son releve sur lui : les acteurs suivants manquaient (reacteurs-torches et coque de
+               Rudania absents de `actors`). */
+            const std::uintptr_t end = addr + size;
+            std::uintptr_t cur = addr;
+            for (int step = 0; step < 8; step++) {
+                MemoryInfo mi;
+                u32 pageInfo;
+                s_Queries++;
+                if (R_FAILED(svcQueryMemory(&mi, &pageInfo, cur)) || (mi.perm & Perm_R) == 0) {
+                    s_Refused++;
+                    return false;
+                }
+                const std::uintptr_t regionEnd = mi.addr + mi.size;
+                s_Ranges[s_NextRange] = { mi.addr, regionEnd };
+                s_LastHit = s_NextRange;
+                s_NextRange = (s_NextRange + 1) % RangeCount;
+                if (end <= regionEnd)
+                    return true;
+                if (regionEnd <= cur)
+                    break;
+                cur = regionEnd;
             }
-            s_Ranges[s_NextRange] = { mi.addr, mi.addr + mi.size };
-            s_LastHit = s_NextRange;
-            s_NextRange = (s_NextRange + 1) % RangeCount;
-            return true;
+            s_Refused++;
+            return false;
         }
     }
 
@@ -640,8 +655,15 @@ namespace coop::game {
                 const auto actor = node - static_cast<std::uintptr_t>(nodeOffset);
                 /* Tout l'acteur jusqu'a son noeud de liste doit etre lisible (deja verifie s'il
                    etait dans le releve precedent). */
-                if (!WasListed(actor) && !CanRead(actor, static_cast<std::size_t>(nodeOffset) + 0x10))
+                if (!WasListed(actor) && !CanRead(actor, static_cast<std::size_t>(nodeOffset) + 0x10)) {
+                    static int s_TruncLogs = 0;
+                    if (s_TruncLogs < 5) {
+                        s_TruncLogs++;
+                        Logging.Log("[botw-coop] acteurs : releve arrete a %d/%d (acteur %lx illisible)",
+                            s_SnapshotCount, count, static_cast<unsigned long>(actor));
+                    }
                     return;
+                }
                 s_Snapshot[s_SnapshotCount++] = actor;
                 node = Peek<std::uintptr_t>(node + 0x8);
             }
