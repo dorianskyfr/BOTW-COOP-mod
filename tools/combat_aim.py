@@ -878,7 +878,8 @@ class BowFighter:
                 self.heal(hp)
                 return
             low = hp <= self.args.dodge_below * self.hp_max
-            if (low and not in_parry and anim.startswith("Attack") and now - anim_at < 2.0
+            # rdn26 (Fleau du Feu) : les coups de 12-15 quarts suivent Warp_Appear, Attack_* et FireBall.
+            if (low and not in_parry and anim.startswith(tuple(self.args.dodge_anims)) and now - anim_at < 2.0
                     and now - getattr(self, "dodged_at", 0) > 2.5):
                 self.cancel()
                 self.aligned = 0
@@ -973,13 +974,23 @@ class BowFighter:
                 move = (spot[0] - px, spot[1] - pz)
         elif flat > far:
             move = (enemy.position[0] - px, enemy.position[2] - pz)
-        elif flat < near:
+        elif flat < near and not (getattr(self.args, "bomb_reach", 0.0) > 0
+                                  and anim in getattr(self.args, "bomb_anims", ())
+                                  and now - anim_at < getattr(self.args, "bomb_window", 4.0)):
+            # (pas de recul pendant la fenetre de bombe : --bomb-reach rapproche le joueur)
             move = (px - enemy.position[0], pz - enemy.position[2])
         if out_of_range and flat > 8.0 and not flank:
             # Aucune touche au-dela de 25 m dans ganon16-18. Se rapprocher du point lui-meme, y compris en hauteur.
             move = (enemy.position[0] - px, enemy.position[2] - pz)
         if move is not None and melee and (self.melee_plan or now < self.flurry_until):
             move = None   # esquive ou deluge en cours : ne pas les interrompre par un deplacement
+        bomb_window = getattr(self.args, "bomb_window", 4.0)
+        bomb_rush = (getattr(self.args, "bomb_reach", 0.0) > 0 and anim in getattr(self.args, "bomb_anims", ())
+                     and now - anim_at < bomb_window)
+        if bomb_rush:
+            # rdn30 : seconde phase, la grosse boule de feu se charge au-dessus des coins (+-25, +-25), hors du
+            # cercle --arena ; l'approche de --bomb-reach passe avant le retour dans l'arene.
+            return_to_arena = None
         if return_to_arena is not None:
             self.melee_plan = None
             self.flurry_until = 0.0
@@ -1026,7 +1037,7 @@ class BowFighter:
         if not remote and bomb_phase != bool(self.arrow_index):
             self.switch_arrows(1 if bomb_phase else -1)
             return
-        in_window = anim in getattr(self.args, "bomb_anims", ()) and now - anim_at < 4.0
+        in_window = anim in getattr(self.args, "bomb_anims", ()) and now - anim_at < getattr(self.args, "bomb_window", 4.0)
         hold_fire = bomb_phase and not in_window and not bomb_always
         if remote and bomb_phase:
             # Bombe telecommandee (rune choisie a la roue avant l'essai) : une par cycle, lancee face a la cible
@@ -1035,6 +1046,17 @@ class BowFighter:
             # bombe (DownWait, essai aim6 : 12 s) ou attaques de premiere phase. Pas pendant DownRecover.
             vulnerable = getattr(self.args, "fire_anims", ())
             hold_fire = not (anim in vulnerable or (anim.startswith("Down") and anim != "DownRecover"))
+            reach = getattr(self.args, "bomb_reach", 0.0)
+            if in_window and self.bomb_cycle != anim_at and reach > 0 and distance > reach:
+                # rdn28 : bombes lancees a 21-29 m, trop loin de l'aspiration, sans effet. S'approcher en courant.
+                self.cancel()
+                self.aligned = 0
+                lx, ly = move_stick(sample, enemy.position[0] - px, enemy.position[2] - pz)
+                self.pilot.pad(0x2, lx=lx * STICK, ly=ly * STICK, ms=300)
+                if now - self.last_log > 1:
+                    self.last_log = now
+                    self.log(f"bombe : approche pendant {anim}, {distance:.1f} m")
+                return
             if in_window and self.bomb_cycle != anim_at:
                 aim = sample.project(enemy.position)
                 if aim is not None and aim[2] is not None and abs(aim[0]) < 0.12:
@@ -1155,6 +1177,12 @@ def main():
     cli.add_argument("--tolerance", type=float, default=0.025, help="ecart ecran maximal pour tirer")
     cli.add_argument("--steady", type=int, default=3, help="releves alignes consecutifs avant le tir")
     cli.add_argument("--dodge-below", type=float, default=0.5, help="part de la vie sous laquelle esquiver")
+    cli.add_argument("--bomb-reach", type=float, default=0.0,
+                     help="bombe telecommandee : distance maximale de lancer, approche en courant au-dela (0 : non)")
+    cli.add_argument("--bomb-window", type=float, default=4.0,
+                     help="duree (s) apres le debut d'une animation --bomb-anims pendant laquelle lancer la bombe")
+    cli.add_argument("--dodge-anims", nargs="+", default=["Attack"],
+                     help="debuts de noms d'animation du boss qui declenchent l'esquive en courant")
     cli.add_argument("--heal-below", type=float, default=0.0,
                      help="part de la vie sous laquelle manger (0 : jamais ; menu laisse sur un fruit)")
     cli.add_argument("--heals", type=int, default=6, help="nombre maximal de soins")

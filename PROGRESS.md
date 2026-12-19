@@ -1,5 +1,34 @@
 # PROGRESS
 
+**19 décembre (rdn20 à rdn30), Fléau du Feu : rencontre partagée jusqu'en seconde phase, pas encore vaincu.** Combat au pilote `combat_aim.py`, sans PV ni victoire forcés. Préparation assistée de l'inventaire seulement : fées, Durians, flèches de glace, arcs, listés dans les `.prepare.txt` de `build/backups/rdn19-avant-fleau`.
+- **Ce qui marche.**
+  - La rencontre `2835855b` (800 PV) est partagée et les dégâts passent dans les deux sens : « coup local … envoi », puis « dégâts du partenaire ».
+  - Phase 1 menée trois fois jusqu'à 400-480 PV. Le passage en seconde phase (`BigDamage_Demo`, `Chemical_Plus_Demo`) a lieu chez les deux joueurs.
+  - En seconde phase, une bombe télécommandée lancée pendant `Attack_Tornado` met le Fléau au sol (`DownWait`, ~6 s). Les flèches le touchent ensuite (382 → 332).
+  - Les fées relèvent les joueurs, et J2 relève J1 (« le joueur 1 a été relevé grâce à nous »).
+- **Pas encore fait.** Le Fléau n'est pas vaincu, donc la protection de Daruk et la libération ne sont pas testées.
+  - Meilleur essai : 800 → 332 en ~25 min (rdn30). Les deux Link n'ont que 4 cœurs, et chaque coup de mêlée (`Attack_Cross/Straight/Rotate`) retire 12 à 15 quarts.
+  - Les deux joueurs finissent en Game Over, une fois les fées épuisées.
+  - La rencontre devient individuelle quand un joueur meurt. Elle reprend à l'essai suivant.
+- **Correctif `ruta_telemetry.cpp` : la séquence S du boss n'était jamais lue.**
+  - Le seuil de vie du boss passe de 1000 à 800 PV.
+  - La liste des ennemis réserve maintenant la place de S en fin de ligne.
+  - Un acteur placé sur la carte passe avant un acteur créé en jeu. Un compagnon de 3500 PV, dont la clé est une adresse, suit le Fléau et masquait ses animations.
+  - Le pilote voit maintenant `Warp_*`, `FireBall*`, `Attack_*`, `Attack_Tornado`, `BigFireBall*` et `Down*`.
+- **`combat_aim.py`.**
+  - Nouvelles options :
+    - `--dodge-anims` : animations qui déclenchent l'esquive ;
+    - `--bomb-reach` : approche avant le lancer ;
+    - `--bomb-window` : durée de la fenêtre de lancer.
+  - Pas de recul ni de retour dans l'arène pendant la fenêtre de bombe.
+  - Constats :
+    - Le soin exige d'avoir posé le curseur du menu sur le Durian avant le combat. Sinon, le menu s'ouvre sur les armes.
+    - Sans `--arena -5 -18 16`, J1 suivait le boss jusque dans la lave.
+    - L'esquive en courant n'évite pas les coups.
+- **Prochain essai.**
+  - Bombes aussi pendant `BigFireBallWait` : les cycles suivants n'ont plus de tornade.
+  - Rester plus loin pendant les attaques de mêlée.
+
 **19 décembre (rdn19), Rudania : les cinq terminaux activés, carte de J2, rotation de J2 suivie par J1.** Activations natives par A, placements assistés par tp (documentés dans le relevé), aucun PV ni drapeau forcé.
 - **Terminaux.** J1 a activé les cinq terminaux, dans l'ordre E, C, B, D, A. Les yeux de Malice qui couvraient B et D ont été tués à l'arc : `d682dc96`, `b07251c0` et `5dc5c600`. J2 a reçu chaque drapeau. Il laisse ses terminaux en place et retire les yeux. Son compteur `Counter_TerminalFire` descend de 5 à 0. Le module pose ensuite `Access_AllTerminalFire` chez lui (« tous actives »).
   - J1 a entendu Daruk et vu le repère de l'unité principale (`RemainsClearTerminal` en (0 ; 22,5 ; 5)). J2 voit ce repère sur sa propre carte. Les sauvegardes ont été faites après chaque étape. Les drapeaux tués avant un Game Over ont été renvoyés par le relais.

@@ -140,6 +140,7 @@ namespace coop::ruta_telemetry {
             float m_Pos[3] = {};
             float m_Dist2 = 0.0f;
             int m_Life = -1, m_MaxLife = -1;
+            bool m_Placed = false; /* HashId de la carte (sinon cle = adresse : acteur cree en jeu) */
         };
         struct EnemyScan {
             float m_Player[3] = {};
@@ -368,6 +369,7 @@ namespace coop::ruta_telemetry {
             EnemySeen seen;
             seen.m_Actor = info.m_Actor;
             seen.m_Key = info.m_HashId != 0 ? info.m_HashId : static_cast<std::uint32_t>(info.m_Actor);
+            seen.m_Placed = info.m_HashId != 0;
             std::memcpy(seen.m_Pos, pos, sizeof(pos));
             seen.m_Dist2 = d2;
             std::uintptr_t lifePtr = 0;
@@ -460,8 +462,10 @@ namespace coop::ruta_telemetry {
                         scan.m_Seen[i] = scan.m_Seen[j];
                         scan.m_Seen[j] = t;
                     }
+            /* 72 octets par ennemi, plus 80 gardes pour la sequence du boss (S) ecrite apres : dans Rudania, la liste
+               remplissait la ligne et S n'y entrait jamais (essai rdn23). */
             for (int i = 0; i < scan.m_Count; ++i) {
-                if (sizeof(line.m_Text) - line.m_Size < 72)
+                if (sizeof(line.m_Text) - line.m_Size < 72 + 81)
                     break;
                 const EnemySeen& e = scan.m_Seen[i];
                 line.Append(" E");
@@ -472,11 +476,20 @@ namespace coop::ruta_telemetry {
                 line.Write(e.m_MaxLife, ',');
             }
             /* Sequence du creneau 0 de l'ennemi le plus robuste (le boss) : S,<cle>,<numero>,<nom>.
-               Le pilote y lit le laser de Ganon (Attack_Eye_*) et sa chute (Down_*). */
+               Le pilote y lit le laser de Ganon (Attack_Eye_*) et sa chute (Down_*). Seuil 800 : les Fleaux des
+               Creatures divines ont 800 PV (essai rdn22, Fleau du Feu de Rudania : animation inconnue, aucune bombe
+               pendant la grosse boule de feu). Un acteur place sur la carte passe avant un acteur cree en jeu :
+               rdn25, un compagnon de 3500 PV (cle = adresse, change a chaque essai) suit le Fleau et masquait
+               ses sequences. */
             int boss = -1;
-            for (int i = 0; i < scan.m_Count; ++i)
-                if (scan.m_Seen[i].m_MaxLife >= 1000 && (boss < 0 || scan.m_Seen[i].m_MaxLife > scan.m_Seen[boss].m_MaxLife))
+            for (int i = 0; i < scan.m_Count; ++i) {
+                const EnemySeen& e = scan.m_Seen[i];
+                if (e.m_MaxLife < 800)
+                    continue;
+                if (boss < 0 || (e.m_Placed && !scan.m_Seen[boss].m_Placed)
+                        || (e.m_Placed == scan.m_Seen[boss].m_Placed && e.m_MaxLife > scan.m_Seen[boss].m_MaxLife))
                     boss = i;
+            }
             if (scan.m_Beast == 0)
                 coop::anim_state::Watch(boss >= 0 ? coop::game::GetActorASList(scan.m_Seen[boss].m_Actor) : 0);
             else
