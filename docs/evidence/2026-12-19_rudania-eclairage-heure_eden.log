@@ -1,0 +1,42 @@
+Rudania — obscurité de l'intérieur et perte de vie, Eden duo t_rr12_1 (J1) / t_rr12_2 (J2), 2026-12-19
+Essais rdn13, rdn14, rdn15. Module de développement -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA, relais local.
+Gameplay réel au pilote (drive.py, combat_aim.py) ; aucun PV ni drapeau forcé.
+
+1. Obscurité : rendu correct, heure du monde forcée
+   - La coque DgnObj_IbutsuFireBody_A_01 existe (J1 marche dessus sur le dos de la Créature). Elle manque
+     seulement dans la liste d'acteurs du module : le relevé est incomplet, sans effet sur le rendu.
+   - Avant : J1 dans la Créature, l'heure locale ne progressait plus entre deux recalages. Le module la recalait
+     toutes les 5 s sur celle de la session (« recalage n.72 », écart constant 1,27), et l'horloge du jeu est
+     passée de 16 h à 3 h en quelques minutes. Rampe d'entrée noire à 17 h (capture -nuit-rampe-noire).
+   - Même endroit après `hour 150` (10 h 30) : murs éclairés en orange (capture -jour-rampe-eclairee).
+     L'éclairage intérieur suit l'heure du monde.
+   - Correctif world_sync.cpp : si l'heure locale reste immobile plus de 90 images (Créature, menu, événement),
+     on ne recale plus ; le recalage reprend quand elle avance. rdn15 : un seul recalage au chargement
+     (171,59 -> 179,93), puis l'heure s'écoule normalement chez J1 (11 h 26 -> 15 h 55).
+     Murs éclairés de jour (capture -jour-grille1-ouverte).
+
+2. Perte de vie de J1 : cause trouvée
+   - Pas une Malice cachée ni la température : 25 s de marche sans torche, 3,75 cœurs du début à la fin.
+   - Torche allumée en main : perte d'un quart de cœur toutes les ~3 s ; Link prend feu au contact de la flamme
+     du réacteur (flammes visibles, capture -reacteur2-allume-grille2-ouverte). Quatre Game Over et deux
+     sauvetages coop (« Sauvé par Joueur 2 ») pendant ces essais.
+   - Coup reçu (éclair blanc, capture -coup-recu-torche) : un Gardien miniature Enemy_Guardian_Mini_Baby_Dark
+     5b532a40 en (1, 0, -16,6) tirait à travers les ouvertures du mur. Tué d'une flèche réelle par combat_aim
+     (vie 13 -> 0 à 24,6 m).
+
+3. Destructions collectives persistantes (sens J1 -> J2)
+   - Œil de Malice 10d70312 (8; 1,5; 6) tué par J1 à l'arc (3 tirs) : MergedGrudge_RemainsFire_7_0 disparaît.
+     Drapeau MainFieldDungeon_TwnObj_GanonGrudgeSolid_Eyeball_A_01_282526482 envoyé (« lune de sang »).
+   - Sauvegardes : drapeau à 1 dans J1 coop/3 et J2 coop/0 (J2 n'est jamais allé près de l'œil).
+   - Après rechargement (rdn15) : œil et Malice 7 à l'état 0 (inactifs) chez J1 ET chez J2. Ils étaient à
+     l'état 1 avant la destruction (rdn9, rdn13). Au début, `actors` les listait encore : cette commande
+     n'affiche pas l'état.
+   - rdn15 : œil 20b64398 (-15,1; 6,4; -37) et Gardien 5b532a40 tués, drapeaux 2390c75b et d2882c9d envoyés ;
+     MergedGrudge_RemainsFire_9_0 disparaît.
+
+4. Énigme des grilles : jouée, non conservée
+   - Réacteur-torche (13, 0, 2) allumé à la torche -> grille ShutterFence_B_03 (10, 0, 0) ouverte (rdn14, rdn15).
+   - Réacteur-torche (-12,5, 0, -41) allumé -> grille (-10, 0, -42,5) ouverte (rdn15), puis Game Over par le feu
+     avant la pierre de guidage. Les réacteurs n'ont pas de drapeau de sauvegarde (MakeSaveFlag 0).
+
+Pas encore fait : pierre de guidage, cartes, rotations, terminaux, Fléau de feu. Sens J2 -> J1 non essayé ici.

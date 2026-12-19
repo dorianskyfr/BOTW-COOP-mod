@@ -273,7 +273,16 @@ namespace coop::ruta_telemetry {
         }
 
         bool CollectEnemy(const coop::game::ActorInfo& info, void* context) {
-            if (info.m_Name == nullptr || std::strncmp(info.m_Name, "Enemy_", 6) != 0)
+            if (info.m_Name == nullptr)
+                return false;
+            /* Sentinelles de Rudania (RemainsFire_Drone_*) : publiees pour l'escorte de Yunobo
+               (outil de developpement : escort_yunobo.py suit le rail d'une sentinelle, drone_probe.py
+               verifie qu'une sentinelle detruite n'est plus active). */
+            const bool drone = std::strncmp(info.m_Name, "RemainsFire_Drone", 17) == 0;
+            /* Yeux de Malice des Creatures divines (TwnObj_GanonGrudgeSolid_Eyeball_A_01) : cibles de l'arc
+               pour combat_aim.py, comme les ennemis (outil de developpement). */
+            const bool eyeball = std::strncmp(info.m_Name, "TwnObj_GanonGrudgeSolid_Eyeball", 31) == 0;
+            if (!drone && !eyeball && std::strncmp(info.m_Name, "Enemy_", 6) != 0)
                 return false;
             /* Points faibles de la Bete (Enemy_GanonBeast_WeakPoint) : absents des releves de ganon14.
                Leur position d'acteur peut rester a l'origine pendant que le corps suit la Bete : on prend
