@@ -63,3 +63,12 @@ Pas encore fait : pierre de guidage, cartes, rotations, terminaux, Fléau de feu
      Sauvegarde : « point 3 engage (1027248 octets, engagement n.4) ».
    - J2 (game2) : « drapeau recu : n.7527 hachage=2dccf457 mis a 1 » puis « objet : DgnObj_AncientReactor_B_01 active par
      l'autre joueur (drapeau 2dccf457) -> laisse en place ».
+
+7. rdn18 : rotation de Rudania par J1, convergence chez J2
+   - Carte (MOINS) : « Divine Beast Controls : A Tilt 90 degrees », puis B « Execute » (capture -rotation_eden-carte-90.png).
+   - J1 : « rotation : angle envoye 516353cc 85.95 ... 90.00 », « angle final envoye 516353cc 90.00 -> 90.00 degres ».
+   - J2 (à l'entrée) : « rotation : chute (Demo048_0) dans RemainsFire en (-9.40, -18.48, 72.74), repose armee »,
+     « retour au point sur du jeu vu ... -> (-8.50, 4.84, 68.68) », « drapeaux d'etat RemainsFire recopies (masque 0 -> 2, 2/2) »,
+     diag « angle 90.00, cible 90.00 de J1 valide ».
+   - Après rotation, `actors Terminal` donne les positions monde : (8, 36.5, 25.5), (-33.25, 8, -22), (-0.5, -7.45, -25.5),
+     (6.6, 8, 65.5). J1 au nouveau sol y = -7.99 (capture -rotation_eden-j1-apres.png).
