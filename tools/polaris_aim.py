@@ -21,6 +21,7 @@ from ruta_aim import CAMERA_STICK, Sample
 
 
 L, A, B, UP = 0x40, 0x1, 0x2, 0x2000
+R, PLUS = 0x80, 0x400
 
 
 def choose_target(sample, objects, radius, height, prior=None):
@@ -93,10 +94,19 @@ class Polaris:
         if sample.visit != self.visit:
             self.visit = sample.visit
             self.target = self.request_at = None
+        heal_below = getattr(self.args, "heal_below", 0)
+        if (heal_below and self.request_at is None and len(sample.frames) == 6
+                and 0 < sample.frames[4] <= heal_below and now >= getattr(self, "heal_at", 0.0)):
+            self.heal(sample.frames[4])
+            return
         if self.request_at is not None:
             self.follow_grab(sample, now)
             return
         objects = [actor for actor in sample.metals if actor.name == self.args.actor]
+        if now >= getattr(self, "trace_at", 0.0):
+            self.trace_at = now + 2.0
+            self.pilot.log(f"etat : rune {sample.cryonis}, objets {[(f'{a.key:x}', a.position) for a in objects]}, "
+                           f"joueur {sample.player}")
         if not objects:
             self.target = None
             return
@@ -112,12 +122,17 @@ class Polaris:
             self.pilot.pad(CAMERA_STICK, lx=STICK * .6, ms=155)
             return
         self.target, (yaw, pitch, screen) = target
+        if now >= getattr(self, "aim_trace_at", 0.0):
+            self.aim_trace_at = now + 1.0
+            self.pilot.log(f"visee {self.target.key:x} ecran ({screen[0]:+.3f}, {screen[1]:+.3f})")
         # La projection vise un point dans le corps, alors que le jeu accepte
         # toute sa surface visible. Le surlignage décide dans cette zone large.
-        if abs(screen[0]) < .18 and abs(screen[1]) < .22 and now >= self.probe_at:
+        blind = getattr(self.args, "blind", 0.0)
+        near = (abs(screen[0]) < blind and abs(screen[1]) < blind) if blind else (abs(screen[0]) < .18 and abs(screen[1]) < .22)
+        if near and now >= self.probe_at:
             self.probe_at = now + .10
-            image = focus_pixels(self.pilot.game_pid, self.args.center_y)
-            if highlighted(image):
+            # --blind : cible mobile (boule de Kohga) ; la projection seule decide, sans lire le surlignage.
+            if blind or highlighted(focus_pixels(self.pilot.game_pid, self.args.center_y)):
                 self.pilot.pad(A, ms=450)
                 self.request_at = now
                 self.ack_at = None
@@ -129,6 +144,16 @@ class Polaris:
                 self.pilot.log(f"A demande sur {self.target.name} {self.target.key:x} {self.target.position}, ecran {screen}")
                 return
         self.aim(yaw, pitch)
+
+    def heal(self, life):
+        """Meme geste que combat_aim.heal : menu (dernier curseur laisse sur un Durian), A, A, puis B, B."""
+        self.pilot.log(f"soin : vie {life} quarts")
+        steps = ((B, .8), (PLUS, 1.6), (L, .9), (L, .9), (R, 1.5), (A, .8), (A, 3.2), (B, .9), (B, .9))
+        for button, pause in steps:
+            self.pilot.pad(button, ms=150)
+            time.sleep(pause)
+        self.heal_at = time.monotonic() + 4.0
+        self.rune_at = 0.0
 
     def follow_grab(self, sample, now):
         age = now - self.request_at
@@ -158,11 +183,17 @@ class Polaris:
             self.grabbed = self.rises >= 2 and self.tracked[1] > self.target.position[1] + 1.0
             if self.grabbed:
                 self.pilot.log("Objet leve d'apres les positions relevees")
-                if self.args.destination is None:
+                if self.args.destination is None and getattr(self.args, "toward", None) is None:
                     return
             else:
                 self.pilot.pad(CAMERA_STICK, ly=.7 * STICK, ms=155)
                 return
+        if getattr(self.args, "toward", None) is not None:
+            # Destination mobile : un ennemi de la telemetrie (ex. Kohga pour sa boule a pointes).
+            enemy = next((e for e in sample.enemies if e.key == self.args.toward), None)
+            if enemy is not None:
+                x, y, z = enemy.position
+                self.args.destination = (x, y + self.args.toward_lift, z)
         if self.args.destination is not None:
             aim = sample.project(self.args.destination)
             if aim is not None:
@@ -178,6 +209,12 @@ def main():
     cli.add_argument("player", type=int, choices=(1, 2))
     cli.add_argument("--actor", required=True)
     cli.add_argument("--destination", nargs=3, type=float, metavar=("X", "Y", "Z"))
+    cli.add_argument("--heal-below", type=int, default=0,
+                     help="vie (quarts) sous laquelle manger l'objet sous le curseur du menu (0 : jamais)")
+    cli.add_argument("--blind",type=float, default=0.0,
+                     help="ecart d'ecran (0..1) sous lequel A part sans controle du surlignage (cible mobile)")
+    cli.add_argument("--toward",type=lambda v: int(v, 16), help="cle d'ennemi (hex) servant de destination mobile")
+    cli.add_argument("--toward-lift", type=float, default=0.0, help="hauteur visee au-dessus de cet ennemi (m)")
     cli.add_argument("--height", type=float, default=.7, help="hauteur au-dessus de l'acteur (m)")
     cli.add_argument("--range", type=float, default=13, help="portee du pilote (m)")
     cli.add_argument("--center-y", type=float, default=.525, help="position verticale du reticule dans la fenetre")

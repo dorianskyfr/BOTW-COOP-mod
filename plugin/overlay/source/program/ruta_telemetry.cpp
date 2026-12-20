@@ -271,7 +271,11 @@ namespace coop::ruta_telemetry {
 
         bool CollectMetal(const coop::game::ActorInfo& info, void* context) {
             const char* name = info.m_Name;
-            if (name == nullptr || (std::strcmp(name, "SiteBossSwordIronPile") != 0 &&
+            /* Boule de Kohga (AssassinRockBall, creee en jeu, etat 1 et en mouvement ; AssassinIronBall reste
+               dormant, etat 2, a son point d'apparition) : cible du Magnetisme pour tools/polaris_aim.py --toward
+               (outil de developpement). */
+            const bool kohgaBall = name != nullptr && std::strcmp(name, "AssassinRockBall") == 0;
+            if (name == nullptr || (!kohgaBall && std::strcmp(name, "SiteBossSwordIronPile") != 0 &&
                     (std::strncmp(name, "DgnObj_", 7) != 0 ||
                      (!std::strstr(name, "Iron") && !std::strstr(name, "Magnet")))))
                 return false;
@@ -284,7 +288,9 @@ namespace coop::ruta_telemetry {
                 const float delta = pos[i] - scan.m_Player[i];
                 distance2 += delta * delta;
             }
-            if (distance2 > 32.0f * 32.0f || coop::game::GetActorState(info.m_Actor) != 1)
+            const int state = coop::game::GetActorState(info.m_Actor);
+            const float reach = kohgaBall ? 60.0f : 32.0f;
+            if (distance2 > reach * reach || state != 1)
                 return false;
             auto& line = *scan.m_Line;
             const auto length = std::strlen(name);

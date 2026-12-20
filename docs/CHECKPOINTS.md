@@ -56,8 +56,13 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `rudania-sentinelle5-j1` | rudania | avant-approche | prepared | non | Rudania, J1 après la cinquième sentinelle |
 | `rudania-sentinelle7-j1` | rudania | avant-approche | prepared | non | Rudania, J1 après les sentinelles 6 et 7 et J2 au canon 1 |
 | `rudania-sortie-hangar` | rudania | avant-approche | prepared | oui | Yunobo reparti vers la cité goron |
+| `naboris-apres-rudania` | naboris | avant-quete | prepared | non | Bazar de Kara Kara devant Vilia, apres la liberation de Rudania |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
 | `naboris-depart-equipe` | naboris | avant-quete | prepared | oui | Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare |
+| `naboris-salle-kohga` | naboris | avant-quete | relocated | non | Naboris : salle du casque, repaire yiga |
+| `naboris-tenue-gerudo` | naboris | avant-quete | prepared | non | Naboris : tenue gerudo, devant Riju |
+| `naboris-kohga-renfort` | naboris | avant-boss | prepared | non | Kohga, debut du combat (J1 13 coeurs + nourriture) |
+| `naboris-kohga-renfort2` | naboris | avant-boss | prepared | non | Kohga, debut du combat (J1 13 coeurs, nourriture, arcs) |
 | `chateau-saas-kosah-equipe` | chateau | avant-boss | prepared | oui | Chateau d'Hyrule, entree du sanctuaire interieur, inventaire de combat |
 | `ganon-entree-fleaux-arc` | chateau | avant-boss | prepared | non | Entree haute du Sanctuaire (zone BossRoom0) : Fleaux puis Ganon, 20 coeurs et fleches normales equipees |
 | `ganon-entree-fleaux-arcs` | chateau | avant-boss | prepared | oui | Entree haute du Sanctuaire (zone BossRoom0) : Fleaux puis Ganon, 20 coeurs, 4 arcs et fleches normales equipees |
@@ -498,6 +503,21 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/B-2 [-3788.98, 267.41, -2319.58], coeurs 12/16 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 5, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 4100 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 2000 (equipe), NormalArrow 60 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_002 2000 (equipe). Soins : Item_Fruit_D x10, Item_Mushroom_N x10, Item_Fruit_A x20, Item_Cook_C_17 x1.
 
+## naboris-apres-rudania
+
+- Bazar de Kara Kara devant Vilia, apres la liberation de Rudania (prepared, naboris, avant-quete), cree le 2026-12-19, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes de jeu apres Rudania (rdn34-35, victoire collective). Rubis prepares pour la tenue gerudo (600 chez Vilia), position deplacee de Goron au bazar. Aucun drapeau de quete modifie.
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `6d7cab9320792df9...`), copie SHA-256 `33bce32f57517cf8a7dccca9b5ed3c7e4deafd274e447e4b37c76fc04235d486`.
+  Carte MainField/B-7 [-3264.0, 130.0, 2581.0], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2500, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 400 (equipe), Weapon_Bow_033 2000, NormalArrow 35, IceArrow 84 (equipe), ElectricArrow 0, BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x20, Animal_Insect_F x7, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/G-2 [1589.77, 485.5, -2427.16] -> MainField/B-7 [-3264.0, 130.0, 2581.0].
+  Changement : CurrentRupee: 0 -> 1000.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `8b1bda294bb1658d...`), copie SHA-256 `375c783b3bffa38f98e7fa272773e7a4991a757dc875356cc6a0796b816625ff`.
+  Carte MainField/B-7 [-3266.0, 130.0, 2578.0], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000 (equipe), Weapon_Bow_033 2000, NormalArrow 60, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x2, Item_Mushroom_N x10, Item_Fruit_A x20, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/G-2 [1589.82, 485.41, -2427.18] -> MainField/B-7 [-3266.0, 130.0, 2578.0].
+  Changement : CurrentRupee: 0 -> 1000.
+
 ## naboris-depart
 
 - Ecurie du canyon Gerudo, avant la quete de Riju (relocated, naboris, avant-quete), cree le 2026-12-07, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -526,6 +546,66 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : position MainField/I-4 [3755.99, 640.8, -425.28] -> MainField/C-7 [-2792.4, 135.6, 2237.7].
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent devant l'ecurie du canyon Gerudo (-2792; 135; 2238), equipement visible, J1 se deplace librement (8 m vers l'est). ([preuve](evidence/2026-12-07_checkpoint-naboris-depart-equipe_j2_eden.png))
+
+## naboris-kohga-renfort
+
+- Kohga, debut du combat (J1 13 coeurs + nourriture) (prepared, naboris, avant-boss), cree le 2026-12-20, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Aide : J1 avait 5 coeurs et aucune nourriture ; la boule de fer de Kohga en retire 3 par coup (3 morts). Seuls coeurs max/actuels et nourriture modifies ; PV de Kohga et drapeaux de quete inchanges.
+- **J1** : source `build/eden/t_nab_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `db1ff439e6d45e55...`), copie SHA-256 `19a20b888a545ba902af1564a3288b0260486e3cb2c0f34cef17c95df3427035`.
+  Carte MainField/B-6 [-3462.09, 440.72, 1321.82], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2500, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 400 (equipe), Weapon_Bow_033 2000, NormalArrow 35, IceArrow 84 (equipe), ElectricArrow 0, BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x40, Animal_Insect_F x7, Item_Fruit_D x10, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : MaxHartValue: 20 -> 52.
+  Changement : CurrentHart: 8 -> 52.
+  Changement : objets ajoutes : Item_Fruit_D:10 Item_Fruit_A:20.
+- **J2** : source `build/eden/t_nab_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `b1f8a0235cacfe43...`), copie SHA-256 `cbc1914de631e8a1736804f1e012462a9142e508e5977b686de55390b999f651`.
+  Carte MainField/B-6 [-3482.0, 441.5, 1325.0], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000 (equipe), Weapon_Bow_033 2000, NormalArrow 60, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x12, Item_Mushroom_N x10, Item_Fruit_A x40, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : MaxHartValue: 20 -> 52.
+  Changement : CurrentHart: 20 -> 52.
+  Changement : objets ajoutes : Item_Fruit_D:10 Item_Fruit_A:20.
+
+## naboris-kohga-renfort2
+
+- Kohga, debut du combat (J1 13 coeurs, nourriture, arcs) (prepared, naboris, avant-boss), cree le 2026-12-20, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Aide : comme naboris-kohga-renfort, plus deux arcs et 99 fleches (les arcs de J1 se sont casses pendant les essais). PV de Kohga et drapeaux de quete inchanges.
+- **J1** : source `build/checkpoints/naboris-kohga-renfort/j1/01007EF00011E000/coop/0` (SHA-256 `19a20b888a545ba9...`), copie SHA-256 `185caf51fb026f0f7af116d4cefa4b46aa47f2b73f43b23592c8e40cf2e2eb8f`.
+  Carte MainField/B-6 [-3462.09, 440.72, 1321.82], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2500, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 400, Weapon_Bow_033 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_014 2000, NormalArrow 134, IceArrow 84 (equipe), ElectricArrow 0, BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x40, Animal_Insect_F x7, Item_Fruit_D x10, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Bow_033:2000:e Weapon_Bow_014:2000 NormalArrow:99.
+- **J2** : source `build/checkpoints/naboris-kohga-renfort/j2/01007EF00011E000/coop/0` (SHA-256 `cbc1914de631e8a1...`), copie SHA-256 `39dc6062b36b8a428ca350eebf92a5ad4a67e42232a7dc16de2db648a2649abd`.
+  Carte MainField/B-6 [-3482.0, 441.5, 1325.0], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000, Weapon_Bow_033 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_014 2000, NormalArrow 159, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x12, Item_Mushroom_N x10, Item_Fruit_A x40, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : objets ajoutes : Weapon_Bow_033:2000:e Weapon_Bow_014:2000 NormalArrow:99.
+
+## naboris-salle-kohga
+
+- Naboris : salle du casque, repaire yiga (relocated, naboris, avant-quete), cree le 2026-12-19, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Apres l'audience de Riju jouee par chaque joueur (nab2) ; traversee du repaire yiga sautee (placement assiste)
+- **J1** : source `build/eden/t_nab_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `4d2c742bb2e53d42...`), copie SHA-256 `6cbecc2f997d9f0a517b27519823911c36351b748b9d5fadb481251ea02e19f6`.
+  Carte MainField/B-6 [-3480.0, 441.5, 1328.0], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2500, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 400 (equipe), Weapon_Bow_033 2000, NormalArrow 35, IceArrow 84 (equipe), ElectricArrow 0, BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x20, Animal_Insect_F x7, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/B-7 [-3873.44, 156.3, 2951.93] -> MainField/B-6 [-3480.0, 441.5, 1328.0].
+- **J2** : source `build/eden/t_nab_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `d331886d16cefa50...`), copie SHA-256 `b1f8a0235cacfe43a992dc12109067fb1deaca8226dc8f4563ee75b5eb19bc5b`.
+  Carte MainField/B-6 [-3482.0, 441.5, 1325.0], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000 (equipe), Weapon_Bow_033 2000, NormalArrow 60, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x2, Item_Mushroom_N x10, Item_Fruit_A x20, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/B-7 [-3856.0, 157.0, 2942.0] -> MainField/B-6 [-3482.0, 441.5, 1325.0].
+
+## naboris-tenue-gerudo
+
+- Naboris : tenue gerudo, devant Riju (prepared, naboris, avant-quete), cree le 2026-12-19, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Tenue gerudo ajoutee (Vilia invisible sur le toit de Kara Kara en nab1) ; joueurs places dans la ville gerudo pres du palais de Riju
+- **J1** : source `build/eden/t_rr12_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/5` (SHA-256 `6d7cab9320792df9...`), copie SHA-256 `c3a9446f0415261368fc48bae8174548e0cf7e80b1f24bfb6d51a71742b39959`.
+  Carte MainField/B-7 [-3858.0, 157.0, 2944.0], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2500, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 400 (equipe), Weapon_Bow_033 2000, NormalArrow 35, IceArrow 84 (equipe), ElectricArrow 0, BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x20, Animal_Insect_F x7, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/G-2 [1589.77, 485.5, -2427.16] -> MainField/B-7 [-3858.0, 157.0, 2944.0].
+  Changement : CurrentRupee: 0 -> 1000.
+  Changement : objets ajoutes : Armor_053_Head:1:e Armor_053_Upper:1:e Armor_053_Lower:1:e.
+- **J2** : source `build/eden/t_rr12_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/2` (SHA-256 `8b1bda294bb1658d...`), copie SHA-256 `4554dc5efae6c32742cc50b04d40620cedc594cef761686a34bce585cde0a5ae`.
+  Carte MainField/B-7 [-3856.0, 157.0, 2942.0], coeurs 20/20 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000 (equipe), Weapon_Bow_033 2000, NormalArrow 60, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x2, Item_Mushroom_N x10, Item_Fruit_A x20, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/G-2 [1589.82, 485.41, -2427.18] -> MainField/B-7 [-3856.0, 157.0, 2942.0].
+  Changement : CurrentRupee: 0 -> 1000.
+  Changement : objets ajoutes : Armor_053_Head:1:e Armor_053_Upper:1:e Armor_053_Lower:1:e.
 
 ## rudania-apres-bludo
 
