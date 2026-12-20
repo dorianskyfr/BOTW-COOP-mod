@@ -1,5 +1,15 @@
 # PROGRESS
 
+**20 décembre (nab11 à nab15), Naboris : la quête de Riju est partagée jusqu'à la remise du casque.** Relevés : [casque](docs/evidence/2026-12-20_naboris-casque-partage_nab11-12.log) et [remise](docs/evidence/2026-12-20_naboris-riju-remise_nab13-15.log).
+- **Kohga.** Dorian l'a vaincu à la manette sur J1, depuis le point préparé `naboris-kohga-renfort2` (cœurs, nourriture et arcs ; PV et drapeaux de quête intacts). Mes pilotes n'ont pas réussi la phase 2 au Magnétisme.
+- **Casque récupéré (`Electric_Relic_GetBack`).** L'étape est appliquée chez J2 (8 écritures). Il ne refait pas le combat, et Riju apparaît dans sa chambre chez lui aussi.
+- **Remise à Riju (`Electric_Relic_Deliver`).**
+  - J2 joue `Demo347_6` et le souvenir d'Urbosa sans avoir l'objet. Son inventaire reste sain : aucune quantité négative.
+  - J1 reçoit l'étape, et son exemplaire `Obj_Armor_115_Head` est retiré. Ce retrait passe par un nouveau champ « objet remis » des étapes collectives (`collective_steps.py`, `flags.cpp`).
+- **Rechargement.** Les deux sauvegardes portent les mêmes drapeaux de quête. Au rechargement, rien n'est réappliqué ni retiré une seconde fois.
+- **`B6VarettaGenFlag`.** Le jeu le remet lui-même à 0 : c'est l'état d'une bascule de la carte du repaire (B-6). Il vaut désormais 0 chez les deux joueurs.
+- **Reste.** L'approche de Naboris, l'intérieur, le Fléau de la Foudre et la libération.
+
 **19 décembre (rdn34, rdn35), victoire collective : un seul coup fatal pour les deux joueurs, démontrée sur le Fléau du Feu.** Relevé : [docs/evidence/2026-12-19_victoire-collective-fleau-feu_rdn34-35.log](docs/evidence/2026-12-19_victoire-collective-fleau-feu_rdn34-35.log).
 - **Code (`encounters.cpp`, option de compilation `COOP_COLLECTIVE_KILL=1`, désactivée par défaut).**
   - Pour `Enemy_SiteBoss_*` et `Enemy_Ganon`, les dégâts du partenaire peuvent mener la vie locale à 0. Le plancher de 1 PV ne s'applique plus.

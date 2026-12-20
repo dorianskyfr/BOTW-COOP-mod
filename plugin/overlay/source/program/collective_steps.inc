@@ -59,22 +59,29 @@ constexpr CollectiveWrite CollectiveWrites[] = {
     { 0xdfa7978c, 1 }, /* MainField_TBox_Field_Stone_NoReaction_854114284 */
     { 0xf8cce5ff, 1 }, /* MainField_Enemy_Assassin_Senior_2126854204 */
     { 0x24b87dfb, 1 }, /* IsGet_Obj_Armor_115_Head */
+    { 0xabbacbc9, 1 }, /* IsPlayed_Demo347_6 */
+    { 0x1d740cc7, 1 }, /* Electlic_Relic_raimeinokabuto */
+    { 0x496c21b5, 1 }, /* Demo347_2RougeGenFlg */
+    { 0x760bb721, 1 }, /* RemainsElectric_2nd */
+    { 0x87acf225, 1 }, /* IsPlayed_Demo153_0 */
+    { 0x96967500, 0 }, /* RemainsElectric_1st */
 };
 constexpr CollectiveStep CollectiveSteps[] = {
-    { 0, "Rudania pont abaisse", 0xc1ce70c1, 0, 8, -1 }, /* Fire_Relic_Bridge */
-    { 0, "Rudania canon 1", 0x97ae312d, 8, 13, 0 }, /* Fire_Relic_Battle1stAttack */
-    { 0, "Rudania canon 2", 0x2e43b5dc, 21, 3, 1 }, /* Fire_Relic_Battle2ndAttack */
-    { 0, "Rudania canon 3", 0x122c85fb, 24, 8, 2 }, /* Fire_Relic_Battle3rdAttack */
-    { 1, "Medoh epreuve de Teba", 0xdedef803, 32, 8, -1 }, /* Wind_Relic_ParashawlClear */
-    { 1, "Medoh batterie avant", 0x5e7756c2, 40, 0, 4 }, /* Wind_Relic_Battery_A_02_Die_Front */
-    { 1, "Medoh batterie gauche", 0x9150a6f9, 40, 0, 4 }, /* Wind_Relic_Battery_A_02_Die_L */
-    { 1, "Medoh batterie droite", 0x6b5f9b9a, 40, 0, 4 }, /* Wind_Relic_Battery_A_02_Die_R */
-    { 1, "Medoh batterie arriere", 0xea55b8d6, 40, 0, 4 }, /* Wind_Relic_Battery_A_02_Die_Rear */
-    { 1, "Medoh combat gagne", 0x678d20bb, 40, 11, 4 }, /* Wind_Relic_BattleClear */
-    { 2, "Naboris casque recupere", 0x7bba3eae, 51, 8, -1 }, /* Electric_Relic_GetBack */
+    { 0, "Rudania pont abaisse", 0xc1ce70c1, 0, 8, -1, nullptr }, /* Fire_Relic_Bridge */
+    { 0, "Rudania canon 1", 0x97ae312d, 8, 13, 0, nullptr }, /* Fire_Relic_Battle1stAttack */
+    { 0, "Rudania canon 2", 0x2e43b5dc, 21, 3, 1, nullptr }, /* Fire_Relic_Battle2ndAttack */
+    { 0, "Rudania canon 3", 0x122c85fb, 24, 8, 2, nullptr }, /* Fire_Relic_Battle3rdAttack */
+    { 1, "Medoh epreuve de Teba", 0xdedef803, 32, 8, -1, nullptr }, /* Wind_Relic_ParashawlClear */
+    { 1, "Medoh batterie avant", 0x5e7756c2, 40, 0, 4, nullptr }, /* Wind_Relic_Battery_A_02_Die_Front */
+    { 1, "Medoh batterie gauche", 0x9150a6f9, 40, 0, 4, nullptr }, /* Wind_Relic_Battery_A_02_Die_L */
+    { 1, "Medoh batterie droite", 0x6b5f9b9a, 40, 0, 4, nullptr }, /* Wind_Relic_Battery_A_02_Die_R */
+    { 1, "Medoh batterie arriere", 0xea55b8d6, 40, 0, 4, nullptr }, /* Wind_Relic_Battery_A_02_Die_Rear */
+    { 1, "Medoh combat gagne", 0x678d20bb, 40, 11, 4, nullptr }, /* Wind_Relic_BattleClear */
+    { 2, "Naboris casque recupere", 0x7bba3eae, 51, 8, -1, nullptr }, /* Electric_Relic_GetBack */
+    { 2, "Naboris casque remis a Riju", 0x46a96afc, 59, 6, 10, "Obj_Armor_115_Head" }, /* Electric_Relic_Deliver */
 };
 constexpr CollectiveChain CollectiveChains[] = {
     { "Rudania", 0xf9358e02, "MainFieldDungeon/RemainsFire", 0x84a6b839, "Demo705_0", "EnterRemainFire", 0x3bbf8b05, 0, 4 },
     { "Medoh", 0xecd6fd3d, "MainFieldDungeon/RemainsWind", 0xfd73e508, "Demo704_0", "EnterRemainWind", 0x3a7de132, 4, 6 },
-    { "Naboris", 0x55c43d86, "MainFieldDungeon/RemainsElectric", 0xeb2a1ff7, "Demo706_0", "EnterRemainElectric", 0x39f9355c, 10, 1 },
+    { "Naboris", 0x55c43d86, "MainFieldDungeon/RemainsElectric", 0xeb2a1ff7, "Demo706_0", "EnterRemainElectric", 0x39f9355c, 10, 2 },
 };

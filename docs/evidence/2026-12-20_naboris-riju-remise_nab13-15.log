@@ -1,0 +1,32 @@
+Naboris - remise du Casque de la foudre a Riju, partagee (nab13 a nab15), 20 decembre 2026
+Deux instances Eden locales, module main + COOP_COLLECTIVE_KILL=1, relais local.
+
+Depart : point deplace naboris-retour-riju (sauvegardes nab11/nab12 ; position seule changee, repaire -> palais).
+J1 a l'objet Obj_Armor_115_Head ; J2 a seulement les drapeaux de l'etape « casque recupere ».
+
+Carte B-7 : LinkTagAnd SaveFlag Electric_Relic_GetBack -> Create Npc_oasis003 1824596519 (-3868.9, 166.7, 2949.0),
+chambre de Riju. Riju apparait chez J2 grace a l'etape recue.
+
+nab13 - J2 parle a Riju (sans l'objet) :
+  Demo347_6 joue (TLINE Electric_Relic:Npc_oasis003_GetBack_102..113), puis souvenir d'Urbosa (Demo309_2).
+  Diff de la sauvegarde de J2 : Electric_Relic_Deliver 0->1, IsPlayed_Demo347_6, Electlic_Relic_raimeinokabuto,
+  Demo347_2RougeGenFlg, RemainsElectric_2nd, IsPlayed_Demo153_0 a 1 ; RemainsElectric_1st 1->0 (+ Location_Gerudo, individuel).
+  Inventaire de J2 : pas d'Obj_Armor_115_Head, pas de quantite negative (Demo_IncreasePorchItem -1 sans effet).
+
+Code : etape « casque remis a Riju » (declencheur Electric_Relic_Deliver) + champ « objet remis »
+(STEP_HANDED_ITEMS -> CollectiveStep::m_HandedItem) : un exemplaire retire a la reception (removeItem, fil du jeu).
+
+nab14 - module recompile, journal de J1 :
+  [botw-coop] etape collective recue : Naboris casque remis a Riju
+  [botw-coop] etape collective : Naboris casque remis a Riju appliquee (4 ecritures, 0 introuvables)
+  [botw-coop] etape collective : Naboris casque remis a Riju, objet remis Obj_Armor_115_Head retire (liste 34 -> 33)
+  Sauvegarde de J1 : memes drapeaux que J2 ; Obj_Armor_115_Head absent ; B6VarettaGenFlag 0.
+
+nab15 - rechargement des deux parties :
+  J2 : « etape collective recue : Naboris casque remis a Riju » sans application (deja faite) ; aucun retrait d'objet.
+  J1 : aucune etape rejouee.
+
+B6VarettaGenFlag : pose a 1 seulement par Demo347_5 (audience de Riju) ; c'est aussi le SaveFlag d'un LinkTagXOr de B-6
+(-3628, 450, 1383), donc remis a 0 par la carte du repaire. Vaut 0 chez les deux joueurs apres nab14.
+
+Limites : remise faite par J2 seulement (le cas J1 donne le casque est le cas ordinaire du jeu) ; trajets places.

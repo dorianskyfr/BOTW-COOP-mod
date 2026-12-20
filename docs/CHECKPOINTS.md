@@ -59,6 +59,7 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `naboris-apres-rudania` | naboris | avant-quete | prepared | non | Bazar de Kara Kara devant Vilia, apres la liberation de Rudania |
 | `naboris-depart` | naboris | avant-quete | relocated | non | Ecurie du canyon Gerudo, avant la quete de Riju |
 | `naboris-depart-equipe` | naboris | avant-quete | prepared | oui | Ecurie du canyon Gerudo, avant la quete de Riju, inventaire de combat prepare |
+| `naboris-retour-riju` | naboris | avant-quete | relocated | non | Devant Riju avec le casque (J1) et l'etape partagee (J2) |
 | `naboris-salle-kohga` | naboris | avant-quete | relocated | non | Naboris : salle du casque, repaire yiga |
 | `naboris-tenue-gerudo` | naboris | avant-quete | prepared | non | Naboris : tenue gerudo, devant Riju |
 | `naboris-kohga-renfort` | naboris | avant-boss | prepared | non | Kohga, debut du combat (J1 13 coeurs + nourriture) |
@@ -576,6 +577,19 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/B-6 [-3482.0, 441.5, 1325.0], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000, Weapon_Bow_033 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_014 2000, NormalArrow 159, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x12, Item_Mushroom_N x10, Item_Fruit_A x40, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
   Changement : objets ajoutes : Weapon_Bow_033:2000:e Weapon_Bow_014:2000 NormalArrow:99.
+
+## naboris-retour-riju
+
+- Devant Riju avec le casque (J1) et l'etape partagee (J2) (relocated, naboris, avant-quete), cree le 2026-12-20, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes nab11 (J1 apres le coffre) et nab12 (J2 apres reception de l'etape casque recupere). Seule la position change : trajet repaire Yiga -> palais gerudo saute.
+- **J1** : source `build/eden/t_nab_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/3` (SHA-256 `f0a6b33e0f1abc27...`), copie SHA-256 `a8367e6a3cfb8bee51282ac76212fb8b69abb0f460f5e76947c4f575f2218157`.
+  Carte MainField/B-7 [-3858.0, 157.0, 2944.0], coeurs 28/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Sword_018 1300, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 400, Weapon_Bow_033 2000, Weapon_Bow_033 700 (equipe), Weapon_Bow_014 2000, NormalArrow 134, IceArrow 71 (equipe), ElectricArrow 0, BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x40, Animal_Insect_F x7, Item_Fruit_D x9, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/B-6 [-3452.1, 440.75, 1331.26] -> MainField/B-7 [-3858.0, 157.0, 2944.0].
+- **J2** : source `build/eden/t_nab_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `60830e1fb3fb584e...`), copie SHA-256 `e82faac3eac3e6e83f4f6491d1744e8d888689cb8a6a941ab182e2588b79a9bf`.
+  Carte MainField/B-7 [-3856.0, 157.0, 2942.0], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000, Weapon_Bow_033 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_014 2000, NormalArrow 159, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x12, Item_Mushroom_N x10, Item_Fruit_A x40, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/B-6 [-3482.0, 441.5, 1325.0] -> MainField/B-7 [-3856.0, 157.0, 2942.0].
 
 ## naboris-salle-kohga
 

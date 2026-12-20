@@ -110,11 +110,24 @@ CHAINS = [
                 "AssassinBoss_TreasureBoxCreate", "MainField_TBox_Field_Stone_NoReaction_854114284",
                 "MainField_Enemy_Assassin_Senior_2126854204", "IsGet_Obj_Armor_115_Head",
             ], [], None),
+            # Remise a Riju (Demo347_6, avance la quete a Strategy, souvenir d'Urbosa Demo153), d'apres naboris-retour-riju
+            # -> sauvegarde de J2 apres la scene (nab13) : J2 l'a jouee sans l'objet, grace a l'etape precedente.
+            ("casque remis a Riju", "Electric_Relic_Deliver", [
+                "IsPlayed_Demo347_6", "Electlic_Relic_raimeinokabuto", "Demo347_2RougeGenFlg", "RemainsElectric_2nd",
+                "IsPlayed_Demo153_0",
+            ], ["RemainsElectric_1st"]),
         ],
     },
 ]
 
 PREVIOUS = object()  # etape precedente de la chaine (defaut)
+
+# Objet remis par l'etape (declencheur -> objet de la poche) : la scene du jeu le retire chez celui qui agit
+# (Demo347_6 : Demo_IncreasePorchItem Obj_Armor_115_Head -1). Le destinataire qui en garde un exemplaire le perd
+# aussi a la reception de l'etape (un seul retrait, rien si absent) : pas de casque en double apres la remise.
+STEP_HANDED_ITEMS = {
+    "Electric_Relic_Deliver": "Obj_Armor_115_Head",
+}
 
 
 def steps_of(chain):
@@ -173,7 +186,7 @@ def render():
             writes += [(crc(n), 1, n) for n in sets] + [(crc(n), 0, n) for n in clears]
             index[label] = len(steps)
             steps.append((c, f"{chain['name']} {label}", crc(trigger), trigger, first, len(writes) - first,
-                          index[after] if after is not None else -1))
+                          index[after] if after is not None else -1, STEP_HANDED_ITEMS.get(trigger)))
         ev, entry = chain["entry_event"]
         chains.append((chain["name"], crc(chain["requires"]), chain["stage"], crc(chain["entered"]), ev, entry,
                        crc(chain["entry_played"]), first_step, len(steps) - first_step))
@@ -181,8 +194,9 @@ def render():
     out += [f"    {{ 0x{h:08x}, {v} }}, /* {n} */" for h, v, n in writes]
     out.append("};")
     out.append("constexpr CollectiveStep CollectiveSteps[] = {")
-    out += [f"    {{ {c}, \"{label}\", 0x{h:08x}, {first}, {count}, {after} }}, /* {t} */"
-            for c, label, h, t, first, count, after in steps]
+    out += [f"    {{ {c}, \"{label}\", 0x{h:08x}, {first}, {count}, {after}, "
+            f"{'\"' + item + '\"' if item else 'nullptr'} }}, /* {t} */"
+            for c, label, h, t, first, count, after, item in steps]
     out.append("};")
     out.append("constexpr CollectiveChain CollectiveChains[] = {")
     out += [f"    {{ \"{n}\", 0x{req:08x}, \"{stage}\", 0x{ent:08x}, \"{ev}\", \"{entry}\", 0x{played:08x}, {fs}, {ns} }},"

@@ -173,6 +173,7 @@ namespace coop::flags {
             int           m_First;
             int           m_Count;
             int           m_After; /* etape requise (indice dans CollectiveSteps), -1 : aucune */
+            const char*   m_HandedItem; /* objet remis par l'etape (un exemplaire retire a la reception), ou nullptr */
         };
         struct CollectiveChain {
             const char*   m_Name;
@@ -519,6 +520,14 @@ namespace coop::flags {
                     s_StepPending[s] = false;
                     Logging.Log("[botw-coop] etape collective : %s appliquee (%d ecritures, %d introuvables)",
                         step.m_Name, written, failed);
+                    if (step.m_HandedItem != nullptr) {
+                        /* L'objet a ete remis chez le partenaire (la scene du jeu le retire chez lui) : un exemplaire
+                           garde ici disparait aussi. removeItem ne touche rien si l'objet est absent. Fil du jeu. */
+                        int before = -1, after = -1;
+                        const bool removed = coop::game::RemoveInventoryItem(step.m_HandedItem, 0, before, after);
+                        Logging.Log("[botw-coop] etape collective : %s, objet remis %s %s (liste %d -> %d)", step.m_Name,
+                            step.m_HandedItem, removed ? "retire" : "absent ici", before, after);
+                    }
                     char msg[64];
                     std::snprintf(msg, sizeof(msg), "Étape partagée : %s", step.m_Name);
                     coop::notify::Post(msg);
