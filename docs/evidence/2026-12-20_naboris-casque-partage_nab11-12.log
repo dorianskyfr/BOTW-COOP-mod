@@ -1,0 +1,29 @@
+Naboris - etape collective « casque recupere » (Electric_Relic_GetBack), 20 decembre 2026
+Deux instances Eden locales (J1, J2), module main + COOP_COLLECTIVE_KILL=1, relais local.
+
+Combat (nab11)
+- Point de depart : naboris-kohga-renfort2 (prepare, documente dans CHECKPOINTS : 13 coeurs, nourriture, arcs ;
+  PV de Kohga et drapeaux de quete inchanges).
+- Kohga (Enemy_Assassin_Senior 7ec5383c, 300 PV) battu a la manette par Dorian sur J1 (victoire naturelle,
+  cinematique Demo347_1). Mes pilotes n'avaient pas reussi la phase 2 (saisie de la boule au Magnetisme).
+- Coffre TBox_Field_Stone_NoReaction ouvert par J1 : « Thunder Helm ».
+
+Diff J1 (debut du combat -> apres le coffre, sauvegarde manuelle coop/3), drapeaux de quete :
+  Electric_Relic_GetBack 0->1, AssassinBoss_TreasureBoxCreate 0->1, IsPlayed_Demo347_1 0->1,
+  MainField_TBox_Field_Stone_NoReaction_854114284 0->1, MainField_Enemy_Assassin_Senior_2126854204 0->1,
+  IsGet_Obj_Armor_115_Head 0->1 (+ compteurs et etats propres au joueur, non partages).
+
+Reception (nab12, module recompile avec la chaine Naboris de tools/collective_steps.py), journal de J2 :
+  [botw-coop] etape collective recue : Naboris casque recupere
+  [botw-coop] etape collective : Naboris casque recupere appliquee (8 ecritures, 0 introuvables)
+  [botw-coop] messages : "Étape partagée : Naboris casque recupere"
+
+Diff J2 (point de depart -> sauvegarde manuelle apres reception), J2 n'a pas combattu :
+  Electric_Relic_GetBack 0->1, Electric_Relic_AssassinFirst 0->1, AssassinBoss_Create 0->1,
+  AssassinBoss_TreasureBoxCreate 0->1, IsPlayed_Demo347_0 0->1, IsPlayed_Demo347_1 0->1,
+  MainField_TBox_Field_Stone_NoReaction_854114284 0->1, MainField_Enemy_Assassin_Senior_2126854204 0->1,
+  IsGet_Obj_Armor_115_Head 0->1.
+  Aussi : B6VarettaGenFlag 1->0 (remis a zero par le jeu chez J2, a surveiller), IsGet_Weapon_Bow_014 (arc du point prepare).
+
+Limites : l'objet du casque n'est pas copie dans l'inventaire de J2 (drapeau IsGet seulement) ; la remise du casque
+a Riju et la suite (approche, Creature, Fleau) restent a valider.

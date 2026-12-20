@@ -51,6 +51,14 @@ constexpr CollectiveWrite CollectiveWrites[] = {
     { 0x498529c1, 1 }, /* IsPlayed_Demo348_0 */
     { 0x0fc7cdae, 1 }, /* IsPlayed_Demo117_0 */
     { 0xa7b68296, 0 }, /* Wind_Relic_NPC10_HelpYou */
+    { 0xa641d695, 1 }, /* Electric_Relic_AssassinFirst */
+    { 0xa33d67bf, 1 }, /* AssassinBoss_Create */
+    { 0x42d96efc, 1 }, /* IsPlayed_Demo347_0 */
+    { 0x35de5e6a, 1 }, /* IsPlayed_Demo347_1 */
+    { 0xa7cb8a6a, 1 }, /* AssassinBoss_TreasureBoxCreate */
+    { 0xdfa7978c, 1 }, /* MainField_TBox_Field_Stone_NoReaction_854114284 */
+    { 0xf8cce5ff, 1 }, /* MainField_Enemy_Assassin_Senior_2126854204 */
+    { 0x24b87dfb, 1 }, /* IsGet_Obj_Armor_115_Head */
 };
 constexpr CollectiveStep CollectiveSteps[] = {
     { 0, "Rudania pont abaisse", 0xc1ce70c1, 0, 8, -1 }, /* Fire_Relic_Bridge */
@@ -63,8 +71,10 @@ constexpr CollectiveStep CollectiveSteps[] = {
     { 1, "Medoh batterie droite", 0x6b5f9b9a, 40, 0, 4 }, /* Wind_Relic_Battery_A_02_Die_R */
     { 1, "Medoh batterie arriere", 0xea55b8d6, 40, 0, 4 }, /* Wind_Relic_Battery_A_02_Die_Rear */
     { 1, "Medoh combat gagne", 0x678d20bb, 40, 11, 4 }, /* Wind_Relic_BattleClear */
+    { 2, "Naboris casque recupere", 0x7bba3eae, 51, 8, -1 }, /* Electric_Relic_GetBack */
 };
 constexpr CollectiveChain CollectiveChains[] = {
     { "Rudania", 0xf9358e02, "MainFieldDungeon/RemainsFire", 0x84a6b839, "Demo705_0", "EnterRemainFire", 0x3bbf8b05, 0, 4 },
     { "Medoh", 0xecd6fd3d, "MainFieldDungeon/RemainsWind", 0xfd73e508, "Demo704_0", "EnterRemainWind", 0x3a7de132, 4, 6 },
+    { "Naboris", 0x55c43d86, "MainFieldDungeon/RemainsElectric", 0xeb2a1ff7, "Demo706_0", "EnterRemainElectric", 0x39f9355c, 10, 1 },
 };

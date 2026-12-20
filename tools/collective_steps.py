@@ -92,6 +92,26 @@ CHAINS = [
             ], ["Wind_Relic_NPC10_HelpYou"], "epreuve de Teba"),
         ],
     },
+    # Naboris (Electric_Relic), d'apres naboris-kohga-renfort2 (debut du combat, J1) -> sauvegarde apres le coffre
+    # du Casque de la foudre (nab11, 20 decembre 2026 : Kohga battu a la main par Dorian sur J1, coffre ouvert).
+    # Le debut du combat (nab3 : Electric_Relic_AssassinFirst, AssassinBoss_Create, IsPlayed_Demo347_0) est repris
+    # pour que le destinataire ne retrouve pas Kohga. Location_Assassin (decouverte du lieu) reste individuel.
+    # L'objet du casque (Obj_Armor_115_Head) n'est pas copie : seul le drapeau IsGet l'est.
+    {
+        "name": "Naboris",
+        "requires": "Electric_Relic_Activated",
+        "stage": "MainFieldDungeon/RemainsElectric",
+        "entered": "Enter_RemainsElectric",
+        "entry_event": ("Demo706_0", "EnterRemainElectric"),
+        "entry_played": "IsPlayed_Demo706_0",
+        "steps": [
+            ("casque recupere", "Electric_Relic_GetBack", [
+                "Electric_Relic_AssassinFirst", "AssassinBoss_Create", "IsPlayed_Demo347_0", "IsPlayed_Demo347_1",
+                "AssassinBoss_TreasureBoxCreate", "MainField_TBox_Field_Stone_NoReaction_854114284",
+                "MainField_Enemy_Assassin_Senior_2126854204", "IsGet_Obj_Armor_115_Head",
+            ], [], None),
+        ],
+    },
 ]
 
 PREVIOUS = object()  # etape precedente de la chaine (defaut)
