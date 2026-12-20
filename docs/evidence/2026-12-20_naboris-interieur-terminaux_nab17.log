@@ -1,0 +1,24 @@
+﻿Naboris interieur : carte, tambours et terminaux (nab17, 20 decembre 2026, deux Eden sur un PC, E2 assiste)
+Placements assistes documentes : drive.py tp vers chaque terminal (le parcours a pied n'est pas joue), heure fixee.
+Aucun drapeau ni PV force ; une mort du J1 (mini-gardiens) puis reprise par Continue.
+
+1. Guide (FldObj_DownloadTerminal_A_01_951123958) : la carte reste individuelle (le socle est reactive chez le
+   partenaire si l'application manque, flags.cpp BeastMaps). J1 puis J2 la telechargent :
+   nab17_game.txt  IsGet_App_ElectricRelic 0 -> 1 ; nab17_game2.txt IsGet_App_ElectricRelic 0 -> 1.
+2. Tambours (commande de la Creature, carte) :
+   - J1 tourne la partie 0 (tambour avant, z = 25) de -90 : J1 « rotation : angle final envoye 4ba1a76b -90.00 »,
+     J2 (apres la fin de son dialogue) « angle rejoint 4ba1a76b -90.00 », « drapeaux d'etat RemainsElec recopies »,
+     « tablette, tambour 0 : quart de tour 0 -> 1 », « IA de Naboris, tambour 0 : derniere commande 0 -> 3 ».
+   - J1 la ramene a 0 (3 quarts de tour) : terminal (9.4, 119, 25) de nouveau debout.
+   - J1 tourne la partie 2 (tambour arriere, z = -25) de 3 quarts : terminal (12, 105, -25) -> (0, 117, -25) debout ;
+     J2 « angle rejoint cb98e7f9 90.00 », « tablette, tambour 2 : quart de tour 0 -> 3 ».
+3. Terminaux, partages entre les joueurs :
+   - J1 : (9.4, 119, 25) ; J2 « objet : FldObj_Terminal_A_01 active par l'autre joueur (drapeau 8b945625) -> laisse en place ».
+   - J2 : (0, 117, -25) apres rotation ; J1 « ... active par l'autre joueur (drapeau b0cbc802) -> laisse en place ».
+   - J1 : oeil de Malice d9cda417 (0, 152.5, 37) detruit a l'epee (« n.339 hachage=022249b2 0 -> 1 (envoye, lune de sang) »),
+     J2 « Eyeball ... (drapeau 022249b2) -> retire ici » ; puis terminal (0, 154.7, 37) ; J2 « ... (drapeau dfd13e6a) ».
+   - J2 : (-15, 133.9, 0), salle des mini-gardiens, activation eclair ; J1 « ... (drapeau 9f00fbe4) -> laisse en place ».
+   Compteurs : « terminaux restants 4c2dfe7e » decremente chez chacun a la reception.
+4. Reste : terminal de la tete (0, 98.2, 132.5), monte a la verticale tant que le cou n'est pas leve (navettes
+   DungeonRotateTagShuttle, ET des reacteurs SwitchElectricity (9, 111, 54) et (-9, 111, 59), cabestan (0, 112, 56.5)).
+Sauvegardes : build/backups/nab17-3terminaux (J1 et J2, avant le 4e terminal).
