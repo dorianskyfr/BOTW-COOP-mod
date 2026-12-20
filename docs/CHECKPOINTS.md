@@ -62,6 +62,8 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
 | `naboris-retour-riju` | naboris | avant-quete | relocated | non | Devant Riju avec le casque (J1) et l'etape partagee (J2) |
 | `naboris-salle-kohga` | naboris | avant-quete | relocated | non | Naboris : salle du casque, repaire yiga |
 | `naboris-tenue-gerudo` | naboris | avant-quete | prepared | non | Naboris : tenue gerudo, devant Riju |
+| `naboris-poste-de-guet` | naboris | avant-approche | relocated | non | Poste de guet : Riju attend pour l'assaut (casque remis) |
+| `naboris-interieur-entree` | naboris | interieur | natural | non | Naboris : entree commune apres l'assaut |
 | `naboris-kohga-renfort` | naboris | avant-boss | prepared | non | Kohga, debut du combat (J1 13 coeurs + nourriture) |
 | `naboris-kohga-renfort2` | naboris | avant-boss | prepared | non | Kohga, debut du combat (J1 13 coeurs, nourriture, arcs) |
 | `chateau-saas-kosah-equipe` | chateau | avant-boss | prepared | oui | Chateau d'Hyrule, entree du sanctuaire interieur, inventaire de combat |
@@ -548,6 +550,17 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Changement : objets ajoutes : Weapon_Sword_018:4100:e Weapon_Lsword_054:6000 Weapon_Bow_033:2000:e NormalArrow:60 BombArrow:20 Weapon_Shield_003:2300:e Item_Fruit_D:10 Item_Mushroom_N:10 Item_Fruit_A:20.
 - Valide en jeu le 2026-12-07 : Eden duo : J1 et J2 chargent devant l'ecurie du canyon Gerudo (-2792; 135; 2238), equipement visible, J1 se deplace librement (8 m vers l'est). ([preuve](evidence/2026-12-07_checkpoint-naboris-depart-equipe_j2_eden.png))
 
+## naboris-interieur-entree
+
+- Naboris : entree commune apres l'assaut (natural, naboris, interieur), cree le 2026-12-20, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : nab16-17 : assaut exterieur gagne par J1 (combat a dos de phoque joue a la main par Dorian), etape collective recue par J2, entree commune Demo706_0 de J2 (stick gauche maintenu). Sauvegardes manuelles des deux joueurs dans la Creature.
+- **J1** : source `build/eden/t_nab_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `d18e0883b38dcc31...`), copie SHA-256 `d18e0883b38dcc3167970566aac5f879f74e9890c4661d5a67beff04be19ae29`.
+  Carte MainFieldDungeon/RemainsElectric [0.0, 71.9, 3.7], coeurs 20/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Sword_018 1300, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 1200 (equipe), Weapon_Bow_014 2000, NormalArrow 134, IceArrow 65, ElectricArrow 0, BombArrow_A 27 (equipe), Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x40, Animal_Insect_F x2, Item_Fruit_D x5, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+- **J2** : source `build/eden/t_nab_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `4646e8728c817905...`), copie SHA-256 `4646e8728c8179051b1943416e4dba72d829fdfc139b72fbfe6017d185aaafc7`.
+  Carte MainFieldDungeon/RemainsElectric [0.0, 71.9, 3.7], coeurs 42/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000, Weapon_Bow_033 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_014 2000, NormalArrow 159, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x12, Item_Mushroom_N x10, Item_Fruit_A x40, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+
 ## naboris-kohga-renfort
 
 - Kohga, debut du combat (J1 13 coeurs + nourriture) (prepared, naboris, avant-boss), cree le 2026-12-20, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
@@ -577,6 +590,19 @@ Valide en jeu = charge dans l'emulateur avec capture ; sinon le point n'est que 
   Carte MainField/B-6 [-3482.0, 441.5, 1325.0], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
   Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000, Weapon_Bow_033 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_014 2000, NormalArrow 159, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x12, Item_Mushroom_N x10, Item_Fruit_A x40, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
   Changement : objets ajoutes : Weapon_Bow_033:2000:e Weapon_Bow_014:2000 NormalArrow:99.
+
+## naboris-poste-de-guet
+
+- Poste de guet : Riju attend pour l'assaut (casque remis) (relocated, naboris, avant-approche), cree le 2026-12-20, BOTW 1.9.0 (build cd57b23fa4bbad65803d9788c01821ee).
+- Conditions : Sauvegardes nab14 (J1 apres reception de la remise) et nab13 (J2 apres la remise). Seule la position change : palais -> poste de guet (B-8).
+- **J1** : source `build/eden/t_nab_1/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/1` (SHA-256 `9e8353aab1dcfb2d...`), copie SHA-256 `af799ca3caedf04b073e01d56724238a37d56aabac6e0fcd30a498f7c61eacc9`.
+  Carte MainField/B-8 [-3254.0, 124.0, 3284.0], coeurs 28/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800 (equipe), Weapon_Sword_018 1300, Weapon_Lsword_054 6000, Weapon_Bow_014 1400, Weapon_Bow_033 400, Weapon_Bow_033 2000, Weapon_Bow_033 700 (equipe), Weapon_Bow_014 2000, NormalArrow 134, IceArrow 71 (equipe), ElectricArrow 0, BombArrow_A 20, Weapon_Shield_003 2300, Weapon_Shield_003 1900 (equipe). Soins : Item_Mushroom_N x3, Item_Fruit_A x40, Animal_Insect_F x7, Item_Fruit_D x9, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/B-7 [-3857.9, 155.33, 2943.53] -> MainField/B-8 [-3254.0, 124.0, 3284.0].
+- **J2** : source `build/eden/t_nab_2/user/nand/user/save/0000000000000000/0902CF08B0B0D70FDC610FD481C9B6CB/01007EF00011E000/coop/0` (SHA-256 `b76eea2df880a05a...`), copie SHA-256 `c0ceb2fed6394c2a6bbabcd2f632bd37e86d0e2490f013ecf90ac0d78cc270aa`.
+  Carte MainField/B-8 [-3256.0, 124.0, 3282.0], coeurs 52/52 quarts, terminaux restants {'Water': 3, 'Wind': 5, 'Fire': 0, 'Electric': 5}.
+  Equipement : Weapon_Sword_043 800, Weapon_Sword_018 2700 (equipe), Weapon_Lsword_054 6000, Weapon_Bow_033 1000, Weapon_Bow_033 2000, Weapon_Bow_033 2000 (equipe), Weapon_Bow_014 2000, NormalArrow 159, IceArrow 90 (equipe), ElectricArrow 20, BombArrow_A 20, Weapon_Shield_003 2200 (equipe). Soins : Item_Fruit_D x12, Item_Mushroom_N x10, Item_Fruit_A x40, Animal_Insect_F x11, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1, Item_Cook_C_17 x1.
+  Changement : position MainField/B-7 [-3856.0, 157.0, 2942.0] -> MainField/B-8 [-3256.0, 124.0, 3282.0].
 
 ## naboris-retour-riju
 

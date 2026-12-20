@@ -1,0 +1,61 @@
+Naboris : strategie de Riju, assaut exterieur et entree commune (nab16-nab17, 20 decembre 2026)
+Deux instances Eden sur ce PC (E2), protocole v9, -DCOOP_REMOTE_PAD -DCOOP_TEST_RUTA -DCOOP_COLLECTIVE_KILL=1.
+Point de depart : naboris-poste-de-guet (relocated, documente dans docs/CHECKPOINTS.md).
+
+Interventions de pilotage (documentees) :
+- drive.py hour 150 / 165 / 180 : heure fixee en journee (la tenue gerudo ne protege que de la chaleur ; de nuit,
+  le froid du desert videait les coeurs des deux joueurs ; J1 a perdu une fee avant le diagnostic).
+- drive.py tp : J1 puis J2 amenes sur la plateforme du vrai poste de guet (-3421, 190, 3119), a 240 m du point
+  du checkpoint (le Riju place a (-3249, 123, 3290) est celle du depart du combat, creee par Demo347_2RougeGenFlg).
+- Soins par le menu (durians, elixir) : objets de la poche des joueurs, rien d'ajoute.
+- Combat a dos de phoque (4 pattes, fleches bombes) joue a la main par Dorian sur J1. Aucun PV ni drapeau force.
+
+1. Strategie (J1) : dialogue Npc_oasis003_Strategy_001..024, puis Demo347_2 (depart a dos de phoque).
+   Ordre des drapeaux releve dans le journal de J1 (noms retrouves par CRC32) :
+Electric_Relic_BomArrowGet 0 -> 1
+Electlic_Relic_Rush 0 -> 1
+Electlic_Relic_Demo347_2 0 -> 1
+Electric_Relic_SunazarashiRouge 0 -> 1
+Electlic_Relic_Sunazarashi 0 -> 1
+Electlic_Relic_Demo347_2 1 -> 0
+Electric_Relic_Battle 0 -> 1
+IsPlayed_Demo347_2 0 -> 1
+Demo347_2RougeGenFlg 1 -> 0
+Electric_Relic_Strategy 0 -> 1
+  evenement Demo709_0, puis Demo721_0 / Electlic_Attack (combat)
+  evenement Demo347_3 (Naboris arretee)
+Electric_Relic_Battle 1 -> 0
+Electric_Relic_Invasion 0 -> 1
+Electric_Relic_SunazarashiRouge 1 -> 0
+IsPlayed_Demo123_0 0 -> 1
+  evenement Demo706_0 / EnterRemainElectric (entree)
+FirstMessage_RemainsElectric 0 -> 1
+Enter_RemainsElectric 0 -> 1
+IsPlayed_Demo706_0 0 -> 1
+   Electric_Relic_Defeat n'est jamais pose.
+
+2. Diff de sauvegarde J1 (checkpoint -> sauvegarde manuelle dans la Creature, filtre habituel) :
+Location_RemainsElectric 0 1 / Item_BurnLevelAdd 0 1 (elixir, personnel) / Enter_RemainsElectric 0 1 /
+Electric_Relic_Invasion 0 1 / FirstMessage_RemainsElectric 0 1 / Electlic_Relic_Rush 0 1 / Electric_Relic_Strategy 0 1 /
+IsPlayed_Demo123_0 0 1 / IsPlayed_Demo706_0 0 1 / IsPlayed_Demo347_2 0 1 / IsPlayed_Demo347_3 0 1 /
+Electlic_Relic_Sunazarashi 0 1 / FairyCountCheck 1 0 (personnel) / IsPlayed_Demo709_0 0 1 / Electric_Relic_BomArrowGet 0 1 /
+IsPlayed_Demo721_0 0 1 / Demo347_2RougeGenFlg 1 0 / MainFieldDungeon_FldObj_Terminal_A_01_2479570667 0 1
+
+   Nouvelle etape collective (tools/collective_steps.py) : "assaut exterieur gagne", declencheur Electric_Relic_Invasion,
+   9 drapeaux poses, 4 remis a zero (etat transitoire du combat non propage). 13 etapes, 81 drapeaux ; tests OK.
+
+3. nab17 (module recompile) : J1 charge sa sauvegarde dans Naboris, J2 celle du poste de guet (checkpoint).
+[botw-coop] etape collective recue : Naboris assaut exterieur gagne
+[botw-coop] etape collective : Naboris assaut exterieur gagne appliquee (10 ecritures, 0 introuvables)
+   J2 maintient le stick gauche (drive.py hold LS 3) :
+[botw-coop] changement de scene transmis au jeu : carte "MainFieldDungeon/RemainsElectric", point "StartDemoEnter"
+[botw-coop] entree commune : MainFieldDungeon/RemainsElectric point StartDemoEnter, scene d'entree Demo706_0
+[botw-coop] evenement demande : Demo706_0 / EnterRemainElectric -> accepte (rejeu)
+[botw-coop] entree commune : scene Demo706_0 / EnterRemainElectric demandee -> acceptee
+   Capture : J2 dans la Creature, J1 visible devant lui a l'entree.
+
+4. Diff de sauvegarde J2 (checkpoint -> sauvegarde manuelle dans la Creature) : memes drapeaux que J1, sans les
+   drapeaux personnels (elixir, fee). J2 n'a ni combattu ni rejoue l'assaut.
+
+Point de controle naturel cree : naboris-interieur-entree (stage interieur).
+Niveau : E2 assiste (deux instances sur un PC, combat joue a la main, placements documentes). Pas d'essai multi-PC.

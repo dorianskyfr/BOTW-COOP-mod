@@ -116,6 +116,17 @@ CHAINS = [
                 "IsPlayed_Demo347_6", "Electlic_Relic_raimeinokabuto", "Demo347_2RougeGenFlg", "RemainsElectric_2nd",
                 "IsPlayed_Demo153_0",
             ], ["RemainsElectric_1st"]),
+            # Assaut exterieur gagne (Demo347_3), d'apres naboris-poste-de-guet -> sauvegarde de J1 dans la Creature
+            # (nab16 : strategie de Riju au poste de guet, combat a dos de phoque joue a la main par Dorian). L'etat
+            # transitoire du combat (Electric_Relic_Battle, SunazarashiRouge) n'est pas propage : seul l'etat apres
+            # la victoire l'est, et le destinataire entre ensuite par l'entree commune (Demo706_0). Les fleches
+            # bombes donnees par Riju (Electric_Relic_BomArrowGet) restent dans la poche de celui qui a combattu.
+            ("assaut exterieur gagne", "Electric_Relic_Invasion", [
+                "Electric_Relic_Strategy", "Electlic_Relic_Rush", "Electlic_Relic_Sunazarashi",
+                "Electric_Relic_BomArrowGet", "IsPlayed_Demo347_2", "IsPlayed_Demo709_0", "IsPlayed_Demo721_0",
+                "IsPlayed_Demo347_3", "IsPlayed_Demo123_0",
+            ], ["Demo347_2RougeGenFlg", "Electric_Relic_Battle", "Electric_Relic_SunazarashiRouge",
+                "Electlic_Relic_Demo347_2"]),
         ],
     },
 ]

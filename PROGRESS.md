@@ -1,5 +1,15 @@
 # PROGRESS
 
+**20 décembre (nab16, nab17), Naboris : l'assaut extérieur est partagé et les deux joueurs entrent ensemble.** Relevé : [docs/evidence/2026-12-20_naboris-assaut-entree_nab16-17.log](docs/evidence/2026-12-20_naboris-assaut-entree_nab16-17.log).
+- **Stratégie.** Le vrai poste de guet est la plateforme surélevée (-3421, 190, 3119), atteinte par `tp`. J1 y parle à Riju, puis `Demo347_2` lance le combat.
+- **Combat à dos de phoque.** Dorian l'a joué à la manette sur J1 : 4 pattes à la flèche bombe, puis `Demo347_3`. Aucun PV ni drapeau forcé. Heure fixée en journée, car la tenue gerudo ne protège pas du froid nocturne.
+- **Nouvelle étape `assaut exterieur gagne` (`Electric_Relic_Invasion`).**
+  - 9 drapeaux posés, 4 remis à zéro.
+  - L'état transitoire du combat (`Electric_Relic_Battle`, `SunazarashiRouge`) n'est pas propagé.
+  - J2 la reçoit au chargement (10 écritures, 0 introuvable) sans refaire l'assaut.
+- **Entrée commune.** J2 maintient le stick gauche, change de scène vers `RemainsElectric` et joue `Demo706_0`. Les sauvegardes manuelles des deux joueurs portent les mêmes drapeaux de quête. Point naturel : `naboris-interieur-entree`.
+- **Reste.** Les 5 terminaux, les 3 tambours, le Fléau de la Foudre et la libération.
+
 **20 décembre (nab11 à nab15), Naboris : la quête de Riju est partagée jusqu'à la remise du casque.** Relevés : [casque](docs/evidence/2026-12-20_naboris-casque-partage_nab11-12.log) et [remise](docs/evidence/2026-12-20_naboris-riju-remise_nab13-15.log).
 - **Kohga.** Dorian l'a vaincu à la manette sur J1, depuis le point préparé `naboris-kohga-renfort2` (cœurs, nourriture et arcs ; PV et drapeaux de quête intacts). Mes pilotes n'ont pas réussi la phase 2 au Magnétisme.
 - **Casque récupéré (`Electric_Relic_GetBack`).** L'étape est appliquée chez J2 (8 écritures). Il ne refait pas le combat, et Riju apparaît dans sa chambre chez lui aussi.

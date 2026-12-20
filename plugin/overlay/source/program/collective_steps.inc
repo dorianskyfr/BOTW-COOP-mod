@@ -65,6 +65,19 @@ constexpr CollectiveWrite CollectiveWrites[] = {
     { 0x760bb721, 1 }, /* RemainsElectric_2nd */
     { 0x87acf225, 1 }, /* IsPlayed_Demo153_0 */
     { 0x96967500, 0 }, /* RemainsElectric_1st */
+    { 0x6c5198b5, 1 }, /* Electric_Relic_Strategy */
+    { 0xa087d848, 1 }, /* Electlic_Relic_Rush */
+    { 0x9dc3f061, 1 }, /* Electlic_Relic_Sunazarashi */
+    { 0x3482807e, 1 }, /* Electric_Relic_BomArrowGet */
+    { 0xacd70fd0, 1 }, /* IsPlayed_Demo347_2 */
+    { 0x32a57261, 1 }, /* IsPlayed_Demo709_0 */
+    { 0x96bfeb52, 1 }, /* IsPlayed_Demo721_0 */
+    { 0xdbd03f46, 1 }, /* IsPlayed_Demo347_3 */
+    { 0x1a7bca9c, 1 }, /* IsPlayed_Demo123_0 */
+    { 0x496c21b5, 0 }, /* Demo347_2RougeGenFlg */
+    { 0xdd1905ae, 0 }, /* Electric_Relic_Battle */
+    { 0x177d718e, 0 }, /* Electric_Relic_SunazarashiRouge */
+    { 0xc3a1575a, 0 }, /* Electlic_Relic_Demo347_2 */
 };
 constexpr CollectiveStep CollectiveSteps[] = {
     { 0, "Rudania pont abaisse", 0xc1ce70c1, 0, 8, -1, nullptr }, /* Fire_Relic_Bridge */
@@ -79,9 +92,10 @@ constexpr CollectiveStep CollectiveSteps[] = {
     { 1, "Medoh combat gagne", 0x678d20bb, 40, 11, 4, nullptr }, /* Wind_Relic_BattleClear */
     { 2, "Naboris casque recupere", 0x7bba3eae, 51, 8, -1, nullptr }, /* Electric_Relic_GetBack */
     { 2, "Naboris casque remis a Riju", 0x46a96afc, 59, 6, 10, "Obj_Armor_115_Head" }, /* Electric_Relic_Deliver */
+    { 2, "Naboris assaut exterieur gagne", 0x06d2fad2, 65, 13, 11, nullptr }, /* Electric_Relic_Invasion */
 };
 constexpr CollectiveChain CollectiveChains[] = {
     { "Rudania", 0xf9358e02, "MainFieldDungeon/RemainsFire", 0x84a6b839, "Demo705_0", "EnterRemainFire", 0x3bbf8b05, 0, 4 },
     { "Medoh", 0xecd6fd3d, "MainFieldDungeon/RemainsWind", 0xfd73e508, "Demo704_0", "EnterRemainWind", 0x3a7de132, 4, 6 },
-    { "Naboris", 0x55c43d86, "MainFieldDungeon/RemainsElectric", 0xeb2a1ff7, "Demo706_0", "EnterRemainElectric", 0x39f9355c, 10, 2 },
+    { "Naboris", 0x55c43d86, "MainFieldDungeon/RemainsElectric", 0xeb2a1ff7, "Demo706_0", "EnterRemainElectric", 0x39f9355c, 10, 3 },
 };
